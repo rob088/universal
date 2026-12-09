@@ -9,6 +9,7 @@
 | V2-Köpfe, Frisuren, Brauen (generische Gesichter, keine echten Personen) | Quaternius · Universal Base Characters, https://quaternius.com/packs/universalbasecharacters.html | CC0 1.0 |
 | V2-Animationen `models/v2/anims_h.glb` | Quaternius · Universal Animation Library, https://quaternius.com/packs/universalanimationlibrary.html | CC0 1.0 |
 | Bogen, Köcher, Stab, Flügel-Rig, Effekte | eigener Code | wie das Repo |
+| Offene Welt V2 (Landschaft, Karte, Kamera, Steuerung, Interaktion, Bogen) in `src/tech/` | eigener Code, aus Grundformen erzeugt | wie das Repo |
 | Three.js 0.160.0 (`vendor/three.module.min.js`) | https://threejs.org | MIT |
 | GLTFLoader, SkeletonUtils, BufferGeometryUtils (in `main.js`/`js/` eingebaut) | three.js examples/jsm | MIT |
 

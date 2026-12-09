@@ -8,157 +8,59 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Erde">
-<meta name="description" content="Die Erde mit drei Figuren, Händler, Raumstation und Zukunft 1. Laufen, springen, Aufgaben lösen. Interner Test.">
+<meta name="apple-mobile-web-app-title" content="Universal">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Universal · Erde">
-<meta property="og:description" content="Laufe als Robin Hood, Magic E oder Holy C. über die Erde, löse Aufgaben und reise zur Raumstation und in die Zukunft. Interner Test.">
+<meta property="og:title" content="Universal · Offene Welt">
 <meta property="og:image" content="https://rob088.github.io/universal/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Robin Hood auf der kleinen Erde mit Haus, Bäumen und Himmel">
 <meta property="og:url" content="https://rob088.github.io/universal/">
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
+<meta name="description" content="Offene Welt mit Karte: Holz sammeln, mit dem Bogen jagen, beim Händler aufwerten, Raumstation und Zukunft 1 freischalten. Interner Test.">
+<meta property="og:description" content="Laufe als Robin Hood, Magic E oder Holy C. durch eine offene Landschaft, sammle Holz, jage mit dem Bogen und schalte die Raumstation frei. Interner Test.">
+<meta property="og:image:alt" content="Offene Landschaft mit Wald, Dorf und Bergen">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="modulepreload" href="./main.js">
-<title>Universal · Erde</title>
+<title>Universal · Offene Welt</title>
 <style>
-  :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
-    --lead: #4cc38a; --bg: rgba(12,16,32,.78); --line: rgba(255,255,255,.14); --txt: #e8e8f0; --txt2: #c8c8d0; }
+  :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sar: env(safe-area-inset-right, 0px); --lead: #c9a75a; --line: rgba(255,255,255,.16); --txt2: #c8c8d0; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0b1020; color: var(--txt);
+  html, body { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0b1020; color: #eef0f4;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  #vig { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse at 50% 58%, rgba(0,0,0,0) 58%, rgba(6,8,24,.5) 100%); }
   #banner { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--sat) + 3px) 8px 4px; text-align: center; font-size: 12px; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; color: var(--txt2); background: rgba(8,10,24,.8); border-bottom: 1px solid var(--lead); z-index: 40; pointer-events: none; }
-  .glass { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 22px rgba(0,0,0,.4); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
-  button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  [hidden] { display: none !important; }
-  .badge { display: inline-block; font-size: 12px; line-height: 1; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid var(--line); color: var(--txt2); }
-  .badge.lead { background: color-mix(in srgb, var(--lead) 22%, transparent); border-color: var(--lead); color: #fff; }
-
-  /* HUD */
-  #hud { position: fixed; top: calc(var(--sat) + 30px); left: calc(var(--sal) + 10px); width: min(330px, 78vw); z-index: 20; display: none; }
-  #hud.on { display: block; }
-  #hudHead { display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 14px; }
-  #hudEra { font-weight: 700; font-size: 16px; letter-spacing: .04em; color: #fff; flex: 1; border-left: 4px solid var(--lead); padding-left: 8px; }
-  #hudToggle { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; padding: 0; }
-  #hudToggle svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; transition: transform .2s; }
-  #hud.collapsed #hudToggle svg { transform: rotate(180deg); }
-  #hudBody { padding: 0 14px 12px; font-size: 14px; line-height: 1.4; color: var(--txt2); }
-  #hud.collapsed #hudBody { display: none; }
-  #hud .stats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  #bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; margin: 2px 0 9px; }
-  #bar i { display: block; height: 100%; width: 0; background: var(--lead); transition: width .4s; }
-  #missions { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
-  #missions li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--txt2); }
-  #missions li b { color: #fff; font-weight: 600; }
-  #missions li .ck { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--lead); display: flex; align-items: center; justify-content: center; }
-  #missions li.done { } #missions li.done .ck { background: var(--lead); } #missions li .ck svg { width: 10px; height: 10px; stroke: #07101c; fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; display: none; }
-  #missions li.done .ck svg { display: block; }
-  #missions small { display: block; font-size: 13px; color: var(--txt2); }
-  #hud .keys { font-size: 13px; color: var(--txt2); margin-top: 4px; }
-  #hud a { color: #fff; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 8px 0 0; touch-action: manipulation; }
-  #compass { position: fixed; top: calc(var(--sat) + 34px); right: calc(var(--sar) + 12px); width: 54px; height: 54px; border-radius: 50%; z-index: 20; display: none; align-items: center; justify-content: center; flex-direction: column; font-size: 12px; color: var(--txt2); }
-  #fbBtn { position: fixed; top: calc(var(--sat) + 96px); right: calc(var(--sar) + 10px); z-index: 31; padding: 6px 10px; font-size: 12px; line-height: 1; color: #fff; text-decoration: none; border-radius: 999px; opacity: .85; touch-action: manipulation; }
-  body:not(.play) #fbBtn { top: calc(var(--sat) + 30px); }
-  #compass.on { display: flex; } #compass svg { width: 26px; height: 26px; fill: var(--lead); stroke: #fff; stroke-width: 1; }
-  #prompt { position: fixed; left: 50%; bottom: calc(var(--sab) + 120px); transform: translateX(-50%); z-index: 20; padding: 9px 16px; font-size: 15px; color: #fff; display: none; text-align: center; max-width: 86vw; }
-  #prompt.on { display: block; } #prompt .kbd { display: inline-block; min-width: 24px; padding: 1px 7px; margin-right: 6px; border: 1px solid #fff; border-radius: 6px; font-size: 13px; }
-  #prompt.lock { border-color: #ff9a9a; }
-  #toast { position: fixed; left: 50%; top: calc(var(--sat) + 40px); transform: translate(-50%, -20px); z-index: 35; padding: 10px 18px; font-size: 15px; color: #fff; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; text-align: center; max-width: 90vw; border-color: var(--lead); }
-  #toast.on { opacity: 1; transform: translate(-50%, 0); }
-  #hold { position: fixed; left: 50%; top: 42%; transform: translateX(-50%); width: 160px; z-index: 20; display: none; text-align: center; font-size: 14px; color: #fff; padding: 8px 12px; }
-  #hold.on { display: block; } #hold .b { height: 7px; background: rgba(255,255,255,.15); border-radius: 4px; margin-top: 6px; overflow: hidden; } #hold .b i { display: block; height: 100%; width: 0; background: var(--lead); }
-
-  /* Steuerung (Touch) */
-  #joy { position: fixed; left: calc(var(--sal) + 18px); bottom: calc(var(--sab) + 22px); width: 140px; height: 140px; border-radius: 50%; z-index: 22; display: none; touch-action: none; border: 2px solid rgba(255,255,255,.28); background: radial-gradient(circle, rgba(255,255,255,.1), rgba(255,255,255,.03)); }
-  #joy.on { display: block; } #joyKnob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--lead)); border: 2px solid rgba(0,0,0,.35); pointer-events: none; }
-  .abtn { position: fixed; z-index: 22; display: none; width: 66px; height: 66px; border-radius: 50%; padding: 0; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,.4); background: rgba(14,18,38,.7); }
-  .abtn svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .abtn:active { background: var(--lead); }
-  #bJump { right: calc(var(--sar) + 22px); bottom: calc(var(--sab) + 30px); } #bAct { right: calc(var(--sar) + 96px); bottom: calc(var(--sab) + 84px); } #bAct.hot { border-color: var(--lead); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lead) 40%, transparent); }
-  body.touch.play .abtn.show { display: flex; } body.touch.play #joy { display: block; }
-  .only-desk { display: block; } body.touch .only-desk { display: none; }
-
-  /* Overlays */
-  .ov { position: fixed; inset: 0; z-index: 30; display: none; align-items: flex-end; justify-content: center; padding: calc(var(--sat) + 40px) 12px calc(var(--sab) + 12px); }
-  .ov.on { display: flex; }
-  #select { align-items: flex-end; background: linear-gradient(transparent 35%, rgba(6,8,22,.78)); }
-  #selBox { width: min(760px, 100%); padding: 16px; max-height: 70vh; overflow: auto; }
-  #selBox h1 { margin: 0 0 2px; font-size: 24px; color: #fff; } #selBox p { margin: 0 0 12px; color: var(--txt2); font-size: 14px; }
+  #fbBtn { position: fixed; bottom: calc(var(--sab) + 20px); left: 50%; transform: translateX(-50%); z-index: 22; padding: 6px 10px; font-size: 12px; line-height: 1; color: #fff; text-decoration: none; border-radius: 999px; opacity: .85; background: rgba(14,16,22,.72); border: 1px solid var(--line); }
+  .ov { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 36px) 12px calc(var(--sab) + 12px); background: rgba(4,6,12,.55); }
+  .ov[hidden] { display: none; }
+  .box { width: min(640px, 100%); max-height: 86vh; overflow: auto; padding: 16px; border-radius: 14px; background: rgba(14,16,22,.85); border: 1px solid var(--line); }
+  .box h1 { margin: 0 0 4px; font-size: 22px; } .box p { margin: 0 0 12px; color: var(--txt2); font-size: 14px; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .card { text-align: left; padding: 10px 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: rgba(255,255,255,.05); color: var(--txt2); font-size: 13.5px; line-height: 1.35; min-height: 96px; }
-  .card h3 { margin: 0 0 4px; font-size: 16px; color: #fff; } .card.sel { border-color: var(--lead); background: color-mix(in srgb, var(--lead) 16%, transparent); }
-  .later { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--txt2); }
-  .btn { padding: 12px 20px; border-radius: 12px; border: 0; background: var(--lead); color: #07101c; font-weight: 700; font-size: 16px; }
-  .btn.ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid var(--line); }
-  #selGo { margin-top: 12px; width: 100%; }
-  #shop { align-items: center; justify-content: flex-end; background: rgba(4,6,16,.2); }
-  @media (max-aspect-ratio: 1/1) { #shop { align-items: flex-end; justify-content: center; } #shopBox { max-height: 52vh; } }
-  #shopBox { width: min(520px, 100%); max-height: 78vh; overflow: auto; padding: 14px 14px 12px; }
-  #shopBox h2 { margin: 0 0 2px; font-size: 20px; color: #fff; } #shopBox .sub { color: var(--txt2); font-size: 14px; margin: 0 0 8px; }
-  #shopBox h4 { margin: 10px 0 4px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--txt2); }
-  .row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 5px; background: rgba(255,255,255,.04); font-size: 15px; }
-  .row .nm { flex: 1; color: #fff; } .row button { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--lead); background: transparent; color: #fff; font-size: 14px; min-width: 92px; }
-  .row.on { border-color: var(--lead); } .row.on button { background: var(--lead); color: #07101c; font-weight: 700; } .row button[disabled] { opacity: .45; }
-  #finale { align-items: center; background: rgba(6,6,20,.7); } #finBox { width: min(460px, 100%); padding: 22px 20px; text-align: center; }
-  #finBox h2 { margin: 0 0 8px; font-size: 24px; color: #fff; } #finBox p { margin: 0 0 14px; color: var(--txt2); font-size: 15px; line-height: 1.4; } #finBox .btn { margin: 4px; }
-  #fade { position: fixed; inset: 0; background: #05060f; z-index: 50; opacity: 1; pointer-events: none; transition: opacity .45s; }
-  #fade.out { opacity: 0; }
+  .card { text-align: left; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: rgba(255,255,255,.05); color: var(--txt2); font: inherit; font-size: 13px; cursor: pointer; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; color: #fff; }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
   #loading { position: fixed; inset: 0; z-index: 51; display: flex; align-items: center; justify-content: center; background: #0b1020; color: var(--txt2); font-size: 15px; transition: opacity .4s; } #loading.gone { opacity: 0; pointer-events: none; }
   #nogl { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #0b1020; font-size: 18px; }
-  #bFull, #bShopClose { }
-  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } .card { min-height: 0; } #selBox { max-height: 62vh; } #hud { width: min(300px, 74vw); } #hudBody { font-size: 13px; } }
-  @media (max-height: 460px) { #hud { width: 250px; } #selBox { max-height: 78vh; } .cards { grid-template-columns: repeat(3, 1fr); } }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="vig"></div>
 <div id="banner">Prototyp · interner Test</div>
-<div id="hud" class="glass" aria-live="polite">
-  <div id="hudHead"><div id="hudEra"></div><button id="hudToggle" type="button" aria-label="Aufgaben ein- oder ausklappen" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button></div>
-  <div id="hudBody">
-    <div class="stats"><span class="badge lead" id="stPoints">Punkte 0/0</span><span class="badge" id="stSparks">Funken 0</span><span class="badge" id="stParts" hidden>Bauteile 0/3</span></div>
-    <div id="bar"><i></i></div>
-    <ul id="missions"></ul>
-    <div class="keys only-desk">WASD gehen · Shift rennen · Leertaste springen · E handeln · Maus ziehen oder Q/R: Kamera</div>
+<a id="fbBtn" href="./feedback.html" target="_blank" rel="noopener">Feedback</a>
+<div id="select" class="ov" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div class="box">
+  <h1 id="selTitle">Universal · Offene Welt</h1><p>Wähle deine Figur. Alle Figuren sind erfunden, ohne echte Personen.</p>
+  <div class="cards">
+    <button class="card" type="button" data-fig="robinhood"><h3>Robin Hood</h3>Jäger mit Kapuze und Bogen.</button>
+    <button class="card" type="button" data-fig="magice"><h3>Magic E</h3>Magier mit Stab und dunkler Kutte.</button>
+    <button class="card" type="button" data-fig="holyc"><h3>Holy C.</h3>Heilerin mit Flügeln und Bogen.</button>
   </div>
-</div>
-<a id="fbBtn" class="glass" href="./feedback.html" target="_blank" rel="noopener">Feedback</a>
-<div id="compass" class="glass" aria-hidden="true"><svg id="cArrow" viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z"/></svg></div>
-<div id="prompt" class="glass" role="status"></div>
-<div id="hold" class="glass"><span id="holdT"></span><div class="b"><i></i></div></div>
-<div id="toast" class="glass" role="status"></div>
-<div id="joy" aria-hidden="true"><div id="joyKnob"></div></div>
-<button id="bAct" class="abtn show" type="button" aria-label="Handeln (E)"><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 014 0v6m0-1.5a2 2 0 014 0V13m-4-3.5a2 2 0 00-4 0M7 12.5V11a2 2 0 00-4 0v3c0 4 3 7 7 7h2c4 0 7-2.5 7-7v-1"/></svg></button>
-<button id="bJump" class="abtn show" type="button" aria-label="Springen (Leertaste)"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-
-<div id="select" class="ov" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div id="selBox" class="glass">
-  <h1 id="selTitle">Erde · Prototyp</h1><p>Wähle deine Figur. Alle Figuren sind erfunden, ohne echte Personen.</p>
-  <div class="cards" id="cards"></div>
-  <div class="later" id="later"></div>
-  <button id="selGo" class="btn" type="button">Los geht's</button>
 </div></div>
-<div id="shop" class="ov" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div id="shopBox" class="glass">
-  <h2 id="shopTitle">Händler</h2><p class="sub" id="shopSub"></p><div id="shopList"></div>
-  <button id="shopClose" class="btn ghost" type="button" style="width:100%;margin-top:8px">Schließen</button>
-</div></div>
-<div id="finale" class="ov" role="dialog" aria-modal="true" aria-labelledby="finTitle"><div id="finBox" class="glass">
-  <h2 id="finTitle">Zeitmaschine bereit</h2><p>Alle drei Bauteile sitzen, die Ringe drehen sich. Die Reise geht weiter.</p><p><b>Fortsetzung folgt.</b></p>
-  <button id="finStay" class="btn" type="button">Weiter erkunden</button><button id="finReset" class="btn ghost" type="button">Von vorn beginnen</button>
-</div></div>
-<div id="fade"></div>
-<div id="loading">Lade Erde …</div>
+<div id="loading">Lade Welt …</div>
 <div id="nogl" role="alert">Dein Gerät oder Browser unterstützt kein WebGL. Bitte öffne die Seite in einem aktuellen Browser (z. B. Safari, Chrome oder Firefox).</div>
 <noscript><div style="position:fixed;inset:0;z-index:70;background:#0b1020;padding:40px;text-align:center">Bitte aktiviere JavaScript.</div></noscript>
 <script type="module" src="./main.js"></script>

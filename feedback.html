@@ -1,17 +1,19 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Universal – Feedback</title>
+<title>Universal-Test – Feedback</title>
 <style>body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;background:#0b1020;color:#e8ecff}h1{font-size:1.3rem}label{display:block;margin:14px 0 4px}select,textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #445;background:#141a33;color:#fff}button{margin-top:16px;padding:10px 16px;border:0;border-radius:6px;background:#f5c542;font-weight:700}pre{white-space:pre-wrap;background:#141a33;padding:12px;border-radius:6px}small{color:#9aa3c7}</style></head><body>
-<h1>Universal: kurzes Feedback</h1>
+<h1>Universal-Test: kurzes Feedback</h1>
 <small>Es wird nichts gespeichert und nichts gesendet. Du kopierst den Text unten selbst und schickst ihn der Person, die dich eingeladen hat.</small>
 <label>Gerät</label><select id="g"><option>Handy (iOS)</option><option>Handy (Android)</option><option>Tablet</option><option>Computer</option></select>
-<label>Hat sich die Erde gut geladen und flüssig bewegt?</label><select id="l"><option>Ja, flüssig</option><option>Ja, aber ruckelig</option><option>Langsam geladen</option><option>Gar nicht</option></select>
-<label>Konntest du laufen, rennen und springen?</label><select id="r"><option>Ja, alles</option><option>Nur laufen</option><option>Springen ging nicht</option><option>Nein</option></select>
-<label>Aufgaben, Händler und Tor zur Raumstation: Hat alles geklappt?</label><select id="b"><option>Alles</option><option>Nur einiges</option><option>Nichts</option><option>Nicht gesehen</option></select>
-<label>Steuerung</label><select id="s"><option>Tastatur</option><option>Touch</option><option>Beides probiert</option></select>
+<label>Steuerung</label><select id="s"><option>Touch</option><option>Maus und Tastatur</option><option>Beides probiert</option></select>
+<label>Konnte deine Figur in der Welt laufen?</label><select id="l"><option>Ja, problemlos</option><option>Ja, aber hakelig</option><option>Nein</option></select>
+<label>Wie wirken die Figuren (Aussehen, Bewegung)?</label><select id="r"><option>Glaubwürdig</option><option>Okay</option><option>Passt nicht</option><option>Nicht gesehen</option></select>
+<label>Händler und Ausrüstung aufwerten: hat es geklappt?</label><select id="b"><option>Ja</option><option>Teilweise</option><option>Nein</option><option>Nicht gefunden</option></select>
+<label>Holz sammeln und mit dem Bogen jagen: hat es geklappt?</label><select id="h"><option>Beides ja</option><option>Nur eins</option><option>Keins</option><option>Nicht gefunden</option></select>
+<label>Karte: Minikarte, große Karte und Wegmarke verständlich?</label><select id="k"><option>Ja</option><option>Teilweise</option><option>Nein</option><option>Nicht gefunden</option></select>
 <label>Wie hat es sich angefühlt? (1 = schlecht, 5 = super)</label><select id="f"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
 <label>Was hat nicht funktioniert?</label><textarea id="p" rows="3"></textarea>
 <label>Was wünschst du dir als Nächstes?</label><textarea id="w" rows="3"></textarea>
 <button onclick="m()">Feedback-Text erzeugen</button>
 <pre id="o" hidden></pre><button id="c" hidden onclick="navigator.clipboard.writeText(document.getElementById('o').textContent)">Kopieren</button>
-<script>function m(){const v=i=>document.getElementById(i).value;const t=`Universal Feedback\nGerät: ${v('g')}\nLaden/Flüssigkeit: ${v('l')}\nLaufen/Springen: ${v('r')}\nAufgaben/Händler/Tor: ${v('b')}\nSteuerung: ${v('s')}\nGefühl: ${v('f')}/5\nProbleme: ${v('p')||'-'}\nWunsch: ${v('w')||'-'}`;const o=document.getElementById('o');o.textContent=t;o.hidden=false;document.getElementById('c').hidden=false}</script>
+<script>function m(){const v=i=>document.getElementById(i).value;const t=`Universal-Test Feedback\nGerät: ${v('g')}\nSteuerung: ${v('s')}\nLaufen: ${v('l')}\nFiguren: ${v('r')}\nHändler/Upgrade: ${v('b')}\nHolz/Bogen: ${v('h')}\nKarte: ${v('k')}\nGefühl: ${v('f')}/5\nProbleme: ${v('p')||'-'}\nWunsch: ${v('w')||'-'}`;const o=document.getElementById('o');o.textContent=t;o.hidden=false;document.getElementById('c').hidden=false}</script>
 </body></html>

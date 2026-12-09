@@ -51,6 +51,14 @@ models/v2/*.jpg (Texturen)
 
 Im Code gebaut (kein Fremdmaterial): Bogen, Koecher, Stab, gefiederte Fluegel mit Rig, Effekte.
 
+V2 - offene Welt (src/tech/, eigener Code von Prime, 10.12.2026)
+-----------------------------------------------------------------
+Landschaft (Hoehenkarte aus Rauschen), Baeume, Felsen, Tiere, Dorf, Haendlerstand, Raumstation,
+Kristalle, Himmel, Karten- und Kartensymbole, Kamera, Steuerung (Tippen/Halten, Joystick, Tastatur, Maus),
+Interaktion, Bogen-Pfeile: alles im Code aus Grundformen erzeugt, keine fremden Modelle, Texturen,
+Schriften oder Grafiken. Nur Stilvorbild Open-World-Spiele allgemein, keine Namen, Logos oder Oberflaechen daraus.
+Idee Tippen = hinlaufen + Joystick angelehnt an Toolbots Kreta-App (Universal App, eigener Code im selben Projekt).
+
 Software
 --------
 three.js 0.160.0 (vendor/three.module.min.js; GLTFLoader, SkeletonUtils, BufferGeometryUtils
