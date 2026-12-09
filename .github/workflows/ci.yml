@@ -1,5 +1,5 @@
 # CI für den Raumschiff-Prototyp (statische Seite, GitHub Pages).
-name: CI · rob088/raumschiff-test
+name: CI · rob088/universal
 
 on:
   push:

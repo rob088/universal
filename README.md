@@ -1,6 +1,6 @@
-# Raumschiff-Prototyp – kostenloser Test
+# Universal – kostenloser Test
 
-Stand 09.12.2026. Kostenloser, statischer Test auf GitHub Pages: https://rob088.github.io/raumschiff-test/
+Stand 09.12.2026. Kostenloser, statischer Test auf GitHub Pages: https://rob088.github.io/universal/ (gleicher Stand wie https://rob088.github.io/raumschiff-test/)
 Die Seite ist mit `noindex, nofollow` und `robots.txt: Disallow: /` für Suchmaschinen gesperrt.
 
 ## Zweck
