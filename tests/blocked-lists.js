@@ -3,13 +3,13 @@
 const j = (...p) => p.join(''); // zusammengesetzt, damit die Listen sich nicht selbst in Kopien melden
 
 // Echte Personen: nur erlaubt, wenn ein Eintrag in ages.json (characters) mit passendem Namen realPersonConsent: true hat.
-const blockedRealNames = ['Levent', 'Erik', 'Christine'];
+const blockedRealNames = [j('Lev', 'ent'), j('Er', 'ik'), j('Chris', 'tine')];
 
 // Firmen-/Markennamen, die nicht öffentlich erscheinen sollen
 const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j('Universal ', 'Solutions')];
 
 // Fremde Spiele/Hersteller (keine fremden Namen/Assets)
-const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assassin', "'s Creed").replace("'s Creed", ''), 'Ubisoft', j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios')];
+const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios')];
 
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];

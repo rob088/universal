@@ -392,7 +392,7 @@ async function boot() {
 boot().catch((e) => { console.error(e); $('loading').textContent = 'Fehler beim Laden. Bitte Seite neu laden.'; });
 
 // Nur mit ?test=1: Testzugriff (lokal)
-if (TEST) window.__game = {
+if (TEST) window.__universal = {
   get state() { return state; }, get mode() { return mode; }, get lite() { return LITE; }, get era() { return eraDef && eraDef.id; },
   info() { return { mode, era: eraDef && eraDef.id, h: P.h, speed: P.speed, air: P.air, cur: hero.cur, points: eraPoints(), sparks: state.sparks, parts: state.parts, missions: eraState().m.slice(), taken: eraState().taken.length, nearest: nearest && nearest.id, gate: gateOpen(), finished: state.finished, hero: state.hero, outfit: state.outfit, tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
   tp(lat, lon, face) { P.pos.copy(latLon(lat, lon)); P.face.copy(northTangent(P.pos)); if (face) turnAround(P.pos, P.face, face); P.cam.copy(P.face); P.h = 0; P.vy = 0; P.air = false; },

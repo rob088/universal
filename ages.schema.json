@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ages.schema.json",
   "title": "ages.json – Raumschiff-Prototyp (Shivas Format + optionale Zusatzfelder)",
-  "description": "Grundlage ist Shivas ages.json aus /workspace/raumschiff-prototyp. Pflicht sind nur seine Felder; alle Zusatzfelder sind optional. Sein Loader ignoriert unbekannte Felder. Semantische Regeln (eindeutige ids, Reihenfolge, firstTestScope, Lizenzen, Meeting-Link) prüft tools/validate-config.js.",
+  "description": "Grundlage ist Shivas ages.json aus dem Raumschiff-Prototyp. Pflicht sind nur seine Felder; alle Zusatzfelder sind optional. Sein Loader ignoriert unbekannte Felder. Semantische Regeln (eindeutige ids, Reihenfolge, firstTestScope, Lizenzen, Meeting-Link) prüft tools/validate-config.js.",
   "type": "object",
   "required": ["version", "eras"],
   "properties": {

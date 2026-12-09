@@ -11,7 +11,7 @@ Genutzt wird nur, was zur Erde passt. Alles andere (Login, Supabase, Raumschiff-
 | Pro Zeitalter 3 Missionen plus Punkteschwelle für den Aufstieg, je ca. 10–15 Min. (21:08) | Gegenwart: 3 Aufgaben + 200 Punkte; Raumstation: 3 Aufgaben + 160 Punkte |
 | Reihenfolge Gegenwart → Raumstation → Zukunft 1 | umgesetzt; danach Zeitmaschine und „Fortsetzung folgt“ |
 | Zukunft 1: KI-Helfer, digitale Tools bauen, Franchise-Vorlage (Entwurf, nicht abgenommen) | als drei Aufgaben umgesetzt, je Aufgabe ein Bauteil der Zeitmaschine |
-| Nur Stil und Spielmechanik von AoE/Empire Earth, keine Assets, Namen, Grafiken | keine fremden Assets; Figuren sind CC0 (siehe CREDITS.md) |
+| Nur Stil-Inspiration und Spielmechanik klassischer Aufbauspiele, keine fremden Assets, Namen, Grafiken | keine fremden Assets; Figuren sind CC0 (siehe CREDITS.md) |
 | Ressourcen in Business-Sprache, Spielpunkte statt Geld (21:08) | Währung „Funken“, keine Preise, keine Zahlung |
 | Intro überspringen, reduced motion, Barrierefreiheit (19:08) | Kein Intro; `prefers-reduced-motion` entfernt Übergänge. Weiteres offen, mit Robin klären |
 
