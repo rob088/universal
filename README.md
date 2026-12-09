@@ -1,71 +1,32 @@
-# Universal – kostenloser Test
+# Universal · Erde (Prototyp, interner Test)
 
-Stand 09.12.2026. Kostenloser, statischer Test auf GitHub Pages: https://rob088.github.io/universal/ (gleicher Stand wie https://rob088.github.io/raumschiff-test/)
-Die Seite ist mit `noindex, nofollow` und `robots.txt: Disallow: /` für Suchmaschinen gesperrt.
+Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic E oder Holy C.) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Raumstation und nach Zukunft 1. Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
+Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird gesendet, Spielstand nur im eigenen Browser.
 
-## Zweck
-
-Schlanker, kostenloser statischer Prototyp für die Raumschiff-Webseite.
-Erstes und einziges Ziel vor allem anderen: **Die eigene Figur kann auf den Planeten der einzelnen Zeitalter herumlaufen**
-(Three.js, Steuerung per Tastatur und Touch).
-
-Reihenfolge der Zeitalter laut Robin: Steinzeit, Indianer/Indigene Kulturen, Römer, Moderne, Zukunft 1, Zukunft 2.
-Ob Mittelalter, Spätmittelalter und Renaissance gestrichen sind oder später kommen, klärt Prime mit Robin.
-Metaverse mit Raumschiffen (Zukunft 1) und Zukunft 2 kommen später.
-
-Die bezahlte Storyline erscheint im Prototyp höchstens als Karte „bald verfügbar“: ohne Button, ohne Preise, ohne Bezahlung.
-
-## Veröffentlichen
-
-Robin hat die Veröffentlichung dieses kostenlosen Tests freigegeben (09.12.2026). Der Deploy-Job in `.github/workflows/ci.yml` läuft bei jedem Push auf `main`.
-Nur der kostenlose, schlanke Weg, keine bezahlte Infrastruktur.
-
-## Inhalt
-
-| Datei | Inhalt |
+## Aufbau
+| Pfad | Inhalt |
 |---|---|
-| `index.html` | Three.js-Prototyp mit `noindex, nofollow` und Link „Feedback“ |
-| `main.js` | Szene, Steuerung (Tastatur, Touch-Joystick), HUD, Schiff-Ansicht |
-| `ages.json` | 9 Zeitalter; derzeit ist nur Steinzeit spielbar |
-| `vendor/three.module.js` | Three.js 0.160.0 (MIT-Lizenz, Lizenzkopf erhalten) |
-| `feedback.html` | Feedback-Formular von RBS · Tom · CEO. Speichert und sendet nichts, erzeugt nur einen Text zum Kopieren. |
-| `robots.txt` | `Disallow: /` (Suchmaschinen ausgesperrt) |
-| `.nojekyll` | GitHub Pages soll die Dateien unverändert ausliefern |
-| `.github/workflows/ci.yml` | Job `checks` (ruft `scripts/check.sh`), Job `deploy` auf GitHub Pages (bei Push auf `main`) |
-| `manifest.webmanifest` | App-Manifest für die installierbare Web-App (`start_url` und `scope` = `./`, funktioniert im Unterordner) |
-| `sw.js` | Service Worker, Cache `raumschiff-v2`; löscht alte Caches beim Aktivieren |
-| `icons/` | App-Icons (selbst erzeugt) |
-| `scripts/check.sh` | Lokale Prüfungen, identisch mit dem CI-Job `checks` |
-| `ages.schema.json`, `tools/`, `tests/`, `run-tests.sh` | Prüfpaket: Config-Validator und Site-Checks. Nicht Teil des öffentlichen Pakets `_site`. |
+| `index.html`, `feedback.html`, `og.png`, `manifest.webmanifest`, `sw.js`, `icons/` | Seite, Vorschaubild (WhatsApp), installierbare Web-App; Cache `universal-v2-1` |
+| `main.js`, `js/` | **Gebaut** aus `src/` (`./build.sh`, esbuild). Jede Stufe ist ein eigenes Modul in `js/stages/` |
+| `src/` | Quellcode (Spiel, Welt, Figuren, Stufen) |
+| `ages.json`, `ages.schema.json` | Konfiguration: Figuren, Outfits, Stufen, Aufgaben. `features.raumschiff:false` schaltet das Raumschiff-Menü ab |
+| `models/` | Figuren und Animationen (KayKit, CC0), Umfärbungen |
+| `vendor/three.module.min.js` | Three.js 0.160.0, minifiziert |
+| `legacy/raumschiff-v2/` | alter Stand mit Raumschiff und Zeitaltern (abgeschaltet, nicht Teil der Seite) |
+| `scripts/check.sh`, `tools/`, `tests/`, `run-tests.sh` | Prüfpaket (Toolbot-Validator, Site-Checks); `tests/playwright/` Browser-Tests (nur lokal) |
+| `.github/workflows/ci.yml` | Prüfungen, ein Pages-Upload, `concurrency`, Deploy bei Push auf `main` |
 
-## App-Steuerung / Web-App
-
-- Bei Dateiänderungen die Versionsnummer in `sw.js` (`CACHE`) erhöhen.
-- Rechte Bildschirmhälfte ziehen = Kamera drehen (Maus: überall ziehen). Vollbild-Knopf oben rechts, wo der Browser es erlaubt (iPhone-Safari: „Zum Home-Bildschirm“ nutzen).
-- `?lite=1` – leichter Modus (Pixelratio 1, weniger Dekor, keine Schatten). Greift automatisch bei höchstens 2 CPU-Kernen.
-- `?joy=1` – Joystick auch am Desktop zeigen.
-
-## Prüfungen lokal ausführen
-
+## Prüfen
 ```bash
 ./scripts/check.sh
+mkdir -p _site && cp index.html feedback.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js _site/ && cp -r vendor icons models js _site/
+./run-tests.sh _site --skip-links vendor
+# Browser-Tests (lokal): python3 -m http.server --bind 127.0.0.1 <port>;  cd tests/playwright && npm i && BASE=http://127.0.0.1:<port>/ node earth.test.js
 ```
+Test-Hook nur mit `?test=1`. `?lite=1` erzwingt den Leichtmodus (Schwache Handys: keine Schatten/Kanten, weniger Deko).
 
-Geprüft wird:
-1. `index.html` ist vorhanden.
-2. Jede `.html`-Datei hat `<meta name="robots" content="...noindex...">`.
-3. `robots.txt` enthält `Disallow: /`.
-4. `ages.json` ist gültiges JSON, falls vorhanden.
-5. Preis-/Zahlungs-Sperre: Die Prüfung schlägt fehl, wenn eine Datei einen Euro-Betrag (Zahl direkt vor oder nach dem €-Zeichen), das dreibuchstabige Währungskürzel,
-   Namen von Zahlungsanbietern oder einen Bezahlvorgang enthält.
+## Steuerung
+Desktop: WASD/Pfeile gehen, Shift rennen, Leertaste springen, E handeln, Maus ziehen oder Q/R Kamera. Handy: Joystick, Symbol-Knöpfe für Springen und Handeln, einklappbare Aufgabenliste.
 
-## QA-Checkliste vor jedem Testlink
-
-- [ ] Die Figur läuft per **Tastatur** (WASD bzw. Pfeiltasten).
-- [ ] Die Figur läuft per **Touch** (Joystick), auch auf **iPhone Safari**.
-- [ ] **Ersatzansicht** für schwache Handys vorhanden (falls WebGL fehlt oder zu langsam ist).
-- [ ] **Keine Preise, keine Zahlungslinks, keine echten Namen** (Helden nur als stilisierte Figuren, bis die Einwilligung geklärt ist).
-- [ ] **Keine fremden Assets** aus Age of Empires oder Empire Earth (Modelle, Texturen, Sounds, Musik).
-- [ ] `./scripts/check.sh` läuft ohne Fehler durch.
-- [ ] Feedback-Link funktioniert, `feedback.html` speichert und sendet nichts.
-- [x] Robins OK für diesen kostenlosen Testlink liegt vor (09.12.2026).
+## Regeln
+Keine Preise, keine Zahlungs- oder Meeting-Links, keine echten Personennamen, keine fremden Spiele/Assets. Quellen: `CREDITS.md`. Ara-Bezug: `DESIGN-ARA.md`.

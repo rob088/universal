@@ -90,8 +90,8 @@ raise SystemExit(1 if bad else 0)
 PY
 fi
 if [ -f sw.js ]; then
-  if grep -qE "const[[:space:]]+CACHE[[:space:]]*=[[:space:]]*['\"]raumschiff-v[0-9]+['\"]" sw.js; then ok "sw.js Cache-Name versioniert ($(grep -oE "raumschiff-v[0-9]+" sw.js | head -1))"
-  else bad "sw.js: kein versionierter Cache-Name (raumschiff-vN)"; fi
+  if grep -qE "const[[:space:]]+CACHE[[:space:]]*=[[:space:]]*['\"](raumschiff|universal)-v[0-9]+(-[0-9]+)?['\"]" sw.js; then ok "sw.js Cache-Name versioniert ($(grep -oE "(raumschiff|universal)-v[0-9]+(-[0-9]+)?" sw.js | head -1))"
+  else bad "sw.js: kein versionierter Cache-Name (universal-vN-M)"; fi
   if grep -q "addEventListener('activate'" sw.js && grep -q "caches.delete" sw.js; then ok "sw.js löscht alte Caches beim Aktivieren"
   else bad "sw.js: keine Aufräumlogik für alte Caches beim Aktivieren"; fi
 fi

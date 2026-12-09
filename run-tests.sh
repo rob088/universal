@@ -20,7 +20,11 @@ if [ -f ages.extended.json ]; then
 else
   echo; echo "== Config: ages.extended.json nicht im Repo – übersprungen"
 fi
-step "Config: $SITE/ages.json" node tools/validate-config.js "$SITE/ages.json"
+if [ -f "$SITE/ages.json" ]; then
+  step "Config: $SITE/ages.json" node tools/validate-config.js "$SITE/ages.json"
+else
+  echo; echo "== Config: $SITE/ages.json nicht vorhanden (V1 hat keine Zeitalter-Liste) – übersprungen"
+fi
 step "Site-Checks: $SITE" node tests/site-checks.js "$SITE" "$@"
 step "Negativtests (Fixtures)" node tests/negative.test.js
 echo

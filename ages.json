@@ -1,454 +1,470 @@
 {
-  "version": 1,
-  "eras": [
-    {
-      "id": "steinzeit",
-      "name": "Steinzeit",
-      "order": 1,
-      "status": "spielbar",
-      "planetRadius": 28,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#6f9a4a",
-        "sky": "#8fc5e8",
-        "accent": "#ffb347"
-      },
-      "decor": {
-        "style": "steinzeit",
-        "trees": 46,
-        "rocks": 26,
-        "huts": 5,
-        "campfire": {
-          "lat": 0.06,
-          "lon": 0.18
-        }
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#8a5a34",
-        "accent": "#d9a441"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [
-        {
-          "type": "mammoth",
-          "nearStation": 0,
-          "radius": 0.3,
-          "text": "Das Mammut schnaubt freundlich und schaut dich ruhig an."
-        }
-      ],
-      "spirits": [
-        {
-          "id": "wisp1",
-          "lat": -0.12,
-          "lon": 0.8,
-          "text": "Ich bin ein Geist dieser Zeit. Besuche die drei leuchtenden Stationen, dann öffnet sich der Weg weiter."
-        }
-      ]
-    },
-    {
-      "id": "indigene",
-      "name": "Indigene Kulturen",
-      "order": 2,
-      "status": "im Ausbau",
-      "planetRadius": 30,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#a8793f",
-        "sky": "#e8b98a",
-        "accent": "#c0392b"
-      },
-      "decor": {
-        "style": "indigene",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#b57a54",
-        "cloth": "#2f7d6b",
-        "accent": "#e0a030"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "roemer",
-      "name": "Römer",
-      "order": 3,
-      "status": "im Ausbau",
-      "planetRadius": 32,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#b9a36a",
-        "sky": "#9cc9e8",
-        "accent": "#b3262e"
-      },
-      "decor": {
-        "style": "roemer",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#b3262e",
-        "accent": "#e8d28a"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "mittelalter",
-      "name": "Mittelalter",
-      "order": 4,
-      "status": "im Ausbau",
-      "planetRadius": 32,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#5f8a4a",
-        "sky": "#a9bccf",
-        "accent": "#6a4bb0"
-      },
-      "decor": {
-        "style": "mittelalter",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#3b5ca8",
-        "accent": "#c9c9d0"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "spaetmittelalter",
-      "name": "Spätmittelalter",
-      "order": 5,
-      "status": "im Ausbau",
-      "planetRadius": 32,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#6f7f55",
-        "sky": "#b9b4c8",
-        "accent": "#8a6a2f"
-      },
-      "decor": {
-        "style": "spaetmittelalter",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#6a2f3b",
-        "accent": "#c9a24a"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "renaissance",
-      "name": "Renaissance",
-      "order": 6,
-      "status": "im Ausbau",
-      "planetRadius": 34,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#8aa05a",
-        "sky": "#f0c9a0",
-        "accent": "#c9a24a"
-      },
-      "decor": {
-        "style": "renaissance",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#7a2f6a",
-        "accent": "#e8c35a"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "moderne",
-      "name": "Moderne",
-      "order": 7,
-      "status": "im Ausbau",
-      "planetRadius": 34,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#7a8a8a",
-        "sky": "#b0d0e8",
-        "accent": "#2f8fd0"
-      },
-      "decor": {
-        "style": "moderne",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#2f4f8a",
-        "accent": "#f0f0f0"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "zukunft1",
-      "name": "Zukunft 1",
-      "order": 8,
-      "status": "später",
-      "planetRadius": 36,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#4a5a8a",
-        "sky": "#1a1f4a",
-        "accent": "#40e0d0"
-      },
-      "decor": {
-        "style": "zukunft1",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#20c0b0",
-        "accent": "#ffffff"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    },
-    {
-      "id": "zukunft2",
-      "name": "Zukunft 2",
-      "order": 9,
-      "status": "später",
-      "planetRadius": 36,
-      "spawn": {
-        "lat": 0.0,
-        "lon": 0.0
-      },
-      "colors": {
-        "ground": "#5a3a8a",
-        "sky": "#0e0a2a",
-        "accent": "#ff5ad0"
-      },
-      "decor": {
-        "style": "zukunft2",
-        "trees": 0,
-        "rocks": 0,
-        "huts": 0,
-        "campfire": null
-      },
-      "heroColors": {
-        "skin": "#e0b48a",
-        "cloth": "#a040e0",
-        "accent": "#ffffff"
-      },
-      "stations": [
-        {
-          "lat": 0.35,
-          "lon": 0.5
-        },
-        {
-          "lat": -0.3,
-          "lon": 1.3
-        },
-        {
-          "lat": 0.1,
-          "lon": -1.1
-        }
-      ],
-      "unlockRule": {
-        "type": "stations",
-        "count": 3
-      },
-      "encounters": [],
-      "spirits": []
-    }
+ "version": 2,
+ "features": {
+  "raumschiff": false,
+  "zeitalter": false
+ },
+ "hinweis": "Raumschiff-Menue und weitere Zeitalter sind abgeschaltet (Code liegt unter legacy/raumschiff-v2). Unbekannte Felder werden vom Loader ignoriert.",
+ "currency": {
+  "name": "Funken"
+ },
+ "characters": [
+  {
+   "id": "robinhood",
+   "role": "Robin Hood",
+   "displayName": "Robin Hood",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "spielbar",
+   "start": true,
+   "model": "rogue_hooded",
+   "outfit": "jaeger",
+   "text": "Grüne Kapuze, Umhang, flink und leise."
+  },
+  {
+   "id": "magice",
+   "role": "Magic E",
+   "displayName": "Magic E",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "spielbar",
+   "model": "mage",
+   "outfit": "kutte",
+   "text": "Magier in schwarzer Kutte."
+  },
+  {
+   "id": "holyc",
+   "role": "Holy C.",
+   "displayName": "Holy C.",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "spielbar",
+   "model": "mage",
+   "outfit": "heilerin",
+   "text": "Heilerin mit Flügeln."
+  },
+  {
+   "id": "kriegerin",
+   "role": "Die Kriegerin",
+   "displayName": "Die Kriegerin",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "später"
+  },
+  {
+   "id": "hippie",
+   "role": "Der Hippie",
+   "displayName": "Der Hippie",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "später"
+  },
+  {
+   "id": "coachin",
+   "role": "Die Coachin",
+   "displayName": "Die Coachin",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "später"
+  },
+  {
+   "id": "schamane",
+   "role": "Der Schamane",
+   "displayName": "Der Schamane",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "später"
+  },
+  {
+   "id": "anzug",
+   "role": "Der Mann im Anzug",
+   "displayName": "Der Mann im Anzug",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "später"
+  }
+ ],
+ "outfits": {
+  "styles": [
+   {
+    "id": "jaeger",
+    "name": "Jäger",
+    "cost": 0,
+    "owned": true
+   },
+   {
+    "id": "kutte",
+    "name": "Schwarze Kutte",
+    "cost": 0,
+    "owned": true
+   },
+   {
+    "id": "heilerin",
+    "name": "Heilerin",
+    "cost": 0,
+    "owned": true
+   },
+   {
+    "id": "ruestung",
+    "name": "Rüstung",
+    "cost": 30
+   },
+   {
+    "id": "robe",
+    "name": "Magierrobe",
+    "cost": 25
+   }
+  ],
+  "colors": [
+   {
+    "id": "original",
+    "name": "Original",
+    "cost": 0,
+    "owned": true
+   },
+   {
+    "id": "nacht",
+    "name": "Nachtschwarz",
+    "cost": 10
+   },
+   {
+    "id": "gold",
+    "name": "Goldglanz",
+    "cost": 15
+   },
+   {
+    "id": "purpur",
+    "name": "Purpur",
+    "cost": 10
+   }
+  ],
+  "extras": [
+   {
+    "id": "umhang",
+    "name": "Umhang",
+    "cost": 0,
+    "owned": true
+   },
+   {
+    "id": "kapuze",
+    "name": "Kapuze",
+    "cost": 0,
+    "owned": true
+   },
+   {
+    "id": "fluegel",
+    "name": "Flügel",
+    "cost": 20
+   }
   ]
+ },
+ "eras": [
+  {
+   "id": "gegenwart",
+   "name": "Erde heute",
+   "order": 1,
+   "status": "spielbar",
+   "planetRadius": 30,
+   "spawn": {
+    "lat": 0,
+    "lon": 0
+   },
+   "colors": {
+    "ground": "#5fae5a",
+    "sky": "#8fc5e8",
+    "accent": "#4cc38a"
+   },
+   "decor": {
+    "style": "gegenwart",
+    "trees": 44,
+    "rocks": 22,
+    "huts": 0,
+    "houses": 9,
+    "lamps": 14,
+    "campfire": null
+   },
+   "heroColors": {
+    "skin": "#e0b48a",
+    "cloth": "#8a5a34",
+    "accent": "#d9a441"
+   },
+   "stations": [
+    {
+     "lat": 0.05,
+     "lon": 0.5,
+     "id": "markt",
+     "title": "Marktplatz"
+    },
+    {
+     "lat": 0.42,
+     "lon": -0.55,
+     "id": "hub",
+     "title": "Ideen-Hub"
+    },
+    {
+     "lat": -0.45,
+     "lon": 0.12,
+     "id": "aussicht",
+     "title": "Aussichtsplattform"
+    }
+   ],
+   "unlockRule": {
+    "type": "points",
+    "count": 200,
+    "next": "raumstation"
+   },
+   "type": "laufen",
+   "movement": [
+    {
+     "mode": "laufen",
+     "status": "spielbar"
+    }
+   ],
+   "defaultMovement": "laufen",
+   "lead": "#4cc38a",
+   "missions": [
+    {
+     "id": "outfit",
+     "kind": "outfit",
+     "title": "Neues Outfit",
+     "text": "Sprich mit dem Händler und zieh ein anderes Outfit an."
+    },
+    {
+     "id": "funken",
+     "kind": "collect",
+     "need": 8,
+     "title": "Ideen sammeln",
+     "text": "Sammle 8 Funken und bring sie zum Ideen-Hub."
+    },
+    {
+     "id": "platform",
+     "kind": "platform",
+     "title": "Aussichtsplattform",
+     "text": "Spring auf die Aussichtsplattform."
+    }
+   ],
+   "collectibles": {
+    "id": "funken",
+    "name": "Funken",
+    "count": 16,
+    "points": 10
+   },
+   "merchant": {
+    "lat": 0.0,
+    "lon": 0.66,
+    "name": "Händler"
+   },
+   "gate": {
+    "lat": -0.1,
+    "lon": -1.15,
+    "name": "Raumstation-Zugang"
+   },
+   "pointsPerMission": 40
+  },
+  {
+   "id": "raumstation",
+   "name": "Raumstation",
+   "order": 2,
+   "status": "spielbar",
+   "planetRadius": 24,
+   "spawn": {
+    "lat": 0,
+    "lon": 0
+   },
+   "colors": {
+    "ground": "#5a6b86",
+    "sky": "#05071a",
+    "accent": "#5aa9ff"
+   },
+   "decor": {
+    "style": "raumstation",
+    "trees": 0,
+    "rocks": 0,
+    "huts": 0,
+    "panels": 26,
+    "antennas": 8,
+    "domes": 4
+   },
+   "heroColors": {
+    "skin": "#e0b48a",
+    "cloth": "#8a5a34",
+    "accent": "#d9a441"
+   },
+   "stations": [
+    {
+     "lat": 0.05,
+     "lon": 0.55,
+     "id": "kern",
+     "title": "Energiekern"
+    },
+    {
+     "lat": 0.45,
+     "lon": -0.6,
+     "id": "funk",
+     "title": "Funkturm"
+    },
+    {
+     "lat": -0.45,
+     "lon": 0.0,
+     "id": "dock",
+     "title": "Andockring"
+    }
+   ],
+   "unlockRule": {
+    "type": "points",
+    "count": 160,
+    "next": "zukunft1"
+   },
+   "type": "laufen",
+   "movement": [
+    {
+     "mode": "laufen",
+     "status": "spielbar"
+    }
+   ],
+   "defaultMovement": "laufen",
+   "lead": "#5aa9ff",
+   "missions": [
+    {
+     "id": "zellen",
+     "kind": "collect",
+     "need": 6,
+     "title": "Energiezellen",
+     "text": "Sammle 6 Energiezellen und lade den Energiekern."
+    },
+    {
+     "id": "signal",
+     "kind": "stay",
+     "seconds": 6,
+     "title": "Funkturm ausrichten",
+     "text": "Bleib 6 Sekunden am Funkturm, bis das Signal steht."
+    },
+    {
+     "id": "dock",
+     "kind": "platform",
+     "title": "Andockring",
+     "text": "Spring auf den Andockring."
+    }
+   ],
+   "collectibles": {
+    "id": "zellen",
+    "name": "Energiezellen",
+    "count": 12,
+    "points": 10
+   },
+   "gate": {
+    "lat": -0.1,
+    "lon": -1.15,
+    "name": "Transporter"
+   },
+   "back": {
+    "lat": 0.1,
+    "lon": 1.25,
+    "name": "Zurück zur Erde"
+   },
+   "pointsPerMission": 30
+  },
+  {
+   "id": "zukunft1",
+   "name": "Zukunft 1",
+   "order": 3,
+   "status": "spielbar",
+   "planetRadius": 30,
+   "spawn": {
+    "lat": 0,
+    "lon": 0
+   },
+   "colors": {
+    "ground": "#1d2b4a",
+    "sky": "#2a1450",
+    "accent": "#c06bff"
+   },
+   "decor": {
+    "style": "zukunft1",
+    "trees": 0,
+    "rocks": 6,
+    "huts": 0,
+    "towers": 18,
+    "rings": 5
+   },
+   "heroColors": {
+    "skin": "#e0b48a",
+    "cloth": "#8a5a34",
+    "accent": "#d9a441"
+   },
+   "stations": [
+    {
+     "lat": 0.05,
+     "lon": 0.5,
+     "id": "ki",
+     "title": "KI-Helfer-Labor"
+    },
+    {
+     "lat": 0.42,
+     "lon": -0.55,
+     "id": "tools",
+     "title": "Werkstatt für digitale Tools"
+    },
+    {
+     "lat": -0.45,
+     "lon": 0.12,
+     "id": "franchise",
+     "title": "Franchise-Vorlage"
+    }
+   ],
+   "unlockRule": {
+    "type": "parts",
+    "count": 3
+   },
+   "type": "laufen",
+   "movement": [
+    {
+     "mode": "laufen",
+     "status": "spielbar"
+    }
+   ],
+   "defaultMovement": "laufen",
+   "lead": "#c06bff",
+   "missions": [
+    {
+     "id": "ki",
+     "kind": "interact",
+     "title": "KI-Helfer starten",
+     "text": "Wecke im Labor den KI-Helfer auf. Er liefert das erste Bauteil."
+    },
+    {
+     "id": "tools",
+     "kind": "collect",
+     "need": 5,
+     "title": "Digitale Tools bauen",
+     "text": "Sammle 5 Datenkerne und bring sie in die Werkstatt."
+    },
+    {
+     "id": "franchise",
+     "kind": "stay",
+     "seconds": 5,
+     "title": "Franchise-Vorlage",
+     "text": "Bleib 5 Sekunden an der Vorlage, bis sie kopiert ist."
+    }
+   ],
+   "collectibles": {
+    "id": "kerne",
+    "name": "Datenkerne",
+    "count": 10,
+    "points": 10
+   },
+   "timemachine": {
+    "lat": -0.05,
+    "lon": -0.95,
+    "name": "Zeitmaschine"
+   },
+   "back": {
+    "lat": 0.1,
+    "lon": 1.25,
+    "name": "Zurück zur Raumstation"
+   },
+   "pointsPerMission": 0,
+   "entwurf": "Missionen nach Entwurf (nicht von Robin abgenommen): KI-Helfer, digitale Tools bauen, Franchise-Vorlage."
+  }
+ ]
 }

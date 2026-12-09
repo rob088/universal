@@ -1,7 +1,9 @@
-// Service Worker Raumschiff-Prototyp: nur lokale Dateien, relative Pfade (läuft auch unter /<repo>/).
-// Bei jeder Änderung an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'raumschiff-v2';
-const FILES = ['./', './index.html', './main.js', './ages.json', './feedback.html', './manifest.webmanifest', './vendor/three.module.js',
+// Service Worker Universal (Erde): nur lokale Dateien, relative Pfade (läuft unter /<repo>/).
+// Bei jeder Änderung an den Dateien die Versionsnummer im Cache-Namen erhöhen.
+//  - vendor/, icons/, models/, og.png: Cache zuerst (ändern sich praktisch nie)
+//  - index.html, main.js, js/ und alles andere: Netz zuerst, Cache als Offline-Reserve
+const CACHE = 'universal-v2-1';
+const FILES = ['./', './index.html', './main.js', './ages.json', './feedback.html', './manifest.webmanifest', './vendor/three.module.min.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,12 +16,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  const heavy = /\/(vendor|icons)\//.test(url.pathname);
+  const stable = /\/(vendor|icons|models)\/|\/og\.png$/.test(url.pathname);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
-    if (heavy && hit) return hit;                       // Three.js und Icons: Cache zuerst
-    try {                                               // sonst: Netz zuerst, Cache als Offline-Reserve
+    if (stable && hit) return hit;                      // Cache zuerst
+    try {                                               // Netz zuerst, Cache als Reserve
       const res = await fetch(req);
       if (res && res.ok && res.type === 'basic') cache.put(req, res.clone()).catch(() => {});
       return res;

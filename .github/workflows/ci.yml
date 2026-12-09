@@ -1,4 +1,9 @@
-# CI für den Raumschiff-Prototyp (statische Seite, GitHub Pages).
+# CI und Deploy für Universal Erde (statische Seite, GitHub Pages, kostenlos).
+# Aufbau gegen den Fehler "Multiple artifacts named github-pages" bei erneutem Lauf:
+#   - Job `checks`: Prüfungen, danach wird das Pages-Paket GENAU EINMAL pro Lauf hochgeladen
+#     (einzige Stelle mit upload-pages-artifact; kein zweiter Upload, auch kein actions/upload-artifact).
+#   - Der Artefakt-Name enthält die Versuchsnummer (run_attempt): Auch bei "Re-run all jobs" gibt es nie zwei gleich benannte Artefakte.
+#   - Job `deploy` lädt nichts hoch, er stellt nur das Artefakt aus `checks` bereit und läuft nur nach grünen Prüfungen.
 name: CI · rob088/universal
 
 on:
@@ -10,31 +15,43 @@ on:
 permissions:
   contents: read
 
+# Nur ein Lauf pro Gruppe; ein neuerer Push ersetzt einen noch laufenden.
+# Pull-Requests bekommen eine eigene Gruppe, damit sie nie einen Deploy von main abbrechen.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.names.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
-      # Prüft: index.html vorhanden, noindex auf jeder .html, robots.txt sperrt alles,
-      # ages.json gültiges JSON (falls vorhanden), Preis-/Zahlungs-Sperre (€-Beträge, Währungskürzel, Zahlungsanbieter, Bezahlvorgang).
+      # Prüft: index.html vorhanden, noindex auf jeder .html, robots.txt sperrt alles, Preis-/Zahlungs-Sperre,
+      # Manifest, Service Worker (versionierter Cache), keine absoluten Pfade.
       - name: Prüfungen (scripts/check.sh)
         run: ./scripts/check.sh
       - name: Statische Seite nach _site kopieren
         run: |
           mkdir -p _site
-          for f in index.html feedback.html main.js robots.txt ages.json .nojekyll manifest.webmanifest sw.js; do [ -e "$f" ] && cp "$f" _site/; done
-          for d in vendor icons assets js css; do [ -d "$d" ] && cp -r "$d" _site/; done
+          for f in index.html feedback.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js; do [ -e "$f" ] && cp "$f" _site/; done
+          for d in vendor icons models js; do [ -d "$d" ] && cp -r "$d" _site/; done
           test -f _site/index.html
-      # Toolbot-Prüfpaket: Config-Validator für ages.json, Site-Checks (nur das öffentliche Paket _site), Negativtests.
-      # vendor/ ist nur vom Linkcheck ausgenommen (Literaturlink im Three.js-Kopf); das Wort für den leuchtenden Streifen in main.js ist nur eine Warnung.
+      # Toolbot-Prüfpaket: Site-Checks (nur das öffentliche Paket _site), Negativtests.
+      # vendor/ ist nur vom Linkcheck ausgenommen (Literaturlink im Three.js-Kopf).
       - name: Toolbot-Prüfungen (run-tests.sh)
         run: ./run-tests.sh _site --skip-links vendor
-      - uses: actions/upload-artifact@v4
+      - name: Artefakt-Name
+        id: names
+        run: echo "artifact=github-pages-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+      # Einziger Upload des Pages-Pakets in diesem Workflow.
+      - uses: actions/upload-pages-artifact@v3
         with:
-          name: site
+          name: ${{ steps.names.outputs.artifact }}
           path: _site
 
-  # DEPLOY: von Robin freigegeben (09.12.2026, "Finish", "Sende Link"). Läuft bei Push auf main. Keine Secrets nötig.
+  # DEPLOY: läuft nur bei Push auf main und erst nach grünen Prüfungen. Keine Secrets nötig.
   deploy:
     needs: checks
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -45,17 +62,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.checks.outputs.artifact }}

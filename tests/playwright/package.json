@@ -1,0 +1,1 @@
+{ "name": "erde-playwright", "private": true, "version": "1.0.0", "description": "Browser-Tests für den Erde-Prototyp (nur lokal, nicht Teil der CI)", "dependencies": { "playwright-core": "^1.65.2" } }
