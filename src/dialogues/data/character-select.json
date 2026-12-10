@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "speicher": "universal-character-1",
+  "ui": {
+    "titel": "Figur wählen",
+    "frage": "Wer bist du?",
+    "einleitung": "Wähle deine Figur für die Reise.",
+    "wechseln": "Mit C wechseln",
+    "wechselnLang": "Du kannst deine Figur später jederzeit mit C wechseln.",
+    "bestaetigen": "Bestätigen",
+    "abbrechen": "Abbrechen",
+    "schliessen": "Schließen",
+    "gewaehlt": "Gewählt",
+    "auswaehlen": "Auswählen",
+    "staerken": "Stärken",
+    "nichtWaehlbar": "Noch nicht wählbar",
+    "vorherige": "Vorherige Figur",
+    "naechste": "Nächste Figur",
+    "tastenHinweis": "Pfeiltasten wählen · Enter bestätigen · Esc schließen",
+    "touchHinweis": "Tippe auf eine Figur, dann auf „Bestätigen“.",
+    "gewechselt": "Du spielst jetzt als {name}."
+  },
+  "figuren": [
+    {
+      "id": "doris",
+      "enabled": true,
+      "name": "Doris",
+      "titel": "Meisterin der vier Elemente",
+      "tagline": "Meisterin der vier Elemente.",
+      "beschreibung": "Doris ist Meisterin der vier Elemente. Wie Magic Eric und Christine Fee kann sie alle sieben Chakren öffnen.",
+      "staerken": [
+        "Vier Elemente: Luft, Feuer, Wasser, Erde",
+        "Kann alle sieben Chakren öffnen"
+      ]
+    },
+    {
+      "id": "robinhood",
+      "enabled": true,
+      "name": "Robin Hood",
+      "titel": "Jäger mit Bogen",
+      "tagline": "Jäger mit Kapuze und Bogen.",
+      "beschreibung": "Robin Hood trägt Kapuze und Bogen. Er ist ein geübter Jäger und auf der Erde mit dem Bogen unterwegs. Seine Elemente sind Luft und Feuer.",
+      "staerken": [
+        "Jagt mit dem Bogen",
+        "Elemente Luft und Feuer"
+      ]
+    },
+    {
+      "id": "magiceric",
+      "enabled": true,
+      "name": "Magic Eric",
+      "titel": "Meister der vier Elemente",
+      "tagline": "Ruhiger Magier mit Eisstab und dunkler Kutte.",
+      "beschreibung": "Magic Eric trägt eine dunkle Kapuzen-Kutte und einen Eisstab. Er ist ruhig und still. Als Meister der vier Elemente kann er alle sieben Chakren öffnen.",
+      "staerken": [
+        "Vier Elemente: Luft, Feuer, Wasser, Erde",
+        "Kann alle sieben Chakren öffnen",
+        "Eisstab"
+      ]
+    },
+    {
+      "id": "christine",
+      "enabled": true,
+      "name": "Christine Fee",
+      "titel": "Meisterin der vier Elemente",
+      "tagline": "Helle Fee mit Flügeln und Lichtstab.",
+      "beschreibung": "Christine Fee hat langes Haar, Flügel und einen Lichtstab. Ihr Blick ist klar wie Quellwasser. Als Meisterin der vier Elemente kann sie alle sieben Chakren öffnen.",
+      "staerken": [
+        "Vier Elemente: Luft, Feuer, Wasser, Erde",
+        "Kann alle sieben Chakren öffnen",
+        "Lichtstab und Flügel"
+      ]
+    },
+    {
+      "id": "siva",
+      "enabled": true,
+      "name": "Siva",
+      "titel": "Im Business-Look",
+      "tagline": "Schwarzes Business-Hemd, schwarze Hose.",
+      "beschreibung": "Siva trägt ein schwarzes Business-Hemd und eine schwarze Hose. Im Spiel ist Siva die Figur fürs Verhandeln: am Marktstand und beim Händler.",
+      "staerken": [
+        "Business-Look: schwarzes Hemd, schwarze Hose",
+        "Spielrolle: Handel und Verhandeln"
+      ]
+    }
+  ]
+}

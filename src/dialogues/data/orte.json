@@ -1,0 +1,10 @@
+{
+  "forum": { "name": "Forum", "hinweis": "Das Forum, die Mitte der Stadt. Am Marktstand kannst du handeln." },
+  "brunnen": { "name": "Brunnen", "hinweis": "Der Brunnen am Forum. Hier trifft sich die Stadt." },
+  "saeulenhalle": { "name": "Säulenhalle", "hinweis": "Die Säulenhalle. Ein langer, schattiger Gang." },
+  "tempel": { "name": "Tempel", "hinweis": "Der Tempel – Säulen aus hellem Marmor." },
+  "altar": { "name": "Altar", "hinweis": "Der Altar vor dem Tempel." },
+  "rundtempel": { "name": "Rundtempel", "hinweis": "Der Rundtempel. Hier warten zwei Schreine." },
+  "wohnviertel": { "name": "Wohnviertel", "hinweis": "Das Wohnviertel. Hier wohnen die Leute der Stadt." },
+  "tor": { "name": "Stadttor", "hinweis": "Das Stadttor. Draußen liegen Olivenhain, Marmorbruch und Küste." }
+}

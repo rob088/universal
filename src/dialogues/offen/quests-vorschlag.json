@@ -1,0 +1,13 @@
+{
+  "hinweis": "[OFFEN: E9 – Folgeaufträge nach „sammeln“ und „markt“, mit Robin klären] Vorschlag Ara, NICHT geladen. Erst nach Robins Entscheidung nach data/quests.json übernehmen.",
+  "vorschlag": [
+    {
+      "id": "schreine",
+      "titel": "Die Schreine im Rundtempel",
+      "text": "Geh zum Rundtempel und berühre beide Schreine.",
+      "bedingung": { "visited": [ "rundtempel", "shrine_1", "shrine_2" ] },
+      "erledigt": "Beide Schreine berührt",
+      "welt": "antike"
+    }
+  ]
+}

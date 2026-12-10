@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "id": "bewohner-gelehrte-antike",
+  "speaker": "Gelehrte",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": "metGelehrte",
+          "goto": "greet_repeat"
+        },
+        {
+          "goto": "greet_first"
+        }
+      ],
+      "fallback": "greet_first"
+    },
+    "greet_first": {
+      "enter": [
+        {
+          "flag": "metGelehrte"
+        }
+      ],
+      "text": "Oh, ein neues Gesicht! Ich kenne jeden Stein dieser Stadt. Frag mich ruhig.",
+      "options": [
+        {
+          "text": "Was gibt es in der Stadt?",
+          "next": "stadt"
+        },
+        {
+          "text": "Was liegt vor der Stadt?",
+          "next": "umland"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "greet_repeat": {
+      "text": "Schön, dich wiederzusehen. Wohin soll es heute gehen?",
+      "options": [
+        {
+          "text": "Was gibt es in der Stadt?",
+          "next": "stadt"
+        },
+        {
+          "text": "Was liegt vor der Stadt?",
+          "next": "umland"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "stadt": {
+      "text": "Hier am Brunnen beginnt das Forum, dort steht auch der Marktstand. Was möchtest du dir ansehen?",
+      "options": [
+        {
+          "text": "Den Tempel und den Altar.",
+          "next": "tempel"
+        },
+        {
+          "text": "Die Säulenhalle.",
+          "next": "saeulenhalle"
+        },
+        {
+          "text": "Das Wohnviertel.",
+          "next": "wohnviertel"
+        }
+      ]
+    },
+    "tempel": {
+      "text": "Geh vom Forum nach Norden. Erst kommt der Altar, dahinter der Tempel aus hellem Marmor. Nordöstlich davon steht der Rundtempel mit den Schreinen.",
+      "options": [
+        {
+          "text": "Was gibt es noch?",
+          "next": "stadt"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "saeulenhalle": {
+      "text": "Die Säulenhalle liegt nordwestlich vom Forum. Ein langer Gang mit vielen Säulen, ein guter Ort zum Nachdenken.",
+      "options": [
+        {
+          "text": "Was gibt es noch?",
+          "next": "stadt"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "wohnviertel": {
+      "text": "Südwestlich vom Forum wohnen die Leute der Stadt. Die Häuser stehen dort dicht an dicht.",
+      "options": [
+        {
+          "text": "Was gibt es noch?",
+          "next": "stadt"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "umland": {
+      "text": "Westlich der Stadt liegt der Olivenhain, im Nordwesten der Marmorbruch. Im Osten beginnt die Küste.",
+      "options": [
+        {
+          "text": "Und was mache ich dort?",
+          "next": "umland_tun"
+        },
+        {
+          "text": "Wie finde ich mich zurecht?",
+          "next": "karte"
+        },
+        {
+          "text": "Zurück.",
+          "next": "greet_repeat"
+        }
+      ]
+    },
+    "umland_tun": {
+      "text": "Im Hain pflückst du Oliven, im Bruch brichst du Marmor. Beides kauft dir der Händler am Forum ab.",
+      "options": [
+        {
+          "text": "Wie finde ich mich zurecht?",
+          "next": "karte"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "karte": {
+      "text": "Drück M, dann siehst du die Karte. Klick auf ein Symbol, und du bekommst einen Wegpunkt dorthin.",
+      "options": [
+        {
+          "text": "Was liegt vor der Stadt?",
+          "next": "umland"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "bye": {
+      "text": "Geh nur. Und wenn du dich verläufst, komm einfach zum Brunnen zurück.",
+      "options": [
+        {
+          "text": "Auf Wiedersehen.",
+          "close": true
+        },
+        {
+          "text": "Noch eine Frage.",
+          "next": "greet_repeat"
+        }
+      ]
+    }
+  }
+}

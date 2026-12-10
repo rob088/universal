@@ -1,0 +1,74 @@
+--- a/src/main.js	2026-12-10 03:41:10.375473984 +0100
++++ b/src/main.js	2026-12-10 03:41:10.399473838 +0100
+@@ -22,6 +22,8 @@
+ import { wolfTree } from './dialog/wolf-dialog.js';
+ import { ericHutTree } from './dialog/eric-hut-dialog.js';
+ import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
++// Iteration 1 (Shiva): HUD (Chakren, Aufträge, Gesprächs-Rückmeldung) hört auf kit.events
++import { mountHud } from './ui/hud-bridge.js';
+ 
+ const $ = (id) => document.getElementById(id);
+ const params = new URLSearchParams(location.search);
+@@ -111,13 +113,8 @@
+ const deities = WORLD !== 'erde' ? null : params.get('gottheiten') === '0' ? { list: [], sites: [], defs: [], loaded: 0, loading: 0, disabled: true } : createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
+ if (params.has('test')) window.__udeities = deities;
+ 
+-// Spielhilfe (englisch): beim ersten Start sichtbar, danach über „?“
+-const howto = createHowTo(kit, WORLD === 'antike' ? { items: [
+-  '<b>Antike:</b> a city with forum, temples and columns by the sea.',
+-  '<b>Gather:</b> pick olives in the grove and break marble in the quarry.',
+-  '<b>Trade:</b> sell olives and marble at the market stall on the forum.',
+-  '<b>Shrines:</b> two shrines wait in the round temple — walk up and press E.',
+-  '<b>Fly home:</b> the spaceship on the landing field takes you back to Earth.'] } : {});
++// Spielhilfe (deutsch, Texte in src/tech/howto.js): beim ersten Start sichtbar, danach über „?“
++const howto = createHowTo(kit, { world: WORLD });
+ if (params.has('test')) window.__uhowto = howto;
+ // Figurwahl
+ const sel = $('select');
+@@ -145,14 +142,17 @@
+       trade: () => { if (tctx) tctx.openMarket(); },
+       hint: (e) => kit.toast(e.text, 3000),
+     },
+-    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); },
+-    onClose: () => { kit.input.enabled = game.market.el.hidden; },
++    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); },
++    onClose: () => { kit.input.enabled = game.market.el.hidden; kit.events.emit('dialog:close', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, reason: 'option' }); },
+   });
+   antikeHooks.setTraderDialog((ctx) => { tctx = ctx; if (!dialog.isOpen) { dialog.setTree(forumTree); dialog.open(); } return true; });
+   antikeHooks.setChakraApi({
+     unlockAtShrine: (shrineId) => {
+-      const r = chakras.unlockAtShrine(chakraFigure(), shrineId, 'antike');
+-      kit.toast(r.ok ? `${r.chakra ? r.chakra.name : 'Ein'}-Chakra geöffnet` : `Der Schrein schweigt (${r.reason}).`, 3000);
++      const figure = chakraFigure();
++      const r = chakras.unlockAtShrine(figure, shrineId, 'antike');
++      // Text kommt aus src/dialogues/data/shrines.json (HUD-Brücke), nie der technische reason
++      kit.events.emit('shrine:activate', { id: shrineId, world: 'antike', figure, result: { ok: r.ok, chakraId: r.chakraId, nextChakra: r.nextChakra, code: r.code, reason: r.reason } });
++      if (r.ok) kit.events.emit('chakra:unlock', { figure, chakraId: r.chakraId, via: 'shrine', flags: r.flags });
+       return r;
+     },
+     getChakraBonus: (stat) => chakras.getChakraBonus(chakraFigure(), stat),
+@@ -190,8 +190,9 @@
+       mission: (e) => { if (e.text) kit.toast(e.text, 3000); },
+       ...ordenHooks,
+     },
+-    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); },
++    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); },
+     onClose: () => {
++      kit.events.emit('dialog:close', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, reason: 'option' });
+       kit.input.enabled = !(game.shop && game.shop.isOpen);
+       // Gespräch mit dem Wolf ohne Wegweisung beendet: Wolf geht (führt er zur Hütte, bleibt er)
+       if (wolfTalk) { wolfTalk = false; const w = wolves.wolf; if (w && !/^lead|arrived/.test(w.state)) wolves.dismiss(); }
+@@ -210,9 +211,12 @@
+   window.travelToAntike = () => travelToAntike({ lite: Q.lite, skipFlight: true });
+ }
+ 
++// Iteration 1 (Shiva): HUD einhängen (nur DOM, Zustand aus Spielstand und uv3.chakras)
++const hud = mountHud(kit, { world: WORLD, chakras, figure: chakraFigure, state: () => game.state() });
++
+ // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
+ if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
+-if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure, orden };
++if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure, orden, hud };
+ 
+ // Ladeanzeige weg, sobald das erste Bild steht
+ (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();

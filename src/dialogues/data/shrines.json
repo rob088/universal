@@ -1,0 +1,24 @@
+{
+  "shrine_1": {
+    "name": "Erster Schrein",
+    "text": "Du legst die Hand auf den ersten Schrein. Der Stein ist warm.",
+    "erfolg": "Der erste Schrein leuchtet auf. Dein {chakra}-Chakra ist jetzt offen.",
+    "schon_offen": "Der erste Schrein grüßt dich still. Was er dir geben kann, trägst du schon in dir.",
+    "nicht_dran": "Der erste Schrein bleibt still. Dein nächstes Chakra, {chakra}, erwacht an einem anderen Ort.",
+    "keine_chakren": "Der erste Schrein bleibt still. Für dich hält er hier noch nichts bereit.",
+    "nicht_fuer_figur": "Der erste Schrein bleibt still. Dieses Chakra gehört nicht zu deinem Weg.",
+    "kein_chakra_hier": "Der erste Schrein ruht noch. Hier wartet gerade kein Chakra.",
+    "anderer_schrein": "Der erste Schrein bleibt still. Dein nächstes Chakra, {chakra}, wartet am zweiten Schrein."
+  },
+  "shrine_2": {
+    "name": "Zweiter Schrein",
+    "text": "Du legst die Hand auf den zweiten Schrein. Ein leises Summen geht durch den Stein.",
+    "erfolg": "Der zweite Schrein leuchtet auf. Dein {chakra}-Chakra ist jetzt offen.",
+    "schon_offen": "Der zweite Schrein grüßt dich still. Was er dir geben kann, trägst du schon in dir.",
+    "nicht_dran": "Der zweite Schrein bleibt still. Dein nächstes Chakra, {chakra}, erwacht an einem anderen Ort.",
+    "keine_chakren": "Der zweite Schrein bleibt still. Für dich hält er hier noch nichts bereit.",
+    "nicht_fuer_figur": "Der zweite Schrein bleibt still. Dieses Chakra gehört nicht zu deinem Weg.",
+    "kein_chakra_hier": "Der zweite Schrein ruht noch. Hier wartet gerade kein Chakra.",
+    "anderer_schrein": "Der zweite Schrein bleibt still. Dein nächstes Chakra, {chakra}, wartet am ersten Schrein."
+  }
+}

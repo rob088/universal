@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "start": {
+    "welt": "erde",
+    "gold": 300,
+    "holz": 500
+  },
+  "mission": [
+    "v4_handel",
+    "v4_jagd"
+  ],
+  "wahl": {
+    "erde": {
+      "quest": "v4_orden",
+      "marker": "eric_hut"
+    },
+    "antike": {
+      "event": "welt:wandel",
+      "quests": [
+        "sammeln",
+        "markt"
+      ]
+    }
+  },
+  "texte": {
+    "start": "Du startest mit 300 Goldmünzen und einem Vorrat Holz. Erste Mission: ein Handel und eine Jagd.",
+    "mission_fertig": "Erste Mission erfüllt! Sprich mit dem Händler, dann triffst du deine Wahl.",
+    "orden_marker_label": "Geheimorden",
+    "orden_marker_text": "Im Norden, tief im Wald, lebt ein Geheimorden. Folge dem Marker auf der Karte.",
+    "uebergang_titel": "Die Welt verwandelt sich",
+    "uebergang_text": "Die Luft flimmert, die Zeit dreht sich zurück. Wo eben noch das Dorf stand, erhebt sich eine Stadt der Antike.",
+    "ankunft_antike": "Willkommen in der Antike! Sammle Oliven im Olivenhain und handle mit dem Händler am Forum."
+  }
+}

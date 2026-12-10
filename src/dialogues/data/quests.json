@@ -1,0 +1,58 @@
+[
+  {
+    "id": "v4_handel",
+    "titel": "Mit dem Händler handeln",
+    "text": "Handle einmal mit dem Händler im Dorf.",
+    "bedingung": {
+      "trades": 1
+    },
+    "erledigt": "Handel im Dorf",
+    "welt": "erde"
+  },
+  {
+    "id": "v4_jagd",
+    "titel": "Ein Tier erlegen",
+    "text": "Erlege ein Tier mit Pfeil und Bogen im Jagdgebiet.",
+    "bedingung": {
+      "total": {
+        "fell": 1
+      }
+    },
+    "erledigt": "Tier erlegt",
+    "welt": "erde"
+  },
+  {
+    "id": "v4_orden",
+    "titel": "Den Geheimorden finden",
+    "text": "Folge dem Marker im Norden und finde den Geheimorden.",
+    "bedingung": {
+      "flag": "ordenGefunden"
+    },
+    "erledigt": "Geheimorden gefunden",
+    "welt": "erde",
+    "manuell": true
+  },
+  {
+    "id": "sammeln",
+    "titel": "Oliven und Marmor sammeln",
+    "text": "Sammle 5 Oliven im Olivenhain und 3 Stücke Marmor im Marmorbruch.",
+    "bedingung": {
+      "total": {
+        "oliven": 5,
+        "marmor": 3
+      }
+    },
+    "erledigt": "Oliven und Marmor gesammelt",
+    "welt": "antike"
+  },
+  {
+    "id": "markt",
+    "titel": "Am Forum handeln",
+    "text": "Handle einmal am Marktstand auf dem Forum.",
+    "bedingung": {
+      "trades": 1
+    },
+    "erledigt": "Handel am Forum",
+    "welt": "antike"
+  }
+]

@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "id": "haendler-forum-antike",
+  "speaker": "Händler am Forum",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": "metForum",
+          "goto": "greet_repeat"
+        },
+        {
+          "goto": "greet_first"
+        }
+      ],
+      "fallback": "greet_first"
+    },
+    "greet_first": {
+      "enter": [
+        {
+          "flag": "metForum"
+        }
+      ],
+      "text": "Willkommen am Forum! Ich kaufe Oliven und Marmor und zahle in Münzen. Was suchst du?",
+      "options": [
+        {
+          "text": "Was kaufst du genau?",
+          "next": "trade_menu"
+        },
+        {
+          "text": "Was gibt es für mich zu tun?",
+          "next": "auftraege"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "greet_repeat": {
+      "text": [
+        {
+          "when": {
+            "path": {
+              "done.markt": true
+            }
+          },
+          "text": "Da bist du ja wieder. Dein letzter Handel hat sich gelohnt, oder? Was darf es sein?"
+        },
+        {
+          "text": "Da bist du ja wieder. Was darf es heute sein?"
+        }
+      ],
+      "options": [
+        {
+          "text": "Lass uns über Waren reden.",
+          "next": "trade_menu"
+        },
+        {
+          "text": "Was gibt es für mich zu tun?",
+          "next": "auftraege"
+        },
+        {
+          "text": "Erzähl mir von der Stadt.",
+          "next": "forum_info"
+        }
+      ]
+    },
+    "trade_menu": {
+      "text": "Ich kaufe Oliven und Marmor. Für deine Münzen habe ich einen Olivenkorb und einen Bronzemeißel. Beides macht dir die Arbeit leichter.",
+      "options": [
+        {
+          "text": "Lass uns handeln.",
+          "tag": "Handel",
+          "effects": [
+            {
+              "action": "trade"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Wo finde ich Oliven und Marmor?",
+          "next": "ware_oliven"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "ware_oliven": {
+      "text": "Oliven wachsen im Olivenhain westlich der Stadt. Geh an einen Baum und drück E. Mit dem Olivenkorb pflückst du eine Olive mehr pro Baum.",
+      "options": [
+        {
+          "text": "Und Marmor?",
+          "next": "ware_marmor"
+        },
+        {
+          "text": "Verstanden.",
+          "next": "greet_repeat"
+        }
+      ]
+    },
+    "ware_marmor": {
+      "text": "Marmor brichst du im Marmorbruch nordwestlich der Stadt. Mit dem Bronzemeißel bekommst du doppelt so viel aus jedem Block.",
+      "options": [
+        {
+          "text": "Und Oliven?",
+          "next": "ware_oliven"
+        },
+        {
+          "text": "Verstanden.",
+          "next": "greet_repeat"
+        }
+      ]
+    },
+    "forum_info": {
+      "text": "Das Forum ist die Mitte der Stadt, mit dem Brunnen davor. Im Norden stehen Altar und Tempel, im Nordwesten die Säulenhalle. Südwestlich liegt das Wohnviertel, nach Süden führt das Stadttor hinaus.",
+      "options": [
+        {
+          "text": "Gibt es besondere Orte?",
+          "next": "schreine"
+        },
+        {
+          "text": "Zurück.",
+          "next": "greet_repeat"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "schreine": {
+      "text": "Nordöstlich vom Forum steht der Rundtempel. Darin warten zwei Schreine. Geh hin und drück E, vielleicht erwacht etwas in dir.",
+      "options": [
+        {
+          "text": "Danke, ich sehe sie mir an.",
+          "next": "bye"
+        },
+        {
+          "text": "Noch eine Frage.",
+          "next": "greet_repeat"
+        }
+      ]
+    },
+    "auftraege": {
+      "route": [
+        {
+          "when": {
+            "path": {
+              "done.sammeln": true,
+              "done.markt": true
+            }
+          },
+          "goto": "auftrag_fertig"
+        },
+        {
+          "when": {
+            "path": {
+              "done.sammeln": true
+            }
+          },
+          "goto": "auftrag_markt"
+        },
+        {
+          "goto": "auftrag_sammeln"
+        }
+      ],
+      "fallback": "auftrag_sammeln"
+    },
+    "auftrag_sammeln": {
+      "text": "Sammle fünf Oliven und drei Stücke Marmor. Wer seine Ware selbst holt, kennt ihren Wert.",
+      "options": [
+        {
+          "text": "Wo finde ich Oliven?",
+          "next": "ware_oliven"
+        },
+        {
+          "text": "Wo finde ich Marmor?",
+          "next": "ware_marmor"
+        },
+        {
+          "text": "Mache ich.",
+          "next": "bye"
+        }
+      ]
+    },
+    "auftrag_markt": {
+      "text": "Gut gesammelt! Jetzt handle einmal mit mir. Verkauf mir deine Ware oder kauf dir Werkzeug.",
+      "options": [
+        {
+          "text": "Lass uns handeln.",
+          "tag": "Handel",
+          "effects": [
+            {
+              "action": "trade"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Später.",
+          "next": "bye"
+        }
+      ]
+    },
+    "auftrag_fertig": {
+      "text": "Für heute hast du alles erledigt, was ich mir gewünscht habe. Sieh dich in Ruhe in der Stadt um.",
+      "options": [
+        {
+          "text": "Gibt es besondere Orte?",
+          "next": "schreine"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "bye": {
+      "text": "Geh in Frieden. Das Forum steht dir immer offen.",
+      "options": [
+        {
+          "text": "Auf Wiedersehen.",
+          "close": true
+        },
+        {
+          "text": "Noch eine Frage.",
+          "next": "greet_repeat"
+        }
+      ]
+    }
+  }
+}

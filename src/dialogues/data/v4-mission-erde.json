@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "id": "v4-mission-erde",
+  "speaker": "Händler",
+  "world": "erde",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": "wahlGetroffen",
+          "goto": "nach_wahl"
+        },
+        {
+          "when": {
+            "trades": 1,
+            "total": {
+              "fell": 1
+            }
+          },
+          "goto": "mission_fertig"
+        },
+        {
+          "when": {
+            "trades": 1
+          },
+          "goto": "jagd_offen"
+        },
+        {
+          "when": {
+            "total": {
+              "fell": 1
+            }
+          },
+          "goto": "handel_offen"
+        },
+        {
+          "goto": "intro"
+        }
+      ],
+      "fallback": "intro"
+    },
+    "intro": {
+      "text": "Willkommen im Dorf! Du startest mit 300 Goldmünzen und einem Vorrat Holz. Deine erste Mission: Handle einmal mit mir und erlege ein Tier mit Pfeil und Bogen.",
+      "options": [
+        {
+          "text": "Lass uns handeln.",
+          "tag": "Handel",
+          "effects": [
+            {
+              "action": "trade"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Was führst du?",
+          "next": "waren"
+        },
+        {
+          "text": "Wo finde ich Tiere?",
+          "next": "jagd_info"
+        }
+      ]
+    },
+    "waren": {
+      "text": "Werkzeug und Waffen: Axt, Schwert und Bogen. Holz und Felle kaufe ich dir ab.",
+      "options": [
+        {
+          "text": "Lass uns handeln.",
+          "tag": "Handel",
+          "effects": [
+            {
+              "action": "trade"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Wo finde ich Tiere?",
+          "next": "jagd_info"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "jagd_info": {
+      "text": "Das Jagdgebiet ist auf deiner Karte markiert, drück M. Dort nimmst du den Bogen mit F und klickst ein Tier an.",
+      "options": [
+        {
+          "text": "Was führst du?",
+          "next": "waren"
+        },
+        {
+          "text": "Verstanden.",
+          "next": "bye"
+        }
+      ]
+    },
+    "handel_offen": {
+      "text": "Gute Jagd! Jetzt fehlt noch ein Handel mit mir, dann ist deine erste Mission erfüllt.",
+      "options": [
+        {
+          "text": "Lass uns handeln.",
+          "tag": "Handel",
+          "effects": [
+            {
+              "action": "trade"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Später.",
+          "next": "bye"
+        }
+      ]
+    },
+    "jagd_offen": {
+      "text": "Gut gehandelt! Jetzt fehlt noch die Jagd: Erlege ein Tier mit Pfeil und Bogen.",
+      "options": [
+        {
+          "text": "Wo finde ich Tiere?",
+          "next": "jagd_info"
+        },
+        {
+          "text": "Mache ich.",
+          "next": "bye"
+        }
+      ]
+    },
+    "mission_fertig": {
+      "text": "Ein Tier erlegt und gut gehandelt: Deine erste Mission ist erfüllt! Jetzt hast du die Wahl, wie es weitergeht.",
+      "options": [
+        {
+          "text": "Welche Wahl?",
+          "next": "wahl"
+        },
+        {
+          "text": "Später.",
+          "next": "bye"
+        }
+      ]
+    },
+    "wahl": {
+      "text": "Bleib auf der Erde und entdecke den Geheimorden im Norden. Oder reise in die Antike: Dann verwandelt sich die ganze Welt.",
+      "options": [
+        {
+          "text": "Ich bleibe auf der Erde.",
+          "next": "wahl_erde"
+        },
+        {
+          "text": "Ich will in die Antike.",
+          "next": "wahl_antike"
+        },
+        {
+          "text": "Ich überlege noch.",
+          "next": "bye"
+        }
+      ]
+    },
+    "wahl_erde": {
+      "text": "Gute Wahl. Im Norden, tief im Wald, lebt ein Geheimorden. Ich zeige dir den Ort auf der Karte.",
+      "options": [
+        {
+          "text": "Zeig ihn mir.",
+          "effects": [
+            {
+              "flag": "wahlGetroffen"
+            },
+            {
+              "flag": "wahlErde"
+            },
+            {
+              "revealMapMarker": "eric_hut"
+            },
+            {
+              "action": "quest",
+              "id": "v4_orden",
+              "status": "aktiv"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Doch lieber die Antike.",
+          "next": "wahl_antike"
+        }
+      ]
+    },
+    "wahl_antike": {
+      "text": "Dann halt dich fest. Die ganze Welt verwandelt sich in die Antike: gleiche Karte, andere Zeit. Dort wachsen Olivenbäume, und am Forum wartet ein Händler.",
+      "options": [
+        {
+          "text": "Los geht's.",
+          "effects": [
+            {
+              "flag": "wahlGetroffen"
+            },
+            {
+              "flag": "wahlAntike"
+            },
+            {
+              "action": "weltWandel"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Doch lieber auf der Erde bleiben.",
+          "next": "wahl_erde"
+        }
+      ]
+    },
+    "nach_wahl": {
+      "text": [
+        {
+          "when": "wahlErde",
+          "text": "Der Geheimorden wartet im Norden. Folge dem Marker auf deiner Karte."
+        },
+        {
+          "text": "Du hast deinen Weg gewählt. Viel Glück!"
+        }
+      ],
+      "options": [
+        {
+          "text": "Lass uns handeln.",
+          "tag": "Handel",
+          "effects": [
+            {
+              "action": "trade"
+            }
+          ],
+          "close": true
+        },
+        {
+          "text": "Ich möchte neu wählen.",
+          "next": "wahl"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "close": true
+        }
+      ]
+    },
+    "bye": {
+      "text": "Bis bald! Mein Stand bleibt offen.",
+      "options": [
+        {
+          "text": "Auf Wiedersehen.",
+          "close": true
+        },
+        {
+          "text": "Noch eine Frage.",
+          "next": "start"
+        }
+      ]
+    }
+  }
+}

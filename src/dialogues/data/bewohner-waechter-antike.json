@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "bewohner-waechter-antike",
+  "speaker": "Tempelwächter",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": "metWaechter",
+          "goto": "greet_repeat"
+        },
+        {
+          "goto": "greet_first"
+        }
+      ],
+      "fallback": "greet_first"
+    },
+    "greet_first": {
+      "enter": [
+        {
+          "flag": "metWaechter"
+        }
+      ],
+      "text": "Sei gegrüßt. Ich wache über den Rundtempel und seine zwei Schreine. Du findest ihn nordöstlich von hier.",
+      "options": [
+        {
+          "text": "Was hat es mit den Schreinen auf sich?",
+          "next": "schreine"
+        },
+        {
+          "text": "Wie benutze ich einen Schrein?",
+          "next": "anleitung"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "greet_repeat": {
+      "text": [
+        {
+          "when": {
+            "visited": [
+              "shrine_1",
+              "shrine_2"
+            ]
+          },
+          "text": "Du warst schon an beiden Schreinen. Spürst du etwas Neues in dir?"
+        },
+        {
+          "text": "Die Schreine warten weiter auf dich. Was möchtest du wissen?"
+        }
+      ],
+      "options": [
+        {
+          "text": "Was hat es mit den Schreinen auf sich?",
+          "next": "schreine"
+        },
+        {
+          "text": "Wie benutze ich einen Schrein?",
+          "next": "anleitung"
+        },
+        {
+          "text": "Auf Wiedersehen.",
+          "next": "bye"
+        }
+      ]
+    },
+    "schreine": {
+      "text": "Die Schreine sind sehr alt. Wer sie berührt, kann ein Chakra in sich wecken. Welches, hängt davon ab, wer du bist.",
+      "options": [
+        {
+          "text": "Was ist ein Chakra?",
+          "next": "chakra"
+        },
+        {
+          "text": "Wie benutze ich einen Schrein?",
+          "next": "anleitung"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "chakra": {
+      "text": "Ein Chakra ist ein Kraftpunkt in dir. Es gibt sieben, von der Wurzel bis zur Krone. Sie öffnen sich nacheinander.",
+      "options": [
+        {
+          "text": "Öffnen sich alle hier?",
+          "next": "andere_orte"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "andere_orte": {
+      "text": "Nein, nicht alle. Bleibt ein Schrein still, wartet dein nächstes Chakra an einem anderen Ort. Hab Geduld.",
+      "options": [
+        {
+          "text": "Wie benutze ich einen Schrein?",
+          "next": "anleitung"
+        },
+        {
+          "text": "Verstanden.",
+          "next": "bye"
+        }
+      ]
+    },
+    "anleitung": {
+      "text": "Geh zum Rundtempel, stell dich vor einen Schrein und drück E. Die Leiste mit den sieben Punkten zeigt dir, welche Chakren schon offen sind.",
+      "options": [
+        {
+          "text": "Was ist ein Chakra?",
+          "next": "chakra"
+        },
+        {
+          "text": "Danke, bis bald.",
+          "next": "bye"
+        }
+      ]
+    },
+    "bye": {
+      "text": "Geh mit ruhigem Herzen. Der Tempel bleibt für dich offen.",
+      "options": [
+        {
+          "text": "Auf Wiedersehen.",
+          "close": true
+        },
+        {
+          "text": "Noch eine Frage.",
+          "next": "greet_repeat"
+        }
+      ]
+    }
+  }
+}
