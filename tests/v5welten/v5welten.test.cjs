@@ -108,9 +108,12 @@ const VIEWS_ANTIKE = [['land', 'Landeplatz (3,95)', 3, 95, 0, 0.15], ['forum', '
       await p.evaluate((t) => { const b = [...document.querySelectorAll('.udlg-opt')].find((x) => x.textContent.includes(t)); if (b) b.click(); }, t); await T(200);
     }
     await T(600);
+    // an Bord läuft das Reise-Gespräch; die Fahrt wartet im Nebel, bis es beendet ist (Esc wie beim Spieler)
+    await p.keyboard.press('Escape'); await T(300);
     const mid = await p.evaluate(() => ({ state: window.__uv5.state, phase: window.__uv5.phase, veh: !!window.__uvt.vehicle, ship: window.__uv5.reiseSchiff.visible }));
     check(mid.state === 'unterwegs' && mid.veh && mid.ship, `${tag}: Galeere legt ab (Figur an Bord, Phase ${mid.phase})`);
     const a1 = await arrive1;
+    await T(500); await p.keyboard.press('Escape'); await T(300); // Ankunfts-Gespräch schließen
     check(!!a1 && a1.welt === 'antike', `${tag}: reise:ankunft { welt: 'antike' } kommt`);
     await frames(p, 6);
     const s1 = await snap(p);
