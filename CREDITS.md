@@ -9,6 +9,8 @@
 | V2-Köpfe, Frisuren, Brauen (generische Gesichter, keine echten Personen) | Quaternius · Universal Base Characters, https://quaternius.com/packs/universalbasecharacters.html | CC0 1.0 |
 | V2-Animationen `models/v2/anims_h.glb` | Quaternius · Universal Animation Library, https://quaternius.com/packs/universalanimationlibrary.html | CC0 1.0 |
 | Bogen, Köcher, Stab, Flügel-Rig, Effekte | eigener Code | wie das Repo |
+| V2.1: Reh, Hase, Krähe (animiert), Fichte, Kiefer, Buche, Birke, Gras, Farn, Feuerstelle `models/v21/*.glb` | tevy, https://tevy.dev/models (Nachweis je Datei: `models/v21/LICENSE-tevy-CC0.txt`) | CC0 1.0 |
+| V2.1: Texturen-/Geometrie-Decoder (KTX2Loader, ktx-parse, zstddec, meshoptimizer-Decoder, Basis-Universal-Transcoder `vendor/basis/`) | three.js examples, Don McCurdy, Arseny Kapoulkine, Binomial LLC | MIT / MIT / MIT / Apache-2.0 |
 | Offene Welt V2 (Landschaft, Karte, Kamera, Steuerung, Interaktion, Bogen) in `src/tech/` | eigener Code, aus Grundformen erzeugt | wie das Repo |
 | Three.js 0.160.0 (`vendor/three.module.min.js`) | https://threejs.org | MIT |
 | GLTFLoader, SkeletonUtils, BufferGeometryUtils (in `main.js`/`js/` eingebaut) | three.js examples/jsm | MIT |

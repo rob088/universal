@@ -11,6 +11,8 @@ import { MapSystem } from './map.js';
 import { InteractionSystem } from './interact.js';
 import { Bow } from './bow.js';
 import { createHud } from './ui.js';
+import { initAssets } from './assets.js';
+import { createVegetation } from './vegetation.js';
 
 export { THREE, Q, TOUCH, createTerrain, DEFAULT_ZONES, ThirdPersonCamera, Input, PlayerController, MapSystem, InteractionSystem, Bow, createHud };
 
@@ -33,10 +35,11 @@ export function createGameKit(o) {
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
   const perf = createRenderer(o.canvas, { camera });
   const renderer = perf.renderer;
+  initAssets(renderer);
   const terrain = createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed });
   scene.add(terrain.group);
   const env = createEnvironment(scene, { lite: Q.lite });
-  perf.onLite((on) => env.setLite(on));
+  perf.onLite((on) => { env.setLite(on); terrain.setDetail(on); if (kit && kit.vegetation) kit.vegetation.setLite(on); });
 
   const player = o.player || placeholderFigure();
   const start = o.start || { x: terrain.zones.village.x, z: terrain.zones.village.z + 8 };
@@ -91,6 +94,7 @@ export function createGameKit(o) {
   }
   input.on('tap', (x, y) => {
     if (map.isOpen) return;
+    if (bowMode && kit.animals) { const a = kit.animals.pickScreen(x, y, camera); if (a) { shootAt(a); return; } }
     const g = screenToGround(x, y); const it = interact.pick(g, { x, y }, camera);
     if (it) { walkToItem(it); events.emit('tapItem', it); return; }
     if (!g) return; showTap(g.x, g.z);
@@ -105,6 +109,22 @@ export function createGameKit(o) {
   // Aktionen
   const events = { h: {}, on(n, f) { (this.h[n] ||= []).push(f); }, emit(n, ...a) { for (const f of this.h[n] || []) f(...a); } };
   const doInteract = () => { if (map.isOpen) return; if (!interact.interact()) events.emit('interactNone'); };
+  // Bogen-Modus: Knopf/F wählt den Bogen (leuchtet), Tippen/Klicken auf ein Tier schießt mit Zielhilfe
+  let bowMode = false;
+  function setBowMode(on) {
+    bowMode = !!on; hud.btnBow.classList.toggle('active', bowMode); hud.btnBow.setAttribute('aria-pressed', String(bowMode));
+    document.body.classList.toggle('uvt-bow-on', bowMode); events.emit('bowMode', bowMode);
+    hud.toast(bowMode ? 'Bogen bereit – tippe ein Tier an' : 'Bogen weggesteckt', 1600);
+  }
+  function shootAt(a, silent) {
+    const from = player.position.clone(); from.y += 1.45;
+    const d = a.g.position.distanceTo(player.position);
+    if (d > 75) { if (!silent) hud.toast('Zu weit weg – geh näher heran'); return false; }
+    ctl.stop(); const dx = a.g.position.x - player.position.x, dz = a.g.position.z - player.position.z;
+    player.rotation.y = ctl.heading = Math.atan2(dx, dz);
+    const ok = bow.fireAt(from, { object: a.g, offsetY: a.K.y * a.K.scale }, () => kit.animals.kill(a));
+    if (ok) events.emit('bow', from, null, a); return ok;
+  }
   const doBow = () => {
     if (map.isOpen) return;
     // Ziel = Bildmitte; Pfeil startet an der Figur
@@ -115,10 +135,14 @@ export function createGameKit(o) {
     player.rotation.y = ctl.heading = Math.atan2(dir.x, dir.z);
     if (bow.fire(from, dir)) events.emit('bow', from, dir);
   };
-  input.on('interact', doInteract); input.on('bow', doBow);
+  const bowKey = () => { if (map.isOpen) return; if (!bowMode) { setBowMode(true); return; }
+    const f = cam.forward(new THREE.Vector3()); const a = kit.animals && kit.animals.nearestAlive(player.position, 60, f);
+    if (a) shootAt(a); else doBow(); };
+  input.on('interact', doInteract); input.on('bow', bowKey);
   input.on('map', () => map.toggle()); input.on('escape', () => map.close());
-  hud.btnInteract.addEventListener('click', doInteract); hud.btnBow.addEventListener('click', doBow); hud.btnMap.addEventListener('click', () => map.toggle());
-  map.on('open', () => { input.enabled = false; ctl.stop(); }); map.on('close', () => { input.enabled = true; });
+  hud.btnInteract.addEventListener('click', doInteract); hud.btnBow.addEventListener('click', () => setBowMode(!bowMode)); hud.btnMap.addEventListener('click', () => map.toggle());
+  map.on('open', () => { input.enabled = false; ctl.stop(); document.body.classList.add('uvt-map-open'); });
+  map.on('close', () => { input.enabled = true; document.body.classList.remove('uvt-map-open'); });
   map.on('reached', (w) => hud.toast(`Ziel erreicht: ${w.label}`));
 
   // Spielschleife
@@ -143,7 +167,8 @@ export function createGameKit(o) {
   requestAnimationFrame(loop);
 
   const kit = {
-    THREE, scene, camera, renderer, perf, terrain, env, player, controller: ctl, cam, input, map, interact, bow, hud, events,
+    THREE, Q, scene, camera, renderer, perf, terrain, env, player, controller: ctl, cam, input, map, interact, bow, hud, events, animals: null, vegetation: null,
+    setBowMode, get bowMode() { return bowMode; }, shootAt,
     addMarker: (m) => map.addMarker(m), unlockMarker: (id) => map.unlockMarker(id), setWaypoint: (id) => map.setWaypoint(id),
     toast: (m, ms) => hud.toast(m, ms), screenToGround, walkToItem, setControlMode, get controlMode() { return mode; },
     /** Funktion pro Bild: f(dt, speed) */
@@ -151,6 +176,7 @@ export function createGameKit(o) {
     stats: () => perf.stats(),
     stop() { running = false; },
   };
+  kit.vegetation = createVegetation(kit, { lite: Q.lite });
   if (Q.test) window.__uvt = kit; // Testzugriff nur mit ?test
   return kit;
 }

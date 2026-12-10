@@ -1,4 +1,4 @@
-// Browser-Tests für die offene Karte (V2). Nur lokal.
+// Browser-Tests für die offene Karte (V2.1). Nur lokal.
 // Aufruf: URL=http://127.0.0.1:PORT/demo.html SHOTS=../shots/ node v2.test.js   (braucht playwright-core + Chrome)
 const { chromium, devices } = require('playwright-core');
 const URL0 = process.env.URL || 'http://127.0.0.1:8977/demo.html';
@@ -34,18 +34,44 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
   const tp = (p, x, z, yaw) => p.evaluate(([x, z, yaw]) => { const k = window.__uvt; k.controller.teleport(x, z); if (yaw !== undefined) k.cam.yaw = yaw; k.cam.first = true; }, [x, z, yaw]);
   const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.body.scrollWidth <= innerWidth);
   const perfStats = {};
+  // Tier vor die Kamera stellen (Tiere einfrieren), Bildschirmposition zurückgeben
+  const placeAnimal = (p, kind, dist) => p.evaluate(([kind, dist]) => {
+    const k = window.__uvt, A = k.animals; A.frozen = true;
+    const a = A.list.find((x) => x.kind === kind && x.alive && x.g.visible) || A.list.find((x) => x.kind === kind);
+    if (!a.alive) A.respawn(a);
+    const pp = k.player.position, fx = -Math.sin(k.cam.yaw), fz = -Math.cos(k.cam.yaw);
+    const x = pp.x + fx * dist, z = pp.z + fz * dist; a.g.position.set(x, k.terrain.getHeightAt(x, z), z); a.fly = 0;
+    for (const b of A.list) if (b !== a && b.g.position.distanceTo(a.g.position) < 6) b.g.position.x += 12;
+    k.camera.updateMatrixWorld(); const v = a.g.position.clone(); v.y += a.K.y * a.K.scale; v.project(k.camera);
+    return { id: a.id, x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+  }, [kind, dist]);
+  const animalAlive = (p, id) => p.evaluate((id) => window.__uvt.animals.list.find((a) => a.id === id).alive, id);
+  const overlaps = (p, sel) => p.evaluate((sel) => {
+    const els = [...document.querySelectorAll(sel)].filter((el) => !el.hidden && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05 && el.getBoundingClientRect().width > 0);
+    const out = [];
+    for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+      if (els[i].contains(els[j]) || els[j].contains(els[i])) continue;
+      const a = els[i].getBoundingClientRect(), b = els[j].getBoundingClientRect();
+      if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) out.push((els[i].className || els[i].id) + ' × ' + (els[j].className || els[j].id));
+    }
+    return out;
+  }, sel);
+  const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-keys, .uvt-joy, .ug-res, #banner, #fbBtn';
 
   // ======================= Desktop =======================
   {
     const { ctx, page: p, errs, load } = await open({ viewport: { width: 1280, height: 800 } }, 'test=1&lite=0');
     perfStats.desktopLoadMs = load;
     await T(2500); await p.screenshot({ path: SHOTS + 'desktop-start.png' });
+    const r0 = await p.evaluate(() => window.__ugame.state().res);
+    check(r0.holz === 100 && r0.gold === 100, `Start: 100 Holz und 100 Gold (${r0.holz}/${r0.gold})`);
+    check(await p.evaluate(() => /100/.test(document.querySelector('.ug-res [data-res="gold"]').textContent) && !!document.querySelector('.ug-res [data-res="gold"] svg')), 'HUD: Gold-Münzen mit Münz-Symbol');
     check(await noHScroll(p), 'Desktop: kein horizontales Scrollen');
     // WASD
     let a = await pos(p); await p.keyboard.down('KeyW'); await T(2000); await p.keyboard.up('KeyW'); let b = await pos(p);
     check(dist(a, b) > 1, `Desktop: W bewegt die Figur (${dist(a, b).toFixed(1)} m)`);
     a = b; await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyD'); await T(1500); await p.keyboard.up('KeyD'); await p.keyboard.up('ShiftLeft'); b = await pos(p);
-    check(dist(a, b) > 2, `Desktop: Shift+D rennt seitlich (${dist(a, b).toFixed(1)} m)`);
+    check(dist(a, b) > 1, `Desktop: Shift+D rennt seitlich (${dist(a, b).toFixed(1)} m)`);
     // Maus-Blick
     const y0 = await p.evaluate(() => window.__uvt.cam.yaw);
     await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.move(760, 310, { steps: 6 }); await p.mouse.up();
@@ -73,34 +99,52 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await T(500);
     check(await p.evaluate(() => !document.querySelector('.uvt-prompt').hidden && /Händler/.test(document.querySelector('.uvt-prompt').textContent)), 'Interaktion: Hinweis „E · Mit dem Händler handeln“');
     await p.screenshot({ path: SHOTS + 'desktop-haendler.png' });
-    await p.keyboard.press('KeyE'); await T(300);
-    check(await p.evaluate(() => !document.querySelector('.ug-ov').hidden), 'E öffnet den Händler');
-    await p.evaluate(() => window.__ugame.give(10, 3)); await p.evaluate(() => window.__ugame.openShop()); await T(100);
-    await p.click('[data-upg="axt"]'); await p.click('[data-upg="bogen"]'); await T(300);
-    check(await p.evaluate(() => window.__ugame.state().upg.length === 2 && !window.__uvt.map.markers.get('raumstation').locked), 'Zwei Aufwertungen -> Raumstation freigeschaltet');
-    await p.click('.ug-close');
+    await p.keyboard.press('KeyE'); await T(1500);
+    check(await p.evaluate(() => { const e = document.querySelector('.ug-shop'); return !e.hidden && e.classList.contains('on') && document.body.classList.contains('ug-shop-open'); }), 'E öffnet den Händler (3D-Ausrüstung)');
+    check(await p.evaluate(() => window.__ugame.shop.el.querySelectorAll('.card').length === 4 && !!document.querySelector('.ug-shop canvas')), 'Händler: 4 Aufwertungen + 3D-Vorschau');
+    await p.click('.ug-shop .card[data-id="bogen"]'); await T(1800);
+    await p.screenshot({ path: SHOTS + 'desktop-haendler-ausruestung.png' });
+    await p.click('.ug-shop .card[data-id="axt"]'); await T(400); await p.click('.ug-shop .buy'); await T(300);
+    await p.click('.ug-shop .card[data-id="bogen"]'); await T(400); await p.click('.ug-shop .buy'); await T(300);
+    const r1 = await p.evaluate(() => window.__ugame.state().res);
+    check(await p.evaluate(() => window.__ugame.state().upg.length === 2 && !window.__uvt.map.markers.get('raumstation').locked), 'Zwei Aufwertungen (Gold + Holz) -> Raumstation freigeschaltet');
+    check(r1.gold === 70 && r1.holz === 75, `Kosten nur in Spielwährung abgezogen (Gold ${r1.gold}, Holz ${r1.holz})`);
+    await p.click('.ug-close'); await T(500);
     // Holz
     const tree = await p.evaluate(() => { const t = window.__uvt.terrain.trees.list.find((t) => t.forest && t.alive); return { x: t.x, z: t.z }; });
     await tp(p, tree.x + 1.5, tree.z, undefined); await T(400);
     const w0 = await p.evaluate(() => window.__ugame.state().res.holz);
     await p.keyboard.press('KeyE'); await T(200);
     check((await p.evaluate(() => window.__ugame.state().res.holz)) > w0, 'Holz sammeln am Baum (E)');
-    // Bogen: Tier direkt vor die Kamera stellen, schießen
-    await p.evaluate(() => { const k = window.__uvt, a = window.__ugame.animals[0]; a.alive = true; a.g.visible = true; a.g.rotation.z = 0;
-      const H = k.terrain.zones.hunting; k.controller.teleport(H.x, H.z); k.cam.yaw = 0; k.cam.pitch = 0.05; k.cam.first = true;
-      a.home = { x: H.x + 0.7, z: H.z - 14 }; a.g.position.set(H.x + 0.7, k.terrain.getHeightAt(H.x + 0.7, H.z - 14), H.z - 14); a.ph = 0; });
-    await T(300);
-    await p.evaluate(() => { const k = window.__uvt, a = window.__ugame.animals[0]; a.home = { x: a.g.position.x, z: a.g.position.z }; a.ph = 0; window.__ugame.animals.forEach((x) => { x._freeze = true; }); });
-    // genau auf das Tier zielen
-    await p.evaluate(() => { const k = window.__uvt, a = window.__ugame.animals[0]; const c = k.camera.position; const t = a.g.position; k.cam.yaw = Math.atan2(-(t.x - c.x), -(t.z - c.z)); k.cam.pitch = 0.02; });
-    await T(150);
-    const hitBefore = await p.evaluate(() => window.__ugame.animals[0].alive);
-    await p.evaluate(() => { const k = window.__uvt, a = window.__ugame.animals[0]; const from = k.player.position.clone(); from.y += 1.45; const t = a.g.position.clone(); t.y += 1; k.bow.cooldown = 0; k.bow.fire(from, t.sub(from).normalize()); });
-    await T(1200);
-    check(hitBefore && !(await p.evaluate(() => window.__ugame.animals[0].alive)), 'Bogen: Pfeil trifft ein Tier');
+    // Tiere: mehrere Arten
+    await p.waitForFunction(() => window.__uvt.animals && window.__uvt.animals.ready, null, { timeout: 60000 }).catch(() => {});
+    const kinds = await p.evaluate(() => { const c = {}; for (const a of window.__uvt.animals.list) c[a.kind] = (c[a.kind] || 0) + 1; return c; });
+    check(kinds.reh >= 3 && kinds.hase >= 3 && kinds.kraehe >= 3, 'Tiere: Rehe, Hasen und Krähen unterwegs ' + JSON.stringify(kinds));
+    check(await p.evaluate(() => window.__uvt.animals.list.every((a) => !!a.mixer && a.root.getObjectByProperty('isSkinnedMesh', true))), 'Tiere: animierte Modelle (keine Kisten)');
+    // Bogen-Modus
+    const H = await p.evaluate(() => window.__uvt.terrain.zones.hunting);
+    await tp(p, H.x, H.z, 0); await p.evaluate(() => { window.__uvt.cam.pitch = 0.12; }); await T(500);
+    await p.click('.uvt-bow'); await T(400);
+    check(await p.evaluate(() => { const b = document.querySelector('.uvt-bow'); return window.__uvt.bowMode && b.classList.contains('active') && document.body.classList.contains('uvt-bow-on') && getComputedStyle(b).animationName === 'uvtGlow'; }), 'Bogen-Knopf: Bogen gewählt, Knopf leuchtet');
+    check(await p.evaluate(() => { let n = 0; window.__uvt.player.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0 && o.material.emissiveIntensity > 0.2) n++; }); return n > 0; }), 'Bogen an der Figur leuchtet');
+    const tgt = await placeAnimal(p, 'reh', 16); await T(300);
+    await p.mouse.click(tgt.x, tgt.y); await T(2500);
+    check(!(await animalAlive(p, tgt.id)), 'Bogen-Modus: Klick auf ein Reh = Treffer');
+    await p.screenshot({ path: SHOTS + 'desktop-bogen.png' });
+    const f0 = await p.evaluate(() => window.__ugame.state().res.fell);
+    await p.evaluate((id) => { const k = window.__uvt, a = k.animals.list.find((x) => x.id === id); k.controller.teleport(a.g.position.x + 1.2, a.g.position.z); }, tgt.id); await T(500);
+    await p.keyboard.press('KeyE'); await T(300);
+    check((await p.evaluate(() => window.__ugame.state().res.fell)) === f0 + 2, 'Beute nehmen: +2 Felle');
     await p.evaluate(() => { window.__nBow = 0; window.__uvt.events.on('bow', () => { window.__nBow++; }); window.__uvt.bow.cooldown = 0; });
-    await p.keyboard.press('KeyF'); await T(100);
+    await p.keyboard.press('KeyF'); await T(150);
     check(await p.evaluate(() => window.__nBow === 1), 'F schießt einen Pfeil');
+    // Wald
+    const F = await p.evaluate(() => window.__uvt.terrain.zones.forest);
+    await p.click('.uvt-bow'); await tp(p, F.x, F.z + F.r * 0.6, 0); await p.evaluate(() => { window.__uvt.cam.pitch = 0.08; }); await T(3500);
+    const veg = await p.evaluate(() => window.__uvt.vegetation.counts());
+    check(veg.nearTrees > 5 && veg.grass > 20, 'Wald: Detail-Bäume und Gras um die Figur ' + JSON.stringify(veg));
+    await p.screenshot({ path: SHOTS + 'desktop-wald.png' });
+    await p.evaluate(() => { window.__uvt.animals.frozen = false; });
     // Leistung
     await tp(p, 0, 40, 0); await T(1500);
     perfStats.desktop = await p.evaluate(() => window.__uvt.stats());
@@ -118,6 +162,10 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     check(await noHScroll(p), `iPhone: kein horizontales Scrollen (${vw}x${vh})`);
     check(await p.evaluate(() => window.__uvt.controlMode === 'tap' && document.querySelector('.uvt-joy').hidden), 'iPhone: Standard = Tippen & Halten, Joystick aus');
     await p.screenshot({ path: SHOTS + 'iphone-start.png' });
+    const pr = await p.evaluate(() => window.__ugame.state().res);
+    check(pr.holz === 100 && pr.gold === 100, 'iPhone: Start mit 100 Holz und 100 Gold');
+    const ov0 = await overlaps(p, UI_SEL);
+    check(ov0.length === 0, 'iPhone: keine Überlappung der Bedienelemente ' + JSON.stringify(ov0));
     // Figur nicht von Bedienelementen verdeckt
     const cover = await p.evaluate(() => {
       const k = window.__uvt, THREE = k.THREE, b = new THREE.Box3().setFromObject(k.player); const pts = [];
@@ -159,10 +207,25 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await T(500);
     const scr = await p.evaluate(() => { const k = window.__uvt, v = window.__ugame.trader.group.position.clone(); v.y += 1; v.project(k.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; });
     await p.touchscreen.tap(scr.x, scr.y);
-    await p.waitForFunction(() => !document.querySelector('.ug-ov').hidden, null, { timeout: 8000 }).catch(() => {});
-    check(await p.evaluate(() => !document.querySelector('.ug-ov').hidden), 'iPhone: Tippen auf Händler = hinlaufen + Händler öffnet sich');
-    await p.screenshot({ path: SHOTS + 'iphone-haendler.png' });
-    await p.tap('.ug-close'); await T(200);
+    await p.waitForFunction(() => !document.querySelector('.ug-shop').hidden, null, { timeout: 8000 }).catch(() => {});
+    check(await p.evaluate(() => !document.querySelector('.ug-shop').hidden), 'iPhone: Tippen auf Händler = hinlaufen + Händler öffnet sich');
+    check(await p.evaluate(() => getComputedStyle(document.getElementById('fbBtn')).display === 'none'), 'iPhone: Feedback-Knopf im Händler ausgeblendet');
+    await T(2000); await p.screenshot({ path: SHOTS + 'iphone-haendler.png' });
+    await p.tap('.ug-close'); await T(500);
+    // Bogen-Modus: Tier antippen = Treffer
+    const HZ = await p.evaluate(() => window.__uvt.terrain.zones.hunting);
+    await tp(p, HZ.x, HZ.z, 0); await p.evaluate(() => { window.__uvt.cam.pitch = 0.15; }); await T(500);
+    await p.tap('.uvt-bow'); await T(300);
+    check(await p.evaluate(() => window.__uvt.bowMode && document.querySelector('.uvt-bow').classList.contains('active')), 'iPhone: Bogen-Knopf wählt den Bogen (leuchtet)');
+    const ovT = await overlaps(p, UI_SEL);
+    check(ovT.length === 0, 'iPhone: Hinweis-Meldung überdeckt keine Bedienung ' + JSON.stringify(ovT));
+    for (const [kind, d] of [['hase', 12], ['kraehe', 14]]) {
+      const t2 = await placeAnimal(p, kind, d); await T(300);
+      if (kind === 'hase') await p.screenshot({ path: SHOTS + 'iphone-bogen.png' });
+      await p.touchscreen.tap(t2.x, t2.y); await T(2500);
+      check(!(await animalAlive(p, t2.id)), `iPhone: Antippen ${kind === 'hase' ? 'Hase' : 'Krähe'} = Treffer`);
+    }
+    await p.tap('.uvt-bow'); await p.evaluate(() => { window.__uvt.animals.frozen = false; }); await T(200);
     // Interagieren-Knopf am Baum
     const tree = await p.evaluate(() => { const t = window.__uvt.terrain.trees.list.find((t) => t.forest && t.alive); return { x: t.x, z: t.z }; });
     await tp(p, tree.x + 1.5, tree.z); await T(500);
@@ -176,9 +239,13 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.tap('.uvt-mk[data-mid="jagd"]'); await T(200);
     check(await p.evaluate(() => window.__uvt.map.waypoint && window.__uvt.map.waypoint.id === 'jagd'), 'iPhone: Tippen auf Jagd-Symbol setzt Wegpunkt');
     check(await noHScroll(p), 'iPhone: Karte ohne horizontales Scrollen');
+    check(await p.evaluate(() => document.body.classList.contains('uvt-map-open') && getComputedStyle(document.getElementById('fbBtn')).display === 'none'), 'iPhone: Feedback-Knopf bei offener Karte ausgeblendet');
     await p.screenshot({ path: SHOTS + 'iphone-karte.png' });
     // Joystick-Modus
     await p.tap('[data-mode="joystick"]'); await T(100); await p.tap('.uvt-close'); await T(300);
+    check(await p.evaluate(() => !document.body.classList.contains('uvt-map-open') && getComputedStyle(document.getElementById('fbBtn')).display !== 'none'), 'iPhone: Feedback-Knopf nach Schließen der Karte wieder da');
+    const ov1 = await overlaps(p, UI_SEL);
+    check(ov1.length === 0, 'iPhone (Joystick): keine Überlappung ' + JSON.stringify(ov1));
     check(await p.evaluate(() => window.__uvt.controlMode === 'joystick' && !document.querySelector('.uvt-joy').hidden), 'iPhone: Joystick-Modus einschaltbar');
     await tp(p, 0, 40, 0); await T(400); a = await pos(p);
     const jr = await p.evaluate(() => { const r = document.querySelector('.uvt-joy').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';
 import { startGame } from './tech/game.js';
-import { Figure, Q as CQ } from './js/chars.js';
+import { Figure, Q as CQ, setEnv } from './js/chars.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -13,6 +13,16 @@ let kit;
 try { kit = createGameKit({ canvas: $('game') }); }
 catch (e) { $('nogl').style.display = 'flex'; $('loading').style.display = 'none'; throw e; }
 CQ.lite = Q.lite;
+
+// Umgebungslicht für die Figuren-Materialien (Himmelsverlauf als Reflexion, einmalig)
+try {
+  const es = new THREE.Scene();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = mix(vec3(0.32,0.27,0.2), vec3(0.75,0.85,1.0), smoothstep(-0.2,0.6,h)); c += vec3(1.0,0.85,0.6) * pow(max(0.0, dot(normalize(vP), normalize(vec3(0.5,0.6,0.4)))), 24.0) * 2.0; gl_FragColor = vec4(c,1.0); }' }));
+  es.add(sky);
+  const pm = new THREE.PMREMGenerator(kit.renderer); setEnv(pm.fromScene(es, 0.02).texture); pm.dispose();
+} catch (_) { /* ohne Reflexion */ }
 
 // Spielfigur: Platzhalter sofort, echte Figur wird nachgeladen
 const hero = new Figure();
@@ -26,11 +36,30 @@ async function setHero(fig, style) {
     await hero.set({ figure: look.figure, style: look.style, color: look.color, hood: true });
     if (!hero.group.parent) holder.add(hero.group);
     for (const p of placeholder) p.visible = false;
+    if (kit.bowMode) setGlow(true);
   } catch (e) { console.warn('Figur nicht geladen, Platzhalter bleibt', e); }
 }
 holder.userData.play = (n) => hero.play(n);
 kit.onUpdate((dt, speed) => hero.update(dt, speed, false));
 kit.events.on('bow', () => hero.play('Shoot'));
+
+// Bogen-Modus: Waffe der Figur leuchtet (pulsierend), Figur hält den Bogen bereit
+let glowMats = [];
+function weaponMats() {
+  const w = hero.model && hero.model.userData.weapon; const out = [];
+  if (w) w.traverse((o) => { if (o.isMesh && o.material && 'emissive' in o.material) { if (!o.userData.glowMat) { o.material = o.material.clone(); o.userData.glowMat = true; } out.push(o.material); } });
+  return out;
+}
+function setGlow(on) {
+  for (const m of glowMats) { m.emissive.set('#000000'); m.emissiveIntensity = 1; }
+  glowMats = on ? weaponMats() : [];
+  for (const m of glowMats) m.emissive.set('#ffbf3a');
+  hero.aim = on;
+}
+kit.events.on('bowMode', (on) => setGlow(on));
+let gt = 0;
+kit.onUpdate((dt) => { if (!glowMats.length) return; gt += dt; const k = 0.9 + Math.sin(gt * 5) * 0.6; for (const m of glowMats) m.emissiveIntensity = k; });
+
 
 // Händler-Figur
 function npc(kind) {
@@ -41,6 +70,8 @@ function npc(kind) {
 const game = startGame(kit, {
   npc,
   onUpgrade: (id) => { if (id === 'ruestung') setHero(look.figure, 'ruestung'); },
+  // Vorschau der Lederrüstung im Händler-Bildschirm: die eigene Figur in neuer Kleidung
+  preview: (id) => id === 'ruestung' ? (async () => { const f = new Figure(); await f.set({ figure: look.figure, style: 'ruestung', color: look.color, hood: true }); f.group.userData.update = (dt) => f.update(dt, 0, false); return f.group; })() : null,
 });
 
 // Figurwahl

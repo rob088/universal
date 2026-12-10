@@ -29,7 +29,7 @@ export const DEFAULT_ZONES = {
  */
 export function createTerrain(o = {}) {
   const size = o.size ?? 480, half = size / 2, seed = o.seed ?? 7, Z = o.zones ?? DEFAULT_ZONES;
-  const seg = o.seg ?? (o.lite ? 110 : 170);
+  const seg = o.seg ?? 160; // immer gerade: Leichtmodus nutzt jeden 2. Punkt (setDetail)
   const d2 = (x, z, p) => Math.hypot(x - p.x, z - p.z);
 
   // Analytische Höhe (ohne Raster). Die Spielhöhe getHeightAt() liest dagegen genau das gerenderte Dreiecksnetz.
@@ -97,10 +97,17 @@ export function createTerrain(o = {}) {
     const a = j * n + i, b = a + 1, c = a + n, d = c + 1; // a=(i,j) b=(i+1,j) c=(i,j+1) d=(i+1,j+1)
     idx[t++] = a; idx[t++] = c; idx[t++] = b; idx[t++] = b; idx[t++] = c; idx[t++] = d;
   }
+  // grobes Netz (jeder 2. Punkt) für den Leichtmodus: gleiche Punkte, ein Viertel der Dreiecke
+  const half2 = seg / 2, idxLite = new (n * n > 65535 ? Uint32Array : Uint16Array)(half2 * half2 * 6);
+  for (let j = 0, t = 0; j < seg; j += 2) for (let i = 0; i < seg; i += 2) {
+    const a = j * n + i, b = a + 2, c = a + 2 * n, d = c + 2;
+    idxLite[t++] = a; idxLite[t++] = c; idxLite[t++] = b; idxLite[t++] = b; idxLite[t++] = c; idxLite[t++] = d;
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const fullIndex = new THREE.BufferAttribute(idx, 1), liteIndex = new THREE.BufferAttribute(idxLite, 1);
+  geo.setIndex(o.lite ? liteIndex : fullIndex);
   geo.computeVertexNormals(); geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
   mesh.receiveShadow = true; mesh.name = 'terrain';
@@ -115,7 +122,9 @@ export function createTerrain(o = {}) {
   const trees = createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite: o.lite, d2 });
   group.add(trees.group);
 
-  return { group, mesh, getHeightAt, normalAt, heightRaw, colorAt, zones: Z, size, half, inZone, trees };
+  /** Detailstufe umschalten (Leichtmodus zur Laufzeit): grobes oder feines Geländenetz. */
+  function setDetail(lite) { geo.setIndex(lite ? liteIndex : fullIndex); geo.computeVertexNormals(); }
+  return { group, mesh, getHeightAt, normalAt, heightRaw, colorAt, zones: Z, size, half, inZone, trees, setDetail };
 }
 
 // ---------- Bäume und Felsen (Instanzen: wenige Draw Calls) ----------
@@ -130,7 +139,7 @@ function createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite, d2 }
     const p = forest ? 0.95 : hunt ? 0.05 : 0.16;
     if (r() > p) continue;
     const h = getHeightAt(x, z); if (h > 38 || normalAt(x, z, nrm).y < 0.8) continue;
-    if (list.some((t) => Math.abs(t.x - x) < 2.2 && Math.abs(t.z - z) < 2.2)) continue;
+    if (list.some((t) => Math.abs(t.x - x) < 3.2 && Math.abs(t.z - z) < 3.2)) continue;
     list.push({ x, z, y: h, s: 0.75 + r() * 0.6, rot: r() * 6.283, kind: r() < (forest ? 0.65 : 0.35) ? 'fir' : 'leaf', forest, alive: true });
   }
   for (let i = 0; i < (lite ? 60 : 140); i++) {
@@ -150,17 +159,21 @@ function createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite, d2 }
   firs.forEach((t, i) => { t.ci = i; t.cm = firM; c.setHSL(0.27 + r() * 0.05, 0.38, 0.2 + r() * 0.08); firM.setColorAt(i, c); });
   leafs.forEach((t, i) => { t.ci = i; t.cm = leafM; c.setHSL(0.2 + r() * 0.08, 0.42, 0.28 + r() * 0.1); leafM.setColorAt(i, c); });
   function place(t, scale) {
-    q.setFromAxisAngle(up, t.rot); s.setScalar(t.s * scale); p.set(t.x, t.y - 0.2, t.z);
+    q.setFromAxisAngle(up, t.rot); s.setScalar(t.s * scale * 1.3); p.set(t.x, t.y - 0.2, t.z);
     m4.compose(p, q, s); trunks.setMatrixAt(t.i, m4); t.cm.setMatrixAt(t.ci, m4);
   }
-  list.forEach((t) => place(t, 1));
+  list.forEach((t) => { t.near = false; place(t, 1); });
   rocks.forEach((k, i) => { q.setFromAxisAngle(up, k.rot); s.setScalar(k.s); p.set(k.x, k.y + k.s * 0.2, k.z); m4.compose(p, q, s); rockM.setMatrixAt(i, m4); });
   for (const m of [trunks, firM, leafM, rockM]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
   /** Baum fällen/nachwachsen lassen (Holzsammeln). */
-  function setTreeAlive(t, on) { t.alive = on; place(t, on ? 1 : 0); trunks.instanceMatrix.needsUpdate = true; t.cm.instanceMatrix.needsUpdate = true; }
+  const show = (t) => (t.alive && !t.near ? 1 : 0);
+  function setTreeAlive(t, on) { t.alive = on; place(t, show(t)); trunks.instanceMatrix.needsUpdate = true; t.cm.instanceMatrix.needsUpdate = true; if (onChange) onChange(t); }
+  /** Baum durch ein detailliertes Modell ersetzt (nah) oder wieder als einfache Form zeigen (fern). */
+  function setNear(t, on) { if (t.near === on) return; t.near = on; place(t, show(t)); trunks.instanceMatrix.needsUpdate = true; t.cm.instanceMatrix.needsUpdate = true; }
+  let onChange = null;
   /** Bäume in Radius r um x,z */
   function near(x, z, rad) { return list.filter((t) => d2(x, z, t) < rad); }
-  return { group, list, rocks, setTreeAlive, near };
+  return { group, list, rocks, setTreeAlive, setNear, near, crownMats: [firM.material, leafM.material], set onChange(f) { onChange = f; } };
 }
 function mergeCones(lite) {
   const segs = lite ? 6 : 9, parts = [[2.2, 3.2, 2.6], [1.7, 2.8, 4.1], [1.1, 2.2, 5.5]];

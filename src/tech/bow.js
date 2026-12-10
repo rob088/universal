@@ -18,11 +18,29 @@ export class Bow {
     a.live = true; a.age = 0; a.mesh.visible = true; a.mesh.position.copy(from); a.vel.copy(dir).multiplyScalar(this.speed); a.vel.y += 0.5 * this.g * 0.6;
     return true;
   }
+  /** Zielhilfe: Pfeil fliegt im Bogen sicher zum Ziel (auch wenn es sich bewegt). onHit(target) bei Ankunft. */
+  fireAt(from, target, onHit) {
+    if (this.cooldown > 0.15) return false; this.cooldown = 0.3;
+    let a = this.arrows.find((x) => !x.live);
+    if (!a) { a = { mesh: new THREE.Mesh(this.geo, this.mat), vel: new THREE.Vector3(), live: false, age: 0 }; this.scene.add(a.mesh); this.arrows.push(a); }
+    const tp = new THREE.Vector3(); target.object.getWorldPosition(tp); tp.y += target.offsetY ?? 0.5;
+    const d = from.distanceTo(tp);
+    a.live = true; a.age = 0; a.mesh.visible = true; a.mesh.position.copy(from);
+    a.homing = { target, from: from.clone(), T: Math.max(0.25, d / this.speed * 1.1), arc: Math.min(4, d * 0.06), onHit };
+    return true;
+  }
   update(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt);
     const tp = new THREE.Vector3(), prev = new THREE.Vector3();
     for (const a of this.arrows) {
       if (!a.live) continue; a.age += dt; prev.copy(a.mesh.position);
+      if (a.homing) {
+        const h = a.homing, k = Math.min(1, a.age / h.T); h.target.object.getWorldPosition(tp); tp.y += h.target.offsetY ?? 0.5;
+        a.mesh.position.lerpVectors(h.from, tp, k); a.mesh.position.y += Math.sin(k * Math.PI) * h.arc;
+        if (a.mesh.position.distanceToSquared(prev) > 1e-6) a.mesh.lookAt(tp.copy(a.mesh.position).multiplyScalar(2).sub(prev));
+        if (k >= 1) { a.live = false; a.homing = null; setTimeout(() => { if (!a.live) a.mesh.visible = false; }, 800); h.onHit && h.onHit(h.target); this.onHit && this.onHit(h.target); }
+        continue;
+      }
       a.vel.y -= this.g * dt; a.mesh.position.addScaledVector(a.vel, dt);
       a.mesh.lookAt(tp.copy(a.mesh.position).add(a.vel));
       // Ziele (Segment-Kugel-Test)

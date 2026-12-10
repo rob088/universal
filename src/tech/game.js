@@ -1,11 +1,14 @@
 // Spielinhalt V2 (offene Karte): Händler mit Ausrüstung, Holz sammeln, Bogenjagd, Aufträge, Aussichtspunkt,
-// gesperrte Raumstation -> danach Gebiet „Zukunft 1“. Nur Spielressourcen (Holz, Felle), kein Geld, keine Preise.
+// gesperrte Raumstation -> danach Gebiet „Zukunft 1“. Nur Spielressourcen (Holz, Felle, Federn, Gold-Münzen), kein echtes Geld.
 import * as THREE from 'three';
+import { AnimalSystem } from './animals.js';
+import { createShop, previewAxe, previewBow, previewCloak, RES_ICON } from './shop.js';
+import { loadModel } from './assets.js';
 
-const SAVE = 'universal-v2-save-1';
+const SAVE = 'universal-v2-save-2';
 const CSS = `
 .ug-res{font-family:system-ui,-apple-system,sans-serif;color:#eef0f4;position:fixed;top:calc(env(safe-area-inset-top,0px) + 34px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:19;padding:8px 11px;font-size:13px;line-height:1.5;max-width:min(230px,52vw);pointer-events:auto}
-.ug-res b{color:#fff}.ug-res .row{display:flex;gap:10px;flex-wrap:wrap}.ug-res ul{list-style:none;margin:4px 0 0;padding:0;font-size:12px;color:#cfd3da}.ug-res li.done{color:#8fcf6a;text-decoration:line-through}
+.ug-res b{color:#fff}.ug-res .row{display:flex;gap:8px;flex-wrap:wrap}.ug-res .row span{display:inline-flex;align-items:center;gap:3px}.ug-res svg{width:15px;height:15px;flex:none}.ug-res ul{list-style:none;margin:4px 0 0;padding:0;font-size:12px;color:#cfd3da}.ug-res li.done{color:#8fcf6a;text-decoration:line-through}
 .ug-res button{background:none;border:0;color:#cfd3da;font-size:12px;padding:4px 0 0;text-decoration:underline;cursor:pointer}
 .ug-res.min ul{display:none}
 .ug-ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.6);padding:16px}
@@ -20,13 +23,15 @@ const CSS = `
 @media (max-width:600px){.ug-res{font-size:12px;max-width:46vw}}
 `;
 const UPG = [
-  { id: 'axt', name: 'Bessere Axt', what: 'Doppelt so viel Holz pro Baum', need: { holz: 3, fell: 0 } },
-  { id: 'bogen', name: 'Langbogen', what: 'Pfeile fliegen weiter und schneller', need: { holz: 4, fell: 1 } },
-  { id: 'ruestung', name: 'Lederrüstung', what: 'Neue Kleidung für die Figur', need: { holz: 4, fell: 2 } },
+  { id: 'axt', name: 'Bessere Axt', what: 'Doppelt so viel Holz pro Baum.', need: { holz: 10, gold: 10 } },
+  { id: 'bogen', name: 'Langbogen', what: 'Pfeile fliegen schneller und weiter.', need: { holz: 15, gold: 20 } },
+  { id: 'ruestung', name: 'Lederrüstung', what: 'Neue Lederkleidung für deine Figur.', need: { fell: 2, gold: 25 } },
+  { id: 'umhang', name: 'Federumhang', what: 'Leichter Umhang aus Federn – du rennst schneller.', need: { federn: 4, gold: 15 } },
 ];
+const SELL = { fell: 8, federn: 3 }; // Gold-Münzen je Stück (nur im Spiel)
 const QUESTS = [
   { id: 'holz3', text: 'Sammle 3 Holz im Wald', ok: (s) => s.total.holz >= 3 },
-  { id: 'jagd1', text: 'Jage ein Tier mit dem Bogen', ok: (s) => s.total.fell >= 1 },
+  { id: 'jagd1', text: 'Jage ein Tier mit dem Bogen', ok: (s) => (s.total.fell || 0) + (s.total.federn || 0) >= 1 },
   { id: 'upg2', text: 'Werte 2 Ausrüstungen beim Händler auf', ok: (s) => s.upg.length >= 2 },
   { id: 'blick', text: 'Besuche den Aussichtspunkt', ok: (s) => s.visited.blick },
   { id: 'station', text: 'Betritt die Raumstation', ok: (s) => s.visited.station },
@@ -40,7 +45,7 @@ export function startGame(kit, o = {}) {
   const { terrain, map, interact, bow, hud, controller, player } = kit; const Z = terrain.zones, H = terrain.getHeightAt;
   if (!document.getElementById('ug-css')) { const st = document.createElement('style'); st.id = 'ug-css'; st.textContent = CSS; document.head.appendChild(st); }
   let s = load();
-  function load() { try { const v = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (v && v.v === 1) return v; } catch (_) { /* neu */ } return { v: 1, res: { holz: 0, fell: 0 }, total: { holz: 0, fell: 0 }, upg: [], visited: {}, unlocked: {} }; }
+  function load() { try { const v = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (v && v.v === 1) return v; } catch (_) { /* neu */ } return { v: 1, res: { holz: 100, gold: 100, fell: 0, federn: 0 }, total: { holz: 0, fell: 0, federn: 0 }, upg: [], visited: {}, unlocked: {} }; }
   function save() { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (_) { /* privat */ } }
 
   // ---------- Kulisse: Dorf, Händlerstand, Auftragstafel, Raumstation, Zukunft 1 ----------
@@ -68,7 +73,8 @@ export function startGame(kit, o = {}) {
   for (let i = 0; i < 3; i++) { const n = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.5), lam('#efe6d0')); n.position.set(-0.45 + i * 0.45, 1.5, 0.06); n.rotation.z = (i - 1) * 0.08; board.add(n); }
   board.add(bp); const B0 = { x: V.x - 5, z: V.z - 3 }; add(board, B0.x, B0.z, 0, 0.4);
   // Lagerfeuer
-  const fire = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 7), new THREE.MeshBasicMaterial({ color: '#ffa040' })); add(fire, V.x, V.z + 3, 0.5);
+  const fire = makeFlames(); add(fire, V.x, V.z + 3, 0.05); fire.castShadow = false;
+  loadModel('feuerstelle').then((g) => { const m = g.scene; m.scale.setScalar(1.6); m.traverse((x) => { if (x.isMesh) x.receiveShadow = x.castShadow = true; }); add(m, V.x, V.z + 3, 0); }).catch(() => {});
   const fireLight = new THREE.PointLight('#ff9a40', 3, 14, 2); fireLight.position.set(V.x, H(V.x, V.z + 3) + 1.5, V.z + 3); scene.add(fireLight);
   // Aussichtspunkt: Steinring + Fahnenmast
   const VP = Z.viewpoint; for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 0), lam('#8a8680')); add(r, VP.x + Math.cos(a) * 4, VP.z + Math.sin(a) * 4, 0.2); }
@@ -105,28 +111,23 @@ export function startGame(kit, o = {}) {
   controller.onBlocked = (b) => { if (b.id === 'zukunft1') blockedMsg(); };
   let lastBlocked = 0; function blockedMsg() { const t = performance.now(); if (t - lastBlocked > 3000) { lastBlocked = t; hud.toast('Dieses Gebiet ist noch verborgen.'); } }
 
-  // ---------- Händler ----------
-  const ov = document.createElement('div'); ov.className = 'ug-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-  ov.innerHTML = '<div class="ug-box uvt-glass"><h2>Händler</h2><p>Tausche Holz und Felle gegen bessere Ausrüstung.</p><div class="ug-list"></div><button type="button" class="ug-close">Schließen</button></div>';
-  document.body.appendChild(ov);
-  const closeShop = () => { ov.hidden = true; kit.input.enabled = true; };
-  ov.querySelector('.ug-close').addEventListener('click', closeShop);
-  ov.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-upg]'); if (!b) { if (e.target === ov) closeShop(); return; }
-    const u = UPG.find((x) => x.id === b.dataset.upg); if (!u || s.upg.includes(u.id) || !afford(u)) return;
-    s.res.holz -= u.need.holz; s.res.fell -= u.need.fell; s.upg.push(u.id); save();
-    if (u.id === 'bogen') bow.speed = 62;
-    o.onUpgrade && o.onUpgrade(u.id);
-    hud.toast(`${u.name} erhalten`); renderShop(); refresh(); checkUnlock();
+  // ---------- Händler (filmischer Ausrüstungs-Bildschirm) ----------
+  const afford = (u) => Object.entries(u.need).every(([k, n]) => (s.res[k] || 0) >= n);
+  const shop = createShop({
+    kit, state: () => s, upgrades: UPG,
+    buy(id) {
+      const u = UPG.find((x) => x.id === id); if (!u || s.upg.includes(u.id) || !afford(u)) return false;
+      for (const [k, n] of Object.entries(u.need)) s.res[k] -= n; s.upg.push(u.id); save();
+      if (u.id === 'bogen') bow.speed = 62; if (u.id === 'umhang') controller.run = 10.5;
+      o.onUpgrade && o.onUpgrade(u.id); hud.toast(`${u.name} erhalten`); refresh(); checkUnlock(); return true;
+    },
+    sell(kind) { const n = s.res[kind] || 0; if (!n) return; s.res[kind] = 0; s.res.gold += n * SELL[kind]; save(); refresh(); hud.toast(`+${n * SELL[kind]} Gold`); },
+    preview: (id) => (o.preview && o.preview(id)) || (id === 'axt' ? previewAxe() : id === 'bogen' ? previewBow() : id === 'umhang' ? previewCloak() : previewCloak()),
+    onClose: () => { kit.input.enabled = true; },
   });
-  const afford = (u) => s.res.holz >= u.need.holz && s.res.fell >= u.need.fell;
-  function renderShop() {
-    ov.querySelector('.ug-list').innerHTML = UPG.map((u) => {
-      const have = s.upg.includes(u.id); const need = [u.need.holz ? `${u.need.holz} Holz` : '', u.need.fell ? `${u.need.fell} Fell${u.need.fell > 1 ? 'e' : ''}` : ''].filter(Boolean).join(' + ');
-      return `<div class="ug-item"><div><b>${u.name}</b><small>${u.what}</small><small>Tausch: ${need}</small></div><button type="button" data-upg="${u.id}" ${have || !afford(u) ? 'disabled' : ''}>${have ? 'Hast du' : 'Aufwerten'}</button></div>`;
-    }).join('');
-  }
-  function openShop() { renderShop(); ov.hidden = false; kit.input.enabled = false; controller.stop(); trader.play && trader.play('Talk', 2); }
+  function openShop() { shop.open(); kit.input.enabled = false; controller.stop(); trader.play && trader.play('Talk', 2); }
+  const closeShop = () => shop.close();
+  if (s.upg.includes('bogen')) bow.speed = 62; if (s.upg.includes('umhang')) controller.run = 10.5;
   interact.register({ id: 'haendler', type: 'haendler', object: trader.group, radius: 3.4, label: 'Mit dem Händler handeln', onInteract: openShop });
 
   // ---------- Aufträge ----------
@@ -144,28 +145,12 @@ export function startGame(kit, o = {}) {
       } });
   }
 
-  // ---------- Jagd: Tiere im Jagdgebiet ----------
-  const HZ = Z.hunting, animals = [];
-  function deer() {
-    const g = new THREE.Group(), m = lam('#8a5a32'), d = lam('#5a3a20');
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.9, 4, 8).rotateX(Math.PI / 2), m); body.position.y = 1.0;
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.7, 6), m); neck.position.set(0, 1.4, 0.55); neck.rotation.x = -0.6;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.42), m); head.position.set(0, 1.72, 0.78);
-    g.add(body, neck, head);
-    for (const [x, z] of [[-0.2, 0.4], [0.2, 0.4], [-0.2, -0.4], [0.2, -0.4]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.85, 5), d); l.position.set(x, 0.43, z); g.add(l); }
-    g.traverse((x) => { if (x.isMesh) x.castShadow = true; }); return g;
-  }
-  for (let i = 0; i < 6; i++) {
-    const g = deer(); const a = { g, home: { x: HZ.x + (Math.random() - 0.5) * HZ.r, z: HZ.z + (Math.random() - 0.5) * HZ.r }, ph: Math.random() * 6, alive: true, id: 'tier' + i };
-    g.position.set(a.home.x, H(a.home.x, a.home.z), a.home.z); scene.add(g); animals.push(a);
-    bow.addTarget({ id: a.id, object: g, radius: 0.9, offsetY: 1.0, onHit: () => { if (!a.alive) return; a.alive = false; g.rotation.z = Math.PI / 2; g.position.y = H(g.position.x, g.position.z) + 0.3; hud.toast('Treffer! Hol dir das Fell.'); kit.events.emit('hit', a.id); } });
-    interact.register({ id: a.id, type: 'tier', object: g, radius: 2.6, pickHeight: 1, label: () => (a.alive ? 'Bogen nutzen (F)' : 'Fell nehmen'), enabled: () => true,
-      onInteract: () => {
-        if (a.alive) { hud.toast('Ziele mit der Kamera und schieße mit F / Bogen-Knopf.'); return; }
-        s.res.fell += 1; s.total.fell += 1; save(); hud.toast('+1 Fell'); refresh(); a.g.visible = false;
-        setTimeout(() => { a.alive = true; a.g.visible = true; a.g.rotation.z = 0; }, 60000);
-      } });
-  }
+  // ---------- Jagd: Rehe, Hasen, Krähen (CC0-Modelle) ----------
+  const animals = new AnimalSystem(kit, { onLoot: (items, a) => {
+    const txt = []; for (const [k, n] of Object.entries(items)) { s.res[k] = (s.res[k] || 0) + n; s.total[k] = (s.total[k] || 0) + n; txt.push(`+${n} ${k === 'fell' ? (n > 1 ? 'Felle' : 'Fell') : 'Federn'}`); }
+    save(); refresh(); hud.toast(txt.join(' · ')); kit.events.emit('loot', items, a);
+  } });
+  kit.animals = animals;
 
   // ---------- Raumstation / Zukunft 1 ----------
   interact.register({ id: 'raumstation', type: 'station', x: ST.x, z: ST.z, radius: 9, label: () => (s.unlocked.station ? 'Raumstation betreten' : 'Raumstation (gesperrt)'),
@@ -186,7 +171,7 @@ export function startGame(kit, o = {}) {
   const res = document.createElement('div'); res.className = 'ug-res uvt-glass' + (matchMedia('(max-width:600px)').matches ? ' min' : ''); document.body.appendChild(res);
   res.addEventListener('click', (e) => { if (e.target.closest('button')) { res.classList.toggle('min'); refresh(); } });
   function refresh() {
-    res.innerHTML = `<div class="row"><span>Holz <b>${s.res.holz}</b></span><span>Felle <b>${s.res.fell}</b></span><span>Ausrüstung <b>${s.upg.length}/${UPG.length}</b></span></div>
+    res.innerHTML = `<div class="row"><span data-res="holz">${RES_ICON.holz}<b>${s.res.holz}</b></span><span data-res="gold" title="Gold-Münzen">${RES_ICON.gold}<b>${s.res.gold}</b></span><span data-res="fell">${RES_ICON.fell}<b>${s.res.fell}</b></span><span data-res="federn">${RES_ICON.federn}<b>${s.res.federn}</b></span></div><div class="row"><span>Ausrüstung <b>${s.upg.length}/${UPG.length}</b></span></div>
       <ul>${QUESTS.map((q) => `<li class="${q.ok(s) ? 'done' : ''}">${q.text}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
   }
   refresh();
@@ -194,25 +179,46 @@ export function startGame(kit, o = {}) {
   kit.onUpdate((dt) => {
     const p = player.position;
     if (!s.visited.blick && Math.hypot(p.x - VP.x, p.z - VP.z) < VP.r) { s.visited.blick = true; save(); hud.toast('Aussichtspunkt erreicht – was für ein Blick!'); refresh(); }
-    for (const a of animals) {
-      if (!a.alive) continue; a.ph += dt * 0.25;
-      const dx = p.x - a.g.position.x, dz = p.z - a.g.position.z, near = Math.hypot(dx, dz) < 9;
-      const tx = a.home.x + Math.sin(a.ph) * 9 - (near ? dx * 0.8 : 0), tz = a.home.z + Math.cos(a.ph * 0.7) * 9 - (near ? dz * 0.8 : 0);
-      const mx = tx - a.g.position.x, mz = tz - a.g.position.z, ml = Math.hypot(mx, mz);
-      if (ml > 0.2) { const sp = near ? 6 : 1.4; a.g.position.x += (mx / ml) * sp * dt; a.g.position.z += (mz / ml) * sp * dt; a.g.rotation.y = Math.atan2(mx, mz); }
-      a.g.position.y = H(a.g.position.x, a.g.position.z);
-    }
-    fire.scale.y = 1 + Math.sin(performance.now() / 90) * 0.15; fireLight.intensity = 2.6 + Math.sin(performance.now() / 70) * 0.5;
+    animals.update(dt);
+    fire.userData.update(dt); fireLight.intensity = 2.6 + Math.sin(performance.now() / 70) * 0.5;
     for (const n of npcs) n.update && n.update(dt, 0);
     if (future.visible) future.children.forEach((c, i) => { c.rotation.y += dt * (0.3 + i * 0.05); });
   });
 
-  const api = { state: () => s, refresh, openShop, closeShop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
-    give(h, f) { s.res.holz += h; s.res.fell += f; save(); refresh(); }, upgrades: UPG, quests: QUESTS };
+  const api = { state: () => s, refresh, openShop, closeShop, shop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
+    give(h, f, g = 0, fe = 0) { s.res.holz += h; s.res.fell += f; s.res.gold += g; s.res.federn += fe; save(); refresh(); }, upgrades: UPG, quests: QUESTS };
   if (kit.input && new URLSearchParams(location.search).has('test')) window.__ugame = api;
   return api;
 }
 function capsule(color) {
   const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 1.0, 4, 10), new THREE.MeshLambertMaterial({ color })); b.position.y = 0.85; b.castShadow = true; g.add(b);
   const h = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshLambertMaterial({ color: '#e0c0a0' })); h.position.y = 1.75; g.add(h); return g;
+}
+
+// Lagerfeuer: gekreuzte Flammen-Flächen mit Farbverlauf (Shader) + Funken
+function makeFlames() {
+  const g = new THREE.Group();
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uT: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform float uT; varying vec2 vUv;
+      float n(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+      float sn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(n(i),n(i+vec2(1,0)),f.x), mix(n(i+vec2(0,1)),n(i+vec2(1,1)),f.x), f.y); }
+      void main(){ vec2 uv = vUv; float w = 1.0 - abs(uv.x - 0.5) * 2.0;
+        float fl = sn(vec2(uv.x * 4.0, uv.y * 3.0 - uT * 3.2)) * 0.6 + sn(vec2(uv.x * 9.0, uv.y * 6.0 - uT * 5.0)) * 0.4;
+        float shape = smoothstep(0.0, 0.5, w * (1.15 - uv.y) - fl * 0.45 * uv.y);
+        vec3 c = mix(vec3(1.0,0.95,0.6), vec3(1.0,0.35,0.05), smoothstep(0.1, 0.8, uv.y));
+        gl_FragColor = vec4(c * shape * 1.6, shape * (1.0 - uv.y)); }` });
+  for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.4), mat); p.position.y = 0.7; p.rotation.y = (i / 3) * Math.PI; g.add(p); }
+  const N = 40, pos = new Float32Array(N * 3), life = new Float32Array(N);
+  for (let i = 0; i < N; i++) life[i] = Math.random();
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#ffb24a', size: 0.06, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
+  g.userData.update = (dt) => {
+    mat.uniforms.uT.value += dt;
+    for (let i = 0; i < N; i++) { life[i] += dt * (0.35 + (i % 5) * 0.06); if (life[i] > 1) life[i] -= 1; const l = life[i];
+      pos[i * 3] = Math.sin(i * 7.1 + l * 4) * 0.25 * l; pos[i * 3 + 1] = 0.3 + l * 2.6; pos[i * 3 + 2] = Math.cos(i * 3.7 + l * 3) * 0.25 * l; }
+    pg.attributes.position.needsUpdate = true;
+  };
+  return g;
 }
