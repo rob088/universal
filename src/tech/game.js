@@ -168,7 +168,7 @@ export function startGame(kit, o = {}) {
   applyUnlocks();
 
   // ---------- Anzeige ----------
-  const res = document.createElement('div'); res.className = 'ug-res uvt-glass' + (matchMedia('(max-width:600px)').matches ? ' min' : ''); document.body.appendChild(res);
+  const res = document.createElement('div'); res.className = 'ug-res uvt-glass' + (matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)').matches ? ' min' : ''); document.body.appendChild(res);
   res.addEventListener('click', (e) => { if (e.target.closest('button')) { res.classList.toggle('min'); refresh(); } });
   function refresh() {
     res.innerHTML = `<div class="row"><span data-res="holz">${RES_ICON.holz}<b>${s.res.holz}</b></span><span data-res="gold" title="Gold-Münzen">${RES_ICON.gold}<b>${s.res.gold}</b></span><span data-res="fell">${RES_ICON.fell}<b>${s.res.fell}</b></span><span data-res="federn">${RES_ICON.federn}<b>${s.res.federn}</b></span></div><div class="row"><span>Ausrüstung <b>${s.upg.length}/${UPG.length}</b></span></div>

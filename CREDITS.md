@@ -13,6 +13,7 @@
 | V2.1: Texturen-/Geometrie-Decoder (KTX2Loader, ktx-parse, zstddec, meshoptimizer-Decoder, Basis-Universal-Transcoder `vendor/basis/`) | three.js examples, Don McCurdy, Arseny Kapoulkine, Binomial LLC | MIT / MIT / MIT / Apache-2.0 |
 | V3: 13 Gottheiten-Figuren (Robe, Attribute im Code) auf den Quaternius-Körpern oben | Shiva (Code), Körper/Köpfe/Animationen: Quaternius | eigener Code / CC0 1.0 |
 | Offene Welt V2 (Landschaft, Karte, Kamera, Steuerung, Interaktion, Bogen) in `src/tech/` | eigener Code, aus Grundformen erzeugt | wie das Repo |
+| Figurwahl V4 (Vorschaubilder als SVG), Pferd, Adler, Atmosphäre in `src/v4/` | eigener Code und eigene Zeichnung, aus Grundformen erzeugt | wie das Repo |
 | Three.js 0.160.0 (`vendor/three.module.min.js`) | https://threejs.org | MIT |
 | GLTFLoader, SkeletonUtils, BufferGeometryUtils (in `main.js`/`js/` eingebaut) | three.js examples/jsm | MIT |
 

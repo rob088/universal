@@ -3,7 +3,7 @@
 // Inhalte (Bäume) sind reine Daten: siehe trader-dialog.js (Erde) und forum-tree.js (Antike).
 
 const RES_NAMES = { holz: 'Holz', gold: 'Gold', fell: 'Felle', federn: 'Federn' };
-const FIGURE_NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christinefee: 'Meisterin der vier Elemente', doris: 'Meisterin der vier Elemente', simon: 'Freund des Wassers', wikinger: 'Wikinger', magice: 'Magic E', holyc: 'Holy C.' };
+const FIGURE_NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christine: 'Christine Fee', doris: 'Doris', siva: 'Siva', simon: 'Freund des Wassers', wikinger: 'Wikinger' };
 const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 };
 const NUM_KEYS = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
 const isTyping = (t) => !!(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable));

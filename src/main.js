@@ -21,11 +21,18 @@ import dialogCss from './dialog/dialog.css';
 import { traderTree } from './dialog/trader-dialog.js';
 import { wolfTree } from './dialog/wolf-dialog.js';
 import { ericHutTree } from './dialog/eric-hut-dialog.js';
+// V4: Figurwahl (Magic Eric, Christine Fee, Robin Hood), Begleiter (Pferd, Adler), Atmosphäre, HUD-Feinschliff – alles in src/v4/
+import { createCharacterSelect, createDecorator, styleFor } from './v4/character.js';
+import { createCompanions } from './v4/companions.js';
+// V4-Look: Licht, Nebel, Farbstimmung (netto 0 Draw-Calls/Dreiecke); ersetzt die frühere Prototyp-Atmosphäre
+import { applyLookV4 } from './world/atmosphere-v4.js';
+import { applyHudStyle } from './v4/hud.js';
+import { mergeSkinned } from './js/bake.js';
+import { canonical, companionPrefs, savedFigure } from './v4/figure-ids.js';
 import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const FIG_KEY = 'universal-v2-figur';
 
 const WORLD = currentWorld();
 const ARRIVAL = takeArrival();
@@ -39,6 +46,11 @@ try {
 }
 catch (e) { $('nogl').style.display = 'flex'; $('loading').style.display = 'none'; throw e; }
 CQ.lite = Q.lite;
+// V4: HUD-Feinschliff (dunkles Glas, Goldakzent)
+applyHudStyle();
+// V4-Look ([V4-LOOK-HOOK]): ?look=0 schaltet ihn ab (Vergleich/Fehlersuche); Tageszeit optional ?tageszeit=morgen|tag|abend
+const v4look = params.get('look') === '0' ? null : applyLookV4(kit, { preset: WORLD === 'antike' ? 'antike' : 'nordisch' });
+if (params.has('test')) window.__uv4look = v4look;
 
 let envTex = null;
 // Umgebungslicht für die Figuren-Materialien (Himmelsverlauf als Reflexion, einmalig)
@@ -58,16 +70,20 @@ const placeholder = holder.children.slice();
 let look = { figure: 'robinhood', style: 'jaeger', color: 'original' };
 async function setHero(fig, style) {
   if (!style && earthUpg().includes('ruestung')) style = 'ruestung';
-  look = { ...look, figure: fig, style: style || { magice: 'kutte', holyc: 'heilerin' }[fig] || 'jaeger' };
+  fig = canonical(fig) || 'robinhood';
+  look = { ...look, figure: fig, style: style || styleFor(fig) || 'jaeger' };
   try {
     await hero.set({ figure: look.figure, style: look.style, color: look.color, hood: true });
+    v4deco.prepare(hero.model); // vor dem Waffenleuchten: Schmuck dran, Teile mit gleichem Material zu je einem Netz
     if (!hero.group.parent) holder.add(hero.group);
     for (const p of placeholder) p.visible = false;
     if (kit.bowMode) setGlow(true);
   } catch (e) { console.warn('Figur nicht geladen, Platzhalter bleibt', e); }
 }
 holder.userData.play = (n) => hero.play(n);
-kit.onUpdate((dt, speed) => hero.update(dt, speed, false));
+let v4comp = null; // beritten: Figur sitzt (keine Laufanimation)
+kit.onUpdate((dt, speed) => hero.update(dt, v4comp && v4comp.riding ? 0 : speed, false));
+const v4deco = createDecorator(hero); kit.onUpdate(v4deco); // Schmuck der neuen Figuren, Teile verschmelzen
 kit.events.on('bow', () => hero.play('Shoot'));
 
 // Bogen-Modus: Waffe der Figur leuchtet (pulsierend), Figur hält den Bogen bereit
@@ -91,7 +107,7 @@ kit.onUpdate((dt) => { if (!glowMats.length) return; gt += dt; const k = 0.9 + M
 // Händler-Figur
 function npc(kind) {
   const f = new Figure(); const g = new THREE.Group(); g.add(f.group);
-  f.set({ figure: 'haendler', style: 'haendler', hood: false }).catch(() => {});
+  f.set({ figure: 'haendler', style: 'haendler', hood: false }).then(() => mergeSkinned(f.model)).catch(() => {});
   return { group: g, update: (dt) => f.update(dt, 0, false), play: (n, h) => f.play(n, h) };
 }
 // Lederrüstung der Erde auch in der Antike zeigen (Erde-Spielstand wird dafür nur gelesen)
@@ -116,24 +132,21 @@ const howto = createHowTo(kit, WORLD === 'antike' ? { items: [
   '<b>Antike:</b> a city with forum, temples and columns by the sea.',
   '<b>Gather:</b> pick olives in the grove and break marble in the quarry.',
   '<b>Trade:</b> sell olives and marble at the market stall on the forum.',
-  '<b>Shrines:</b> two shrines wait in the round temple — walk up and press E.',
-  '<b>Fly home:</b> the spaceship on the landing field takes you back to Earth.'] } : {});
+  '<b>Shrines:</b> two shrines wait in the round temple — walk up and press E.'] } : {});
 if (params.has('test')) window.__uhowto = howto;
-// Figurwahl
-const sel = $('select');
+// Figurwahl (V4): Schlüssel universal-character-1; der alte Schlüssel universal-v2-figur (V3.2) wird nur noch gelesen (Migration)
 function showHowto() { if (howto.seen() || (params.has('test') && !params.has('howto'))) return; howto.open(); }
-function choose(fig) {
-  try { localStorage.setItem(FIG_KEY, fig); } catch (_) { /* privat */ }
-  sel.hidden = true; kit.input.enabled = true; setHero(fig); showHowto();
-}
-sel.addEventListener('click', (e) => { const b = e.target.closest('[data-fig]'); if (b) choose(b.dataset.fig); });
-const saved = (() => { try { return localStorage.getItem(FIG_KEY); } catch (_) { return null; } })();
-if (saved && !params.has('select')) { sel.hidden = true; setHero(saved); setTimeout(showHowto, 600); }
-else { kit.input.enabled = false; }
+const v4char = createCharacterSelect({ kit, params, root: $('select'),
+  onChoose: (fig, first) => { setHero(fig); if (first) showHowto(); else setTimeout(showHowto, 600); },
+  onCompanions: (p) => v4comp && v4comp.setPrefs(p) });
+// Pferd (R) und Adler (T) in beiden Welten; Wasser meiden (Antike: Meer, Erde: See neben dem Dorf)
+const lake = WORLD === 'erde' && kit.terrain.getHeightAt(45, 40) < 1;
+v4comp = createCompanions(kit, { hero, prefs: companionPrefs(), openMenu: () => v4char.open(true),
+  isWater: WORLD === 'antike' ? undefined : (x, z) => lake && Math.hypot(x - 45, z - 40) < 26 && kit.terrain.getHeightAt(x, z) < 1 });
 
 // Antike: Forum-Händler spricht über den Gesprächsbaum, Schreine melden sich bei chakras.js
-// Figur-Kennung für chakras.js: die Auswahl „magice“ ist Magic Eric (siehe HANDOVER-ANTIKE.md, offen)
-const chakraFigure = () => ({ magice: 'magiceric' }[look.figure] || look.figure);
+// Figur-Kennung für Gespräche und Chakren: ab V4 ist die Kennung der Auswahl schon die kanonische (robinhood, magiceric, christine)
+const chakraFigure = () => look.figure;
 let dialog = null;
 if (WORLD === 'antike') {
   if (!document.getElementById('udlg-css')) { const st = document.createElement('style'); st.id = 'udlg-css'; st.textContent = dialogCss; document.head.appendChild(st); }
@@ -212,6 +225,7 @@ if (WORLD === 'erde') {
 
 // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
 if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
+if (params.has('test')) window.__uv4 = { char: v4char, comp: v4comp, look: v4look, hero, savedFigure };
 if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure, orden };
 
 // Ladeanzeige weg, sobald das erste Bild steht

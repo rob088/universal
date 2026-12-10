@@ -25,7 +25,7 @@ export const ericHutTree = {
       enter: [{ flag: 'metEric' }],
       text: [
         { when: { figure: 'magiceric' }, text: 'In der schwarzen Hütte brennt ein kleines Licht. Du bist hier zu Hause, Magic Eric. Der Orden wartet auf dich.' },
-        { when: { figure: 'christinefee' }, text: 'In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Meisterin der vier Elemente. Schön, dass du den Weg gefunden hast.“' },
+        { when: { figure: 'christine' }, text: 'In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Meisterin der vier Elemente. Schön, dass du den Weg gefunden hast.“' },
         { when: { figure: 'doris' }, text: 'In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Meisterin der vier Elemente. Setz dich ans Feuer.“' },
         { when: { figure: 'robinhood' }, text: 'In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Ein Schütze mit ruhiger Hand. Der Wolf hat dich geschickt, nicht wahr?“' },
         { when: { figure: 'simon' }, text: 'In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Du bringst die Ruhe des Wassers mit. Setz dich.“' },
@@ -35,7 +35,7 @@ export const ericHutTree = {
       options: [
         { text: 'Wer bist du?', next: 'wer' },
         { text: 'Was ist dieser Orden?', next: 'orden' },
-        { text: 'Wie dienen die Elemente dem Orden?', next: 'eric_elemente', when: { figure: ['magiceric', 'christinefee', 'doris'] } },
+        { text: 'Wie dienen die Elemente dem Orden?', next: 'eric_elemente', when: { figure: ['magiceric', 'christine', 'doris'] } },
         { text: 'Warum eine schwarze Hütte?', next: 'huette' },
         { text: 'Ich gehe wieder.', next: 'bye', keep: true },
       ],
@@ -44,7 +44,7 @@ export const ericHutTree = {
     eric_elemente: {
       text: [
         { when: { figure: 'magiceric' }, text: '„Luft bringt die Botschaft, Feuer den Mut, Wasser die Geduld, Erde den Halt. Du vereinst sie. Deshalb führst du.“' },
-        { when: { figure: 'christinefee' }, text: '„Die vier Elemente sind wie vier Geschwister. Du hältst sie zusammen. Der Orden lernt von dir.“' },
+        { when: { figure: 'christine' }, text: '„Die vier Elemente sind wie vier Geschwister. Du hältst sie zusammen. Der Orden lernt von dir.“' },
         { text: '„Jedes Element hat seinen Platz im Orden. Du kennst alle vier. Das ist selten.“' },
       ],
       options: [

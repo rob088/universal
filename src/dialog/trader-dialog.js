@@ -30,19 +30,18 @@ export const traderTree = {
       text: [
         { when: { figure: 'robinhood' }, text: 'Na, mit Kapuze und Bogen. Ein Jäger also. Gut, Jäger bringen mir Felle. Was führt dich an meinen Stand?' },
         { when: { figure: 'magiceric' }, text: 'Der Meister der vier Elemente an meinem Stand! Luft, Feuer, Wasser, Erde – ich habe leider nur Holz, Felle und Gold. Was brauchst du?' },
-        { when: { figure: 'christinefee' }, text: 'Willkommen, Meisterin der vier Elemente. Dein Blick ist klar wie Quellwasser. Womit kann ich dir helfen?' },
+        { when: { figure: 'christine' }, text: 'Willkommen, Meisterin der vier Elemente. Dein Blick ist klar wie Quellwasser. Womit kann ich dir helfen?' },
         { when: { figure: 'doris' }, text: 'Die Meisterin der vier Elemente persönlich. Setz dich ruhig an den Stand. Was darf es sein?' },
         { when: { figure: 'simon' }, text: 'Du riechst nach Fluss und Regen. Ein Freund des Wassers, was? Bei mir gibt es Holz, Felle und gutes Werkzeug.' },
         { when: { figure: 'wikinger' }, text: 'Kräftige Arme hast du. Damit schlägt man gutes Holz. Willst du welches tauschen?' },
         { when: { figure: 'magice' }, text: 'Sieh an. Deine Kutte hat schon einiges gesehen. Bei mir gibt es nichts zu zaubern, nur zu tauschen. Was brauchst du?' },
-        { when: { figure: 'holyc' }, text: 'Willkommen. Licht hast du ja genug dabei. Bei mir gibt es dafür Holz, Felle und gutes Werkzeug. Womit kann ich helfen?' },
         { text: 'Willkommen an meinem Stand. Ich handle mit Holz, Fellen und gutem Werkzeug. Was brauchst du?' },
       ],
       options: [
         { text: 'Was hast du im Angebot?', next: 'trade_menu' },
         { text: 'Ich will Holz gegen Gold tauschen.', next: 'holz_tausch', when: { figure: 'wikinger' } },
         { text: 'Wie werde ich besser mit dem Bogen?', next: 'bogen_robin', when: { figure: 'robinhood' } },
-        { text: 'Hast du etwas für die Elemente?', next: 'elemente', when: { figure: ['magiceric', 'christinefee', 'doris'] } },
+        { text: 'Hast du etwas für die Elemente?', next: 'elemente', when: { figure: ['magiceric', 'christine', 'doris'] } },
         { text: 'Weißt du etwas über das Wasser?', next: 'wasser_simon', when: { figure: 'simon' } },
         { text: 'Hast du Tipps für mich?', next: 'tips_menu' },
         { text: 'Wie komme ich zum Raumschiff?', next: 'ship_menu', keep: true },
@@ -55,19 +54,18 @@ export const traderTree = {
         { when: { unlocked: 'station' }, text: 'Da bist du ja wieder. Das Raumschiff ist startklar, hab ich gehört. Trotzdem noch Lust auf Handel?' },
         { when: { figure: 'robinhood' }, text: 'Der Jäger ist zurück. Hast du Felle dabei? Ich zahle gut in Gold.' },
         { when: { figure: 'magiceric' }, text: 'Der Meister ist zurück. Bringst du Wind, Feuer oder doch nur Holz?' },
-        { when: { figure: 'christinefee' }, text: 'Schön, dich wiederzusehen, Meisterin. Mein Stand ist immer offen für dich.' },
+        { when: { figure: 'christine' }, text: 'Schön, dich wiederzusehen, Meisterin. Mein Stand ist immer offen für dich.' },
         { when: { figure: 'doris' }, text: 'Wieder da, Meisterin? Setz dich ruhig an den Stand.' },
         { when: { figure: 'simon' }, text: 'Wieder da vom Wasser? Was darf es sein?' },
         { when: { figure: 'wikinger' }, text: 'Der Holzfäller ist zurück. Hast du Stämme dabei?' },
         { when: { figure: 'magice' }, text: 'Wieder da? Setz dich ruhig an den Stand. Was darf es sein?' },
-        { when: { figure: 'holyc' }, text: 'Schön, dich wiederzusehen. Mein Stand ist immer offen für dich.' },
         { text: 'Du schon wieder. Gut so, der Stand steht noch. Was brauchst du?' },
       ],
       options: [
         { text: 'Lass uns handeln.', next: 'trade_menu' },
         { text: 'Ich will Holz gegen Gold tauschen.', next: 'holz_tausch', when: { figure: 'wikinger' } },
         { text: 'Wie werde ich besser mit dem Bogen?', next: 'bogen_robin', when: { figure: 'robinhood' } },
-        { text: 'Hast du etwas für die Elemente?', next: 'elemente', when: { figure: ['magiceric', 'christinefee', 'doris'] } },
+        { text: 'Hast du etwas für die Elemente?', next: 'elemente', when: { figure: ['magiceric', 'christine', 'doris'] } },
         { text: 'Weißt du etwas über das Wasser?', next: 'wasser_simon', when: { figure: 'simon' } },
         { text: 'Hast du Tipps für mich?', next: 'tips_menu' },
         { text: 'Wie steht es um das Raumschiff?', next: 'ship_menu', keep: true },
@@ -455,7 +453,7 @@ export const traderTree = {
     elemente: {
       text: [
         { when: { figure: 'magiceric' }, text: 'Für die vier Elemente habe ich keine Ware. Aber ich höre, im Wald steht eine schwarze Hütte. Vielleicht weißt du mehr darüber als ich.' },
-        { when: { figure: 'christinefee' }, text: 'Für die vier Elemente habe ich keine Ware. Aber ein weißer Wolf soll im Wald umgehen. Er spricht, sagt man, mit denen, die nicht schießen.' },
+        { when: { figure: 'christine' }, text: 'Für die vier Elemente habe ich keine Ware. Aber ein weißer Wolf soll im Wald umgehen. Er spricht, sagt man, mit denen, die nicht schießen.' },
         { text: 'Für die vier Elemente habe ich keine Ware. Aber beim Ordenshaus, nahe beim Hüter des Lichts, soll man mehr über solche Dinge erfahren.' },
       ],
       options: [
@@ -486,7 +484,6 @@ export const traderTree = {
       text: [
         { when: { figure: 'robinhood' }, text: 'Geh mit ruhiger Hand, Jäger. Und bring mir Felle mit.' },
         { when: { figure: 'magice' }, text: 'Mach es gut, {figur}. Und zaubere mir nicht die Ware weg.' },
-        { when: { figure: 'holyc' }, text: 'Geh in Frieden, {figur}. Mein Stand bleibt offen.' },
         { text: 'Mach es gut. Komm wieder, wenn du etwas zu tauschen hast.' },
       ],
       options: [

@@ -41,9 +41,9 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     await p.goto(url('test=1'));
     check(await ready(p, 'erde'), `${name}: Erde startet (Standardwelt)`);
     check(await p.evaluate(() => !document.getElementById('select').hidden), `${name}: Figurwahl sichtbar`);
-    if (touch) await p.tap('[data-fig="magice"]'); else await p.click('[data-fig="magice"]');
+    if (touch) await p.tap('[data-fig="magiceric"]'); else await p.click('[data-fig="magiceric"]'); // V4: Kennung der neuen Figurwahl (V4 speichert nur noch universal-character-1)
     await T(400);
-    check(await p.evaluate(() => document.getElementById('select').hidden && localStorage.getItem('universal-v2-figur') === 'magice'), `${name}: Figur gewählt und gespeichert`);
+    check(await p.evaluate(() => document.getElementById('select').hidden && localStorage.getItem('universal-character-1') === 'magiceric'), `${name}: Figur gewählt und gespeichert`);
     check(errs.length === 0, `${name}: Erde ohne Konsolenfehler ` + JSON.stringify(errs.slice(0, 3)));
     // Erde-Spielstand mit eigenen Werten anlegen (so tun, als wäre gespielt worden)
     await p.evaluate(() => { const g = window.__ugame; g.give(7, 2, 5, 1); const s = g.state(); s.total.holz = 5; s.total.fell = 3; s.trades = 1; g.checkUnlock(); });

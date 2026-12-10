@@ -3,12 +3,14 @@ import * as THREE from 'three';
 
 const params = new URLSearchParams(location.search);
 export const TOUCH = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+// V4: Handy/Tablet (grober Zeiger) starten immer im Leichtmodus (?lite=0 erzwingt den vollen Modus)
+const COARSE = matchMedia('(pointer: coarse)').matches;
 const weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
   || (navigator.deviceMemory && navigator.deviceMemory <= 2)
   || (navigator.connection && navigator.connection.saveData);
 
 export const Q = {
-  lite: params.get('lite') === '1' || (params.get('lite') !== '0' && !!weak),
+  lite: params.get('lite') === '1' || (params.get('lite') !== '0' && (!!weak || COARSE)),
   autoLite: params.get('lite') === null,   // nur umschalten, wenn nichts per URL erzwungen wurde
   dprCap: TOUCH ? 1.5 : 2,
   test: params.has('test'),

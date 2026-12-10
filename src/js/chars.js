@@ -28,13 +28,11 @@ export const STYLES = {
 // Figuren: Geschlecht des Körpers, Frisur, Ausrüstung
 export const FIGURES = {
   robinhood: { sex: 'm', hair: ['hair_beard'], brows: 'eyebrows_regular', weapon: 'bow', quiver: true },
-  magice:    { sex: 'm', hair: [], brows: 'eyebrows_regular', weapon: 'staff' },
-  holyc:     { sex: 'f', hair: ['hair_long'], brows: 'eyebrows_female', weapon: 'bow', wings: true },
   kriegerin: { sex: 'f', hair: ['hair_buns'], brows: 'eyebrows_female', weapon: 'bow', quiver: true },
   coachin:   { sex: 'f', hair: ['hair_buns'], brows: 'eyebrows_female', weapon: 'bow' },
   haendler:  { sex: 'm', hair: ['hair_simpleparted', 'hair_beard'], brows: 'eyebrows_regular', weapon: null },
 };
-const HAIR = { robinhood: '#6a4a30', magice: '#2a2420', holyc: '#fff0c8', kriegerin: '#7a3a20', coachin: '#4a3020', haendler: '#8a8070' };
+const HAIR = { robinhood: '#6a4a30', magiceric: '#cfcac0', christine: '#fff0c8', kriegerin: '#7a3a20', coachin: '#4a3020', haendler: '#8a8070' };
 const TINT = { original: null, nacht: '#5a5a66', gold: '#ffe2a0', purpur: '#c8a8ff' };
 
 function pbr(map, nrm, orm, o = {}) {
@@ -81,7 +79,7 @@ export async function buildCharacter(opts) {
     loadTex(sex === 'm' ? 'skin_m' : 'skin_f'), loadTex(sex === 'm' ? 'head_m' : 'head_f'), loadTex('eye'), loadTex('hair1'), loadTex('hair2')]);
   const root = SkeletonUtils.clone(body.scene); root.name = 'figure';
   let skel = null; root.traverse((o) => { if (o.isSkinnedMesh && !skel) skel = o.skeleton; });
-  const tint = TINT[opts.color] || null;
+  const tint = TINT[opts.color] || S.tint || null;
   const cloth = pbr(tex, nrm, orm); if (tint) cloth.color.set(tint);
   const skinM = pbr(skin, null, null, { roughness: 0.62 });
   const hoodOn = opts.hood !== false && S.hood !== false;
@@ -104,7 +102,7 @@ export async function buildCharacter(opts) {
     const name = [...F.hair, F.brows][i]; if (hoodOn && /long|buns|simpleparted/.test(name)) return;
     for (const m of skinned(g)) {
       const t = /beard|brows/.test(name) ? hair1 : hair2;
-      host.add(rebind(m, skel, pbr(t, null, null, { roughness: 0.75, color: HAIR[opts.figure] || '#5a4030' })));
+      host.add(rebind(m, skel, pbr(t, null, null, { roughness: 0.75, color: F.hairColor || HAIR[opts.figure] || '#5a4030' })));
     }
   });
   // Ausrüstung an Knochen: in der Ruhehaltung (Idle) ausrichten, damit Bogen und Stab senkrecht in der Hand liegen

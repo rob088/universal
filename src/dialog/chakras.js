@@ -32,7 +32,7 @@ export const CHAKRAS = [
 /** Elemente je Figur und welche Chakren sie öffnen darf. */
 export const FIGURE_ELEMENTS = {
   magiceric: ['luft', 'feuer', 'wasser', 'erde'],
-  christinefee: ['luft', 'feuer', 'wasser', 'erde'],
+  christine: ['luft', 'feuer', 'wasser', 'erde'],
   doris: ['luft', 'feuer', 'wasser', 'erde'],
   robinhood: ['luft', 'feuer'], // Bogen
   simon: ['wasser'],
@@ -41,7 +41,7 @@ export const FIGURE_ELEMENTS = {
 
 export const FIGURE_TITLES = {
   magiceric: 'Meister der vier Elemente',
-  christinefee: 'Meisterin der vier Elemente',
+  christine: 'Meisterin der vier Elemente',
   doris: 'Meisterin der vier Elemente',
 };
 

@@ -29,7 +29,7 @@ export const wolfTree = {
       text: [
         { when: { figure: 'robinhood' }, text: 'Der weiße Wolf hebt den Kopf. „Senk deinen Bogen, Schütze. Ich bin nicht deine Beute.“' },
         { when: { figure: 'magiceric' }, text: 'Der weiße Wolf verneigt sich tief. „Meister der vier Elemente. Du kennst den Weg zur schwarzen Hütte besser als ich.“' },
-        { when: { figure: 'christinefee' }, text: 'Der weiße Wolf hebt den Kopf, ruhig und klar. „Meisterin der vier Elemente. Der Wald hat dich schon lange erwartet.“' },
+        { when: { figure: 'christine' }, text: 'Der weiße Wolf hebt den Kopf, ruhig und klar. „Meisterin der vier Elemente. Der Wald hat dich schon lange erwartet.“' },
         { when: { figure: 'doris' }, text: 'Der weiße Wolf legt sich hin, ganz entspannt. „Meisterin der vier Elemente. Setz dich zu mir.“' },
         { when: { figure: 'simon' }, text: 'Der weiße Wolf hebt den Kopf. „Du gehst leise wie Wasser, das über Steine fließt. Senk deine Waffe.“' },
         { when: { figure: 'wikinger' }, text: 'Der weiße Wolf hebt den Kopf. „Starke Arme, aber kein böses Herz. Senk deine Axt. Ich bin nicht deine Beute.“' },
@@ -39,7 +39,7 @@ export const wolfTree = {
         { text: 'Wer bist du?', next: 'wer' },
         { text: 'Du kannst sprechen?', next: 'sprechen' },
         { text: 'Ich tue dir nichts.', next: 'frieden' },
-        { text: 'Was weißt du über die Elemente?', next: 'wolf_elemente', when: { figure: ['magiceric', 'christinefee', 'doris'] } },
+        { text: 'Was weißt du über die Elemente?', next: 'wolf_elemente', when: { figure: ['magiceric', 'christine', 'doris'] } },
         { text: 'Ich gehe.', next: 'bye', keep: true },
       ],
     },
@@ -47,7 +47,7 @@ export const wolfTree = {
     wolf_elemente: {
       text: [
         { when: { figure: 'magiceric' }, text: '„Luft trägt meine Spur, Feuer wärmt die Hütte, Wasser zeigt den Weg, Erde hält alles. Du führst sie. Der Orden folgt dir.“' },
-        { when: { figure: 'christinefee' }, text: '„In dir sind alle vier Elemente ruhig. Der Orden braucht solche Ruhe. Die schwarze Hütte steht dir offen.“' },
+        { when: { figure: 'christine' }, text: '„In dir sind alle vier Elemente ruhig. Der Orden braucht solche Ruhe. Die schwarze Hütte steht dir offen.“' },
         { text: '„Die vier Elemente sprechen durch dich. Hör auf sie, und der Orden hört auf dich.“' },
       ],
       options: [

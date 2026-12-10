@@ -75,7 +75,7 @@ export function startAntike(kit, o = {}) {
   const SHIP = { x: L.x, z: L.z + 3 }; add(ship, SHIP.x, SHIP.z, 0);
   controller.colliders.push({ x: SHIP.x, z: SHIP.z, r: 2.0 });
   const goEarth = () => (o.travelToEarth || travelToEarth)({ lite: Q.lite });
-  interact.register({ id: 'raumschiff', type: 'raumschiff', x: SHIP.x, z: SHIP.z, radius: 7, pickHeight: 4, label: 'Raumschiff: zur Erde fliegen', onInteract: () => { controller.stop(); goEarth(); } });
+  if (o.returnFlight) interact.register({ id: 'raumschiff', type: 'raumschiff', x: SHIP.x, z: SHIP.z, radius: 7, pickHeight: 4, label: 'Raumschiff: zur Erde fliegen', onInteract: () => { controller.stop(); goEarth(); } });
 
   // ---------- Marktstand am Forum ----------
   const M0 = { x: CITY_ORIGIN.x + 6.5, z: CITY_ORIGIN.z + 8.5 }, stall = new THREE.Group();
@@ -178,7 +178,7 @@ export function startAntike(kit, o = {}) {
   if (G) map.addMarker({ id: 'tor', type: 'auftrag', label: 'Stadttor', x: G.x, z: G.z });
   map.addMarker({ id: 'oliven', type: 'oliven', label: 'Olivenhain', x: OL.x, z: OL.z });
   map.addMarker({ id: 'marmor', type: 'marmor', label: 'Marmorbruch', x: QZ.x, z: QZ.z });
-  map.addMarker({ id: 'raumschiff', type: 'raumschiff', label: 'Raumschiff (zur Erde)', x: SHIP.x, z: SHIP.z });
+  map.addMarker({ id: 'raumschiff', type: 'raumschiff', label: 'Landeplatz', x: SHIP.x, z: SHIP.z });
   map.addMarker({ id: 'kueste', type: 'aussicht', label: 'Küste', x: Z.coast.x - 18, z: Z.coast.z });
 
   // ---------- Marktstand: Handel ----------
@@ -201,7 +201,7 @@ export function startAntike(kit, o = {}) {
   interact.register({ id: 'markt', type: 'haendler', object: trader.group, radius: 3.4, label: () => (hasTraderDialog() ? 'Mit dem Händler sprechen' : 'Am Marktstand handeln'), onInteract: talk });
 
   // ---------- Anzeige ----------
-  const res = document.createElement('div'); res.className = 'ug-res uvt-glass ug-antike' + (matchMedia('(max-width:600px)').matches ? ' min' : ''); document.body.appendChild(res);
+  const res = document.createElement('div'); res.className = 'ug-res uvt-glass ug-antike' + (matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)').matches ? ' min' : ''); document.body.appendChild(res);
   res.addEventListener('click', (e) => { if (e.target.closest('button')) { res.classList.toggle('min'); refresh(); } });
   function refresh() {
     res.innerHTML = `<div class="row"><span><b>Antike</b></span><span data-res="oliven" title="Oliven">${ICON.oliven}<b>${s.res.oliven}</b></span><span data-res="marmor" title="Marmor">${ICON.marmor}<b>${s.res.marmor}</b></span><span data-res="muenzen" title="Münzen">${ICON.muenzen}<b>${s.res.muenzen}</b></span></div>

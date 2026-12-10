@@ -10,10 +10,10 @@ const EARTH_SAVE = 'universal-v2-save-2';
 const params = new URLSearchParams(location.search);
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
-/** Aktive Welt: 'erde' (Standard) oder 'antike'. Im Testmodus darf ?welt=antike|erde sie vorgeben. */
+/** Aktive Welt. V4: immer 'antike' (ein Planet). */
 export function currentWorld() {
-  if (params.has('test') && params.get('welt')) return params.get('welt') === 'antike' ? 'antike' : 'erde';
-  try { return localStorage.getItem(WORLD_KEY) === 'antike' ? 'antike' : 'erde'; } catch (_) { return 'erde'; }
+  // V4: nur die Antike. Die Erde und die Reise bleiben als ruhender Code im Bündel, werden aber nie gestartet.
+  return 'antike';
 }
 /** Darf das Raumschiff schon fliegen? (Erde: Raumschiff freigeschaltet – liest den Erde-Spielstand nur, ändert ihn nie.) */
 export function canTravelToAntike() {

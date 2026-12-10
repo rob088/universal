@@ -22,7 +22,7 @@
    "text": "Grüne Kapuze, Umhang, flink und leise."
   },
   {
-   "id": "magice",
+   "id": "magiceric",
    "role": "Magic Eric",
    "displayName": "Magic Eric",
    "realPersonConsent": false,
@@ -33,15 +33,37 @@
    "text": "Magier in schwarzer Kutte."
   },
   {
-   "id": "holyc",
-   "role": "Holy C.",
-   "displayName": "Holy C.",
+   "id": "christine",
+   "role": "Christine Fee",
+   "displayName": "Christine Fee",
    "realPersonConsent": false,
    "style": "stilisiert",
    "status": "spielbar",
    "model": "mage",
-   "outfit": "heilerin",
-   "text": "Heilerin mit Flügeln."
+   "outfit": "feenkleid",
+   "text": "Fee mit Flügeln und Lichtstab."
+  },
+  {
+   "id": "doris",
+   "role": "Doris",
+   "displayName": "Doris",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "spielbar",
+   "model": "peasant",
+   "outfit": "dorisgewand",
+   "text": "Warme Begleiterin im fließenden Gewand."
+  },
+  {
+   "id": "siva",
+   "role": "Siva",
+   "displayName": "Siva",
+   "realPersonConsent": false,
+   "style": "stilisiert",
+   "status": "spielbar",
+   "model": "peasant",
+   "outfit": "sivahemd",
+   "text": "Moderner Geschäftsmann im schwarzen Hemd mit schwarzer Hose."
   },
   {
    "id": "kriegerin",

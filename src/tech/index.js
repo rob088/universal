@@ -51,7 +51,8 @@ export function createGameKit(o) {
   const cam = new ThirdPersonCamera(camera, { getHeightAt: terrain.getHeightAt, yaw: o.yaw ?? 0 });
   const savedMode = (() => { try { return localStorage.getItem(MODE_KEY); } catch (_) { return null; } })();
   const params = new URLSearchParams(location.search);
-  let mode = params.get('joy') === '1' ? 'joystick' : savedMode === 'joystick' ? 'joystick' : 'tap';
+  // V4: am Handy ist der Joystick (links) die Standardsteuerung, Ziehen rechts dreht die Kamera; „Tippen & Halten“ bleibt in der Karte wählbar
+  let mode = params.get('joy') === '1' ? 'joystick' : savedMode === 'joystick' ? 'joystick' : savedMode === 'tap' ? 'tap' : TOUCH ? 'joystick' : 'tap';
   const input = new Input({ canvas: o.canvas, joy: hud.joy, knob: hud.knob, look: (dx, dy) => cam.addLook(dx, dy), zoom: (f) => { cam.distance = Math.max(2.5, Math.min(cam.maxDist, cam.distance * f)); }, mode });
   const ctl = new PlayerController(player, terrain, cam);
   const map = new MapSystem({ terrain, scene, hud, lite: Q.lite });

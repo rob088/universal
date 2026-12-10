@@ -1,6 +1,6 @@
 # Universal · Offene Welt V2 (Prototyp, interner Test)
 
-**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, Landeplatz mit Raumschiff: nach 3 Fellen, 1 Handel und 5 Holz einsteigen, frei über die Erde fliegen, „Nach Antike fliegen“ (Antike kommt bald). Figuren: Robin Hood, Magic Eric, Holy C. (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
+**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, Landeplatz mit Raumschiff: nach 3 Fellen, 1 Handel und 5 Holz einsteigen, frei über die Erde fliegen, „Nach Antike fliegen“ (Antike kommt bald). Figuren: Robin Hood, Magic Eric, Christine Fee (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
 
 ## V2 kurz
 | Pfad | Inhalt |
@@ -24,7 +24,7 @@ rm -rf _site && mkdir -p _site && for f in index.html main.js og.png robots.txt 
 ---
 ## Früherer Stand (V1 Erde, Planet) – nur zur Einordnung
 
-Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic Eric oder Holy C.) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Raumstation und nach Zukunft 1. Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
+Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic Eric oder Christine Fee) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Raumstation und nach Zukunft 1. Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
 Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird gesendet, Spielstand nur im eigenen Browser.
 
 ## Aufbau
