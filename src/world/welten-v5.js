@@ -26,6 +26,8 @@ import { createAntikePlaces } from './antike-places.js';
 import { createAntikeNpcs } from './antike-npcs.js';
 import { spawnHaendler } from './jagd-haendler.js';
 import { buildGaleere, DECK } from './galeere.js';
+import { createAgoraV5 } from './agora-v5.js';
+import { getTree } from '../dialogues/index.js';
 
 /** Anleger. land = Platz der Figur an Land, schiff = Liegeplatz (Mitte), aussen = Punkt draußen (Ab-/Anfahrt). Alle Punkte geprüft (tests/v5welten). */
 export const HAFEN_V5 = {
@@ -124,8 +126,12 @@ export function createWeltenV5(kit, o = {}) {
     const dlg = ant.dialog = createDialog({
       tree: forumTree, chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
       state: () => ({ ...g2.state(), figure: o.figure ? o.figure() : 'robinhood' }),
-      hooks: {
-        trade: () => { if (tctx) tctx.openMarket(); }, hint: (e) => kit.toast(e.text, 3000), quest: (e) => kit.events.emit('quest:update', { id: e.id, status: e.status }),
+      hooks: ant.hooks = {
+        trade: () => { if (tctx) tctx.openMarket(); }, hint: (e) => kit.toast(e.text, 3000), quest: (e) => {
+          kit.events.emit('quest:update', { id: e.id, status: e.status });
+          // Rollenwahl aus Shivas Baum v5-rolle-agora (quest v5_rolle_<rolle> aktiv) -> rolle:gewaehlt { rolle } (nur weitergereicht)
+          const m = /^v5_rolle_(schueler|haendler|waechter)$/.exec(e.id || ''); if (m && e.status === 'aktiv') kit.events.emit('rolle:gewaehlt', { rolle: m[1], quelle: 'dialog' });
+        },
         // Tausch wie auf der Erde; Gold heißt hier Münzen (res.muenzen), Felle/Holz/Pfeile liegen im Erde-Spielstand (gleicher Beutel)
         barter: (e) => { tausch(e.give, -1); tausch(e.get, 1); },
         // Kapitän (Story-Paket): Aktion schiffReise { ziel } -> reise:start { nach, von, quelle:'dialog' }
@@ -152,6 +158,9 @@ export function createWeltenV5(kit, o = {}) {
     ant.wasser = applyAntikeWandel(sub, { welt: 'antike' });
     S.antike.wasser = sub.wasser || { ueberall: true, y: 0 }; kit.wasser = S.antike.wasser;
     ant.dock = dock('antike', ant.root);
+    // V5 Commit 2: Agora, Hephaistos-Tempel (Hügel), Sokrates, Geister, Rollenwahl. Bäume liefert Shiva (src/dialogues), fehlt einer: Platzhalter-Hinweis
+    const openTree = (id) => { const tr = getTree(id); if (!tr || dlg.isOpen) return false; dlg.setTree(tr); dlg.open(); return true; };
+    ant.agora = createAgoraV5(sub, { terrain: ant.terrain, lite: Q.lite, openTree, busy: () => state !== 'frei' || dlg.isOpen });
     ant.resEl = document.querySelector('.ug-res.ug-antike');
     // Antike-Anzeige unter die Vorräte der Figur (Gold, Holz, Felle bleiben oben sichtbar)
     let lt = 0; kit.onUpdate((dt) => { lt -= dt; if (lt > 0) return; lt = 0.5; layoutRes(); hideErde(); }, 'antike');
@@ -171,21 +180,23 @@ export function createWeltenV5(kit, o = {}) {
   function beutel() {
     const E = o.game && o.game.state(); if (!E) return; const A = ant.game && ant.game.state();
     if (lastGold === null) lastGold = E.res.gold;
+    const m0 = A ? A.res.muenzen : 0;
     if (A) {
       if (lastMuenzen === null) { const m = Math.max(E.res.gold || 0, A.res.muenzen || 0); E.res.gold = A.res.muenzen = m; lastMuenzen = m; } // erster Besuch: ein Beutel (größerer Bestand gilt, nie doppelt)
       if (A.res.muenzen !== lastMuenzen) E.res.gold = A.res.muenzen; // in der Antike verdient/ausgegeben
       else if (E.res.gold !== lastGold) A.res.muenzen = E.res.gold; // auf der Erde (oder per Erde-Dialog) geändert
     }
     const neu = E.res.gold, diff = neu - lastGold;
-    if (A && A.res.muenzen !== lastMuenzen) { try { localStorage.setItem(ANTIKE_SAVE, JSON.stringify(A)); } catch (_) { /* privat */ } if (ant.game.refresh) ant.game.refresh(); }
+    if (A && (A.res.muenzen !== lastMuenzen || A.res.muenzen !== m0)) { try { localStorage.setItem(ANTIKE_SAVE, JSON.stringify(A)); } catch (_) { /* privat */ } if (ant.game.refresh) ant.game.refresh(); }
     if (diff !== 0 && o.game.give) o.game.give(0, 0);
     lastGold = neu; if (A) lastMuenzen = A.res.muenzen;
     if (diff > 0) kit.events.emit('gold:gesammelt', { menge: diff, quelle: kit.welt === 'antike' ? 'antike' : 'erde', welt: kit.welt });
   }
   { let bt = 0; kit.onUpdate((dt) => { bt -= dt; if (bt > 0) return; bt = 0.3; beutel(); }, 'alle'); }
   function layoutRes() {
-    if (!ant.resEl) return; const e = document.querySelector('.ug-res:not(.ug-antike)');
-    if (e && e.getClientRects().length) { const r = e.getBoundingClientRect(); ant.resEl.style.top = Math.round(r.bottom + 6) + 'px'; } else ant.resEl.style.top = '';
+    if (!ant.resEl) return; let bottom = 0; // unter Vorräte und Auftragsliste der Erde (uhud-quests), beide bleiben sichtbar
+    for (const e of document.querySelectorAll('.ug-res:not(.ug-antike), .uhud-quests')) if (e.getClientRects().length && getComputedStyle(e).display !== 'none') bottom = Math.max(bottom, e.getBoundingClientRect().bottom);
+    ant.resEl.style.top = bottom ? Math.round(bottom + 6) + 'px' : '';
   }
 
   // ---------- visited abgleichen (beide Richtungen, Vereinigung: was in einer Welt erledigt ist, gilt in beiden) ----------

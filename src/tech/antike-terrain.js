@@ -102,5 +102,5 @@ export function createAntikeTerrain(o = {}) {
   const trees = { group: new THREE.Group(), list: [], rocks: [], setTreeAlive() {}, setNear() {}, near: () => [], crownMats: [], onChange: null };
   function setDetail(lite) { geo.setIndex(lite ? liteIndex : fullIndex); geo.computeVertexNormals(); }
   return { group, mesh, sea, getHeightAt, meshHeight, normalAt, heightRaw, colorAt, zones: Z, size, half, inZone, trees, setDetail, seaK,
-    setOverlay(f) { overlay = f; }, isWater: (x, z) => meshHeight(x, z) < SEA_LEVEL + 0.35 };
+    setOverlay(f) { overlay = f; }, getOverlay: () => overlay, isWater: (x, z) => meshHeight(x, z) < SEA_LEVEL + 0.35 };
 }

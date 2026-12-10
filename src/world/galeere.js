@@ -9,10 +9,10 @@ const FARBE = {
   haut: C('#d9b08c'), tunika: C('#2f5f8f'), mantel: C('#7a2f24'), muetze: C('#3a2a1e'), bart: C('#5a4a3a'),
 };
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
-const mtx = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
+export const mtx = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
 
 /** Sammelt Dreiecke mit Vertexfarben und ergibt eine BufferGeometry (ein Draw-Call). */
-class Werkstatt {
+export class Werkstatt {
   constructor() { this.p = []; this.c = []; }
   add(geo, m, col) {
     const g = geo.index ? geo.toNonIndexed() : geo; const a = g.attributes.position;

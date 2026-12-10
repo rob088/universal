@@ -29,7 +29,8 @@ function serve(root) {
 const VIEWS_ERDE = [['dorf', 'Dorf (0,34)', 0, 34, 0, 0.15], ['aussicht', 'Aussichtspunkt (75,103)', 75, 103, 3.1416, 0.1], ['landeplatz', 'Landeplatz (-115,138)', -115, 138, 0, 0.15],
   ['wald', 'Waldrand (-50,-30)', -50, -30, 1.5708, 0.12], ['jagd', 'Jagdgebiet (100,-40)', 100, -40, 0, 0.12]];
 const VIEWS_ANTIKE = [['land', 'Landeplatz (3,95)', 3, 95, 0, 0.15], ['forum', 'Forum (0,22)', 0, 22, 0, 0.15], ['tempel', 'Tempel/Altar (0,-14)', 0, -14, 0, 0.15],
-  ['hain', 'Olivenhain (-78,34)', -78, 34, 1.5708, 0.12], ['kueste', 'Küste (96,10)', 96, 10, -1.5708, 0.08], ['hafen', 'Hafen (122,100) Blick Ost', 122, 100, -1.5708, 0.1]];
+  ['hain', 'Olivenhain (-78,34)', -78, 34, 1.5708, 0.12], ['kueste', 'Küste (96,10)', 96, 10, -1.5708, 0.08], ['hafen', 'Hafen (122,100) Blick Ost', 122, 100, -1.5708, 0.1],
+  ['agora', 'Agora (-30,2) Blick West zum Hephaistos-Tempel', -30, 2, 1.5708, 0.12]];
 
 (async () => {
   const browser = await pw.chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -148,6 +149,44 @@ const VIEWS_ANTIKE = [['land', 'Landeplatz (3,95)', 3, 95, 0, 0.15], ['forum', '
     const r3 = await p.evaluate(async () => { const a = await window.__uv5.reise('antike', { sofort: true }); const w = window.__uvt.welt; const b = await window.__uv5.reise('erde', { sofort: true }); return { a, b, w, w2: window.__uvt.welt }; });
     check(r3.a && r3.b && r3.w === 'antike' && r3.w2 === 'erde', `${tag}: zweite Runde (sofort) hin und zurück`);
     await T(500);
+    check(errs.length === 0, `${tag}: 0 Konsolenfehler` + (errs.length ? ' – ' + errs.slice(0, 3).join(' | ') : ''));
+    await ctx.close();
+  }
+
+  // ===================== Commit 2: Agora, Hephaistos-Tempel, Sokrates, Geister =====================
+  if (want('agora')) for (const lite of LITES) {
+    const tag = (lite ? 'Leicht' : 'Desktop') + ' Agora';
+    const { ctx, p, errs, ok } = await open(U, { lite, fig: 'robinhood' });
+    check(ok, `${tag}: Spiel startet`); if (!ok) { await ctx.close(); continue; }
+    await settle(p);
+    await p.evaluate(() => { const log = window.__v5log = []; const k = window.__uvt; for (const n of ['tempel:oben', 'geist:begegnet', 'rolle:gewaehlt', 'gold:gesammelt', 'quest:update']) k.events.on(n, (e) => log.push([n, JSON.parse(JSON.stringify(e || {}))])); });
+    await p.evaluate(() => window.__uv5.reise('antike', { sofort: true })); await frames(p, 4);
+    const a0 = await p.evaluate(() => { const a = window.__uv5.antike.agora; const it = window.__uvt.interact.items; return { da: !!a, ids: ['v5-sokrates', 'v5-rolle-agora', 'v5-geist-stoa', 'v5-geist-tempel'].filter((i) => it.has(i)), st: a && a.stats(), stylo: a && a.stylo }; });
+    await T(900); await frames(p, 3);
+    const hud = await p.evaluate(() => ({ g: window.__ugame.state().res.gold, t: (document.querySelector('.ug-res.ug-antike [data-res="muenzen"]') || {}).textContent || '' }));
+    check(hud.t.trim() === String(hud.g), `${tag}: Antike-Leiste zeigt den gemeinsamen Beutel (${hud.g} Münzen)`);
+    check(a0.da && a0.ids.length === 4, `${tag}: Agora gebaut, Interaktionen ${a0.ids.join(', ')} (${a0.st && a0.st.drawCalls} Draw-Calls, ${a0.st && a0.st.dreiecke} Dreiecke)`);
+    // zu Fuß den Hügel hinauf (Ostflanke), dann oben auf dem Stufenbau
+    await tp(p, -58, -2, 1.5708, 0.1); await frames(p, 3);
+    const h = await p.evaluate(() => { const k = window.__uvt; const r = []; for (const x of [-58, -64, -67, -70, -74]) r.push(+k.terrain.getHeightAt(x, -2).toFixed(2)); return r; });
+    check(h.every((v, i) => !i || v >= h[i - 1]) && h[2] > h[0] + 1 && h[4] > 6.5, `${tag}: Hügel begehbar (Höhen ${h.join(' → ')})`);
+    await tp(p, -74, -2, 1.5708, 0.1); await frames(p, 6); await T(400); await frames(p, 3);
+    const up = await p.evaluate(() => ({ y: window.__uvt.player.position.y, log: window.__v5log.filter((e) => e[0] === 'tempel:oben') }));
+    check(up.log.length === 1 && up.log[0][1].ort === 'hephaistos' && up.y > a0.stylo - 0.4, `${tag}: tempel:oben { ort:'hephaistos' } oben auf dem Tempel (y ${up.y.toFixed(2)})`);
+    const r = await p.evaluate(() => { const k = window.__uvt, it = k.interact.items; it.get('v5-geist-stoa').onInteract(); it.get('v5-geist-stoa').onInteract(); it.get('v5-geist-tempel').onInteract();
+      window.__uv5.antike.hooks.quest({ action: 'quest', id: 'v5_rolle_haendler', status: 'aktiv' }); window.__uv5.antike.hooks.quest({ action: 'quest', id: 'v5_rolle_schueler', status: 'pausiert' });
+      const A = window.__uv5.antike.game.state(); const g0 = window.__ugame.state().res.gold; window.__uv5.antike.hooks.barter({ action: 'barter', give: {}, get: { gold: 5 } });
+      return { log: window.__v5log.slice(), g0 }; });
+    await frames(p, 3); await T(700); await frames(p, 2);
+    const r2 = await p.evaluate(() => ({ log: window.__v5log.slice(), gold: window.__ugame.state().res.gold, m: window.__uv5.antike.game.state().res.muenzen }));
+    const gb = r.log.filter((e) => e[0] === 'geist:begegnet').map((e) => e[1].id);
+    check(gb.length === 2 && gb[0] === 'geist_stoa' && gb[1] === 'geist_tempel', `${tag}: geist:begegnet geist_stoa, geist_tempel (je einmal)`);
+    const rg = r.log.filter((e) => e[0] === 'rolle:gewaehlt');
+    check(rg.length === 1 && rg[0][1].rolle === 'haendler', `${tag}: rolle:gewaehlt { rolle:'haendler' } aus Dialog-Aktion quest v5_rolle_haendler aktiv`);
+    const gg = r2.log.filter((e) => e[0] === 'gold:gesammelt');
+    check(r2.gold === r.g0 + 5 && r2.m === r2.gold && gg.length >= 1 && gg[gg.length - 1][1].menge === 5, `${tag}: Goldgabe (barter gold 5) -> Beutel ${r.g0} → ${r2.gold}, gold:gesammelt { menge:5 }`);
+    const w = await p.evaluate(() => { window.__uv5.reise('erde', { sofort: true }); const a = window.__uv5.antike.agora; return { welt: window.__uvt.welt, it: window.__uvt.interact.items.has('v5-sokrates'), root: window.__uv5.antike.root.visible }; });
+    check(w.welt === 'erde' && !w.it && !w.root, `${tag}: zurück auf der Erde: Agora und ihre Interaktionen weg`);
     check(errs.length === 0, `${tag}: 0 Konsolenfehler` + (errs.length ? ' – ' + errs.slice(0, 3).join(' | ') : ''));
     await ctx.close();
   }
