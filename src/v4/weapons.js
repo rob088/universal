@@ -48,7 +48,7 @@ export function createWeapons(kit, o) {
     if (props.bogen) props.bogen.visible = equipped === 'bogen' || (props.bogen === nat && equipped === null);
     if (nat && nat !== props.bogen) nat.visible = equipped === null;
   }
-  kit.onUpdate((dt) => { if (hero.model && hero.model !== model) buildProps(hero.model); tick(dt); });
+  kit.onUpdate((dt) => { if (hero.model && hero.model !== model) buildProps(hero.model); tick(dt); }, 'alle'); // V5: in beiden Welten
 
   // ---------- Umschalten ----------
   const buttons = [];

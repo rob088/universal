@@ -43,6 +43,7 @@ import { v4Quests } from './v4/mission-texts.js';
 import { mergeSkinned } from './js/bake.js';
 import { canonical, companionPrefs, savedFigure } from './v4/figure-ids.js';
 import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
+import { createWeltenV5 } from './world/welten-v5.js'; // V5: Erde <-> alte Antike-Welt ohne Neuladen (Galeere)
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -96,8 +97,8 @@ async function setHero(fig, style) {
 }
 holder.userData.play = (n) => hero.play(n);
 let v4comp = null; // beritten: Figur sitzt (keine Laufanimation)
-kit.onUpdate((dt, speed) => hero.update(dt, (v4comp && v4comp.riding) || kit.v5RossRiding ? 0 : speed, false));
-const v4deco = createDecorator(hero); kit.onUpdate(v4deco); // Schmuck der neuen Figuren, Teile verschmelzen
+kit.onUpdate((dt, speed) => hero.update(dt, (v4comp && v4comp.riding) || kit.v5RossRiding ? 0 : speed, false), 'alle');
+const v4deco = createDecorator(hero); kit.onUpdate(v4deco, 'alle'); // Schmuck der neuen Figuren, Teile verschmelzen
 kit.events.on('bow', () => hero.play('Shoot'));
 
 // Bogen-Modus: Waffe der Figur leuchtet (pulsierend), Figur hält den Bogen bereit
@@ -115,7 +116,7 @@ function setGlow(on) {
 }
 kit.events.on('bowMode', (on) => setGlow(on));
 let gt = 0;
-kit.onUpdate((dt) => { if (!glowMats.length) return; gt += dt; const k = 0.9 + Math.sin(gt * 5) * 0.6; for (const m of glowMats) m.emissiveIntensity = k; });
+kit.onUpdate((dt) => { if (!glowMats.length) return; gt += dt; const k = 0.9 + Math.sin(gt * 5) * 0.6; for (const m of glowMats) m.emissiveIntensity = k; }, 'alle');
 
 
 // Händler-Figur
@@ -291,6 +292,10 @@ if (tbWandel) {
   };
   spawnDeer();
 }
+// V5 (Toolbot): Reise Erde <-> alte Antike-Welt per Galeere ohne Neuladen. Start: kit.events 'reise:start' { nach }, Ankunft: 'reise:ankunft' { welt }
+const v5welten = WORLD === 'erde' ? createWeltenV5(kit, { game, figure: chakraFigure, companions: v4comp, ross: () => v5ross, setLook, wireBewohner, busy: () => !!(dialog && dialog.isOpen), lookPreset: () => (v4wandel.active || (tbWandel && tbWandel.aktiv) ? 'antike' : 'nordisch') }) : null;
+if (v5welten) window.travelToAntike = () => v5welten.reise('antike');
+if (params.has('test')) window.__uv5 = v5welten;
 v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen),
   // Wahl auch im Händler-Baum merken: so zeigt er nach der Wahl über den Bildschirm den Nach-Wahl-Zweig
   onChoice: (c) => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen'); dialog.setFlag(c === 'erde' ? 'wahlErde' : 'wahlAntike'); } } });

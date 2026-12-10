@@ -7,4 +7,6 @@ cd "$(dirname "$0")"
 ESB="${ESBUILD:-npx -y esbuild@0.20.2}"
 rm -rf js main.js
 $ESB src/main.js --bundle --format=esm --minify --target=es2020 --external:three --outfile=main.js --legal-comments=none --loader:.css=text
+# V5: Kurznamen wie $0 sehen für die Site-Prüfung wie ein Preis aus -> in $_0 umbenennen (nur Bezeichner, keine Texte in Anführungszeichen)
+node tools/min-namen.js main.js
 ls -l main.js

@@ -133,7 +133,7 @@ export function applyLookV4(kit, o = {}) {
   apply();
 
   let dead = false;
-  kit.perf.onLite((on) => { if (dead) return; useLite(on); rim.visible = !on; grade.style.display = on ? 'none' : 'block'; apply(); });
+  kit.perf.onLite((on) => { if (dead) return; useLite(on); rim.visible = !on; grade.style.display = on ? 'none' : 'block'; apply(); }, 'alle');
   let t = 0;
   kit.onUpdate((dt) => {
     if (dead) return; t += dt; uni.time.value = t;
@@ -143,7 +143,7 @@ export function applyLookV4(kit, o = {}) {
       for (const key of NUM_KEYS) cur[key] = from[key] + (to[key] - from[key]) * e;
       cur.sun.copy(from.sun).lerp(to.sun, e).normalize(); apply();
     }
-  });
+  }, 'alle'); // V5: Look gilt in der aktiven Welt (neuer Aufruf je Welt, alter ist dann dead)
   // camPos setzt env.update() jedes Bild auf env.sky.material.uniforms – beide Himmels-Materialien teilen sich diese Uniforms.
 
   const api = {

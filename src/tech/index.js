@@ -38,10 +38,25 @@ export function createGameKit(o) {
   const renderer = perf.renderer;
   initAssets(renderer);
   // Eigene Welt (z. B. Antike): fertiges Gelände mit gleicher Schnittstelle wie createTerrain()
-  const terrain = o.terrain ? o.terrain({ lite: Q.lite }) : createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed, clearings: o.clearings });
-  scene.add(terrain.group);
+  const terrain0 = o.terrain ? o.terrain({ lite: Q.lite }) : createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed, clearings: o.clearings });
+  scene.add(terrain0.group);
+  // V5 (Weltwechsel ohne Neuladen): kit.terrain ist ein Stellvertreter, der an das gerade aktive Gelände weiterreicht.
+  // Kamera, Steuerung, Karte, Bogen und alle Module, die kit.terrain lesen, folgen so automatisch der aktiven Welt.
+  const terrains = [terrain0]; let curT = terrain0; const fnCache = {};
+  const terrain = new Proxy({}, {
+    get(_, k) { const v = curT[k]; if (typeof v === 'function') return (fnCache[k] ||= (...a) => curT[k](...a)); return v; },
+    set(_, k, v) { curT[k] = v; return true; },
+    has(_, k) { return k in curT; },
+  });
   const env = createEnvironment(scene, { lite: Q.lite, ...(o.env || {}) });
-  perf.onLite((on) => { env.setLite(on); terrain.setDetail(on); if (kit && kit.vegetation) kit.vegetation.setLite(on); });
+  perf.onLite((on) => { env.setLite(on); for (const t of terrains) t.setDetail(on); if (kit && kit.vegetation) kit.vegetation.setLite(on); });
+  // V5: Bild-Rückrufe und Leicht-Umschaltung gehören zu einer Welt ('erde' | 'antike') oder zu allen ('alle').
+  // Ohne Angabe gilt 'erde' (alle bisherigen Module); die Antike-Welt meldet sich über ein eigenes Teil-Kit mit 'antike' an. Pausierte Welten holen eine verpasste Leicht-Umschaltung beim Betreten nach.
+  let welt = 'erde';
+  const liteSubs = [];
+  const liteRaw = perf.onLite;
+  liteRaw((on) => { for (const s of liteSubs) if (s.scope === 'alle' || s.scope === welt) { s.seen = on; s.f(on); } });
+  perf.onLite = (f, scope) => { liteSubs.push({ f, scope: scope || 'erde', seen: Q.lite }); };
 
   const player = o.player || placeholderFigure();
   const start = o.start || { x: terrain.zones.village.x, z: terrain.zones.village.z + 8 };
@@ -75,7 +90,7 @@ export function createGameKit(o) {
 
   // Tipp-Markierung am Boden
   const tapMark = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.55, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
-  tapMark.renderOrder = 2; scene.add(tapMark); let tapT = 0;
+  tapMark.renderOrder = 2; tapMark.userData.weltUebergreifend = true; scene.add(tapMark); let tapT = 0;
   function showTap(x, z) { tapMark.position.set(x, terrain.getHeightAt(x, z) + 0.08, z); tapT = 1; }
 
   // Bildschirmpunkt -> Boden (Strahl entlang, gegen getHeightAt)
@@ -167,7 +182,7 @@ export function createGameKit(o) {
     bow.update(dt);
     map.update(player.position, ctl.heading, cam.yaw, dt, !Q.lite || frame % 2 === 0);
     if (tapT > 0) { tapT = Math.max(0, tapT - dt * 1.2); tapMark.material.opacity = tapT; const s = 1 + (1 - tapT) * 0.8; tapMark.scale.set(s, 1, s); }
-    for (const f of updaters) f(dt, speed);
+    for (const u of updaters) if (u.s === 'alle' || u.s === welt) u.f(dt, speed);
     renderer.render(scene, camera);
     perf.tick();
   }
@@ -178,8 +193,18 @@ export function createGameKit(o) {
     setBowMode, get bowMode() { return bowMode; }, shootAt, setVehicle, get vehicle() { return vehicle; },
     addMarker: (m) => map.addMarker(m), unlockMarker: (id) => map.unlockMarker(id), setWaypoint: (id) => map.setWaypoint(id),
     toast: (m, ms) => hud.toast(m, ms), screenToGround, walkToItem, setControlMode, get controlMode() { return mode; },
-    /** Funktion pro Bild: f(dt, speed) */
-    onUpdate: (f) => updaters.push(f),
+    /** Funktion pro Bild: f(dt, speed). V5: scope 'erde' | 'antike' | 'alle' (Standard: 'erde'). */
+    onUpdate: (f, scope) => updaters.push({ f, s: scope || 'erde' }),
+    /** V5: aktive Welt ('erde' | 'antike'); Wechsel nur über src/world/welten-v5.js */
+    get welt() { return welt; },
+    setWelt(w) {
+      welt = w;
+      for (const s of liteSubs) if (s.scope === w && s.seen !== Q.lite) { s.seen = Q.lite; s.f(Q.lite); }
+    },
+    /** V5: aktives Gelände tauschen (gleiche Schnittstelle wie createTerrain). Liefert das bisherige. */
+    setTerrain(t) { const prev = curT; if (!terrains.includes(t)) { terrains.push(t); if (t.setDetail) t.setDetail(Q.lite); } curT = t; return prev; },
+    get activeTerrain() { return curT; },
+    tapMark,
     stats: () => perf.stats(),
     stop() { running = false; },
   };

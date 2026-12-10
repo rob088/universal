@@ -287,7 +287,7 @@ export function createCompanions(kit, o) {
       if (scoutT === 0) { document.body.classList.remove('v4-scout'); syncBtns(); }
     }
   }
-  kit.onUpdate(update);
+  kit.onUpdate(update, 'alle'); // V5: Pferd und Adler in beiden Welten
   return {
     get riding() { return riding; }, get scouting() { return scoutT > 0; }, horse, eagle,
     toggleRide, mount, dismount, startScout, SEAT,
