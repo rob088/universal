@@ -104,4 +104,73 @@ body.v7-touch .v7-nr { display: none; }
   .v7-karten { grid-template-columns: repeat(3, minmax(0, 1fr)); } .v7-karte .v7-bild { height: 16vh; }
   .v7-antworten { width: calc(100% - 24px); bottom: calc(var(--sab) + 170px); }
 }
+/* V7-Ausbau: Mini-Karte, Zähler, Gruppe, Hinweis */
+.v7-mini { position: absolute; left: calc(var(--sal) + 12px); top: calc(var(--sat) + 86px); width: 132px; height: 96px; padding: 0; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); background: #2f86c8; overflow: hidden; cursor: pointer; }
+.v7-mini canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v7-zaehler { position: absolute; left: 0; right: 0; bottom: 0; font: 700 10px/1.25 var(--held); color: var(--ink); background: rgba(255,248,232,.92); border-top: 2px solid var(--ink); padding: 1px 4px; text-align: center; white-space: nowrap; }
+.v7-gruppe { position: absolute; left: calc(var(--sal) + 12px); top: calc(var(--sat) + 190px); display: flex; flex-direction: column; gap: 3px; pointer-events: none !important; }
+.v7-gruppe[hidden] { display: none; }
+.v7-gruppe-chip { font: 700 11px var(--held); color: var(--ink); background: #bff0c8; border: 2px solid var(--ink); border-radius: 999px; padding: 0 7px; box-shadow: 2px 2px 0 var(--ink); align-self: flex-start; }
+.v7-toast { position: absolute; left: 50%; top: calc(var(--sat) + 34px); transform: translateX(-50%) rotate(-1.5deg); font: 900 17px var(--held); color: var(--ink); background: var(--gelb); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 5px 14px; pointer-events: none !important; white-space: nowrap; }
+.v7-toast[hidden] { display: none; }
+.v7-toast.neu { animation: v7plopp .35s ease-out; }
+@keyframes v7plopp { 0% { transform: translateX(-50%) scale(.4) rotate(-6deg); } 70% { transform: translateX(-50%) scale(1.12) rotate(-1deg); } 100% { transform: translateX(-50%) rotate(-1.5deg); } }
+.v7-el:active, .v7-el.druck { animation: v7druck .18s ease-out; }
+@keyframes v7druck { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+
+/* Übersichtskarte */
+.v7-karte-gross { position: absolute; inset: 0; z-index: 24; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 30px) calc(var(--sar) + 14px) calc(var(--sab) + 14px) calc(var(--sal) + 14px); }
+.v7-karte-gross[hidden] { display: none; }
+.v7-karte-rahmen { position: relative; width: min(980px, 100%); height: 100%; max-height: 720px; background: var(--papier); border: 5px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); display: grid; grid-template-rows: auto 1fr; padding: 8px; gap: 6px; transform: rotate(-.5deg); }
+.v7-karte-rahmen h2 { margin: 0; font-size: 26px; }
+.v7-karte-zahl { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font: 800 14px var(--held); color: var(--ink); background: var(--gelb); border: 2px solid var(--ink); padding: 1px 10px; white-space: nowrap; }
+.v7-karte-x { position: absolute; right: 8px; top: 6px; min-height: 36px; padding: 4px 12px; }
+.v7-karte-rahmen canvas { width: 100%; height: 100%; min-height: 0; border: 3px solid var(--ink); background: #2f86c8; }
+
+/* Chat */
+.v7-chat { position: absolute; z-index: 22; left: 50%; bottom: calc(var(--sab) + 10px + var(--kb, 0px)); transform: translateX(-50%); width: min(560px, calc(100% - 20px)); display: flex; flex-direction: column; gap: 6px;
+  background: var(--papier); border: 4px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); padding: 8px 10px 10px; }
+.v7-chat[hidden] { display: none; }
+.v7-chat-kopf { display: flex; align-items: center; gap: 8px; }
+.v7-chat-kopf canvas { width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 50%; background: #bff0c8; flex: none; }
+.v7-chat-kopf b { font: 900 17px var(--held); color: var(--ink); }
+.v7-chat-hinweis { font: 700 11px var(--held); color: #6a5a50; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v7-chat-x { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; background: #fff; font: 900 15px var(--held); color: var(--ink); cursor: pointer; flex: none; }
+.v7-chat-log { max-height: 84px; overflow-y: auto; font: 600 13px/1.3 var(--held); color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 4px 8px; min-height: 24px; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.v7-chat-zeile.ich b { color: #b8321e; }
+.v7-chat-phrasen, .v7-chat-emotes { display: flex; flex-wrap: wrap; gap: 6px; }
+.v7-chat-phrase { font: 700 13px/1.1 var(--held); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 2px 2px 0 var(--ink); padding: 6px 11px; min-height: 36px; cursor: pointer; }
+.v7-chat-phrase:active, .v7-chat-emote:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.v7-chat-phrase[hidden] { display: none; }
+.v7-chat-dialog { background: var(--gelb); }
+.v7-chat-emote { width: 42px; height: 42px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; display: grid; place-items: center; }
+.v7-chat-emote canvas { width: 36px; height: 36px; }
+.v7-chat-form { display: flex; gap: 6px; align-items: center; }
+.v7-chat-form input { flex: 1; min-width: 0; font: 600 16px var(--held); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 7px 10px; min-height: 42px; -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+.v7-chat-form input:focus { outline: 3px solid var(--gelb); outline-offset: 1px; }
+.v7-chat-rest { font: 700 11px var(--held); color: #8a3a2a; min-width: 0; }
+.v7-chat-senden { font: 900 15px var(--held); color: var(--ink); background: var(--gelb); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); padding: 6px 12px; min-height: 42px; cursor: pointer; }
+body.v7-chat-offen .v7-elemente, body.v7-chat-offen .v7-stick, body.v7-chat-offen .v7-hilfe, body.v7-chat-offen .v7-reden { display: none !important; }
+body.v7-tippt .v7-chat-emotes { display: none; }
+@media (max-height: 460px) {
+  .v7-mini { top: calc(var(--sat) + 70px); width: 112px; height: 74px; }
+  .v7-gruppe { top: calc(var(--sat) + 150px); }
+  .v7-chat { width: min(640px, calc(100% - 20px)); padding: 6px 8px 8px; gap: 4px; }
+  .v7-chat-log { max-height: 46px; }
+  .v7-chat-phrase { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+  .v7-chat-emote { width: 36px; height: 36px; } .v7-chat-emote canvas { width: 30px; height: 30px; }
+  .v7-chat-emotes { position: absolute; right: 8px; top: 6px; margin-right: 44px; flex-wrap: nowrap; gap: 4px; }
+  .v7-chat-hinweis { display: none; }
+  body.v7-tippt .v7-chat-phrasen, body.v7-tippt .v7-chat-log { display: none; }
+  .v7-karte-rahmen h2 { font-size: 20px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .v7-mini { top: calc(var(--sat) + 80px); width: 116px; height: 86px; }
+  .v7-gruppe { top: calc(var(--sat) + 172px); }
+  .v7-toast { left: auto; right: calc(var(--sar) + 12px); top: calc(var(--sat) + 96px); transform: rotate(-1.5deg); max-width: calc(100% - 160px); white-space: normal; font-size: 15px; text-align: center; }
+  .v7-toast.neu { animation: none; }
+  .v7-chat-emote { width: 38px; height: 38px; }
+  .v7-karte-zahl { top: 46px; }
+  .v7-karte-rahmen { grid-template-rows: auto auto 1fr; } .v7-karte-rahmen::after { content: ""; }
+}
 @media (prefers-reduced-motion: reduce) { .v7-wechsel { transition: none; } .v7-karte[aria-pressed="true"] { transform: none; } }

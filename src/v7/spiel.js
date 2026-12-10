@@ -1,5 +1,6 @@
 // V7 · Spielkern: Welt, Figuren, Monster, Elemente, Kamera und Zeichnen (Canvas2D, Draufsicht im Comic-Stil).
 import { baueWelt, T, istFest, blockSetzen } from './welt.js';
+import { createEntdecken } from './entdecken.js';
 import { createGelaende, createObjektBilder, zeichneFlamme } from './kulisse.js';
 import { bilderFuer, zeichneMonster, INK } from './zeichnen.js';
 import { createEffekte, LAUT } from './effekte.js';
@@ -19,9 +20,13 @@ export function createSpiel(canvas, o = {}) {
   let zeit = 0, breite = 0, hoehe = 0, dpr = 1, zoom = 1, skala = 1, kx = 0, ky = 0;
   const sprites = new Map(); let spriteSkala = 0;
   const log = []; const fpsL = []; let fps = 0;
-  const api = { log, get fps() { return fps; }, get welt() { return welt; }, get figur() { return figur; }, spieler, eff, ab,
+  const ent = createEntdecken(o.speicher);
+  let gruppe = []; // Arten, die der Spielerfigur folgen (Reihenfolge = Kette)
+  const blasen = new Map(); // wer ('spieler' oder Art) → { text, emote, t, dauer }
+  let wackel = 0, wackelStark = 0, staubT = 0; const kam = { x: 0, y: 0 }; // Kamera rückt etwas zur Gruppe, damit sie im Bild bleibt
+  const api = { log, ent, get fps() { return fps; }, get welt() { return welt; }, get figur() { return figur; }, spieler, eff, ab,
     get monster() { return monster; }, get figurenNpc() { return figurenNpc; }, get dialogNpc() { return dialogNpc; }, get zeit() { return zeit; },
-    pausiert: false, onWirken: null, onAbgelehnt: null, onNaehe: null };
+    pausiert: false, onWirken: null, onAbgelehnt: null, onNaehe: null, onEntdeckt: null, onGruppe: null };
 
   // ---------- Aufbau ----------
   function bild(art) {
@@ -34,22 +39,46 @@ export function createSpiel(canvas, o = {}) {
     const p = ort === 'anleger' ? welt.anleger : welt.start; spieler.x = p.x; spieler.y = p.y; spieler.fx = 0; spieler.fy = ort === 'anleger' ? -1 : 1;
     dialogNpc = welt.npc.map((n) => ({ ...n, fx: 0, fy: 1, laeuft: false, bildT: 0, wirkT: 0, heim: { x: n.x, y: n.y } }));
     monster = welt.monsterOrte.map((m, i) => ({ id: 'monster:' + id + ':' + i, x: m.x, y: m.y, heim: { ...m }, leben: FIG.monster.leben, tot: 0, trefferT: 0, t: i * 1.3, ziel: null, warte: 0, vx: 0, vy: 0 }));
-    setzeFiguren(ort);
+    setzeFiguren(ort); ent.setzeWelt(welt); blasen.clear();
   };
   function setzeFiguren(ort) {
     const alle = ['doris', 'robinhood', 'simon', 'christine', 'magiceric', 'maya', 'siva'].filter((a) => a !== figur);
     const partner = paarVon(figur);
+    gruppe = ['siva', partner].filter((a) => a && a !== figur);
     figurenNpc = alle.map((a) => {
-      let fuehrer = null;
-      if (a === 'siva' || a === partner) fuehrer = 'spieler';
-      else if (a === 'christine' && figur !== 'magiceric') fuehrer = 'magiceric';
-      const nah = fuehrer === 'spieler';
+      const nah = gruppe.includes(a);
       const p = nah ? { x: spieler.x + (a === 'siva' ? -1.2 : 1.2) * T, y: spieler.y + 0.8 * T } : welt.figurOrte[a];
-      return figurEnt(a, p, { fuehrer });
+      return figurEnt(a, p, { fuehrer: null });
     });
+    kette();
     const maya = figur === 'maya' ? spieler : figurenNpc.find((f) => f.art === 'maya');
     katze = maya ? figurEnt('katze', { x: maya.x + 0.9 * T, y: maya.y + 0.4 * T }, { fuehrer: maya === spieler ? 'spieler' : 'maya', abstand: 0.9 }) : null;
   }
+  /** Gruppe als Kette: erstes Mitglied folgt der Spielerfigur, jedes weitere dem vorigen. Christine Fee folgt sonst Magic Eric (Paar). */
+  function kette() {
+    for (const f of figurenNpc) {
+      const i = gruppe.indexOf(f.art);
+      if (i >= 0) { f.wartet = false; f.fuehrer = i === 0 ? 'spieler' : gruppe[i - 1]; }
+      else if (f.art === 'christine' && figur !== 'magiceric' && !f.wartet) f.fuehrer = 'magiceric';
+      else f.fuehrer = null;
+    }
+    api.onGruppe && api.onGruppe(gruppe.slice());
+  }
+  api.gruppe = {
+    get liste() { return gruppe.slice(); },
+    hat: (a) => gruppe.includes(a),
+    dazu(a) { if (!a || a === figur || gruppe.includes(a) || !figurenNpc.some((f) => f.art === a)) return false; gruppe.push(a); kette(); log.push({ typ: 'gruppe:dazu', art: a }); return true; },
+    weg(a) {
+      const i = gruppe.indexOf(a); if (i < 0) return false; gruppe.splice(i, 1);
+      const f = figurenNpc.find((x) => x.art === a); if (f) { f.heim = { x: f.x, y: f.y }; f.ziel = null; f.warte = 4; f.wartet = true; }
+      kette(); log.push({ typ: 'gruppe:weg', art: a }); return true;
+    },
+  };
+  /** Sprechblase über einer Figur (Canvas, nur Text bzw. gezeichnetes Emote). */
+  api.sage = (wer, inhalt, dauer = 3.4) => { blasen.set(wer, { text: inhalt.text || '', emote: inhalt.emote || null, t: 0, dauer }); };
+  api.blasen = blasen;
+  api.figurEnt = (art) => (art === 'spieler' ? spieler : figurenNpc.find((f) => f.art === art) || null);
+  api.ruetteln = (st, d = 0.18) => { wackelStark = Math.max(wackelStark, st); wackel = Math.max(wackel, d); };
   api.setzeFigur = (id) => { figur = id; spieler.art = id; if (welt) setzeFiguren('start'); };
 
   // ---------- Größe ----------
@@ -90,13 +119,14 @@ export function createSpiel(canvas, o = {}) {
     if (!trifft('monster') || m.tot) return;
     m.leben -= schaden(element, FIG.figuren[figur].stufe); m.trefferT = 0.18;
     const st = schub * T, n = 8; for (let i = 0; i < n; i++) bewege(m, (nx * st) / n, (ny * st) / n, 12, false);
+    eff.ring(m.x, m.y, FIG.elemente[element].hell, 0.9); api.ruetteln(3, 0.12);
     if (m.leben <= 0) { m.tot = FIG.monster.wiederSekunden; eff.partikel('rauch', m.x, m.y - 10, 8); eff.wort(LAUT.puff, m.x, m.y, '#e8d0ff'); log.push({ typ: 'monster:besiegt', id: m.id }); }
   }
   function wirkeAuf(ob, element) {
     const w = wirkung(element, ob.art); if (!w) return false;
     if (ob.art === 'feuer' && ob.zustand === 'aus') return false;
     if (ob.art === 'schale' && ob.zustand === 'an') return false;
-    log.push({ typ: 'welt:' + w, id: ob.id, art: ob.art, element });
+    log.push({ typ: 'welt:' + w, id: ob.id, art: ob.art, element }); eff.ring(ob.x, ob.y, FIG.elemente[element].hell, 1.1); api.ruetteln(w === 'zerbrochen' ? 6 : 2.5, w === 'zerbrochen' ? 0.22 : 0.12);
     if (w === 'zerbrochen') { ob.zustand = 'weg'; blockSetzen(welt, ob, false); eff.partikel('stein', ob.x, ob.y - 10, 10); eff.wort(LAUT.fels, ob.x, ob.y); eff.spur('geroell', ob.x, ob.y); }
     if (w === 'geloescht') { ob.zustand = 'aus'; eff.partikel('rauch', ob.x, ob.y - 12, 7); eff.wort(LAUT.feuerAus, ob.x, ob.y, '#bfe8ff'); eff.spur('nass', ob.x, ob.y); }
     if (w === 'verbrannt') { ob.zustand = 'brennt'; ob.brennT = 0.7; eff.wort(LAUT.dornen, ob.x, ob.y, '#ffb04a'); }
@@ -116,7 +146,7 @@ export function createSpiel(canvas, o = {}) {
     if (element === 'erde') {
       const nahZiel = ziel && Math.hypot(ziel.x - spieler.x, ziel.y - spieler.y) < 2.6 * T;
       const wx = nahZiel ? ziel.x : spieler.x + nx * 1.5 * T, wy = nahZiel ? ziel.y + 2 : spieler.y + ny * 1.5 * T;
-      eff.wand(wx, wy, nx, ny); eff.wort(LAUT.erde, wx, wy, FIG.elemente.erde.hell); eff.partikel('stein', wx, wy - 6, 6);
+      eff.wand(wx, wy, nx, ny); api.ruetteln(4, 0.16); eff.wort(LAUT.erde, wx, wy, FIG.elemente.erde.hell); eff.partikel('stein', wx, wy - 6, 6);
       for (const ob of welt.obj) if (ob.zustand !== 'weg' && Math.hypot(ob.x - wx, ob.y - wy) < 1.5 * T) wirkeAuf(ob, 'erde');
       for (const m of monster) if (Math.hypot(m.x - wx, m.y - wy) < 1.6 * T) treffeMonster(m, 'erde', nx, ny, SCHUB.erde);
     } else if (element === 'wasser') {
@@ -142,7 +172,7 @@ export function createSpiel(canvas, o = {}) {
       const d = Math.hypot(f.x - e.x, f.y - e.y);
       if (d > 12 * T) { e.x = f.x - f.fx * T; e.y = f.y - f.fy * T + 4; return; }
       const halt = (e.abstand || 1.6) * T;
-      if (d > halt) { const s = Math.min(d - halt, tempo * (d > 3 * T ? 1.25 : 1) * dt); const dx = ((f.x - e.x) / d) * s, dy = ((f.y - e.y) / d) * s; e.laeuft = bewege(e, dx, dy, 8) ; blick(e, dx, dy); if (!e.laeuft) { e.x += dx; e.y += dy; e.laeuft = true; } }
+      if (d > halt) { const s = Math.min(d - halt, (d > 2.4 * T ? Math.max(tempo, TEMPO * 1.08) : tempo * (d > 1.8 * halt ? 1.6 : 1)) * dt); const dx = ((f.x - e.x) / d) * s, dy = ((f.y - e.y) / d) * s; e.laeuft = bewege(e, dx, dy, 8) ; blick(e, dx, dy); if (!e.laeuft) { e.x += dx; e.y += dy; e.laeuft = true; } }
       else e.laeuft = false;
       return;
     }
@@ -161,7 +191,19 @@ export function createSpiel(canvas, o = {}) {
       spieler.laeuft = l > 0.05 && spieler.wirkT <= 0.15;
       if (spieler.laeuft) { bewege(spieler, x * TEMPO * dt, y * TEMPO * dt, 9); blick(spieler, x, y); }
     } else spieler.laeuft = false;
-    spieler.bildT += dt * (spieler.laeuft ? 1 : 0); spieler.wirkT = Math.max(0, spieler.wirkT - dt);
+    spieler.bildT += dt * (spieler.laeuft ? 1 : 0);
+    if (spieler.laeuft) { staubT -= dt; if (staubT <= 0) { staubT = 0.22; eff.staub(spieler.x, spieler.y); } }
+    for (const n of ent.pruefe(spieler.x, spieler.y - 2)) {
+      log.push({ typ: 'entdeckt:' + n.typ, id: n.id });
+      if (n.typ === 'fund') { eff.partikel('stern', n.x, n.y - 6, 9); eff.ring(n.x, n.y + 4, '#fff3a0', 0.7); eff.wort('FUND!', n.x, n.y - 4, '#fff3a0'); }
+      else eff.partikel('stern', spieler.x, spieler.y - 40, 6);
+      api.onEntdeckt && api.onEntdeckt(n);
+    }
+    for (const [k, b] of blasen) { b.t += dt; if (b.t >= b.dauer) blasen.delete(k); }
+    wackel = Math.max(0, wackel - dt); if (!wackel) wackelStark = 0;
+    { let zx = 0, zy = 0; const g = figurenNpc.filter((f) => gruppe.includes(f.art) && Math.hypot(f.x - spieler.x, f.y - spieler.y) < 10 * T);
+      if (g.length) { const mx = g.reduce((a, f) => a + f.x, 0) / g.length, my = g.reduce((a, f) => a + f.y, 0) / g.length; const m = 2.5 * T; zx = Math.max(-m, Math.min(m, (mx - spieler.x) * 0.4)); zy = Math.max(-m, Math.min(m, (my - spieler.y) * 0.4)); }
+      const k = Math.min(1, dt * 2.5); kam.x += (zx - kam.x) * k; kam.y += (zy - kam.y) * k; } spieler.wirkT = Math.max(0, spieler.wirkT - dt);
     for (const e of figurenNpc) { npcLaufen(e, dt, NPC_TEMPO); e.bildT += e.laeuft ? dt : 0; }
     if (katze) { npcLaufen(katze, dt, NPC_TEMPO * 1.3); katze.bildT += katze.laeuft ? dt : 0; }
     for (const n of dialogNpc) n.bildT += dt;
@@ -196,7 +238,7 @@ export function createSpiel(canvas, o = {}) {
     const n = api.naechster; if (!n) return null;
     const e = n.ent; blick(e, spieler.x - e.x, spieler.y - e.y); blick(spieler, e.x - spieler.x, e.y - spieler.y);
     if (n.typ === 'dialog') return { baum: e.baum, ent: e };
-    if (e.art === 'magiceric') return { baum: 'eric-huette', ent: e };
+    if (n.typ === 'figur') return { chat: e.art, ent: e };
     const els = elementeVon(e.art).map((x) => FIG.elemente[x].name).join(', ');
     return { kurz: { name: nameVon(e.art), zeile: [rolleVon(e.art), els].filter(Boolean).join(' · ') }, ent: e };
   };
@@ -204,7 +246,7 @@ export function createSpiel(canvas, o = {}) {
   // ---------- Zeichnen ----------
   function zeichneEnt(e, art) {
     const B = bild(art); const hinten = e.fy < -0.5 && Math.abs(e.fx) < 0.75; const satz = hinten ? B.hinten : B.vorn;
-    const i = e.wirkT > 0 ? 5 : e.laeuft ? 1 + (Math.floor(e.bildT * 8) % 4) : 0; const f = satz[i] || satz[0];
+    const i = e.wirkT > 0 ? satz.length - 1 : e.laeuft ? 1 + (Math.floor(e.bildT * 15) % 8) : 0; const f = satz[i] || satz[0];
     const sx = Math.round((e.x - kx) * skala), sy = Math.round((e.y - ky) * skala);
     ctx.fillStyle = 'rgba(20,30,20,.25)'; ctx.beginPath(); ctx.ellipse(sx, sy, 11 * skala, 4.4 * skala, 0, 0, 7); ctx.fill();
     if (e.fx < -0.05) { ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(f.c, Math.round(-f.ox), Math.round(sy - f.oy)); ctx.restore(); }
@@ -221,7 +263,8 @@ export function createSpiel(canvas, o = {}) {
     ctx.fillStyle = welt && welt.id === 'antike' ? '#2286ba' : '#2f86c8'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!welt) return;
     const bw = canvas.width / skala, bh = canvas.height / skala;
-    kx = Math.max(0, Math.min(welt.w * T - bw, spieler.x - bw / 2)); ky = Math.max(0, Math.min(welt.h * T - bh, spieler.y - 20 - bh / 2));
+    kx = Math.max(0, Math.min(welt.w * T - bw, spieler.x + kam.x - bw / 2)); ky = Math.max(0, Math.min(welt.h * T - bh, spieler.y + kam.y - 20 - bh / 2));
+    if (wackel > 0) { kx += (Math.random() - 0.5) * wackelStark; ky += (Math.random() - 0.5) * wackelStark; }
     kx = Math.round(kx * skala) / skala; ky = Math.round(ky * skala) / skala;
     gel.zeichne(ctx, kx, ky, bw, bh);
     welt2(ctx); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -238,6 +281,7 @@ export function createSpiel(canvas, o = {}) {
     const rand = 3 * T; const sicht = (x, y) => x > kx - rand && x < kx + bw + rand && y > ky - rand && y < ky + bh + rand * 2;
     const l = [];
     for (const ob of welt.obj) if (ob.zustand !== 'weg' && sicht(ob.x, ob.y)) l.push({ y: ob.y, ob });
+    for (const f of welt.funde || []) if (!ent.istGefunden(f.id) && sicht(f.x, f.y)) l.push({ y: f.y - 8, zeichne: (c) => zeichneFund(c, f, zeit) });
     for (const e of figurenNpc) if (sicht(e.x, e.y)) l.push({ y: e.y, ent: e, art: e.art });
     for (const n of dialogNpc) if (sicht(n.x, n.y)) l.push({ y: n.y, ent: n, art: n.art });
     if (katze && sicht(katze.x, katze.y)) l.push({ y: katze.y, ent: katze, art: 'katze' });
@@ -253,6 +297,8 @@ export function createSpiel(canvas, o = {}) {
         if (ob.zustand === 'brennt') ctx.globalAlpha = Math.max(0.2, ob.brennT / 0.7);
         ctx.drawImage(b.c, Math.round((ob.x - kx) * skala - b.ox), Math.round((ob.y - ky) * skala - b.oy)); ctx.globalAlpha = 1;
         welt2(ctx);
+        if (ob.art === 'muehle') zeichneFluegel(ctx, ob.x, ob.y - 3.1 * T + 18, zeit);
+        if (ob.art === 'leuchtturm') { ctx.save(); ctx.globalAlpha = 0.25 + 0.2 * Math.sin(zeit * 3); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.arc(ob.x, ob.y - 148, 26, 0, 7); ctx.fill(); ctx.restore(); }
         if ((ob.art === 'feuer' && ob.zustand === 'ganz') || (ob.art === 'schale' && ob.zustand === 'an') || ob.zustand === 'brennt') { ctx.save(); ctx.translate(ob.x, ob.y - (ob.art === 'schale' ? 16 : 2)); zeichneFlamme(ctx, zeit + ob.x * 0.01, ob.art === 'schale' ? 0.7 : 1); ctx.restore(); }
         continue;
       }
@@ -261,13 +307,86 @@ export function createSpiel(canvas, o = {}) {
     }
     eff.zeichneOben(ctx);
     // Hinweis über dem nächsten Gesprächspartner
-    if (api.naechster && !api.pausiert) { const e = api.naechster.ent; ctx.save(); ctx.translate(e.x, e.y - (e.art === 'wolf' ? 40 : 62) + Math.sin(zeit * 4) * 2); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, 0, 12, 9, 0, 0, 7); ctx.moveTo(-3, 8); ctx.lineTo(-6, 14); ctx.lineTo(2, 8.6); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; for (const x of [-5, 0, 5]) { ctx.beginPath(); ctx.arc(x, 0, 1.6, 0, 7); ctx.fill(); } ctx.restore(); }
+    if (api.naechster && !api.pausiert && !api.hinweisAus) { const e = api.naechster.ent; ctx.save(); ctx.translate(e.x, e.y - (e.art === 'wolf' ? 40 : 62) + Math.sin(zeit * 4) * 2); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, 0, 12, 9, 0, 0, 7); ctx.moveTo(-3, 8); ctx.lineTo(-6, 14); ctx.lineTo(2, 8.6); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; for (const x of [-5, 0, 5]) { ctx.beginPath(); ctx.arc(x, 0, 1.6, 0, 7); ctx.fill(); } ctx.restore(); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const belegt = [];
+    for (const [wer, b] of blasen) {
+      const e = api.figurEnt(wer); if (!e || !sicht(e.x, e.y)) continue;
+      const bx = (e.x - kx) * skala; let by = (e.y - ky - (e.art === 'katze' ? 26 : 64)) * skala;
+      const hb = (b.emote ? 46 : 26 + Math.min(4, Math.ceil(b.text.length / 22)) * 16) * Math.max(1, skala * 0.62);
+      for (const r of belegt) if (Math.abs(r.x - bx) < 170 * Math.max(1, skala * 0.62) && by > r.y - r.h - 6 && by - hb < r.y) by = r.y - r.h - 6; // Blasen stapeln statt überdecken
+      belegt.push({ x: bx, y: by, h: hb }); zeichneBlase(ctx, bx, by, b, skala, dpr);
+    }
     const ms = performance.now() - t0; fpsL.push(ms); if (fpsL.length > 120) fpsL.shift();
   };
   api.messung = () => { const s = [...fpsL].sort((a, b) => a - b); return { mittelMs: s.reduce((a, b) => a + b, 0) / (s.length || 1), p95Ms: s[Math.floor(s.length * 0.95)] || 0, bloecke: gel ? gel.anzahl : 0 }; };
   api.setFps = (v) => { fps = v; };
+  api.sicht = () => ({ x: kx, y: ky, w: canvas.width / skala, h: canvas.height / skala });
   api.zentrum = () => api.bildschirm(spieler.x, spieler.y - 40);
   api.kopf = (e) => api.bildschirm(e.x, e.y - (e.art === 'wolf' ? 30 : 56));
   return api;
+}
+
+// ---------- V7-Ausbau: Funde, Mühlenflügel, Sprechblasen und Emotes (alles im Code gezeichnet) ----------
+const pfx = (c, fill, bauen, lw = 2) => { c.beginPath(); bauen(c); if (fill) { c.fillStyle = fill; c.fill(); } if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); } };
+export function zeichneFund(c, f, zeit) {
+  const hoch = 10 + Math.sin(zeit * 3 + f.x) * 3;
+  c.save(); c.translate(f.x, f.y);
+  c.fillStyle = 'rgba(20,30,20,.25)'; c.beginPath(); c.ellipse(0, 0, 7, 2.6, 0, 0, 7); c.fill();
+  c.translate(0, -hoch);
+  c.globalAlpha = 0.5 + 0.3 * Math.sin(zeit * 5 + f.y); c.fillStyle = '#fff8c0'; c.beginPath(); c.arc(0, 0, 11, 0, 7); c.fill(); c.globalAlpha = 1;
+  switch (f.art) {
+    case 'muschel': pfx(c, '#ffc8b0', (k) => { k.moveTo(-7, 3); k.quadraticCurveTo(-8, -7, 0, -7); k.quadraticCurveTo(8, -7, 7, 3); k.closePath(); }); pfx(c, null, (k) => { for (const x of [-3, 0, 3]) { k.moveTo(0, 3); k.lineTo(x * 1.6, -5); } }, 1); break;
+    case 'feder': pfx(c, '#f6f6ff', (k) => { k.moveTo(-6, 6); k.quadraticCurveTo(-5, -6, 6, -8); k.quadraticCurveTo(4, 2, -6, 6); k.closePath(); }); pfx(c, null, (k) => { k.moveTo(-7, 7); k.lineTo(4, -5); }, 1.2); break;
+    case 'glanzstein': pfx(c, '#9ff0ff', (k) => { k.moveTo(0, -8); k.lineTo(7, -1); k.lineTo(0, 7); k.lineTo(-7, -1); k.closePath(); }); pfx(c, '#ffffff', (k) => { k.moveTo(-2, -4); k.lineTo(1, -4); k.lineTo(-1, -1); k.closePath(); }, 0); break;
+    case 'seestern': pfx(c, '#ff8a4a', (k) => { for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 8; const a = -Math.PI / 2 + (i * Math.PI) / 5; k.lineTo(Math.cos(a) * r, Math.sin(a) * r); } k.closePath(); }); break;
+    case 'kleeblatt': for (const a of [0, 2.1, 4.2]) pfx(c, '#5cc04a', (k) => k.arc(Math.cos(a - 1.57) * 4, Math.sin(a - 1.57) * 4, 3.6, 0, 7), 1.4); pfx(c, null, (k) => { k.moveTo(0, 0); k.lineTo(2, 7); }, 1.6); break;
+    case 'tonscherbe': pfx(c, '#d0703e', (k) => { k.moveTo(-7, -4); k.lineTo(5, -7); k.lineTo(7, 4); k.lineTo(-4, 6); k.closePath(); }); pfx(c, null, (k) => { k.moveTo(-5, 0); k.lineTo(5, -2); }, 1); break;
+    default: pfx(c, '#a0703a', (k) => k.ellipse(0, 0, 5, 7, 0, 0, 7)); pfx(c, null, (k) => { for (const y of [-3, 0, 3]) { k.moveTo(-4, y); k.lineTo(4, y + 1); } }, 1); // Zapfen
+  }
+  c.restore();
+}
+function zeichneFluegel(c, x, y, zeit) {
+  c.save(); c.translate(x, y); c.rotate(zeit * 1.2);
+  for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); pfx(c, '#f6f2ea', (k) => { k.moveTo(3, -3); k.lineTo(44, -6); k.lineTo(44, 7); k.lineTo(3, 3); k.closePath(); }, 2); pfx(c, null, (k) => { for (const s of [16, 28, 40]) { k.moveTo(s, -4.5); k.lineTo(s, 5); } }, 1); }
+  pfx(c, '#6a4428', (k) => k.arc(0, 0, 5, 0, 7)); c.restore();
+}
+const EMO_FARBE = { winken: '#ffe14a', herz: '#ff6a8a', lachen: '#ffe14a', stern: '#ffd25a', frage: '#9fd8ff', staunen: '#ffb03a' };
+/** Emote als Zeichnung (auch für die Knöpfe im Chat). Ursprung Mitte, Größe etwa 24. */
+export function zeichneEmote(c, id) {
+  const f = EMO_FARBE[id] || '#fff';
+  switch (id) {
+    case 'herz': pfx(c, f, (k) => { k.moveTo(0, 9); k.bezierCurveTo(-14, 0, -9, -12, 0, -5); k.bezierCurveTo(9, -12, 14, 0, 0, 9); k.closePath(); }, 2.2); break;
+    case 'lachen': pfx(c, f, (k) => k.arc(0, 0, 10, 0, 7), 2.2); pfx(c, '#fff', (k) => { k.moveTo(-6, 2); k.quadraticCurveTo(0, 10, 6, 2); k.closePath(); }, 1.8); pfx(c, INK, (k) => { k.arc(-4, -3, 1.5, 0, 7); k.moveTo(5.5, -3); k.arc(4, -3, 1.5, 0, 7); }, 0); break;
+    case 'stern': pfx(c, f, (k) => { for (let i = 0; i < 10; i++) { const r = i % 2 ? 4.5 : 11; const a = -Math.PI / 2 + (i * Math.PI) / 5; k.lineTo(Math.cos(a) * r, Math.sin(a) * r); } k.closePath(); }, 2.2); break;
+    case 'frage': case 'staunen': { c.font = '900 22px "Arial Black", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; const z = id === 'frage' ? '?' : '!'; c.strokeText(z, 0, 1); c.fillStyle = f; c.fillText(z, 0, 1); break; }
+    default: pfx(c, f, (k) => { k.moveTo(-7, 10); k.lineTo(-7, -2); k.lineTo(-9, -8); k.quadraticCurveTo(-8, -11, -5, -8); k.lineTo(-4, -5); k.lineTo(-4, -11); k.quadraticCurveTo(-2, -13, 0, -11); k.lineTo(0, -6); k.lineTo(1, -12); k.quadraticCurveTo(3, -13, 4, -11); k.lineTo(4, -5); k.lineTo(6, -9); k.quadraticCurveTo(9, -9, 8, -5); k.lineTo(6, 4); k.quadraticCurveTo(5, 10, -7, 10); k.closePath(); }, 2); // Winken (Hand)
+  }
+}
+function umbrechen(c, text, breite, max = 4) {
+  // lange Wörter zeichenweise teilen, dann nach Breite umbrechen; mehr als max Zeilen → „…“
+  const teile = [];
+  for (const wort of String(text).split(' ')) { let rest = Array.from(wort); while (rest.length) { let n = rest.length; while (n > 1 && c.measureText(rest.slice(0, n).join('')).width > breite) n--; teile.push(rest.slice(0, n).join('')); rest = rest.slice(n); } }
+  const zeilen = []; let z = '';
+  for (const x of teile) { const t = z ? z + ' ' + x : x; if (c.measureText(t).width > breite && z) { zeilen.push(z); z = x; } else z = t; }
+  if (z) zeilen.push(z);
+  if (zeilen.length > max) { const l = zeilen.slice(0, max); l[max - 1] = Array.from(l[max - 1]).slice(0, -1).join('') + '…'; return l; }
+  return zeilen;
+}
+function zeichneBlase(c, sx, sy, b, skala, dpr) {
+  const s = Math.max(1, skala * 0.62); const ein = Math.min(1, b.t / 0.12), aus = Math.min(1, (b.dauer - b.t) / 0.25);
+  c.save(); c.translate(sx, sy); c.scale(s * (0.7 + 0.3 * ein), s * (0.7 + 0.3 * ein)); c.globalAlpha = aus;
+  c.lineJoin = 'round';
+  if (b.emote) {
+    pfx(c, '#fff', (k) => { k.ellipse(0, -22, 20, 17, 0, 0, 7); }, 2.6); pfx(c, '#fff', (k) => { k.moveTo(-5, -7); k.lineTo(-2, 2); k.lineTo(5, -7); }, 0);
+    c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-5, -6.5); c.lineTo(-2, 2); c.lineTo(5, -6.5); c.stroke();
+    c.translate(0, -22); c.scale(1 + 0.08 * Math.sin(b.t * 10), 1 + 0.08 * Math.sin(b.t * 10)); zeichneEmote(c, b.emote);
+  } else {
+    c.font = '700 13px "Philosopher", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const zl = umbrechen(c, b.text, 150); const bw = Math.max(40, Math.max(...zl.map((z) => c.measureText(z).width)) + 20), bh = zl.length * 16 + 12;
+    const y0 = -bh - 10;
+    pfx(c, '#fff', (k) => { const r = 10, x = -bw / 2, y = y0; k.moveTo(x + r, y); k.arcTo(x + bw, y, x + bw, y + bh, r); k.arcTo(x + bw, y + bh, x, y + bh, r); k.lineTo(6, y + bh); k.lineTo(-2, y + bh + 10); k.lineTo(-4, y + bh); k.arcTo(x, y + bh, x, y, r); k.arcTo(x, y, x + bw, y, r); k.closePath(); }, 2.6);
+    c.fillStyle = INK; zl.forEach((z, i) => c.fillText(z, 0, y0 + 14 + i * 16));
+  }
+  c.restore();
 }

@@ -6,7 +6,7 @@ export function createEingabe(ziel = window) {
   const stick = { aktiv: false, id: null, x0: 0, y0: 0, dx: 0, dy: 0, el: null, knopf: null };
   const api = {
     an: true, touch: false,
-    onElement: null, onReden: null, onEsc: null, onZahl: null, // Rückrufe vom Spiel
+    onElement: null, onReden: null, onEsc: null, onZahl: null, onKarte: null, // Rückrufe vom Spiel
     /** Bewegungsrichtung (-1..1), Länge ≤ 1. */
     richtung() {
       let x = 0, y = 0;
@@ -27,10 +27,12 @@ export function createEingabe(ziel = window) {
     if (e.code === 'Escape') { api.onEsc && api.onEsc(); return; }
     const z = zahl(e.code);
     if (api.onZahl && api.onZahl(z, e)) { e.preventDefault(); return; } // Dialog offen: Zahl wählt Antwort
+    if (e.code === 'KeyM' && !e.repeat && api.onKarte && !api.an) { api.onKarte(); return; } // Karte offen: M schließt
     if (!api.an) return;
     if (/^(Arrow|Key[WASD])/.test(e.code)) { tasten.add(e.code); e.preventDefault(); }
     if (z && !e.repeat) { const el = elementZuTaste(z); if (el && api.onElement) api.onElement(el); }
     if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat && api.onReden) api.onReden();
+    if (e.code === 'KeyM' && !e.repeat && api.onKarte) api.onKarte();
   });
   ziel.addEventListener('keyup', (e) => tasten.delete(e.code));
   ziel.addEventListener('blur', () => api.loslassen());
@@ -54,7 +56,11 @@ export function createEingabe(ziel = window) {
   function bewegen(e) {
     if (!stick.aktiv || e.pointerId !== stick.id) return;
     let dx = (e.clientX - stick.x0) / R, dy = (e.clientY - stick.y0) / R; const l = Math.hypot(dx, dy);
-    if (l > 1) { dx /= l; dy /= l; } if (l < 0.18) { dx = dy = 0; }
+    // V7-Ausbau: Der Ring wandert mit, wenn der Daumen weit hinausgleitet (kein „Festkleben“ am Rand)
+    if (l > 1.35) { const k = (l - 1.35) / l; stick.x0 += (e.clientX - stick.x0) * k; stick.y0 += (e.clientY - stick.y0) * k; }
+    if (l > 1) { dx /= l; dy /= l; }
+    // weiche Totzone: sanfter Anlauf statt hartem Sprung
+    const m = Math.min(1, l); const f = m < 0.14 ? 0 : (m - 0.14) / 0.86; const lr = Math.hypot(dx, dy) || 1; dx = (dx / lr) * f; dy = (dy / lr) * f;
     stick.dx = dx; stick.dy = dy; zeigeStick();
   }
   function ende(e) { if (e.pointerId !== stick.id) return; stick.aktiv = false; stick.dx = stick.dy = 0; zeigeStick(); }

@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ESB="${ESBUILD:-npx -y esbuild@0.20.2}"
+node tools/chat-sperre.mjs
 rm -rf js main.js
 $ESB src/main.js --bundle --format=esm --minify --target=es2020 --outfile=main.js --legal-comments=none --loader:.css=text
 # Kurznamen wie $0 sehen für die Site-Prüfung wie ein Preis aus -> in $_0 umbenennen (nur Bezeichner, keine Texte in Anführungszeichen)
