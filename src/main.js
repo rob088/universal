@@ -165,8 +165,9 @@ v4comp = createCompanions(kit, { hero, prefs: companionPrefs(), openMenu: () => 
 const chakraFigure = () => look.figure;
 let dialog = null;
 let v4mission = null;
-// V4: Spielstand für Gespräche und Auftragsliste. Auftrag (b) „Tier mit dem Bogen getroffen“ zählt als erlegtes Tier (total.fell >= 1).
-const v4dialogState = () => { const g = game.state(); return { ...g, total: { ...g.total, fell: Math.max(g.total.fell || 0, g.m && g.m.hit ? 1 : 0) }, trades: Math.max(g.trades || 0, g.m && g.m.trade ? 1 : 0), figure: chakraFigure() }; };
+// V5: Spielstand für Gespräche und Auftragsliste. Der Händler-Baum (Shiva) prüft noch „trades + total.fell“; damit er die Wahl erst nach allen
+// drei Schritten anbietet, zählt total.fell hier nur, wenn Holz gesammelt UND ein Trainingspfeil geschossen ist.
+const v4dialogState = () => { const g = game.state(); const m = g.m || {}; const rest = !!(m.holz && m.hit); return { ...g, total: { ...g.total, fell: rest ? Math.max(g.total.fell || 0, 1) : 0 }, trades: Math.max(g.trades || 0, m.trade ? 1 : 0), figure: chakraFigure() }; };
 if (WORLD === 'antike') {
   if (!document.getElementById('udlg-css')) { const st = document.createElement('style'); st.id = 'udlg-css'; st.textContent = dialogCss; document.head.appendChild(st); }
   let tctx = null;

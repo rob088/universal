@@ -39,11 +39,12 @@ const SELL = { fell: 8, federn: 3 }; // Gold-Münzen je Stück (nur im Spiel)
 export const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 }; // nur noch für den alten Gesprächsbaum
 const prog = (s) => ({ fell: Math.min(LAUNCH_NEED.fell, s.total.fell || 0), trade: Math.min(LAUNCH_NEED.trade, s.trades || 0), holz: Math.min(LAUNCH_NEED.holz, s.total.holz || 0) });
 const launchReady = () => false;
-// Auftrag V4: einmal beim Händler handeln UND ein Tier mit dem Bogen treffen. Danach die Wahl: Erde bleiben oder in die Antike.
+// Auftrag V5: einmal beim Händler handeln, einmal Holz sammeln UND einen Trainingspfeil schießen. Danach die Wahl: Erde bleiben oder in die Antike.
 const OLIVES_NEED = 5;
 const QUESTS = [
   { id: 'handel', text: (s) => `Beim Händler handeln ${s.m.trade ? 1 : 0}/1`, ok: (s) => !!s.m.trade, show: (s) => !s.m.choice },
-  { id: 'jagd', text: (s) => `Ein Tier mit dem Bogen treffen ${s.m.hit ? 1 : 0}/1`, ok: (s) => !!s.m.hit, show: (s) => !s.m.choice },
+  { id: 'holz', text: (s) => `Einen Baum fällen oder Holz sammeln ${s.m.holz ? 1 : 0}/1`, ok: (s) => !!s.m.holz, show: (s) => !s.m.choice },
+  { id: 'pfeil', text: (s) => `Einen Trainingspfeil schießen ${s.m.hit ? 1 : 0}/1`, ok: (s) => !!s.m.hit, show: (s) => !s.m.choice },
   { id: 'orden', text: () => 'Entdecke die schwarze Hütte im Nordwesten', ok: (s) => !!s.visited.orden, show: (s) => s.m.choice === 'erde' },
   { id: 'oliven', text: (s) => `Oliven sammeln ${Math.min(OLIVES_NEED, s.total.oliven || 0)}/${OLIVES_NEED}`, ok: (s) => (s.total.oliven || 0) >= OLIVES_NEED, show: (s) => s.m.choice === 'antike' },
 ];
@@ -149,6 +150,8 @@ export function startGame(kit, o = {}) {
         player.userData.play && player.userData.play('Chop');
         terrain.trees.setTreeAlive(t, false); setTimeout(() => terrain.trees.setTreeAlive(t, true), 90000);
         hud.toast(`+${n} Holz`); refresh(); kit.events.emit('wood', n);
+        // V5: Erde-Auftrag, Schritt „Holz“ (Baum gefällt bzw. Holz gesammelt)
+        kit.events.emit('holz:gesammelt', { n, baum: t.i });
       } });
   }
 

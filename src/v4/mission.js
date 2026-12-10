@@ -1,6 +1,8 @@
-// V4 · Auftrag: (a) einmal beim Händler tauschen UND (b) ein Tier mit dem Bogen treffen -> Wahl A (Erde bleiben: Orden-Marker) oder B (Antike: Weltwandel).
-// Zustand liegt im Spielstand der Erde (game.state().m): { trade, hit, choice: null | 'erde' | 'antike' }.
+// V4/V5 · Erde-Auftrag mit drei Schritten: (1) einmal beim Händler tauschen, (2) einen Baum fällen bzw. Holz sammeln (holz:gesammelt),
+// (3) einen Trainingspfeil schießen (bow oder jagd:treffer, Treffer nicht nötig) -> Wahl A (Erde bleiben: Orden-Marker) oder B (Antike: Weltwandel).
+// Zustand liegt im Spielstand der Erde (game.state().m): { trade, hit, holz, choice: null | 'erde' | 'antike' }.
 import { MISSION as TX } from './mission-texts.js';
+import { ensureMission, missionReady, missionProgress, wireMissionSteps, STEP_QUEST } from './mission-steps.js';
 
 const CSS = `
 #v4-choice{position:fixed;inset:0;z-index:47;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 30%,rgba(30,40,56,.6),rgba(4,6,12,.88));font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef0f4}
@@ -24,13 +26,18 @@ export function createMission(kit, o) {
     + [['erde', TX.erde], ['antike', TX.antike]].map(([id, c]) => { return `<button type="button" data-choice="${id}"><span class="k">${c.key}</span><b>${c.title}</b><span class="t">${c.text}</span></button>`; }).join('') + '</div></div>';
   document.body.appendChild(el);
   let open = false, prevInput = true, timer = 0;
-  const bothDone = () => { const m = st().m; return m.trade && m.hit; };
+  ensureMission(st().m);
+  const bothDone = () => missionReady(ensureMission(st().m));
   function ready() { return !open && !st().m.choice && bothDone() && kit.input.enabled && !(game.shop && game.shop.isOpen) && !(o.busy && o.busy()); }
   function show() { if (open) return; open = true; prevInput = kit.input.enabled; kit.input.enabled = false; kit.controller.stop(); el.hidden = false; setTimeout(() => el.querySelector('button').focus(), 30); kit.events.emit('choiceOpen'); }
   function hide() { open = false; el.hidden = true; kit.input.enabled = true; }
-  function mark(k) { const m = st().m; if (m[k]) return; m[k] = true; game.give(0, 0); if (m.trade && m.hit) kit.toast(TX.done, 2600); }
-  kit.events.on('trade', () => mark('trade'));
-  kit.events.on('animalHit', () => { if (!kit.v4sword) mark('hit'); });
+  const STEP_TOAST = { trade: TX.stepTrade, holz: TX.stepHolz, arrow: TX.stepArrow };
+  wireMissionSteps(kit, { state: st, save: () => game.give(0, 0), onStep: (step, m) => {
+    const p = missionProgress(m);
+    kit.toast(missionReady(m) ? TX.done : `${STEP_TOAST[step]} (${p.done}/${p.total})`, 2600);
+    kit.events.emit('quest:update', { id: STEP_QUEST[step], status: 'done' });
+    if (missionReady(m)) kit.events.emit('quest:update', { id: 'v5_wandel', status: 'aktiv' });
+  } });
   function setOrdenMarker() {
     kit.addMarker({ id: 'eric_hut', type: 'auftrag', label: 'Geheimorden (schwarze Hütte)', x: hut.x, z: hut.z }); kit.unlockMarker && kit.unlockMarker('eric_hut'); kit.setWaypoint('eric_hut');
   }
@@ -51,5 +58,5 @@ export function createMission(kit, o) {
     t += dt; if (t > 0.5) { t = 0; if (ready()) { timer += 0.5; if (timer >= 1.5) { timer = 0; show(); } } else timer = 0; }
     orden += dt; if (orden > 1) { orden = 0; const m = st(); if (m.m.choice === 'erde' && !m.visited.orden) { const p = kit.player.position; if (Math.hypot(p.x - hut.x, p.z - hut.z) < 16) { m.visited.orden = true; game.give(0, 0); kit.toast(TX.ordenFound, 3600); kit.events.emit('ordenFound'); } } }
   });
-  return { show, hide, choose, get open() { return open; }, el, ready };
+  return { show, hide, choose, get open() { return open; }, el, ready, progress: () => missionProgress(ensureMission(st().m)) };
 }

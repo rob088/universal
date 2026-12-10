@@ -2,6 +2,7 @@
 // (state.done, state.total, state.trades, state.visited). Kein eigener Speicher. Nach Reload identisch.
 import { checkCond } from '../dialog/dialog.js';
 
+const PATH_NAMES = { 'm.trade': 'Handel', 'm.holz': 'Holz', 'm.hit': 'Trainingspfeil' };
 const NAMES = { oliven: 'Oliven', marmor: 'Marmor', muenzen: 'Münzen', holz: 'Holz', gold: 'Gold', fell: 'Felle', federn: 'Federn' };
 const num = (v) => (Number.isFinite(+v) ? +v : 0);
 const asArr = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -14,6 +15,8 @@ export function questProgress(cond, s = {}) {
   for (const [k, n] of Object.entries(c.total || {})) parts.push(`${NAMES[k] || k} ${Math.min(n, num((s.total || {})[k]))}/${n}`);
   for (const [k, n] of Object.entries(c.res || {})) parts.push(`${NAMES[k] || k} ${Math.min(n, num((s.res || {})[k]))}/${n}`);
   if (c.trades != null) parts.push(`Handel ${Math.min(c.trades, num(s.trades))}/${c.trades}`);
+  // V5: Schritte des Erde-Auftrags im Auftragsobjekt m des Spielstands (m.trade, m.holz, m.hit)
+  if (c.path) for (const [k, v] of Object.entries(c.path)) if (PATH_NAMES[k] && typeof v === 'number') { const got = String(k).split('.').reduce((o, x) => (o == null ? undefined : o[x]), s); parts.push(`${PATH_NAMES[k]} ${Math.min(v, got === true ? 1 : num(got))}/${v}`); }
   if (c.visited != null) { const v = asArr(c.visited); parts.push(`Orte ${v.filter((x) => s.visited && s.visited[x]).length}/${v.length}`); }
   return parts.join(' · ');
 }
