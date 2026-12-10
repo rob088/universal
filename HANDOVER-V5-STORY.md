@@ -9,9 +9,9 @@ Die früher vorgeschlagenen Namen für Kapitän, Gefährten und Schiff sind nich
 |---|---|---|
 | Kapitän | **unbenannte Rolle „Kapitän“** (Sprecher „Kapitän“) | Steht an beiden Anlegern. Keine unserer Figuren übernimmt die Rolle, damit die gewählte Spielfigur nicht ihr eigenes Gegenüber ist. |
 | Schiff | **„das Schiff“** (ohne Namen) | |
-| Gefährten (3) | drei aus **Doris, Robin Hood, Christine Fee, Siva, Simon** | Ring-Regel: Pool-Reihenfolge `[doris, robinhood, christine, siva, simon]`; die drei Gefährten sind die drei Figuren, die im Ring nach der gewählten Spielfigur kommen. Ist die Spielfigur keine dieser fünf (oder unbekannt), sind es Doris, Robin Hood und Christine Fee. |
-| Simon | **„Freund des Wassers“** (so im bestehenden Code, `FIGURE_NAMES` in `src/dialog/dialog.js`; Händler sagt „Du riechst nach Fluss und Regen. Ein Freund des Wassers, was?“) | Gefährte für Wasser, Hafen und Schiff: kommentiert am Hafen (Hinweis auf weitere Inseln, V6) und an Bord, bei Ankunft und auf der Rückfahrt. Keine weitere Vorgeschichte erfunden. |
-Die Engine kennt die gewählte Figur (`state.figure`, von `main.js` übergeben). Darum wählt eine **Weiche** (`route` mit Bedingung `figure`) je Gespräch die passende Gefährten-Liste. Zusatzrollen: Doris = Späherin, Robin Hood = Jäger, Christine Fee = Heilerin, Siva = Händlerin, Simon = Freund des Wassers (Sprecher z. B. „Doris · Späherin“, „Simon · Freund des Wassers“). Magic Eric bleibt in der Figurwahl, hat aber keine Rolle in der neuen Geschichte.
+| Gefährten (3) | drei aus **Doris, Robin Hood, Christine Fee, Siva** | Alle aus `[doris, robinhood, christine, siva]` außer der gewählten Spielfigur. Ist die Spielfigur keine dieser vier (oder unbekannt), sind es Doris, Robin Hood und Christine Fee. |
+| Simon | **„Freund des Wassers“** (so im bestehenden Code, `FIGURE_NAMES` in `src/dialog/dialog.js`; Händler sagt „Du riechst nach Fluss und Regen. Ein Freund des Wassers, was?“) | **Nicht** Teil der drei Gefährten. Ist immer am Hafen und an Bord dabei (Einwurf vor der Gefährten-Liste, ansprechbar). Ausnahme: Spielt der Spieler Simon, entfallen seine Einwürfe und Gespräche (Weiche `figure = simon`). Keine weitere Vorgeschichte erfunden. In der Figurwahl (`character-select.json`) als Dateneintrag ergänzt. |
+Die Engine kennt die gewählte Figur (`state.figure`, von `main.js` übergeben). Darum wählt eine **Weiche** (`route` mit Bedingung `figure`) je Gespräch die passende Gefährten-Liste. Zusatzrollen: Doris = Späherin, Robin Hood = Jäger, Christine Fee = Heilerin, Siva = Händlerin (Sprecher z. B. „Doris · Späherin“). Simon spricht als „Simon · Freund des Wassers“. Magic Eric bleibt in der Figurwahl, hat aber keine Rolle in der neuen Geschichte.
 
 ## Dateien
 | Datei | Inhalt |
@@ -108,15 +108,21 @@ Geist-Dialoge öffnen, wenn der Spieler den Geist anspricht: `dialog.setTree(get
 
 ## Tests (10.12.2026, ohne Browser, Stand 719b30e)
 - `node shiva-tools/check-dialogues.mjs`: 27 Dateien, 0 Fehler, 5 Warnungen (alle schon in der Basis, Erde-Altbäume).
-- `node shiva-tools/v5-story.test.mjs`: **222 OK / 0 FEHL** (inkl. Rollenwechsel, Simon im Gefährten-Pool, Ross, V6-Schätze, Inselziele gesperrt; Knotenverweise und Quest-IDs lösen auf, alle Pfade enden, Routing am Erde-Hafen, Gefährten je Spielfigur, Spielstand-Simulation mit `reise:ankunft`, Agora-Ereignisse, Gold, die fünf nicht freigegebenen Namen und Magic Eric fehlen in den V5-Daten, Sperrlisten, kein €/Link/Firmenname).
+- `node shiva-tools/v5-story.test.mjs`: **282 OK / 0 FEHL** (inkl. Rollenwechsel, Gefährten-Trio ohne Simon, Simon immer dabei außer bei Spieler Simon, Simon in der Figurwahl, Ross, V6-Schätze, Inselziele gesperrt; Knotenverweise und Quest-IDs lösen auf, alle Pfade enden, Routing am Erde-Hafen, Gefährten je Spielfigur, Spielstand-Simulation mit `reise:ankunft`, Agora-Ereignisse, Gold, die fünf nicht freigegebenen Namen und Magic Eric fehlen in den V5-Daten, Sperrlisten, kein €/Link/Firmenname).
 - `node shiva-tools/v4-pfade.test.mjs`: 15 OK / 0 FEHL.
 - `scripts/check.sh`: alle Prüfungen bestanden.
 - `git apply --check vorschlaege/v5-story-main.js.patch` auf 719b30e: grün.
 
 ## Offene Punkte (mit Robin/Ara klären)
-1. **Kapitän als unbenannte Rolle**: Ist das so gewollt, oder soll eine unserer Figuren Kapitän sein? (Gefährten: Doris, Robin Hood, Christine Fee, Siva, Simon je nach Spielfigur, Ring-Regel.)
+1. **Kapitän als unbenannte Rolle**: Ist das so gewollt, oder soll eine unserer Figuren Kapitän sein? (Gefährten: drei aus Doris, Robin Hood, Christine Fee, Siva je nach Spielfigur; Simon immer dabei.)
 2. **Gold in der alten Antike-Welt** heißt `res.muenzen`. Der `barter`-Hook muss `gold` darauf abbilden (Toolbot/Ara).
 3. Rollenwechsel: entschieden (Ara) – alte Rollen-Aufträge werden pausiert, Fortschritt bleibt. Umgesetzt.
 4. Wie Toolbot den Spielstand (`visited.v5_*`) beim Weltwechsel mitnimmt.
 5. Sichtbare Figuren für Sokrates und die Geister: Toolbot.
-6. Simon ist bisher nicht in der Figurwahl (`character-select.json`). Soll er dort wählbar werden? (Nicht geändert.)
+6. **Simon in der Figurwahl:** In `character-select.json` als Dateneintrag ergänzt (`id: simon`, `enabled: true`, Titel „Freund des Wassers“). Die Oberfläche der Figurwahl (`src/v4/character.js`) baut ihre Karten aber aus `CANON` in `src/v4/figure-ids.js` und den Texten in `src/v4/character-texts.js`; dort fehlt Simon noch, ebenso ein Bild. Das muss Ara ergänzen (Grafik). Nicht von uns geändert.
+
+## Änderung nach 5206d1f: Ring-Regel entfernt, Simon neu eingeordnet
+- Ring-Regel entfernt. Begleiter-Trio = Doris, Robin Hood, Christine Fee, Siva minus Spielfigur (wie vor der Ring-Regel).
+- Simon („Freund des Wassers“) ist nicht im Trio. Vor jeder Gefährten-Liste steht ein Einwurf, dass Simon dabei ist, mit der Antwort „Simon fragen“. Ist die Spielfigur Simon, führt die Weiche direkt zur Trio-Liste, ohne Simon-Einwurf.
+- Betroffen: Hafen Erde, Überfahrt, Ankunft Antike, Kapitän Antike, Rückfahrt, Heimkehr Erde. Ross-Baum: Simon ist dort kein Sprecher mehr.
+- Der Ton-Durchgang (Textüberarbeitung) liegt gesichert auf dem Branch `v6-ton` und ist nicht in diesem Commit.

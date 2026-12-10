@@ -29,13 +29,7 @@
           "when": {
             "figure": "christine"
           },
-          "goto": "zeig_simon"
-        },
-        {
-          "when": {
-            "figure": "simon"
-          },
-          "goto": "zeig_doris"
+          "goto": "zeig_siva"
         },
         {
           "goto": "zeig_siva"
@@ -114,27 +108,6 @@
         },
         {
           "text": "Ich gehe hin.",
-          "close": true
-        }
-      ]
-    },
-    "zeig_simon": {
-      "speaker": "Simon · Freund des Wassers",
-      "once": [
-        {
-          "action": "quest",
-          "id": "v5_ross",
-          "status": "aktiv"
-        }
-      ],
-      "text": "Siehst du das weiße Pferd dort? Der Weg zum Hafen führt am Wasser entlang. Steig auf, es bringt dich schnell hin.",
-      "options": [
-        {
-          "text": "Wie steige ich auf?",
-          "next": "wie"
-        },
-        {
-          "text": "Danke, ich gehe hin.",
           "close": true
         }
       ]

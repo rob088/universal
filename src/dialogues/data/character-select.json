@@ -82,6 +82,17 @@
         "Business-Look: schwarzes Hemd, schwarze Hose",
         "Spielrolle: Handel und Verhandeln"
       ]
+    },
+    {
+      "id": "simon",
+      "enabled": true,
+      "name": "Simon",
+      "titel": "Freund des Wassers",
+      "tagline": "Freund des Wassers.",
+      "beschreibung": "Simon ist der Freund des Wassers. Er kennt das Wasser, den Hafen und das Schiff und ist dort immer dabei.",
+      "staerken": [
+        "Element Wasser"
+      ]
     }
   ]
 }

@@ -52,36 +52,25 @@
       "route": [
         {
           "when": {
-            "figure": "doris"
-          },
-          "goto": "crew__robinhood_christine_siva"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "crew__christine_siva_simon"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "crew__siva_simon_doris"
-        },
-        {
-          "when": {
-            "figure": "siva"
-          },
-          "goto": "crew__simon_doris_robinhood"
-        },
-        {
-          "when": {
             "figure": "simon"
           },
-          "goto": "crew__doris_robinhood_christine"
+          "goto": "crew__trio"
         },
         {
-          "goto": "crew__doris_robinhood_christine"
+          "goto": "simon_dabei"
+        }
+      ]
+    },
+    "simon_dabei": {
+      "text": "Am Anleger sitzt Simon, der Freund des Wassers, und lässt die Hand durchs Wasser gleiten.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "simon_kai"
+        },
+        {
+          "text": "Zu den Gefährten",
+          "next": "crew__trio"
         }
       ]
     },
@@ -111,8 +100,8 @@
         }
       ]
     },
-    "crew__christine_siva_simon": {
-      "text": "Christine Fee, Siva und Simon sind in der Stadt unterwegs. Allen geht es gut.",
+    "crew__doris_christine_siva": {
+      "text": "Doris, Christine Fee und Siva sind in der Stadt unterwegs. Allen geht es gut.",
       "options": [
         {
           "text": "Zurück zur Erde.",
@@ -124,8 +113,8 @@
         }
       ]
     },
-    "crew__siva_simon_doris": {
-      "text": "Siva, Simon und Doris sind in der Stadt unterwegs. Allen geht es gut.",
+    "crew__doris_robinhood_siva": {
+      "text": "Doris, Robin Hood und Siva sind in der Stadt unterwegs. Allen geht es gut.",
       "options": [
         {
           "text": "Zurück zur Erde.",
@@ -137,16 +126,62 @@
         }
       ]
     },
-    "crew__simon_doris_robinhood": {
-      "text": "Simon, Doris und Robin Hood sind in der Stadt unterwegs. Allen geht es gut.",
-      "options": [
+    "crew__trio": {
+      "route": [
         {
-          "text": "Zurück zur Erde.",
-          "next": "heim_frage"
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "crew__robinhood_christine_siva"
         },
         {
-          "text": "Danke.",
-          "close": true
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "crew__doris_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "crew__doris_robinhood_siva"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "crew__doris_robinhood_christine"
+        },
+        {
+          "goto": "crew__doris_robinhood_christine"
+        }
+      ]
+    },
+    "simon_kai": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Das Wasser hier ist warm und klar. Es flüstert von alten Zeiten. Hörst du es auch?",
+      "options": [
+        {
+          "text": "Ich höre es.",
+          "next": "simon_kai_lore"
+        },
+        {
+          "text": "Nur die Wellen.",
+          "next": "crew__trio"
+        }
+      ]
+    },
+    "simon_kai_lore": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Dann verstehst du es. Das Wasser verbindet alle Küsten, auch die, die wir noch nicht kennen.",
+      "options": [
+        {
+          "text": "Zu den Gefährten.",
+          "next": "crew__trio"
+        },
+        {
+          "text": "Danke, Simon.",
+          "next": "crew__trio"
         }
       ]
     }

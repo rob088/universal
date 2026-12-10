@@ -35,36 +35,38 @@
       "route": [
         {
           "when": {
-            "figure": "doris"
+            "figure": "simon"
           },
-          "goto": "abschied__robinhood_christine_siva"
+          "goto": "abschied__trio"
         },
         {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "abschied__christine_siva_simon"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "abschied__siva_simon_doris"
-        },
-        {
-          "when": {
-            "figure": "siva"
-          },
-          "goto": "abschied__simon_doris_robinhood"
-        },
+          "goto": "simon_abschied_dabei"
+        }
+      ]
+    },
+    "crew": {
+      "route": [
         {
           "when": {
             "figure": "simon"
           },
-          "goto": "abschied__doris_robinhood_christine"
+          "goto": "crew__trio"
         },
         {
-          "goto": "abschied__doris_robinhood_christine"
+          "goto": "simon_crew_dabei"
+        }
+      ]
+    },
+    "simon_crew_dabei": {
+      "text": "Simon, der Freund des Wassers, wartet am Wasser beim Anleger.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "simon_heim"
+        },
+        {
+          "text": "Zu den Gefährten",
+          "next": "crew__trio"
         }
       ]
     },
@@ -94,8 +96,8 @@
         }
       ]
     },
-    "abschied__christine_siva_simon": {
-      "text": "Christine Fee, Siva und Simon winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+    "abschied__doris_christine_siva": {
+      "text": "Doris, Christine Fee und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
       "options": [
         {
           "text": "Bis bald!",
@@ -107,8 +109,8 @@
         }
       ]
     },
-    "abschied__siva_simon_doris": {
-      "text": "Siva, Simon und Doris winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+    "abschied__doris_robinhood_siva": {
+      "text": "Doris, Robin Hood und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
       "options": [
         {
           "text": "Bis bald!",
@@ -120,53 +122,47 @@
         }
       ]
     },
-    "abschied__simon_doris_robinhood": {
-      "text": "Simon, Doris und Robin Hood winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
-      "options": [
-        {
-          "text": "Bis bald!",
-          "close": true
-        },
-        {
-          "text": "Fahren wir wieder?",
-          "next": "wieder"
-        }
-      ]
-    },
-    "crew": {
+    "abschied__trio": {
       "route": [
         {
           "when": {
             "figure": "doris"
           },
-          "goto": "crew__robinhood_christine_siva"
+          "goto": "abschied__robinhood_christine_siva"
         },
         {
           "when": {
             "figure": "robinhood"
           },
-          "goto": "crew__christine_siva_simon"
+          "goto": "abschied__doris_christine_siva"
         },
         {
           "when": {
             "figure": "christine"
           },
-          "goto": "crew__siva_simon_doris"
+          "goto": "abschied__doris_robinhood_siva"
         },
         {
           "when": {
             "figure": "siva"
           },
-          "goto": "crew__simon_doris_robinhood"
+          "goto": "abschied__doris_robinhood_christine"
         },
         {
-          "when": {
-            "figure": "simon"
-          },
-          "goto": "crew__doris_robinhood_christine"
+          "goto": "abschied__doris_robinhood_christine"
+        }
+      ]
+    },
+    "simon_abschied_dabei": {
+      "text": "Simon, der Freund des Wassers, steht am Ufer und schaut aufs Wasser.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "simon_heim"
         },
         {
-          "goto": "crew__doris_robinhood_christine"
+          "text": "Zum Abschied",
+          "next": "abschied__trio"
         }
       ]
     },
@@ -196,8 +192,8 @@
         }
       ]
     },
-    "crew__christine_siva_simon": {
-      "text": "Christine Fee, Siva und Simon fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+    "crew__doris_christine_siva": {
+      "text": "Doris, Christine Fee und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
           "text": "Gut.",
@@ -209,8 +205,8 @@
         }
       ]
     },
-    "crew__siva_simon_doris": {
-      "text": "Siva, Simon und Doris fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+    "crew__doris_robinhood_siva": {
+      "text": "Doris, Robin Hood und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
           "text": "Gut.",
@@ -222,11 +218,43 @@
         }
       ]
     },
-    "crew__simon_doris_robinhood": {
-      "text": "Simon, Doris und Robin Hood fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+    "crew__trio": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "crew__robinhood_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "crew__doris_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "crew__doris_robinhood_siva"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "crew__doris_robinhood_christine"
+        },
+        {
+          "goto": "crew__doris_robinhood_christine"
+        }
+      ]
+    },
+    "simon_heim": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Das Wasser hat uns hin- und zurückgetragen. Es kennt den Weg, auch wenn wir ihn vergessen.",
       "options": [
         {
-          "text": "Gut.",
+          "text": "Danke, Simon.",
           "close": true
         },
         {

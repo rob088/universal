@@ -104,36 +104,39 @@
       "route": [
         {
           "when": {
-            "figure": "doris"
-          },
-          "goto": "verteilung__robinhood_christine_siva"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "verteilung__christine_siva_simon"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "verteilung__siva_simon_doris"
-        },
-        {
-          "when": {
-            "figure": "siva"
-          },
-          "goto": "verteilung__simon_doris_robinhood"
-        },
-        {
-          "when": {
             "figure": "simon"
           },
-          "goto": "verteilung__doris_robinhood_christine"
+          "goto": "verteilung__trio"
         },
         {
-          "goto": "verteilung__doris_robinhood_christine"
+          "goto": "simon_dabei"
+        }
+      ]
+    },
+    "ank_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Ich bleibe am Anleger und schaue aufs Wasser. Das Meer hier ist klar. Wenn du Fragen zum Wasser hast, frag mich.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "simon_dabei": {
+      "text": "Am Anleger bleibt Simon, der Freund des Wassers, bei den Wellen stehen.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "ank_simon"
+        },
+        {
+          "text": "Wer geht wohin?",
+          "next": "verteilung__trio"
         }
       ]
     },
@@ -171,9 +174,13 @@
         }
       ]
     },
-    "verteilung__christine_siva_simon": {
-      "text": "Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Simon bleibt am Anleger beim Wasser. Frag sie, was sie vorhaben.",
+    "verteilung__doris_christine_siva": {
+      "text": "Doris geht zu den Säulen am Rand der Agora. Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
       "options": [
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        },
         {
           "text": "Christine Fee fragen",
           "next": "ank_christine"
@@ -181,37 +188,12 @@
         {
           "text": "Siva fragen",
           "next": "ank_siva"
-        },
-        {
-          "text": "Simon fragen",
-          "next": "ank_simon"
         }
       ]
     },
-    "verteilung__siva_simon_doris": {
-      "text": "Siva geht zum Markt der Agora. Simon bleibt am Anleger beim Wasser. Doris geht zu den Säulen am Rand der Agora. Frag sie, was sie vorhaben.",
+    "verteilung__doris_robinhood_siva": {
+      "text": "Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
       "options": [
-        {
-          "text": "Siva fragen",
-          "next": "ank_siva"
-        },
-        {
-          "text": "Simon fragen",
-          "next": "ank_simon"
-        },
-        {
-          "text": "Doris fragen",
-          "next": "ank_doris"
-        }
-      ]
-    },
-    "verteilung__simon_doris_robinhood": {
-      "text": "Simon bleibt am Anleger beim Wasser. Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Frag sie, was sie vorhaben.",
-      "options": [
-        {
-          "text": "Simon fragen",
-          "next": "ank_simon"
-        },
         {
           "text": "Doris fragen",
           "next": "ank_doris"
@@ -219,20 +201,41 @@
         {
           "text": "Robin Hood fragen",
           "next": "ank_robinhood"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
         }
       ]
     },
-    "ank_simon": {
-      "speaker": "Simon · Freund des Wassers",
-      "text": "Ich bleibe am Anleger und schaue aufs Wasser. Das Meer hier ist klar. Wenn du Fragen zum Wasser hast, frag mich.",
-      "options": [
+    "verteilung__trio": {
+      "route": [
         {
-          "text": "Noch jemand?",
-          "next": "verteilung"
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "verteilung__robinhood_christine_siva"
         },
         {
-          "text": "Bis später.",
-          "next": "ende"
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "verteilung__doris_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "verteilung__doris_robinhood_siva"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "verteilung__doris_robinhood_christine"
+        },
+        {
+          "goto": "verteilung__doris_robinhood_christine"
         }
       ]
     }

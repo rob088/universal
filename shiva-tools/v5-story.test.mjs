@@ -120,32 +120,55 @@ check(![...BL.blockedGames, ...BL.blockedBrands].some((n) => new RegExp(n.replac
 check(!FREMD.some((n) => new RegExp(n, 'i').test(raw)), 'keine weiteren Fremdtitel in den V5-Daten');
 check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kein €, kein Link, kein Firmenname');
 
-// Gefährten: Pool Siva, Doris, Robin Hood, Christine Fee, Simon. Je Spielfigur drei andere (Ring-Regel)
+// Gefährten: drei aus Siva, Doris, Robin Hood, Christine Fee (ohne Spielfigur). Simon ist NICHT im Trio, aber immer am Hafen und an Bord dabei (außer Spieler ist Simon)
 {
   const FIGN = { doris: 'Doris', robinhood: 'Robin Hood', christine: 'Christine Fee', siva: 'Siva', simon: 'Simon' };
-  const POOL = ['doris', 'robinhood', 'christine', 'siva', 'simon'];
-  const trio = (fig) => { if (POOL.includes(fig)) { const i = POOL.indexOf(fig); return [1, 2, 3].map((k) => POOL[(i + k) % 5]); } return POOL.slice(0, 3); };
+  const POOL = ['doris', 'robinhood', 'christine', 'siva'];
+  const trio = (fig) => POOL.filter((f) => f !== fig).slice(0, 3);
   const resolveRoute = (t, id, fig) => { let n = t.nodes[id], g = 0; while (n && n.route && g++ < 10) { const r = n.route.find((x) => !x.when || checkCond(x.when, { figure: fig, flags: {} })); id = r.goto; n = t.nodes[id]; } return id; };
-  const GEF = ['Siva', 'Doris', 'Robin Hood', 'Christine Fee', 'Simon'];
-  check(JSON.stringify([...V5.gefaehrten.pool].sort()) === JSON.stringify(['christine', 'doris', 'robinhood', 'simon', 'siva']), 'v5.json: Gefährten-Pool = Siva, Doris, Robin Hood, Christine Fee, Simon');
+  // Vom Hub aus erreichbare Knoten (Optionen + Weichen), Weichen mit Bedingung nur für passende Figur
+  const reach = (t, id, fig) => {
+    const seen = new Set(); const q = [id];
+    while (q.length) {
+      const k = q.pop(); if (seen.has(k)) continue; seen.add(k);
+      const n = t.nodes[k]; if (!n) continue;
+      if (n.route) { const r = n.route.find((x) => !x.when || checkCond(x.when, { figure: fig, flags: {} })); if (r) q.push(r.goto); } // Weiche: nur der erste passende Zweig
+      for (const o of asArr(n.options)) if (o.next) q.push(o.next);
+    }
+    return seen;
+  };
+  check(JSON.stringify([...V5.gefaehrten.pool].sort()) === JSON.stringify(['christine', 'doris', 'robinhood', 'siva']), 'v5.json: Gefährten-Pool = Siva, Doris, Robin Hood, Christine Fee (ohne Simon, keine Ring-Regel)');
+  check(!/Ring/.test(V5.gefaehrten.regel), 'v5.json: keine Ring-Regel mehr');
   check(V5.personen.simon && V5.personen.simon.titel === 'Freund des Wassers', 'Simon ist als Person eingetragen: „Freund des Wassers“');
-  for (const [tree, hub] of [['v5-ueberfahrt-antike', 'bord'], ['v5-ankunft-antike', 'verteilung'], ['v5-kapitaen-erde', 'crew'], ['v5-kapitaen-antike', 'crew'], ['v5-ankunft-erde', 'crew'], ['v5-ueberfahrt-erde', 'rueck_wahl']]) {
+  for (const [tree, hub] of [['v5-ueberfahrt-antike', 'bord'], ['v5-ankunft-antike', 'verteilung'], ['v5-kapitaen-erde', 'crew'], ['v5-kapitaen-antike', 'crew'], ['v5-ankunft-erde', 'crew'], ['v5-ankunft-erde', 'abschied'], ['v5-ueberfahrt-erde', 'rueck_wahl']]) {
     const t = getTree(tree);
-    for (const fig of [...POOL, 'magiceric', undefined]) {
-      const id = resolveRoute(t, hub, fig);
+    for (const fig of [...POOL, 'simon', 'magiceric', undefined]) {
+      // Trio-Liste: Knoten nach der Trio-Weiche <hub>__trio
+      const id = resolveRoute(t, `${hub}__trio`, fig);
       const txt = JSON.stringify(t.nodes[id]);
-      const soll = trio(fig === 'magiceric' ? undefined : fig).map((f) => FIGN[f]);
-      const genannt = Object.values(FIGN).filter((nm) => new RegExp(nm).test(txt));
+      const soll = trio(fig).map((f) => FIGN[f]);
+      const genannt = POOL.map((f) => FIGN[f]).filter((nm) => new RegExp(nm).test(txt));
       const self = FIGN[fig];
-      check(soll.every((nm) => genannt.includes(nm)) && (!self || !genannt.includes(self)), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Gefährten ${soll.join(', ')}`);
+      check(soll.every((nm) => genannt.includes(nm)) && genannt.length === 3 && (!POOL.includes(fig) || !genannt.includes(self)) && !/Simon/.test(txt), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Trio ${soll.join(', ')} (ohne Simon)`);
+      // Simon dabei?
+      const all = [...reach(t, hub, fig)].map((k) => JSON.stringify(t.nodes[k])).join('');
+      const simonDa = /Simon/.test(all);
+      check(fig === 'simon' ? !simonDa : simonDa, `${tree}/${hub}: Simon ${fig === 'simon' ? 'entfällt (Spieler ist Simon)' : 'ist dabei'} bei Spielfigur ${fig || 'keine'}`);
     }
   }
-  // Simon als Gefährte: an Bord, bei der Ankunft, auf der Rückfahrt eigene Zeilen
-  for (const [tree, node] of [['v5-ueberfahrt-antike', 'gef_simon'], ['v5-ankunft-antike', 'ank_simon'], ['v5-ueberfahrt-erde', 'rueck_simon'], ['v5-kapitaen-erde', 'simon_hafen']]) {
+  // Simon spricht als „Simon · Freund des Wassers“
+  for (const [tree, node] of [['v5-ueberfahrt-antike', 'gef_simon'], ['v5-ankunft-antike', 'ank_simon'], ['v5-ueberfahrt-erde', 'rueck_simon'], ['v5-kapitaen-erde', 'simon_hafen'], ['v5-kapitaen-antike', 'simon_kai'], ['v5-ankunft-erde', 'simon_heim']]) {
     const n = getTree(tree).nodes[node];
     check(n && n.speaker === 'Simon · Freund des Wassers', `${tree}/${node}: Simon spricht als „Simon · Freund des Wassers“`);
   }
   check(/Insel/.test(getTree('v5-kapitaen-erde').nodes.simon_hafen.text), 'Simon am Hafen: Hinweis auf weitere Inseln (V6)');
+  // Simon in der Figurwahl (nur Dateneintrag)
+  {
+    const cs = JSON.parse(readFileSync(`${DATA}character-select.json`, 'utf8'));
+    const si = cs.figuren.find((c) => c.id === 'simon');
+    check(si && si.enabled === true && si.name === 'Simon' && si.titel === 'Freund des Wassers', 'Figurwahl: Simon ist als wählbare Figur eingetragen („Freund des Wassers“)');
+    check(cs.speicher === 'universal-character-1', 'Figurwahl: Speicher bleibt universal-character-1');
+  }
   // Ross: Gefährte zeigt auf das weiße Pferd, Spielfigur ist nie der Sprecher
   {
     const t = getTree('v5-ross');

@@ -39,7 +39,7 @@
       "name": "Simon",
       "titel": "Freund des Wassers",
       "speaker": "Simon · Freund des Wassers",
-      "rolle": "Gefährte; kennt das Wasser und den Hafen, gibt Hinweise aufs Meer und auf weitere Inseln (V6)."
+      "rolle": "Freund des Wassers; immer am Hafen und an Bord dabei, nicht Teil der drei Gefährten. Entfällt, wenn der Spieler Simon spielt."
     }
   },
   "ablauf": {
@@ -87,10 +87,9 @@
       "doris",
       "robinhood",
       "christine",
-      "siva",
-      "simon"
+      "siva"
     ],
-    "regel": "Drei Gefährten fahren mit, aus dem Ring [doris, robinhood, christine, siva, simon]: die drei Figuren, die im Ring nach der gewählten Spielfigur kommen. Ist die Spielfigur keine dieser fünf (andere Spielfigur oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
+    "regel": "Drei Gefährten fahren mit: alle Figuren aus [doris, robinhood, christine, siva] außer der gewählten Spielfigur. Ist die Spielfigur keine dieser vier (oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
     "nach_spielfigur": {
       "doris": [
         "robinhood",
@@ -98,21 +97,16 @@
         "siva"
       ],
       "robinhood": [
+        "doris",
         "christine",
-        "siva",
-        "simon"
+        "siva"
       ],
       "christine": [
-        "siva",
-        "simon",
-        "doris"
+        "doris",
+        "robinhood",
+        "siva"
       ],
       "siva": [
-        "simon",
-        "doris",
-        "robinhood"
-      ],
-      "simon": [
         "doris",
         "robinhood",
         "christine"
@@ -123,7 +117,8 @@
         "christine"
       ]
     },
-    "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)"
+    "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)",
+    "simon": "Simon gehört nicht zu den drei Gefährten. Er ist als „Freund des Wassers“ immer am Hafen und an Bord dabei (Einwurf vor der Gefährten-Liste, ansprechbar). Ausnahme: Spielt der Spieler Simon, entfallen seine Einwürfe und Gespräche (Weiche figure = simon)."
   },
   "v6_inseln": {
     "datei": "vorschlaege/v6-reise-inseln.json",

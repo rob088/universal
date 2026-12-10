@@ -104,36 +104,39 @@
       "route": [
         {
           "when": {
-            "figure": "doris"
-          },
-          "goto": "rueck_wahl__robinhood_christine_siva"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "rueck_wahl__christine_siva_simon"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "rueck_wahl__siva_simon_doris"
-        },
-        {
-          "when": {
-            "figure": "siva"
-          },
-          "goto": "rueck_wahl__simon_doris_robinhood"
-        },
-        {
-          "when": {
             "figure": "simon"
           },
-          "goto": "rueck_wahl__doris_robinhood_christine"
+          "goto": "rueck_wahl__trio"
         },
         {
-          "goto": "rueck_wahl__doris_robinhood_christine"
+          "goto": "simon_dabei"
+        }
+      ]
+    },
+    "rueck_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Das Wasser hat uns sicher getragen. Ich habe mir gemerkt, wo die Strömung ruhig ist.",
+      "options": [
+        {
+          "text": "Und die anderen?",
+          "next": "rueck_wahl"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "simon_dabei": {
+      "text": "Simon, der Freund des Wassers, lehnt an der Reling und sieht dem Wasser nach.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "rueck_simon"
+        },
+        {
+          "text": "Wen fragst du?",
+          "next": "rueck_wahl__trio"
         }
       ]
     },
@@ -171,9 +174,13 @@
         }
       ]
     },
-    "rueck_wahl__christine_siva_simon": {
+    "rueck_wahl__doris_christine_siva": {
       "text": "Alle sind an Bord und erzählen. Wen fragst du?",
       "options": [
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        },
         {
           "text": "Christine Fee fragen",
           "next": "rueck_christine"
@@ -181,37 +188,12 @@
         {
           "text": "Siva fragen",
           "next": "rueck_siva"
-        },
-        {
-          "text": "Simon fragen",
-          "next": "rueck_simon"
         }
       ]
     },
-    "rueck_wahl__siva_simon_doris": {
+    "rueck_wahl__doris_robinhood_siva": {
       "text": "Alle sind an Bord und erzählen. Wen fragst du?",
       "options": [
-        {
-          "text": "Siva fragen",
-          "next": "rueck_siva"
-        },
-        {
-          "text": "Simon fragen",
-          "next": "rueck_simon"
-        },
-        {
-          "text": "Doris fragen",
-          "next": "rueck_doris"
-        }
-      ]
-    },
-    "rueck_wahl__simon_doris_robinhood": {
-      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
-      "options": [
-        {
-          "text": "Simon fragen",
-          "next": "rueck_simon"
-        },
         {
           "text": "Doris fragen",
           "next": "rueck_doris"
@@ -219,20 +201,41 @@
         {
           "text": "Robin Hood fragen",
           "next": "rueck_robinhood"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
         }
       ]
     },
-    "rueck_simon": {
-      "speaker": "Simon · Freund des Wassers",
-      "text": "Das Wasser hat uns sicher getragen. Ich habe mir gemerkt, wo die Strömung ruhig ist.",
-      "options": [
+    "rueck_wahl__trio": {
+      "route": [
         {
-          "text": "Und die anderen?",
-          "next": "rueck_wahl"
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "rueck_wahl__robinhood_christine_siva"
         },
         {
-          "text": "Zum Nebel.",
-          "next": "nebel"
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "rueck_wahl__doris_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "rueck_wahl__doris_robinhood_siva"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "rueck_wahl__doris_robinhood_christine"
+        },
+        {
+          "goto": "rueck_wahl__doris_robinhood_christine"
         }
       ]
     }

@@ -254,36 +254,53 @@
       "route": [
         {
           "when": {
-            "figure": "doris"
-          },
-          "goto": "bord__robinhood_christine_siva"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "bord__christine_siva_simon"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "bord__siva_simon_doris"
-        },
-        {
-          "when": {
-            "figure": "siva"
-          },
-          "goto": "bord__simon_doris_robinhood"
-        },
-        {
-          "when": {
             "figure": "simon"
           },
-          "goto": "bord__doris_robinhood_christine"
+          "goto": "bord__trio"
         },
         {
-          "goto": "bord__doris_robinhood_christine"
+          "goto": "simon_dabei"
+        }
+      ]
+    },
+    "gef_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Das Wasser trägt uns, ich höre es am Rumpf. Es ist ruhig heute, das ist ein gutes Zeichen.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "wunsch_simon"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "wunsch_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Ich will wissen, wohin die Strömung führt. Vielleicht gibt es hinter dem Nebel noch mehr Inseln.",
+      "options": [
+        {
+          "text": "Vielleicht finden wir es heraus.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "simon_dabei": {
+      "text": "Vorn am Bug steht Simon, der Freund des Wassers, und legt die Hand auf die Reling.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "gef_simon"
+        },
+        {
+          "text": "Zu den Gefährten",
+          "next": "bord__trio"
         }
       ]
     },
@@ -321,9 +338,13 @@
         }
       ]
     },
-    "bord__christine_siva_simon": {
-      "text": "Christine Fee, Siva und Simon sind an Bord. Sprich mit wem du magst.",
+    "bord__doris_christine_siva": {
+      "text": "Doris, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
       "options": [
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        },
         {
           "text": "Christine Fee fragen",
           "next": "gef_christine"
@@ -331,37 +352,12 @@
         {
           "text": "Siva fragen",
           "next": "gef_siva"
-        },
-        {
-          "text": "Simon fragen",
-          "next": "gef_simon"
         }
       ]
     },
-    "bord__siva_simon_doris": {
-      "text": "Siva, Simon und Doris sind an Bord. Sprich mit wem du magst.",
+    "bord__doris_robinhood_siva": {
+      "text": "Doris, Robin Hood und Siva sind an Bord. Sprich mit wem du magst.",
       "options": [
-        {
-          "text": "Siva fragen",
-          "next": "gef_siva"
-        },
-        {
-          "text": "Simon fragen",
-          "next": "gef_simon"
-        },
-        {
-          "text": "Doris fragen",
-          "next": "gef_doris"
-        }
-      ]
-    },
-    "bord__simon_doris_robinhood": {
-      "text": "Simon, Doris und Robin Hood sind an Bord. Sprich mit wem du magst.",
-      "options": [
-        {
-          "text": "Simon fragen",
-          "next": "gef_simon"
-        },
         {
           "text": "Doris fragen",
           "next": "gef_doris"
@@ -369,34 +365,41 @@
         {
           "text": "Robin Hood fragen",
           "next": "gef_robinhood"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
         }
       ]
     },
-    "gef_simon": {
-      "speaker": "Simon · Freund des Wassers",
-      "text": "Das Wasser trägt uns, ich höre es am Rumpf. Es ist ruhig heute, das ist ein gutes Zeichen.",
-      "options": [
+    "bord__trio": {
+      "route": [
         {
-          "text": "Was suchst du dort?",
-          "next": "wunsch_simon"
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "bord__robinhood_christine_siva"
         },
         {
-          "text": "Danke.",
-          "next": "bord2"
-        }
-      ]
-    },
-    "wunsch_simon": {
-      "speaker": "Simon · Freund des Wassers",
-      "text": "Ich will wissen, wohin die Strömung führt. Vielleicht gibt es hinter dem Nebel noch mehr Inseln.",
-      "options": [
-        {
-          "text": "Vielleicht finden wir es heraus.",
-          "next": "bord2"
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "bord__doris_christine_siva"
         },
         {
-          "text": "Später mehr.",
-          "next": "bord2"
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "bord__doris_robinhood_siva"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "bord__doris_robinhood_christine"
+        },
+        {
+          "goto": "bord__doris_robinhood_christine"
         }
       ]
     }

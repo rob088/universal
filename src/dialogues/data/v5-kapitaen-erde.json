@@ -197,36 +197,53 @@
       "route": [
         {
           "when": {
-            "figure": "doris"
-          },
-          "goto": "crew__robinhood_christine_siva"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "crew__christine_siva_simon"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "crew__siva_simon_doris"
-        },
-        {
-          "when": {
-            "figure": "siva"
-          },
-          "goto": "crew__simon_doris_robinhood"
-        },
-        {
-          "when": {
             "figure": "simon"
           },
-          "goto": "crew__doris_robinhood_christine"
+          "goto": "crew__trio"
         },
         {
-          "goto": "crew__doris_robinhood_christine"
+          "goto": "simon_dabei"
+        }
+      ]
+    },
+    "simon_hafen": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Ich kenne das Wasser hier. Hinter dem Nebel soll es noch weitere Inseln geben. Fischer haben von Truhen erzählt. Aber das Schiff fährt heute nur zur alten Küste.",
+      "options": [
+        {
+          "text": "Erzähl mir mehr.",
+          "next": "simon_inseln"
+        },
+        {
+          "text": "Zurück zum Kapitän.",
+          "next": "ziel"
+        }
+      ]
+    },
+    "simon_inseln": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Mehr weiß ich nicht. Vielleicht finden wir sie später. Bis dahin achte ich auf die Strömung.",
+      "options": [
+        {
+          "text": "Zurück zum Kapitän.",
+          "next": "ziel"
+        },
+        {
+          "text": "Danke, Simon.",
+          "next": "ziel"
+        }
+      ]
+    },
+    "simon_dabei": {
+      "text": "Am Wasser steht Simon, der Freund des Wassers. Er blickt aufs Meer, als würde er ihm zuhören.",
+      "options": [
+        {
+          "text": "Simon am Wasser fragen",
+          "next": "simon_hafen"
+        },
+        {
+          "text": "Zu den Gefährten",
+          "next": "crew__trio"
         }
       ]
     },
@@ -264,12 +281,12 @@
         }
       ]
     },
-    "crew__christine_siva_simon": {
-      "text": "Drei fahren mit: Christine Fee kümmert sich um alle, Siva handelt und verhandelt und Simon kennt das Wasser und den Hafen. Du triffst sie an Bord.",
+    "crew__doris_christine_siva": {
+      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Christine Fee kümmert sich um alle und Siva handelt und verhandelt. Du triffst sie an Bord.",
       "options": [
         {
-          "text": "Simon am Wasser fragen",
-          "next": "simon_hafen"
+          "text": "Wohin geht es?",
+          "next": "ziel"
         },
         {
           "text": "Ich bin bereit.",
@@ -281,12 +298,12 @@
         }
       ]
     },
-    "crew__siva_simon_doris": {
-      "text": "Drei fahren mit: Siva handelt und verhandelt, Simon kennt das Wasser und den Hafen und Doris achtet auf die Elemente und das Wetter. Du triffst sie an Bord.",
+    "crew__doris_robinhood_siva": {
+      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Robin Hood hat den schärfsten Blick und Siva handelt und verhandelt. Du triffst sie an Bord.",
       "options": [
         {
-          "text": "Simon am Wasser fragen",
-          "next": "simon_hafen"
+          "text": "Wohin geht es?",
+          "next": "ziel"
         },
         {
           "text": "Ich bin bereit.",
@@ -298,48 +315,34 @@
         }
       ]
     },
-    "crew__simon_doris_robinhood": {
-      "text": "Drei fahren mit: Simon kennt das Wasser und den Hafen, Doris achtet auf die Elemente und das Wetter und Robin Hood hat den schärfsten Blick. Du triffst sie an Bord.",
-      "options": [
+    "crew__trio": {
+      "route": [
         {
-          "text": "Simon am Wasser fragen",
-          "next": "simon_hafen"
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "crew__robinhood_christine_siva"
         },
         {
-          "text": "Ich bin bereit.",
-          "next": "ablegen_frage"
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "crew__doris_christine_siva"
         },
         {
-          "text": "Später.",
-          "close": true
-        }
-      ]
-    },
-    "simon_hafen": {
-      "speaker": "Simon · Freund des Wassers",
-      "text": "Ich kenne das Wasser hier. Hinter dem Nebel soll es noch weitere Inseln geben. Fischer haben von Truhen erzählt. Aber das Schiff fährt heute nur zur alten Küste.",
-      "options": [
-        {
-          "text": "Erzähl mir mehr.",
-          "next": "simon_inseln"
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "crew__doris_robinhood_siva"
         },
         {
-          "text": "Zurück zum Kapitän.",
-          "next": "ziel"
-        }
-      ]
-    },
-    "simon_inseln": {
-      "speaker": "Simon · Freund des Wassers",
-      "text": "Mehr weiß ich nicht. Vielleicht finden wir sie später. Bis dahin achte ich auf die Strömung.",
-      "options": [
-        {
-          "text": "Zurück zum Kapitän.",
-          "next": "ziel"
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "crew__doris_robinhood_christine"
         },
         {
-          "text": "Danke, Simon.",
-          "next": "ziel"
+          "goto": "crew__doris_robinhood_christine"
         }
       ]
     }
