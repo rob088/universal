@@ -139,7 +139,7 @@ export class AnimalSystem {
     for (const a of this.list) {
       if (!a.g.visible) continue;
       const P = a.g.position, dist = P.distanceTo(pp);
-      const animate = dist < 90;
+      const animate = this.lodSet ? this.lodSet.has(this.list.indexOf(a)) && dist < 90 : dist < 90; // V6: LOD aus dem Welt-Worker
       if (!a.alive) {
         // fällt zur Seite und bleibt liegen; Vögel fallen herunter
         a.deadT += dt; a.root.rotation.z = Math.min(Math.PI / 2, a.deadT * 5);

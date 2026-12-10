@@ -120,11 +120,11 @@ check(![...BL.blockedGames, ...BL.blockedBrands].some((n) => new RegExp(n.replac
 check(!FREMD.some((n) => new RegExp(n, 'i').test(raw)), 'keine weiteren Fremdtitel in den V5-Daten');
 check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kein €, kein Link, kein Firmenname');
 
-// Gefährten: drei aus Siva, Doris, Robin Hood, Christine Fee (ohne Spielfigur). Simon ist NICHT im Trio, aber immer am Hafen und an Bord dabei (außer Spieler ist Simon)
+// Gefährten: drei aus Siva, Doris, Robin Hood, Christine Fee (ohne Spielfigur). Simon steht nicht in der Liste, ist aber immer am Hafen und an Bord dabei (außer Spieler ist Simon)
 {
   const FIGN = { doris: 'Doris', robinhood: 'Robin Hood', christine: 'Christine Fee', siva: 'Siva', simon: 'Simon' };
   const POOL = ['doris', 'robinhood', 'christine', 'siva'];
-  const trio = (fig) => POOL.filter((f) => f !== fig).slice(0, 3);
+  const freunde = (fig) => POOL.filter((f) => f !== fig).slice(0, 3);
   const resolveRoute = (t, id, fig) => { let n = t.nodes[id], g = 0; while (n && n.route && g++ < 10) { const r = n.route.find((x) => !x.when || checkCond(x.when, { figure: fig, flags: {} })); id = r.goto; n = t.nodes[id]; } return id; };
   // Vom Hub aus erreichbare Knoten (Optionen + Weichen), Weichen mit Bedingung nur für passende Figur
   const reach = (t, id, fig) => {
@@ -143,13 +143,13 @@ check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kei
   for (const [tree, hub] of [['v5-ueberfahrt-antike', 'bord'], ['v5-ankunft-antike', 'verteilung'], ['v5-kapitaen-erde', 'crew'], ['v5-kapitaen-antike', 'crew'], ['v5-ankunft-erde', 'crew'], ['v5-ankunft-erde', 'abschied'], ['v5-ueberfahrt-erde', 'rueck_wahl']]) {
     const t = getTree(tree);
     for (const fig of [...POOL, 'simon', 'magiceric', undefined]) {
-      // Trio-Liste: Knoten nach der Trio-Weiche <hub>__trio
-      const id = resolveRoute(t, `${hub}__trio`, fig);
+      // Freundes-Liste: Knoten nach der Weiche <hub>__freunde
+      const id = resolveRoute(t, `${hub}__freunde`, fig);
       const txt = JSON.stringify(t.nodes[id]);
-      const soll = trio(fig).map((f) => FIGN[f]);
+      const soll = freunde(fig).map((f) => FIGN[f]);
       const genannt = POOL.map((f) => FIGN[f]).filter((nm) => new RegExp(nm).test(txt));
       const self = FIGN[fig];
-      check(soll.every((nm) => genannt.includes(nm)) && genannt.length === 3 && (!POOL.includes(fig) || !genannt.includes(self)) && !/Simon/.test(txt), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Trio ${soll.join(', ')} (ohne Simon)`);
+      check(soll.every((nm) => genannt.includes(nm)) && genannt.length === 3 && (!POOL.includes(fig) || !genannt.includes(self)) && !/Simon/.test(txt), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Freunde ${soll.join(', ')} (ohne Simon)`);
       // Simon dabei?
       const all = [...reach(t, hub, fig)].map((k) => JSON.stringify(t.nodes[k])).join('');
       const simonDa = /Simon/.test(all);

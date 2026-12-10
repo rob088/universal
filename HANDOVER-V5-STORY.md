@@ -108,7 +108,7 @@ Geist-Dialoge öffnen, wenn der Spieler den Geist anspricht: `dialog.setTree(get
 
 ## Tests (10.12.2026, ohne Browser, Stand 719b30e)
 - `node shiva-tools/check-dialogues.mjs`: 27 Dateien, 0 Fehler, 5 Warnungen (alle schon in der Basis, Erde-Altbäume).
-- `node shiva-tools/v5-story.test.mjs`: **282 OK / 0 FEHL** (inkl. Rollenwechsel, Gefährten-Trio ohne Simon, Simon immer dabei außer bei Spieler Simon, Simon in der Figurwahl, Ross, V6-Schätze, Inselziele gesperrt; Knotenverweise und Quest-IDs lösen auf, alle Pfade enden, Routing am Erde-Hafen, Gefährten je Spielfigur, Spielstand-Simulation mit `reise:ankunft`, Agora-Ereignisse, Gold, die fünf nicht freigegebenen Namen und Magic Eric fehlen in den V5-Daten, Sperrlisten, kein €/Link/Firmenname).
+- `node shiva-tools/v5-story.test.mjs`: **282 OK / 0 FEHL** (inkl. Rollenwechsel, Gefährten-Liste ohne Simon, Simon immer dabei außer bei Spieler Simon, Simon in der Figurwahl, Ross, V6-Schätze, Inselziele gesperrt; Knotenverweise und Quest-IDs lösen auf, alle Pfade enden, Routing am Erde-Hafen, Gefährten je Spielfigur, Spielstand-Simulation mit `reise:ankunft`, Agora-Ereignisse, Gold, die fünf nicht freigegebenen Namen und Magic Eric fehlen in den V5-Daten, Sperrlisten, kein €/Link/Firmenname).
 - `node shiva-tools/v4-pfade.test.mjs`: 15 OK / 0 FEHL.
 - `scripts/check.sh`: alle Prüfungen bestanden.
 - `git apply --check vorschlaege/v5-story-main.js.patch` auf 719b30e: grün.
@@ -122,8 +122,8 @@ Geist-Dialoge öffnen, wenn der Spieler den Geist anspricht: `dialog.setTree(get
 6. **Simon in der Figurwahl:** In `character-select.json` als Dateneintrag ergänzt (`id: simon`, `enabled: true`, Titel „Freund des Wassers“). Die Oberfläche der Figurwahl (`src/v4/character.js`) baut ihre Karten aber aus `CANON` in `src/v4/figure-ids.js` und den Texten in `src/v4/character-texts.js`; dort fehlt Simon noch, ebenso ein Bild. Das muss Ara ergänzen (Grafik). Nicht von uns geändert.
 
 ## Änderung nach 5206d1f: Ring-Regel entfernt, Simon neu eingeordnet
-- Ring-Regel entfernt. Begleiter-Trio = Doris, Robin Hood, Christine Fee, Siva minus Spielfigur (wie vor der Ring-Regel).
-- Simon („Freund des Wassers“) ist nicht im Trio. Vor jeder Gefährten-Liste steht ein Einwurf, dass Simon dabei ist, mit der Antwort „Simon fragen“. Ist die Spielfigur Simon, führt die Weiche direkt zur Trio-Liste, ohne Simon-Einwurf.
+- Ring-Regel entfernt. Begleiter-Liste = Doris, Robin Hood, Christine Fee, Siva minus Spielfigur (wie vor der Ring-Regel).
+- Simon („Freund des Wassers“) steht nicht in der Liste. Vor jeder Gefährten-Liste steht ein Einwurf, dass Simon dabei ist, mit der Antwort „Simon fragen“. Ist die Spielfigur Simon, führt die Weiche direkt zur Freundes-Liste, ohne Simon-Einwurf.
 - Betroffen: Hafen Erde, Überfahrt, Ankunft Antike, Kapitän Antike, Rückfahrt, Heimkehr Erde. Ross-Baum: Simon ist dort kein Sprecher mehr.
 - Der Ton-Durchgang (Textüberarbeitung) liegt gesichert auf dem Branch `v6-ton` und ist nicht in diesem Commit.
 
@@ -133,3 +133,8 @@ Der Erde-Auftrag vor dem Wandel hat drei Schritte (Ara/Prime, `HANDOVER-V5-MISSI
 - `v5-kapitaen-erde.json`: `noch_nicht`, `noch_nicht_wieder`.
 - `v5.json`: `texte.hinweis_noch_nicht`.
 Nicht geändert (kein alter Auftrag, sondern Jagd-Tipps, Fluggerät (in V6 entfernt)-Start mit 3 Fellen oder Figurenbeschreibung): `haendler-erde.json`, `quests.json` (`v4_jagd`, wird im Lead durch die drei Schritte ersetzt), `v4.json` (`texte.start`), `wolf-wald.json`, `eric-huette.json`, `character-select.json`.
+
+
+## Änderung 10.12.2026 (V6, Branch v6)
+
+- Feste Dreier-Gruppe gestrichen (Robin, 10:18). Alle Figuren sind Freunde und frei; einzige feste Bindung ist das Duo Magic Eric + Christine Fee. Knoten `<hub>__trio` heißen jetzt `<hub>__freunde`, Texte unverändert.

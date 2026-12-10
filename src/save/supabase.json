@@ -1,0 +1,9 @@
+{
+  "_hinweis": "Freigabe Robin 10.12.2026 10:20: eigenes kostenloses Supabase-Projekt V6 in Frankfurt (eu-central-1), nur Google-Anmeldung. Hier stehen nur Platzhalter. Der anon key ist öffentlich (Zugriff regelt RLS); service_role-Schlüssel oder Passwörter gehören NIE ins Repo. Einschalten erst, wenn Ara URL und anon key liefert.",
+  "enabled": false,
+  "url": "SUPABASE_URL_PLATZHALTER",
+  "anonKey": "SUPABASE_ANON_KEY_PLATZHALTER",
+  "anbieter": "google",
+  "tabelle": "spielstaende",
+  "region": "eu-central-1"
+}

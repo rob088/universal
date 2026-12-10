@@ -17,7 +17,7 @@ const err = (f, m) => errors.push(`${f}: ${m}`), warn = (f, m) => warns.push(`${
 const asArr = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
 const MIGRATED = new Set(['haendler-erde', 'wolf-wald', 'eric-huette']); // 1:1 aus JS, Erde-Verhalten erlaubt (Warnung)
-const FIGURES = ['robinhood', 'magiceric', 'christinefee', 'christine', 'doris', 'simon', 'siva'];
+const FIGURES = ['robinhood', 'magiceric', 'christinefee', 'christine', 'doris', 'simon', 'siva', 'maya']; // V6: maya (Robin, 10.12.2026)
 const LEGACY_FIGURES = ['holyc']; // alt, wird zu christine
 const TREE_KEYS = ['schema', 'id', 'speaker', 'world', 'start', 'nodes'];
 const NODE_KEYS = ['route', 'fallback', 'speaker', 'enter', 'once', 'text', 'options', 'next', 'progress'];

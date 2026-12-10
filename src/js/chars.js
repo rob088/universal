@@ -78,6 +78,7 @@ export async function buildCharacter(opts) {
   const [tex, nrm, orm, skin, headT, eye, hair1, hair2] = await Promise.all([loadTex(S.tex), lite ? null : loadTex(`${S.set}_n`, false), lite ? null : loadTex(`${S.set}_orm`, false),
     loadTex(sex === 'm' ? 'skin_m' : 'skin_f'), loadTex(sex === 'm' ? 'head_m' : 'head_f'), loadTex('eye'), loadTex('hair1'), loadTex('hair2')]);
   const root = SkeletonUtils.clone(body.scene); root.name = 'figure';
+  if (F.scale) root.scale.setScalar(F.scale); // V6: Maya etwas kleiner
   let skel = null; root.traverse((o) => { if (o.isSkinnedMesh && !skel) skel = o.skeleton; });
   const tint = TINT[opts.color] || S.tint || null;
   const cloth = pbr(tex, nrm, orm); if (tint) cloth.color.set(tint);
@@ -164,6 +165,8 @@ export class Figure {
       else if (speed < 5.2) { this._to('Jog', 0.2); this.act.Jog.timeScale = Math.max(0.75, speed / 3.6); }
       else { this._to('Run', 0.2); this.act.Run.timeScale = Math.max(0.8, speed / 6.2); }
     }
+    // V6: im Angriff (kit.v6kampf) laufen Nebenfiguren mit halber Bildrate (billigere Animation)
+    if (!this.istHeld && globalThis.__v6kampf) { this._acc = (this._acc || 0) + dt; if ((this._n = (this._n || 0) + 1) % 2) return; dt = this._acc; this._acc = 0; }
     this.mixer.update(dt);
     // Atmen: Brustkorb hebt und senkt sich zusätzlich zur Idle-Animation
     const k = Math.sin(this.t * 1.9); const amp = speed < 0.3 && !air ? 1 : 0.3;

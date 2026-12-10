@@ -4,7 +4,7 @@ const j = (...p) => p.join(''); // zusammengesetzt, damit die Listen sich nicht 
 
 // Freigegebene Figurennamen (Robin, Stand 10.12.2026; Siva = Robins echter Partner, freigegeben 10.12.2026). Nur diese dürfen als Figurenname erscheinen, sonst keine Personennamen.
 // "Magic Eric" wird mit c geschrieben.
-const releasedNames = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva'];
+const releasedNames = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva', 'Maya']; // V6: Maya final (Robin, 10.12.2026)
 // Gesperrte Namen (Wortgrenzen, ohne Groß-/Kleinschreibung). Die Krähenhüterin darf nur unter dieser Rolle vorkommen, nie mit Eigennamen.
 // Echte Personen: nur erlaubt, wenn ein Eintrag in ages.json (characters) mit passendem Namen realPersonConsent: true hat.
 const blockedRealNames = [j('Kha', 'li'), j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'),

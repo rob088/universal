@@ -90,7 +90,8 @@ export function createKonturen(kit, o = {}) {
       e.m.getWorldPosition(wp); const d = wp.distanceTo(cam); if (d < RADIUS) nah.push([d, e]);
     }
     nah.sort((a, b) => a[0] - b[0]);
-    for (const [, e] of nah.slice(0, MAX)) { e.k.visible = true; n++; }
+    // V6: im Angriff (kit.v6kampf) nur die Kontur der Spielfigur (billiger)
+    if (!kit.v6kampf) for (const [, e] of nah.slice(0, MAX)) { e.k.visible = true; n++; }
     api.anzahl = liste.length; api.sichtbar = n;
   }
   kit.onUpdate((dt) => { t -= dt; if (t <= 0) { t = 0.5; pflegen(); } }, 'alle');

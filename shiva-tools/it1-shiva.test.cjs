@@ -182,7 +182,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await p.evaluate(() => window.__uvt.events.emit('welt:wandel', { von: 'erde', nach: 'antike' })); await T(300);
   h = await hud(p); { const ids = h.quests.map((q) => q.split(':')[0].replace('✓', '')).join(','); check(ids === 'sammeln,markt', 'welt:wandel: Auftragsliste wechselt auf Antike (sammeln, markt): ' + ids); }
   await p.evaluate(() => { const d = window.__uworld.dialog; d.setTree(d.tree); d.open(); }); await T(300);
-  d = await dlgText(p); check(d.speaker && /Meister der vier Elemente/.test(d.text) && d.node === 'greet_first', 'Erde-Händler (JSON) öffnet, Magic-Eric-Variante: ' + d.text.slice(0, 60));
+  d = await dlgText(p); check(d.speaker && d.text && !/meister/i.test(d.text), 'Erde-Händler (JSON) öffnet, ohne Titel (V6): ' + d.text.slice(0, 60));
   check((await opts(p)).length <= 4, 'Erde-Händler: höchstens 4 Optionen sichtbar');
   await p.keyboard.press('Escape'); await T(300);
   await p.evaluate(() => window.__uhowto.open()); await T(300);

@@ -256,7 +256,7 @@
           "when": {
             "figure": "simon"
           },
-          "goto": "bord__trio"
+          "goto": "bord__freunde"
         },
         {
           "goto": "simon_dabei"
@@ -300,7 +300,7 @@
         },
         {
           "text": "Zu den Gefährten",
-          "next": "bord__trio"
+          "next": "bord__freunde"
         }
       ]
     },
@@ -372,7 +372,7 @@
         }
       ]
     },
-    "bord__trio": {
+    "bord__freunde": {
       "route": [
         {
           "when": {

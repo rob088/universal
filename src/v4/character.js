@@ -5,6 +5,18 @@ import * as THREE from 'three';
 import { FIGURES, STYLES } from '../js/chars.js';
 import { CANON, savedFigure, saveFigure, companionPrefs, saveCompanionPrefs } from './figure-ids.js';
 import { TEXTS } from './character-texts.js';
+import { createVorschau } from '../v6/vorschau.js';
+import FIGUREN from '../v6/figuren.json' with { type: 'json' };
+
+// V6: Element-Zeichen (eigene Zeichnung) für die Karten
+const EL_ICON = {
+  erde: '<path d="M2 15 L8 6 L11 10 L13 8 L18 15Z" fill="#b08a4a"/>',
+  wasser: '<path d="M10 2 C10 2 4 9 4 12.5 A6 6 0 0 0 16 12.5 C16 9 10 2 10 2Z" fill="#4aa6e0"/>',
+  feuer: '<path d="M10 2 C12 6 16 8 15 13 A5 5 0 0 1 5 13 C5 10 7 9 7 6 C8.5 8 9.5 8 10 2Z" fill="#ff7a2a"/>',
+  luft: '<path d="M2 8 H12 A3 3 0 1 0 9 5 M2 12 H15 A3 3 0 1 1 12 15" fill="none" stroke="#d8f0f0" stroke-width="2" stroke-linecap="round"/>',
+};
+const elIcons = (id) => { const F = FIGUREN.figuren[id] || { elemente: [] }; return `<span class="sel-els" aria-label="Elemente: ${F.elemente.map((e) => FIGUREN.elemente[e].name).join(', ')}">${F.elemente.map((e) => `<svg viewBox="0 0 20 18" title="${FIGUREN.elemente[e].name}">${EL_ICON[e]}</svg>`).join('')}</span>`; };
+const rolleVon = (id) => ((FIGUREN.figuren[id] || {}).rolle || '');
 import { mergeSkinned, mergeStatic } from '../js/bake.js';
 
 // Figurdaten (Körper/Frisur/Ausrüstung aus den vorhandenen CC0-Teilen, siehe THIRD-PARTY.txt)
@@ -16,12 +28,15 @@ const DEFS = {
   // Siva: moderner Geschäftsmann, schwarzes Hemd, schwarze Hose, gepflegtes kurzes Haar, keine Waffe
   siva: { style: 'sivahemd', figure: { sex: 'm', hair: ['hair_simpleparted'], brows: 'eyebrows_regular', weapon: null, hairColor: '#1c1814' } },
   // Simon: Freund des Wassers, vorhandene Wanderkleidung in Blau (vorhandene CC0-Teile), keine Waffe
+  // Maya (V6): fröhliches Mädchen im Kleid, etwas kleiner; Quaternius-Körper mit Kleid (female_peasant), lange Haare, keine Waffe
+  maya: { style: 'mayakleid', figure: { sex: 'f', hair: ['hair_long'], brows: 'eyebrows_female', weapon: null, hairColor: '#5a3220', scale: 0.84 } },
   simon: { style: 'simonblau', figure: { sex: 'm', hair: ['hair_simpleparted'], brows: 'eyebrows_regular', weapon: null, hairColor: '#3a2a1c' } },
 };
 for (const [id, d] of Object.entries(DEFS)) if (!FIGURES[id]) FIGURES[id] = d.figure;
 if (!STYLES.feenkleid) STYLES.feenkleid = { ...STYLES.heilerin, name: 'Feenkleid', hood: false };
 if (!STYLES.dorisgewand) STYLES.dorisgewand = { ...STYLES.haendler, name: 'Fließendes Gewand', hood: false, tint: '#f2a679' };
 if (!STYLES.sivahemd) STYLES.sivahemd = { ...STYLES.robe, name: 'Schwarzes Businesshemd mit schwarzer Hose', hood: false, tint: '#2a2a30' };
+if (!STYLES.mayakleid) STYLES.mayakleid = { ...STYLES.haendler, name: 'Leichtes Kleid', hood: false, tint: '#f3a6c0' };
 if (!STYLES.simonblau) STYLES.simonblau = { ...STYLES.robe, name: 'Blaue Wanderkleidung', hood: false, tint: '#4f86b8' };
 /** Standard-Kleidung der neuen Figuren (für setHero), sonst null. */
 export const styleFor = (fig) => (DEFS[fig] ? DEFS[fig].style : null);
@@ -34,7 +49,7 @@ const CSS = `
 #select .sel-kicker{display:inline-block;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 #select h1{margin:6px 0 6px;font-size:30px;font-weight:600;letter-spacing:.01em}
 #select .sel-lead{margin:0;color:#b7bcc8;font-size:14px}
-#select .sel-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+#select .sel-cards{display:grid;grid-template-columns:repeat(var(--sel-n,6),1fr);gap:14px}
 #select .sel-card{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#c8ccd6;font:inherit;cursor:pointer;
  transition:border-color .18s,transform .18s,box-shadow .18s,background .18s}
 #select .sel-card:hover,#select .sel-card:focus-visible,#select .sel-card.hl{border-color:var(--gold);transform:translateY(-4px);background:rgba(201,167,90,.07);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(201,167,90,.55);outline:none}
@@ -46,6 +61,12 @@ const CSS = `
 #select .sel-card h3{margin:0;font-size:21px;font-weight:600;color:#fff}
 #select .sel-text{font-size:14px;line-height:1.35;color:#c8ccd6}
 #select .sel-gear{margin-top:4px;font-size:12px;color:#8e95a5}
+#select .sel-els{display:flex;gap:4px;margin-top:4px}#select .sel-els svg{width:18px;height:16px}
+#select .sel-vorschau{display:flex;gap:16px;align-items:center;margin-top:16px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(201,167,90,.3)}
+#select .sel-vorschau[hidden]{display:none}#select .sel-vorschau-box{flex:0 0 200px;height:240px;position:relative}#select .sel-vorschau-cv{width:100%;height:100%;display:block}
+#select .sel-vorschau-meta h3{margin:0 0 6px;font-size:22px;color:#fff}#select .sel-vorschau-text{margin:0 0 12px;color:#c8ccd6;font-size:14px}
+#select .sel-start{min-height:44px;padding:10px 22px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#1a1608;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+@media (max-width:820px){#select .sel-vorschau{flex-direction:column}#select .sel-vorschau-box{flex:none;width:100%;height:200px}}
 #select .sel-opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:18px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:14px;color:#c8ccd6}
 #select .sel-opts[hidden]{display:none}
 #select .sel-opts label{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
@@ -76,7 +97,7 @@ const CSS = `
  #select .sel-meta{padding:8px 10px;justify-content:center;gap:2px}#select .sel-card h3{font-size:15px}#select .sel-text{font-size:12px}#select .sel-gear{display:none}
  #select .sel-card[aria-checked="true"]::after{top:6px;right:6px;font-size:9px;padding:1px 7px}#select .sel-foot{margin-top:8px;justify-content:center}#select .sel-opts{margin-top:8px;padding:4px 12px}
 }
-@media (max-height:520px) and (min-width:560px){#select .sel-cards{grid-template-columns:repeat(6,1fr);gap:8px}#select .sel-card{flex-direction:column}#select .sel-art{flex:none;height:96px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}#select .sel-text,#select .sel-role{display:none}#select .sel-meta{padding:6px 8px;align-items:center}}
+@media (max-height:520px) and (min-width:560px){#select .sel-cards{grid-template-columns:repeat(var(--sel-n,6),1fr);gap:8px}#select .sel-card{flex-direction:column}#select .sel-art{flex:none;height:96px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}#select .sel-text,#select .sel-role{display:none}#select .sel-meta{padding:6px 8px;align-items:center}}
 .uvt-acts .v4-btn{min-width:44px;height:44px;border-radius:20px;padding:0 12px;font-size:12px}
 .uvt-acts .v4-btn.on{border-color:var(--lead,#c9a75a);background:rgba(80,62,20,.85)}
 .v4-acts{gap:6px!important}
@@ -144,6 +165,14 @@ const ART = {
 <ellipse cx="120" cy="92" rx="17" ry="21" fill="#dcb392"/><path d="M103 88 Q104 66 120 64 Q137 66 137 88 Q133 76 120 76 Q108 76 103 88Z" fill="#3a2a1c"/>
 <circle cx="113" cy="92" r="1.8" fill="#1c2430"/><circle cx="127" cy="92" r="1.8" fill="#1c2430"/><path d="M113 103 Q120 109 127 103" fill="none" stroke="#9a604e" stroke-width="1.6"/>
 <path d="M60 262 Q66 250 72 262 Q66 270 60 262Z" fill="#bfe6fb" opacity=".7"/></svg>`,
+  maya: `<svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky('v4g', '#7fb7c9', '#2b3e5a')}
+<circle cx="56" cy="64" r="10" fill="#c0392b" opacity=".8"/><circle cx="184" cy="58" r="10" fill="#4aa6e0" opacity=".8"/><circle cx="40" cy="150" r="10" fill="#ff7a2a" opacity=".8"/><circle cx="200" cy="150" r="10" fill="#d8f0f0" opacity=".85"/>
+<path d="M0 262 Q80 246 140 260 T240 254 L240 300 L0 300Z" fill="#20314a"/>
+<path d="M120 140 Q86 150 74 250 Q120 266 166 250 Q154 150 120 140Z" fill="#f3a6c0"/><path d="M120 140 Q104 160 102 258 L120 260Z" fill="#e48aa8"/>
+<path d="M92 214 Q120 224 148 214" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+<path d="M120 70 Q90 76 88 118 Q90 150 104 160 L104 120 Q120 132 136 120 L136 160 Q150 150 152 118 Q150 76 120 70Z" fill="#5a3220"/>
+<ellipse cx="120" cy="112" rx="18" ry="21" fill="#f0c9a6"/><circle cx="113" cy="110" r="2.2" fill="#2a1a12"/><circle cx="127" cy="110" r="2.2" fill="#2a1a12"/>
+<path d="M112 121 Q120 127 128 121" fill="none" stroke="#b05a5a" stroke-width="2" stroke-linecap="round"/><circle cx="108" cy="118" r="3" fill="#f2a0a0" opacity=".6"/><circle cx="132" cy="118" r="3" fill="#f2a0a0" opacity=".6"/><circle cx="120" cy="150" r="4.5" fill="#8e44ad"/><circle cx="120" cy="164" r="4.5" fill="#3f51b5"/><circle cx="120" cy="178" r="4.5" fill="#2980b9"/><circle cx="120" cy="192" r="4.5" fill="#27ae60"/><circle cx="120" cy="206" r="4.5" fill="#f1c40f"/><circle cx="120" cy="220" r="4.5" fill="#e67e22"/><circle cx="120" cy="234" r="4.5" fill="#c0392b"/></svg>`,
 };
 
 /**
@@ -153,14 +182,19 @@ const ART = {
 export function createCharacterSelect(o) {
   const { kit, params, root: el } = o; const T = TEXTS;
   if (!document.getElementById('v4-css')) { const st = document.createElement('style'); st.id = 'v4-css'; st.textContent = CSS; document.head.appendChild(st); }
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'selTitle');
-  const cards = CANON.map((id) => { const c = T.cards[id]; return `<button class="sel-card" type="button" role="radio" aria-checked="false" data-fig="${id}"><span class="sel-art">${ART[id]}</span>`
-    + `<span class="sel-meta"><span class="sel-role">${c.role}</span><h3>${c.name}</h3><span class="sel-text">${c.text}</span><span class="sel-gear">${c.gear}</span></span></button>`; }).join('');
+  el.style.setProperty('--sel-n', String(CANON.length)); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'selTitle');
+  const cards = CANON.map((id) => { const c = T.cards[id]; const r = rolleVon(id); return `<button class="sel-card" type="button" role="radio" aria-checked="false" data-fig="${id}"><span class="sel-art">${ART[id]}</span>`
+    + `<span class="sel-meta">${r ? `<span class="sel-role">${r}</span>` : ''}<h3>${c.name}</h3>${elIcons(id)}</span></button>`; }).join('');
   el.innerHTML = `<div class="sel-box"><div class="sel-head"><span class="sel-kicker">${T.kicker}</span><h1 id="selTitle">${T.title}</h1><p class="sel-lead">${matchMedia('(pointer: coarse)').matches ? T.leadTouch : T.lead}</p></div>`
     + `<div class="sel-cards" role="radiogroup" aria-labelledby="selTitle">${cards}</div>`
+    + `<div class="sel-vorschau" hidden><div class="sel-vorschau-box"></div><div class="sel-vorschau-meta"><h3></h3><p class="sel-vorschau-text"></p><button type="button" class="sel-start">Mit dieser Figur starten</button></div></div>`
     + `<div class="sel-opts" data-menu hidden><strong>${T.companions}:</strong><label><input type="checkbox" data-comp="pferd"> ${T.horse}</label><label><input type="checkbox" data-comp="adler"> ${T.eagle}</label></div>`
     + `<div class="sel-foot"><span class="sel-hint">${T.hint}</span><button type="button" class="sel-close" hidden>${T.close}</button></div></div>`;
   const menu = el.querySelector('[data-menu]'), closeBtn = el.querySelector('.sel-close');
+  // V6: Tippen zeigt die Figur in 3D (dreht sich, Idle), „Mit dieser Figur starten“ bestätigt
+  const vEl = el.querySelector('.sel-vorschau'), vorschau = createVorschau(el.querySelector('.sel-vorschau-box'), { lite: !!kit.Q.lite, styleFor: (f) => styleFor(f) });
+  let vFig = null;
+  function zeige(fig) { vFig = fig; hl = btns.findIndex((b) => b.dataset.fig === fig); paint(); vEl.hidden = false; vEl.querySelector('h3').textContent = T.cards[fig].name; vEl.querySelector('.sel-vorschau-text').textContent = T.cards[fig].text + (fig === 'maya' ? ' ' + T.cards.maya.gear + '.' : ''); vorschau.zeige(fig); }
   const btns = [...el.querySelectorAll('[data-fig]')];
   let current = savedFigure(); let first = !current || params.has('select'); let prevInput = true; let hl = Math.max(0, btns.findIndex((b) => b.dataset.fig === current));
 
@@ -171,17 +205,18 @@ export function createCharacterSelect(o) {
     if (!el.hidden) return; syncUi(); menu.hidden = !asMenu; closeBtn.hidden = first; prevInput = kit.input.enabled; kit.input.enabled = false; kit.controller.stop(); el.hidden = false;
     setTimeout(() => btns[hl] && btns[hl].focus({ preventScroll: true }), 30);
   }
-  function close() { if (el.hidden) return; el.hidden = true; kit.input.enabled = first ? true : prevInput; }
+  function close() { if (el.hidden) return; vorschau.stop(); vEl.hidden = true; vFig = null; el.hidden = true; kit.input.enabled = first ? true : prevInput; }
   function choose(fig) { const wasFirst = first; current = fig; hl = btns.findIndex((b) => b.dataset.fig === fig); saveFigure(fig); first = false; prevInput = true; close(); o.onChoose(fig, wasFirst); }
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-fig]'); if (b) { choose(b.dataset.fig); return; }
+    const b = e.target.closest('[data-fig]'); if (b) { zeige(b.dataset.fig); return; }
+    if (e.target.closest('.sel-start') && vFig) { choose(vFig); return; }
     if (e.target.closest('.sel-close') && !first) close();
   });
   el.addEventListener('mouseover', (e) => { const b = e.target.closest('[data-fig]'); if (b) { hl = btns.indexOf(b); paint(); } });
   el.addEventListener('change', (e) => { const c = e.target.closest('[data-comp]'); if (!c) return; const p = companionPrefs(); p[c.dataset.comp] = c.checked; saveCompanionPrefs(p); o.onCompanions && o.onCompanions(p); });
   addEventListener('keydown', (e) => {
     if (!el.hidden) {
-      const k = e.code; const used = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'NumpadEnter', 'Digit1', 'Digit2', 'Digit3', 'Escape', 'Tab'];
+      const k = e.code; const used = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'NumpadEnter', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Escape', 'Tab'];
       if (!used.includes(k)) { e.stopPropagation(); return; }
       if (k === 'Escape') { if (!first) { e.stopPropagation(); close(); } return; }
       if (k === 'Tab') return;
@@ -189,7 +224,7 @@ export function createCharacterSelect(o) {
       e.stopPropagation(); e.preventDefault();
       if (k === 'ArrowLeft' || k === 'ArrowUp') move(-1); else if (k === 'ArrowRight' || k === 'ArrowDown') move(1);
       else if (k === 'Enter' || k === 'NumpadEnter') choose(btns[hl].dataset.fig);
-      else if (k.startsWith('Digit') && btns[+k.slice(5) - 1]) choose(btns[+k.slice(5) - 1].dataset.fig);
+      else if (k.startsWith('Digit') && btns[+k.slice(5) - 1]) zeige(btns[+k.slice(5) - 1].dataset.fig);
       return;
     }
     if (e.code !== 'KeyC' || e.repeat || first || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
@@ -201,7 +236,7 @@ export function createCharacterSelect(o) {
   let active = false;
   if (current && !params.has('select')) { el.hidden = true; active = true; o.onChoose(current, false); }
   else { first = true; closeBtn.hidden = true; syncUi(); menu.hidden = true; kit.input.enabled = false; el.hidden = false; setTimeout(() => btns[hl] && btns[hl].focus({ preventScroll: true }), 30); active = true; }
-  return { get active() { return active; }, get figure() { return current; }, get isOpen() { return !el.hidden; }, open, close, choose, el };
+  return { get active() { return active; }, get figure() { return current; }, get isOpen() { return !el.hidden; }, open, close, choose, zeige, vorschau, el };
 }
 
 let sparkT = null;

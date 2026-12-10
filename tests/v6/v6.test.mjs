@@ -14,17 +14,18 @@ const check = (c, m) => { console.log((c ? 'OK    ' : 'FEHL  ') + m); c ? ok++ :
 // Weltwahl (Daten ohne DOM)
 globalThis.location = { search: '' };
 const ww = await import(url('src/v6/weltwahl.js'));
-check(ww.WELTEN_WAHL.map((w) => w.titel).join('|') === 'Moderne|Antike', 'Weltwahl: zwei Karten „Moderne“ und „Antike“');
-check(ww.WELTEN_WAHL.find((w) => w.id === 'moderne').welt === 'erde' && ww.WELTEN_WAHL.find((w) => w.id === 'antike').welt === 'antike', 'Weltwahl: Moderne → Erde, Antike → alte Antike-Welt');
+check(ww.WELTEN_WAHL.map((w) => w.titel).join('|') === 'Normale Welt|Antike Welt', 'Weltwahl: zwei Karten „Normale Welt“ und „Antike Welt“');
+check(ww.SPEICHER === 'universal-welt-1', 'Weltwahl wird lokal gespeichert (universal-welt-1)');
+check(ww.WELTEN_WAHL.find((w) => w.id === 'normal').welt === 'erde' && ww.WELTEN_WAHL.find((w) => w.id === 'antike').welt === 'antike', 'Weltwahl: Normale Welt → Erde, Antike Welt → alte Antike-Welt');
 const main = rd('src/main.js');
-check(/v5welten\.reise\('antike', \{ sofort: true, quelle: 'start' \}\)/.test(main), 'Weltwahl Antike: Wechsel über die V5-Welten-Mechanik (sofort, quelle start)');
+check(/v5welten\.reise\(w\.welt, \{ sofort: true, quelle: 'start' \}\)/.test(main), 'Weltwahl: Wechsel über die V5-Welten-Mechanik (sofort, quelle start), nur der Schauplatz');
 check(/reise:start', \(p = \{\}\) => \{ if \(p\.quelle === 'start'\) return;/.test(main) && /if \(p\.quelle === 'start'\) return;\n  const a = V5\.ankunft/.test(main), 'Start in der Antike öffnet kein Bord- und kein Ankunftsgespräch');
 
 // Figuren: genau sechs Karten, Sokrates nur Nebenfigur
 const ids = await import(url('src/v4/figure-ids.js'));
 const { TEXTS } = await import(url('src/v4/character-texts.js'));
-check(ids.CANON.join(',') === 'doris,robinhood,magiceric,christine,siva,simon', 'Figurwahl: sechs Figuren (' + ids.CANON.join(', ') + ')');
-check(Object.values(ids.NAMES).sort().join('|') === ['Christine Fee', 'Doris', 'Magic Eric', 'Robin Hood', 'Simon', 'Siva'].sort().join('|'), 'Anzeigenamen: Magic Eric, Christine Fee, Robin Hood, Doris, Simon, Siva');
+check(ids.CANON.join(',') === 'doris,robinhood,simon,christine,magiceric,maya', 'Figurwahl: sechs Startkarten, Siva ausgeblendet (' + ids.CANON.join(', ') + ')');
+check(Object.values(ids.NAMES).sort().join('|') === ['Christine Fee', 'Doris', 'Magic Eric', 'Robin Hood', 'Simon', 'Siva', 'Maya'].sort().join('|'), 'Anzeigenamen (final): Doris, Robin Hood, Simon, Christine Fee, Magic Eric, Maya (+ Siva ausgeblendet)');
 check(ids.CANON.every((id) => TEXTS.cards[id] && TEXTS.cards[id].name), 'Jede Figur hat eine Karte');
 check(!ids.CANON.includes('sokrates') && !ids.canonical('sokrates'), 'Sokrates ist keine Spielfigur');
 const dlg = await import(url('src/dialogues/index.js'));
@@ -69,8 +70,20 @@ check(sperr.length === 0, 'Bündel: keine gesperrten Namen, Firmen oder fremden 
 check(!new RegExp(j('rag', 'nar') + '|' + j('wiki', 'nger'), 'i').test(bundle), 'Bündel: gestrichene Figur kommt nicht vor');
 check(!/\u20ac/.test(bundle), 'Bündel: kein Euro-Zeichen');
 check(!/insel:ankunft/.test(bundle), 'Bündel: kein insel:ankunft');
-check(/deine Welt/.test(bundle) && /Moderne/.test(bundle), 'Bündel enthält die Weltwahl');
+check(/deine Welt/.test(bundle) && /Normale Welt/.test(bundle), 'Bündel enthält die Weltwahl');
 check(/uToonLicht/.test(bundle) && /v6-kontur/.test(bundle), 'Bündel enthält Cel-Shading und Konturen');
+
+// Robin 10:16/10:18: Beziehungen, Maya-Titel, keine Kombo-Werte, Geheimorden-Haken
+const FG = JSON.parse(rd('src/v6/figuren.json'));
+check(FG.beziehungen && FG.beziehungen.frei === true && JSON.stringify(FG.beziehungen.duo) === '[["magiceric","christine"]]', 'Beziehungen: alle frei, einziges Duo Magic Eric + Christine Fee');
+check(FG.figuren.magiceric.verbunden === 'christine' && FG.figuren.christine.verbunden === 'magiceric' && Object.entries(FG.figuren).filter(([, f]) => f && f.verbunden).length === 2, 'Duo: verbunden nur bei Magic Eric und Christine Fee');
+check(FG.figuren.simon.waehlbar === true && FG.figuren.simon.eigenstaendig === true && FG.karten.liste.some((k) => k.id === 'simon' && k.waehlbar), 'Simon: wählbare Startkarte, eigenständig');
+check(FG.figuren.maya.rolle === 'Herrin der vier Elemente' && FG.begleiter.katze, 'Maya: „Herrin der vier Elemente“, mit Katze');
+check(!FG.team.synergien && !/synergie/i.test(rd('src/workers/baendigen.js').replace(/\/\/.*$/gm, '')), 'Keine Synergie-/Kombo-Werte');
+check(FG.konfig.geheimorden === false && /geheimorden:haken/.test(main), 'Geheimorden: nur Haken, Schalter aus');
+const quellen = ['src/v6/figuren.json', 'src/v6/begleitung.js', 'src/main.js', 'src/v4/character-texts.js', 'src/dialogues/data/character-select.json', 'docs/V6-ARCHITEKTUR.md', ...['v5-ankunft-erde', 'v5-ankunft-antike', 'v5-kapitaen-erde', 'v5-kapitaen-antike', 'v5-ueberfahrt-erde', 'v5-ueberfahrt-antike'].map((t) => `src/dialogues/data/${t}.json`)].map(rd).join('\n');
+check(!/trio/i.test(quellen) && !/trio/i.test(rd('main.js')), 'Keine feste Dreier-Gruppe mehr in Code, Daten, Dialogen, Doku');
+check(!/meister|avatar|barbarossa|age of empires/i.test(rd('main.js') + quellen), 'Keine gesperrten Titel (Meister, Avatar, Barbarossa, fremde Spieltitel)');
 
 console.log(`\n${ok} OK, ${fails.length} FEHL`);
 process.exit(fails.length ? 1 : 0);

@@ -11,9 +11,9 @@ const src = readFileSync(path.join(ROOT, 'src/v4/character.js'), 'utf8');
 let ok = 0; const fails = [];
 const check = (c, m) => { console.log((c ? 'OK    ' : 'FEHL  ') + m); c ? ok++ : fails.push(m); };
 
-check(ids.CANON.join(',') === 'doris,robinhood,magiceric,christine,siva,simon', 'CANON: fünf bisherige Figuren + Simon (' + ids.CANON.join(',') + ')');
+check(ids.CANON.includes('simon'), 'CANON enthält Simon (V6: figuren.json karten, wählbar) (' + ids.CANON.join(',') + ')');
 check(ids.canonical('simon') === 'simon' && ids.displayName('simon') === 'Simon', 'Kennung simon bleibt simon, Anzeigename „Simon“');
-check(ids.canonical('siva') === 'siva' && ids.canonical('magice') === 'magiceric', 'Bisherige Kennungen und Migration unverändert');
+check(ids.ALLE.includes('siva') && ids.canonical('magice') === 'magiceric', 'Bisherige Kennungen bekannt (Siva ausgeblendet), Migration unverändert');
 const c = TEXTS.cards.simon || {};
 check(c.name === 'Simon' && c.role === 'Freund des Wassers', `Karte: „${c.name}“ · „${c.role}“`);
 check(ids.CANON.every((id) => TEXTS.cards[id] && TEXTS.cards[id].name), 'Jede Figur in CANON hat Kartentexte');

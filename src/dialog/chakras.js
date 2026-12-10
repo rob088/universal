@@ -5,53 +5,52 @@ export const STORAGE_KEY = 'uv3.chakras';
 
 /** Die 7 Chakren in Reihenfolge. unlock = Bedingung als Daten; bonus = PLATZHALTER für Balancing. */
 export const CHAKRAS = [
+  // V6 (Robin, 10.12.2026): sieben Chakra-Orte in beiden Welten. Erde: Dorf, Wald, Aussichtspunkt. Antike: zwei Schreine, Rundtempel, Akropolis.
   { id: 'wurzel', order: 1, name: 'Wurzel', color: '#c0392b',
-    unlock: { type: 'shrine', world: 'antike', ref: 'shrine_1' },
+    unlock: { type: 'ort', world: 'erde', ref: 'ort_dorf' },
     bonus: { stamina: 5 } },
   { id: 'sakral', order: 2, name: 'Sakral', color: '#e67e22',
-    unlock: { type: 'shrine', world: 'antike', ref: 'shrine_2' },
+    unlock: { type: 'ort', world: 'erde', ref: 'ort_wald' },
     bonus: { gatherSpeed: 0.05 } },
   { id: 'solarplexus', order: 3, name: 'Solarplexus', color: '#f1c40f',
-    unlock: { type: 'shrine', world: 'PLATZHALTER', ref: 'PLATZHALTER_solarplexus' },
+    unlock: { type: 'ort', world: 'erde', ref: 'ort_aussicht' },
     bonus: { elementPower: 0.05 } },
   { id: 'herz', order: 4, name: 'Herz', color: '#27ae60',
-    unlock: { type: 'mission', world: 'PLATZHALTER', ref: 'PLATZHALTER_herz' },
+    unlock: { type: 'shrine', world: 'antike', ref: 'shrine_1' },
     bonus: { stamina: 5, gatherSpeed: 0.05 } },
   { id: 'hals', order: 5, name: 'Hals', color: '#2980b9',
-    unlock: { type: 'dialog', world: 'PLATZHALTER', ref: 'PLATZHALTER_hals' },
+    unlock: { type: 'shrine', world: 'antike', ref: 'shrine_2' },
     bonus: { bowRange: 0.05 } },
   { id: 'stirn', order: 6, name: 'Stirn', color: '#3f51b5',
-    unlock: { type: 'mission', world: 'PLATZHALTER', ref: 'PLATZHALTER_stirn' },
+    unlock: { type: 'ort', world: 'antike', ref: 'ort_rundtempel' },
     bonus: { elementPower: 0.1 } },
   { id: 'krone', order: 7, name: 'Krone', color: '#8e44ad',
-    unlock: { type: 'shrine', world: 'PLATZHALTER', ref: 'PLATZHALTER_krone' },
+    unlock: { type: 'ort', world: 'antike', ref: 'ort_akropolis' },
     bonus: { elementPower: 0.1, bowRange: 0.05 },
-    masterFlag: 'glow' }, // nur für Meister/Meisterin der vier Elemente
+    masterFlag: 'glow' }, // nur für die Figur mit allen vier Elementen (Maya)
 ];
 
-/** Elemente je Figur und welche Chakren sie öffnen darf. */
+/** Elemente je Figur (V6, Robin 10.12.2026, 09:57). Quelle der Wahrheit: src/v6/figuren.json; hier nur für die Chakra-Teilmengen. */
 export const FIGURE_ELEMENTS = {
-  magiceric: ['luft', 'feuer', 'wasser', 'erde'],
-  christine: ['luft', 'feuer', 'wasser', 'erde'],
-  doris: ['luft', 'feuer', 'wasser', 'erde'],
-  robinhood: ['luft', 'feuer'], // Bogen
-  simon: ['wasser'],
+  doris: ['erde', 'wasser'],
+  robinhood: ['luft'],
+  simon: ['luft', 'feuer'],
+  magiceric: ['erde'],
+  christine: ['erde'],
+  siva: ['erde'],
+  maya: ['luft', 'feuer', 'wasser', 'erde'],
 };
 
-export const FIGURE_TITLES = {
-  magiceric: 'Meister der vier Elemente',
-  christine: 'Meisterin der vier Elemente',
-  doris: 'Meisterin der vier Elemente',
-};
+export const FIGURE_TITLES = { maya: 'Herrin der vier Elemente' };
 
-/** Teilmenge je Element (PLATZHALTER-Zuordnung, mit Robin klären). Meister bekommen alle 7. */
+/** Teilmenge je Element. Die Figur mit allen vier Elementen bekommt alle sieben. */
 export const ELEMENT_CHAKRAS = {
   alle: ['wurzel', 'sakral', 'solarplexus', 'herz', 'hals', 'stirn', 'krone'],
   luft: ['herz', 'hals'],
   feuer: ['solarplexus', 'stirn'],
   wasser: ['sakral'],
   erde: ['wurzel'],
-  // Krone steht in keiner Element-Teilmenge: nur Meister/Meisterin der vier Elemente (über 'alle').
+  // Krone steht in keiner Element-Teilmenge: nur die Figur mit allen vier Elementen (über 'alle').
 };
 
 const byId = Object.fromEntries(CHAKRAS.map((c) => [c.id, c]));
@@ -148,6 +147,18 @@ export function unlockAtShrine(figureId, shrineId, world) {
   return { ...r, chakraId: next };
 }
 
+/** V6: Chakra-Ort (fester Ort in Erde oder Antike) -> Ergebnis wie unlockAtShrine, plus code. Öffnet nichts, wenn nur geprüft wird (dry). */
+export function unlockAtOrt(figureId, ortId, dry = false) {
+  const c = CHAKRAS.find((k) => k.unlock && k.unlock.type === 'ort' && k.unlock.ref === ortId);
+  if (!c) return { ok: false, code: 'kein_chakra_hier' };
+  const allowed = allowedChakras(figureId);
+  if (!allowed.includes(c.id)) return { ok: false, code: 'nicht_fuer_figur', chakraId: c.id };
+  if (isUnlocked(figureId, c.id)) return { ok: false, code: 'schon_offen', chakraId: c.id };
+  if (!canUnlock(figureId, c.id)) return { ok: false, code: 'nicht_dran', chakraId: c.id, nextChakra: allowed.find((k) => !isUnlocked(figureId, k)) };
+  if (dry) return { ok: true, code: 'bereit', chakraId: c.id };
+  return { ...unlock(figureId, c.id), code: 'erfolg', chakraId: c.id };
+}
+
 /** Summe der Boni aller offenen Chakren für einen Wert (z. B. 'stamina'). 0, wenn nichts offen. */
 export function getChakraBonus(figureId, stat) {
   let sum = 0;
@@ -188,4 +199,4 @@ export function reset(figureId) {
   const all = readAll(); delete all[figureId]; writeAll(all);
 }
 
-export default { CHAKRAS, FIGURE_ELEMENTS, ELEMENT_CHAKRAS, FIGURE_TITLES, STORAGE_KEY, isMaster, allowedChakras, isUnlocked, canUnlock, unlock, unlockAtShrine, getChakraBonus, getFlags, getChakraState, load, save, reset };
+export default { CHAKRAS, FIGURE_ELEMENTS, ELEMENT_CHAKRAS, FIGURE_TITLES, STORAGE_KEY, isMaster, allowedChakras, isUnlocked, canUnlock, unlock, unlockAtShrine, unlockAtOrt, getChakraBonus, getFlags, getChakraState, load, save, reset };

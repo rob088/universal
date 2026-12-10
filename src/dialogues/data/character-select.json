@@ -25,62 +25,23 @@
       "id": "doris",
       "enabled": true,
       "name": "Doris",
-      "titel": "Meisterin der vier Elemente",
-      "tagline": "Meisterin der vier Elemente.",
-      "beschreibung": "Doris ist Meisterin der vier Elemente. Wie Magic Eric und Christine Fee kann sie alle sieben Chakren öffnen.",
+      "titel": "Späherin",
+      "tagline": "Späherin.",
+      "beschreibung": "Doris ist Späherin. Sie bändigt Erde und Wasser.",
       "staerken": [
-        "Vier Elemente: Luft, Feuer, Wasser, Erde",
-        "Kann alle sieben Chakren öffnen"
+        "Elemente Erde und Wasser"
       ]
     },
     {
       "id": "robinhood",
       "enabled": true,
       "name": "Robin Hood",
-      "titel": "Jäger mit Bogen",
+      "titel": "Jäger",
       "tagline": "Jäger mit Kapuze und Bogen.",
-      "beschreibung": "Robin Hood trägt Kapuze und Bogen. Er ist ein geübter Jäger und auf der Erde mit dem Bogen unterwegs. Seine Elemente sind Luft und Feuer.",
+      "beschreibung": "Robin Hood trägt Kapuze und Bogen. Er ist ein geübter Jäger und auf der Erde mit dem Bogen unterwegs. Sein Element ist Luft.",
       "staerken": [
         "Jagt mit dem Bogen",
-        "Elemente Luft und Feuer"
-      ]
-    },
-    {
-      "id": "magiceric",
-      "enabled": true,
-      "name": "Magic Eric",
-      "titel": "Meister der vier Elemente",
-      "tagline": "Ruhiger Magier mit Eisstab und dunkler Kutte.",
-      "beschreibung": "Magic Eric trägt eine dunkle Kapuzen-Kutte und einen Eisstab. Er ist ruhig und still. Als Meister der vier Elemente kann er alle sieben Chakren öffnen.",
-      "staerken": [
-        "Vier Elemente: Luft, Feuer, Wasser, Erde",
-        "Kann alle sieben Chakren öffnen",
-        "Eisstab"
-      ]
-    },
-    {
-      "id": "christine",
-      "enabled": true,
-      "name": "Christine Fee",
-      "titel": "Meisterin der vier Elemente",
-      "tagline": "Helle Fee mit Flügeln und Lichtstab.",
-      "beschreibung": "Christine Fee hat langes Haar, Flügel und einen Lichtstab. Ihr Blick ist klar wie Quellwasser. Als Meisterin der vier Elemente kann sie alle sieben Chakren öffnen.",
-      "staerken": [
-        "Vier Elemente: Luft, Feuer, Wasser, Erde",
-        "Kann alle sieben Chakren öffnen",
-        "Lichtstab und Flügel"
-      ]
-    },
-    {
-      "id": "siva",
-      "enabled": true,
-      "name": "Siva",
-      "titel": "Im Business-Look",
-      "tagline": "Schwarzes Business-Hemd, schwarze Hose.",
-      "beschreibung": "Siva trägt ein schwarzes Business-Hemd und eine schwarze Hose. Im Spiel ist Siva die Figur fürs Verhandeln: am Marktstand und beim Händler.",
-      "staerken": [
-        "Business-Look: schwarzes Hemd, schwarze Hose",
-        "Spielrolle: Handel und Verhandeln"
+        "Element Luft"
       ]
     },
     {
@@ -91,8 +52,57 @@
       "tagline": "Freund des Wassers.",
       "beschreibung": "Simon ist der Freund des Wassers. Er kennt das Wasser, den Hafen und das Schiff und ist dort immer dabei.",
       "staerken": [
-        "Element Wasser"
+        "Elemente Luft und Feuer"
       ]
+    },
+    {
+      "id": "christine",
+      "enabled": true,
+      "name": "Christine Fee",
+      "titel": "",
+      "tagline": "Helle Fee mit Flügeln und Lichtstab.",
+      "beschreibung": "Christine Fee hat langes Haar, Flügel und einen Lichtstab. Ihr Blick ist klar wie Quellwasser. Sie bändigt Erde auf Stufe 1.",
+      "staerken": [
+        "Element Erde, Stufe 1",
+        "Lichtstab und Flügel"
+      ]
+    },
+    {
+      "id": "magiceric",
+      "enabled": true,
+      "name": "Magic Eric",
+      "titel": "",
+      "tagline": "Ruhiger Magier mit Eisstab und dunkler Kutte.",
+      "beschreibung": "Magic Eric trägt eine dunkle Kapuzen-Kutte und einen Eisstab. Er ist ruhig und still. Er bändigt Erde auf Stufe 1.",
+      "staerken": [
+        "Element Erde, Stufe 1",
+        "Eisstab"
+      ]
+    },
+    {
+      "id": "maya",
+      "enabled": true,
+      "name": "Maya",
+      "titel": "Herrin der vier Elemente",
+      "tagline": "Lernt alle vier Elemente über ihre Chakren.",
+      "beschreibung": "Maya ist ein fröhliches Mädchen im Kleid. An sieben Chakra-Orten lernt sie Erde, Wasser, Feuer und Luft. Sie reist mit ihrer Katze.",
+      "staerken": [
+        "Elemente Erde, Wasser, Feuer und Luft über die Chakren"
+      ]
+    },
+    {
+      "id": "siva",
+      "enabled": false,
+      "name": "Siva",
+      "titel": "Im Business-Look",
+      "tagline": "Schwarzes Business-Hemd, schwarze Hose.",
+      "beschreibung": "Siva trägt ein schwarzes Business-Hemd und eine schwarze Hose. Im Spiel ist Siva die Figur fürs Verhandeln: am Marktstand und beim Händler.",
+      "staerken": [
+        "Business-Look: schwarzes Hemd, schwarze Hose",
+        "Spielrolle: Handel und Verhandeln",
+        "Element Erde, Stufe 1"
+      ],
+      "offen": "[OFFEN: Siva ist ausgeblendet (Robin, 10.12.2026); Schalter in src/v6/figuren.json karten.liste waehlbar]"
     }
   ]
 }

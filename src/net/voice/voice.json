@@ -1,0 +1,8 @@
+{
+  "_hinweis": "Team-Sprachchat (Robin, 10.12.2026). Aus, bis Robin einen STUN/TURN-Anbieter freigibt. Keine externen Adressen hier eintragen ohne Robins OK.",
+  "enabled": false,
+  "pttTaste": "KeyX",
+  "_pttTaste": "Robin wollte S; S ist durch WASD (Bewegung) belegt und bleibt Bewegung. Freie Taste X als Standard.",
+  "meshMaxTeilnehmer": 4,
+  "iceServer": []
+}

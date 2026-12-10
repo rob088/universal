@@ -43,6 +43,14 @@ import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from 
 import { createWeltenV5 } from './world/welten-v5.js'; // V5: Erde <-> alte Antike-Welt ohne Neuladen (Galeere)
 // V6: Comic-Look (Cel-Shading + Konturen) und Startbildschirm Weltwahl (Moderne / Antike)
 import { applyCelShading, createKonturen, COMIC } from './v6/comic.js';
+import { createKanal } from './net/kanal.js';
+import { createElemente } from './v6/elemente.js';
+import { createMonster } from './v6/monster.js';
+import { createChakraOrte } from './v6/chakra-orte.js';
+import { createVoice, loopbackTest } from './net/voice/index.js';
+import { createBegleitung } from './v6/begleitung.js';
+import FIGUREN_V6 from './v6/figuren.json' with { type: 'json' };
+import { standVon } from './v6/element-regeln.js';
 import { createWeltwahl } from './v6/weltwahl.js';
 
 const $ = (id) => document.getElementById(id);
@@ -83,10 +91,14 @@ const hero = new Figure();
 const holder = kit.player; // Gruppe mit Platzhalter (vom Kit)
 const placeholder = holder.children.slice();
 let look = { figure: 'robinhood', style: 'jaeger', color: 'original' };
+let v6el = null, v6beg = null; // V6: Vier-Elemente-System (src/v6/elemente.js), Mayas Begleitung
+hero.istHeld = true;
 async function setHero(fig, style) {
   if (!style && earthUpg().includes('ruestung')) style = 'ruestung';
   fig = canonical(fig) || 'robinhood';
   look = { ...look, figure: fig, style: style || styleFor(fig) || 'jaeger' };
+  if (v6el) v6el.aktualisieren(); // V6: Elemente der neuen Figur
+  if (v6beg) v6beg.figurGewaehlt(); // V6: Maya hat ihre Katze
   try {
     await hero.set({ figure: look.figure, style: look.style, color: look.color, hood: true });
     v4deco.prepare(hero.model); // vor dem Waffenleuchten: Schmuck dran, Teile mit gleichem Material zu je einem Netz
@@ -307,7 +319,8 @@ const v6weltwahl = createWeltwahl({ params,
   onOffen: () => { kit.input.enabled = false; kit.controller.stop(); },
   onWahl: (w) => {
     kit.input.enabled = !$('select') || $('select').hidden; // Figurwahl offen: sie gibt die Steuerung beim Schließen frei
-    if (w.welt === 'antike' && v5welten && kit.welt !== 'antike') v5welten.reise('antike', { sofort: true, quelle: 'start' });
+    // Nur der Schauplatz wechselt (ohne Fahrt); Figur, Elemente und Fortschritt bleiben
+    if (v5welten && kit.welt !== w.welt) v5welten.reise(w.welt, { sofort: true, quelle: 'start' });
   } });
 // V6: Sokrates-Gespräch (freie Darstellung): Kamera fährt leicht heran und blickt zu ihm, danach zurück. Leichtmodus: ohne Unschärfe (CSS).
 document.body.classList.toggle('v6-lite', !!Q.lite);
@@ -321,7 +334,33 @@ kit.events.on('dialog:open', (p = {}) => {
   if (it) { const pp = kit.player.position; c.yaw = Math.atan2(pp.x - it.x, pp.z - it.z); }
 });
 kit.events.on('dialog:close', () => { if (!v6kamera) return; kit.cam.distance = v6kamera.d; v6kamera = null; });
-if (params.has('test')) window.__uv6 = { weltwahl: v6weltwahl, konturen: v6konturen, comic: COMIC, cel: applyCelShading() };
+// V6: Netcode-Grenze (src/net) + Worker (Desktop: welt, baendigen, physik; Leichtmodus: ein kombi-Worker) und Vier-Elemente-System
+const v6kanal = createKanal({ lite: !!Q.lite, workerUrl: (n) => new URL(`./js/${n}-worker.js`, document.baseURI) });
+// Monster (Platzhalter): die einzigen Ziele des Bändigens. Erde: Jagdgebiet; Antike: nach der ersten Ankunft am Marmorbruch/Olivenhain
+const v6monster = createMonster(kit);
+{ const H0 = kit.terrain.zones.hunting; if (H0) v6monster.bauen('erde', kit.scene, [0, 1, 2].map((i) => ({ x: H0.x + Math.cos(i * 2.1) * 14, z: H0.z + Math.sin(i * 2.1) * 14 }))); }
+kit.events.on('reise:ankunft', (p = {}) => {
+  if (p.welt !== 'antike' || v6monster.welten.antike) return;
+  const root = kit.scene.getObjectByName('v5-antike-welt'); const Z = kit.terrain.zones || {}; const P = Z.quarry || Z.olives || Z.landing; if (!root || !P) return;
+  v6monster.bauen('antike', root, [0, 1, 2].map((i) => ({ x: P.x + Math.cos(i * 2.1) * 12, z: P.z + Math.sin(i * 2.1) * 12 })));
+});
+// Verbündete (Pferd, Adler, Katze): werden vom Bändigen nie getroffen
+const v6verbuendete = () => { const out = []; const cp = v4comp; const w = new THREE.Vector3();
+  if (cp && cp.horse && cp.horse.group.visible) { cp.horse.group.getWorldPosition(w); out.push({ x: w.x, y: w.y + 1, z: w.z, r: 1.2, id: 'pferd' }); }
+  if (cp && cp.eagle && cp.eagle.group.visible) { cp.eagle.group.getWorldPosition(w); out.push({ x: w.x, y: w.y, z: w.z, r: 0.6, id: 'adler' }); }
+  return out; };
+v6el = createElemente(kit, { kanal: v6kanal, chakras, figur: chakraFigure, monster: v6monster, verbuendete: () => v6verbuendete() });
+v6el.aktualisieren();
+// Chakra-Orte (fünf neue + zwei bestehende Schreine = sieben) und Mayas Begleitung
+const v6orte = createChakraOrte(kit, { chakras, figur: chakraFigure });
+v6orte.bauen('erde', kit.scene);
+kit.events.on('reise:ankunft', (p = {}) => { if (p.welt === 'antike') { const root = kit.scene.getObjectByName('v5-antike-welt'); if (root) v6orte.bauen('antike', root); } });
+v6beg = createBegleitung(kit, { figur: chakraFigure }); v6beg.figurGewaehlt();
+const v6voice = createVoice(kit, { kanal: v6kanal }); // Team-Sprachchat: aus (voice.json enabled=false)
+// Geheimorden (später: Strategie/Basisbau): nur Haken. Gespräch mit Magic Eric (Hütte) -> geheimorden:haken { aktiv }; Modus erst mit Schalter konfig.geheimorden
+kit.events.on('dialog:close', (p = {}) => { if (p.treeId === 'eric-huette') kit.events.emit('geheimorden:haken', { aktiv: !!FIGUREN_V6.konfig.geheimorden }); });
+if (params.has('test')) window.__uv6 = { weltwahl: v6weltwahl, konturen: v6konturen, comic: COMIC, cel: applyCelShading(), kanal: v6kanal, elemente: v6el, monster: v6monster, orte: v6orte, begleitung: v6beg, voice: v6voice, voiceLoopback: loopbackTest,
+  regeln: (f) => standVon(f, chakras.getChakraState(f).chakras.filter((c) => c.unlocked).map((c) => c.id), chakras.allowedChakras(f)).elemente };
 // V5 · Geschichte der Überfahrt: Stand im bestehenden Spielstand (visited), keine neuen Schlüssel. Aktiv: visited.<id>_aktiv, erledigt: visited.<id>
 kit.events.on('quest:update', (p) => { if (!p || !/^v[56]_/.test(p.id || '')) return; const s = game.state(); s.visited[p.status === 'done' ? p.id : `${p.id}_aktiv`] = true;
   // Rollenwechsel: die aktuelle Rolle steht in visited.v5_rolle_aktiv ('pausiert' ändert nur die Anzeige)

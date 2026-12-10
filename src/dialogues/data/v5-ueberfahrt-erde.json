@@ -106,7 +106,7 @@
           "when": {
             "figure": "simon"
           },
-          "goto": "rueck_wahl__trio"
+          "goto": "rueck_wahl__freunde"
         },
         {
           "goto": "simon_dabei"
@@ -136,7 +136,7 @@
         },
         {
           "text": "Wen fragst du?",
-          "next": "rueck_wahl__trio"
+          "next": "rueck_wahl__freunde"
         }
       ]
     },
@@ -208,7 +208,7 @@
         }
       ]
     },
-    "rueck_wahl__trio": {
+    "rueck_wahl__freunde": {
       "route": [
         {
           "when": {

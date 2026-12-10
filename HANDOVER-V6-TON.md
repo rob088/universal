@@ -8,7 +8,7 @@ Ton: wärmer, bildhafter, du-Form, Sprecherstimmen wie bisher (Doris spürt Wind
 Prüfung: Struktur (alles außer `text`) aller 13 Dateien ist identisch zu `5ab43c2` (0 Abweichungen).
 
 ## Konflikte mit `7723a6e` (Simon/Gefährten-Regel gewinnt immer)
-Der ältere Simon-Umbau aus `2116aab` wurde **nicht** übernommen. Für alle sechs Dateien gilt: Struktur, Weichen, Gefährten-Trio (Doris, Robin Hood, Christine Fee, Siva minus Spielfigur), Simon „Freund des Wassers“ immer dabei, nicht im Trio, entfällt bei Spielfigur Simon, Knoten `simon_kai`/`simon_heim` und der Drei-Schritte-Text aus `5ab43c2` bleiben. Aus `2116aab` kamen nur Wortlaut-Verbesserungen für Knoten, deren Text seit `5206d1f` unverändert war.
+Der ältere Simon-Umbau aus `2116aab` wurde **nicht** übernommen. Für alle sechs Dateien gilt: Struktur, Weichen, Gefährten-Liste (Doris, Robin Hood, Christine Fee, Siva minus Spielfigur), Simon „Freund des Wassers“ immer dabei, nicht in der Liste, entfällt bei Spielfigur Simon, Knoten `simon_kai`/`simon_heim` und der Drei-Schritte-Text aus `5ab43c2` bleiben. Aus `2116aab` kamen nur Wortlaut-Verbesserungen für Knoten, deren Text seit `5206d1f` unverändert war.
 | Datei | Lösung |
 |---|---|
 | v5-ankunft-antike | Struktur von `5ab43c2`; Wortlaut: `plan`, `ende` |
@@ -27,11 +27,11 @@ Neue Verzweigungen und Dialog-Flags (`versprechen_*`, `eigener_weg`, `mut_im_neb
 - `node shiva-tools/v4-pfade.test.mjs`: **15 OK / 0 FEHL**
 - `bash scripts/check.sh`: **alle Prüfungen bestanden**
 - Testerwartungen nicht geändert.
-- Blocklist-Scan (rg, ohne Groß/Klein) über alle Dateien in `src/dialogues/data/`: 0 Treffer für Spieltitel/Studios, Jorin, Tessa, Bero, Mirel, Salzlerche, Faye, Ägäis, E4-Kennung, http, €. Kein `insel:ankunft`. Ereignisse unverändert (`reise:start {nach, von, quelle:'dialog'}`, `reise:ankunft {welt}`, `schatz:gefunden {insel,id,menge}`).
+- Sperrlisten-Scan (rg, ohne Groß/Klein) über alle Dateien in `src/dialogues/data/`: 0 Treffer. Die Begriffe stehen nur in `tests/blocked-lists.js` (nicht ausgeliefert), hier bewusst nicht ausgeschrieben. Kein `insel:ankunft`. Ereignisse unverändert (`reise:start {nach, von, quelle:'dialog'}`, `reise:ankunft {welt}`, `schatz:gefunden {insel,id,menge}`).
 
 ## Offen
 - Inseltexte warten, bis die Inseln existieren (V6).
 - Fluggerät: in V6 vollständig entfernt (Robin, 10.12.2026).
 - Sokrates: bleibt kleine historische Figur an der Agora, kein Gefährte (Robin hat bestätigt). Rollen-/Flag-Verzweigungen offen, Robin entscheidet.
 - E4-Kennung: Robin hat entschieden, sie fällt in V6 komplett weg. Keine weitere Figur. Nicht in den Spieldaten.
-- Ägäis-Kapitän: bleibt namenlos.
+- Kapitän: bleibt namenlos.

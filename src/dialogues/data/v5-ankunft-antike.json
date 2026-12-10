@@ -106,7 +106,7 @@
           "when": {
             "figure": "simon"
           },
-          "goto": "verteilung__trio"
+          "goto": "verteilung__freunde"
         },
         {
           "goto": "simon_dabei"
@@ -136,7 +136,7 @@
         },
         {
           "text": "Wer geht wohin?",
-          "next": "verteilung__trio"
+          "next": "verteilung__freunde"
         }
       ]
     },
@@ -208,7 +208,7 @@
         }
       ]
     },
-    "verteilung__trio": {
+    "verteilung__freunde": {
       "route": [
         {
           "when": {

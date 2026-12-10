@@ -37,7 +37,7 @@
           "when": {
             "figure": "simon"
           },
-          "goto": "abschied__trio"
+          "goto": "abschied__freunde"
         },
         {
           "goto": "simon_abschied_dabei"
@@ -50,7 +50,7 @@
           "when": {
             "figure": "simon"
           },
-          "goto": "crew__trio"
+          "goto": "crew__freunde"
         },
         {
           "goto": "simon_crew_dabei"
@@ -66,7 +66,7 @@
         },
         {
           "text": "Zu den Gefährten",
-          "next": "crew__trio"
+          "next": "crew__freunde"
         }
       ]
     },
@@ -122,7 +122,7 @@
         }
       ]
     },
-    "abschied__trio": {
+    "abschied__freunde": {
       "route": [
         {
           "when": {
@@ -162,7 +162,7 @@
         },
         {
           "text": "Zum Abschied",
-          "next": "abschied__trio"
+          "next": "abschied__freunde"
         }
       ]
     },
@@ -218,7 +218,7 @@
         }
       ]
     },
-    "crew__trio": {
+    "crew__freunde": {
       "route": [
         {
           "when": {

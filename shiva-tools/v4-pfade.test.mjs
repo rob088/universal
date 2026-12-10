@@ -35,6 +35,6 @@ check(antike.length > 0, 'V4: Pfad „Antike“ löst weltWandel aus (Hook → w
 check(erde.length > 0, 'V4: Pfad „Erde bleiben“ setzt Orden-Marker + quest v4_orden aktiv');
 check(V4.start.gold === 300 && V4.start.holz === 500, 'V4: Start 300 Gold, 500 Holz (Platzhalter)');
 check(V4.mission.every((q) => QUESTS.some((x) => x.id === q)), 'V4: Missions-Aufträge in quests.json');
-check(selectableCharacters().map((c) => c.id).join(',') === 'doris,robinhood,magiceric,christine,siva,simon', 'Figurwahl: Doris, Robin Hood, Magic Eric, Christine Fee, Siva, Simon');
+check(selectableCharacters().map((c) => c.id).join(',') === 'doris,robinhood,simon,christine,magiceric,maya', 'Figurwahl: Doris, Robin Hood, Simon, Christine Fee, Magic Eric, Maya');
 check(!/holy|shiva/i.test(JSON.stringify(selectableCharacters())), 'Figurwahl ohne „Holy C.“/„Shiva“');
 console.log(`ERGEBNIS ${ok} OK / ${fails.length} FEHL`); process.exit(fails.length ? 1 : 0);

@@ -54,7 +54,7 @@
           "when": {
             "figure": "simon"
           },
-          "goto": "crew__trio"
+          "goto": "crew__freunde"
         },
         {
           "goto": "simon_dabei"
@@ -70,7 +70,7 @@
         },
         {
           "text": "Zu den Gefährten",
-          "next": "crew__trio"
+          "next": "crew__freunde"
         }
       ]
     },
@@ -126,7 +126,7 @@
         }
       ]
     },
-    "crew__trio": {
+    "crew__freunde": {
       "route": [
         {
           "when": {
@@ -167,7 +167,7 @@
         },
         {
           "text": "Nur die Wellen.",
-          "next": "crew__trio"
+          "next": "crew__freunde"
         }
       ]
     },
@@ -177,11 +177,11 @@
       "options": [
         {
           "text": "Zu den Gefährten.",
-          "next": "crew__trio"
+          "next": "crew__freunde"
         },
         {
           "text": "Danke, Simon.",
-          "next": "crew__trio"
+          "next": "crew__freunde"
         }
       ]
     }

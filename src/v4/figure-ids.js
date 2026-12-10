@@ -1,8 +1,12 @@
 // V4 · Figur-Kennungen an einer Stelle. Kanonisch: robinhood, doris, magiceric, christine, siva, simon (V5) (Anzeigenamen siehe NAMES).
 // Alte Spielstände (Schlüssel universal-v2-figur, V3.2) enthalten „magice“ bzw. „holyc“: nur beim Laden werden sie auf die kanonischen
 // Kennungen abgebildet (Migration). Gespeichert wird nur noch universal-character-1 mit der kanonischen Kennung; „holyc“ wird nirgends mehr geschrieben.
-export const CANON = ['doris', 'robinhood', 'magiceric', 'christine', 'siva', 'simon'];
-export const NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christine: 'Christine Fee', doris: 'Doris', siva: 'Siva', simon: 'Simon' };
+import FIGUREN from '../v6/figuren.json' with { type: 'json' };
+// V6: Startkarten und Reihenfolge aus src/v6/figuren.json (karten.liste, waehlbar=false blendet aus; Siva standardmäßig aus)
+export const CANON = FIGUREN.karten.liste.filter((k) => k.waehlbar).map((k) => k.id);
+/** Alle bekannten Figuren (auch ausgeblendete): für alte Spielstände und Tests. */
+export const ALLE = FIGUREN.karten.liste.map((k) => k.id);
+export const NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christine: 'Christine Fee', doris: 'Doris', siva: 'Siva', simon: 'Simon', maya: 'Maya' };
 const FROM_LEGACY = { magice: 'magiceric', holyc: 'christine' };
 export const LEGACY_KEY = 'universal-v2-figur';
 export const CHAR_KEY = 'universal-character-1';

@@ -42,7 +42,9 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     await p.screenshot({ path: SHOTS + 'mobile-' + name + '-figurwahl.png' });
     await p.evaluate(() => document.querySelector('#select [data-fig="christine"]').scrollIntoView({ block: 'nearest' }));
     await p.tap('#select [data-fig="christine"]'); await T(600);
-    check(await p.evaluate(() => document.getElementById('select').hidden && window.__uvt.input.enabled), N + 'Tippen auf Christine Fee wählt, Steuerung frei');
+    check(await p.evaluate(() => !document.querySelector('#select .sel-vorschau').hidden), N + 'Tippen zeigt die 3D-Vorschau');
+    await p.evaluate(() => document.querySelector('#select .sel-start').scrollIntoView({ block: 'nearest' })); await p.tap('#select .sel-start'); await T(600);
+    check(await p.evaluate(() => document.getElementById('select').hidden && window.__uvt.input.enabled), N + '„Mit dieser Figur starten“ wählt Christine Fee, Steuerung frei');
     await p.waitForFunction(() => window.__uv4.hero.model && window.__uv4.hero.model.userData.figure === 'christine', null, { timeout: 120000 });
     check(await p.evaluate(() => localStorage.getItem('universal-character-1') === 'christine'), N + 'Wahl gespeichert');
     // HUD
