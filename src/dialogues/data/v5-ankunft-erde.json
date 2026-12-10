@@ -6,13 +6,6 @@
   "start": "an_land",
   "nodes": {
     "an_land": {
-      "once": [
-        {
-          "action": "quest",
-          "id": "v5_rueckkehr",
-          "status": "done"
-        }
-      ],
       "text": "Zuhause. Das Dorf, der Rauch, der Wald. Gut, wieder festen Boden unter den Füßen zu haben.",
       "options": [
         {

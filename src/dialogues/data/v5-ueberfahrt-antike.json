@@ -200,13 +200,6 @@
       ]
     },
     "anlegen": {
-      "once": [
-        {
-          "action": "quest",
-          "id": "v5_ueberfahrt",
-          "status": "done"
-        }
-      ],
       "text": "Der Nebel reißt auf. Festhalten, ich lege am Anleger an. Willkommen in der Antike.",
       "options": [
         {

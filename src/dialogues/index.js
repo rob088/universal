@@ -44,7 +44,26 @@ export const getTree = (id) => TREES[id] || null;
  * V5: Geschichte der Überfahrt (Kapitän Jorin, Tessa, Bero, Mirel). Reine Daten.
  * V5.baum(ziel, phase): ziel 'antike' | 'erde' = wohin die Fahrt geht; phase 'hafen' (Kapitän am Abfahrts-Anleger) | 'reise' (an Bord) | 'ankunft' (nach der Landung).
  */
-export const V5 = Object.freeze({ ...v5, baum: (ziel, phase) => getTree(((v5.ablauf || {})[ziel] || {})[phase]) });
+const v5nach = (x) => (x === 'erde' ? 'erde' : x === 'antike' ? 'antike' : null);
+export const V5 = Object.freeze({
+  ...v5,
+  /** Baum nach Ziel/Welt und Phase. param = ziel aus dem Dialog-Effekt, nach aus reise:start, welt aus reise:ankunft. */
+  baum: (param, phase) => getTree(((v5.ablauf || {})[v5nach(param)] || {})[phase]),
+  /** Dialog-Aktion schiffReise { ziel } -> Nutzlast für reise:start { nach, von, quelle:'dialog' }. */
+  reiseStart: (e = {}) => { const nach = v5nach(e.ziel) || v5nach(e.nach); return nach ? { nach, von: nach === 'antike' ? 'erde' : 'antike', quelle: 'dialog' } : null; },
+  /**
+   * Ankunft laut Ereignis reise:ankunft { welt }. Liefert den Ankunftsbaum, der geöffnet werden soll,
+   * und die Aufträge, die dabei gemeldet werden (quest:update {id,status}). v5_ueberfahrt gilt mit der Ankunft in der Antike als erledigt.
+   */
+  ankunft: (p = {}) => {
+    const welt = v5nach(p.welt);
+    if (!welt) return null;
+    const auftraege = welt === 'antike'
+      ? [{ id: 'v5_ueberfahrt', status: 'done' }, { id: 'v5_ankunft', status: 'aktiv' }, { id: 'v5_rueckkehr', status: 'aktiv' }]
+      : [{ id: 'v5_rueckkehr', status: 'done' }];
+    return { welt, baum: getTree(v5.ablauf[welt].ankunft), auftraege };
+  },
+});
 export { quests as QUESTS, shrines as SHRINES, orte as ORTE };
 /** Texte der Figurwahl (nur Daten; die Oberfläche baut Ara, AP3.2). Speicher bleibt 'universal-character-1'. */
 export const CHARACTER_SELECT = characterSelect;

@@ -49,9 +49,8 @@
     "v5_rueckkehr"
   ],
   "ereignisse": {
-    "start": "schiff:reise",
-    "wandel": "welt:wandel",
-    "gewandelt": "welt:gewandelt",
+    "start": "reise:start",
+    "ankunft": "reise:ankunft",
     "quest": "quest:update"
   },
   "texte": {
@@ -66,5 +65,10 @@
     "ankunft_antike": "Angekommen in der Antike. Sprich mit Jorin am Anleger.",
     "ankunft_erde": "Wieder zu Hause. Die Salzlerche wartet am Hafen.",
     "hinweis_noch_nicht": "Handle einmal und erlege ein Tier, dann nimmt dich Jorin mit."
+  },
+  "aktion_dialog": "schiffReise",
+  "ziel_welt": {
+    "antike": "alte Antike-Welt (eigene Welt, ?welt=antike)",
+    "erde": "Erde"
   }
 }

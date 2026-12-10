@@ -91,18 +91,6 @@
       ]
     },
     "ende": {
-      "once": [
-        {
-          "action": "quest",
-          "id": "v5_ankunft",
-          "status": "done"
-        },
-        {
-          "action": "quest",
-          "id": "v5_rueckkehr",
-          "status": "aktiv"
-        }
-      ],
       "text": "Gut. Ich warte am Anleger. Sprich mich an, wenn du heim willst. Die Salzlerche kennt den Weg.",
       "options": [
         {
