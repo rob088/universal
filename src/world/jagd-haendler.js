@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from '../vendor/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from '../vendor/jsm/utils/BufferGeometryUtils.js';
+import { istLand, naechstesLand } from './antike-wandel.js';
 
 export const JAGD_ASSETS = {
   tier: { file: './assets/hirsch.glb', name: 'Hirsch', autor: 'Quaternius', quelle: 'https://poly.pizza/m/T6Cs7tmMHJ', paket: 'Ultimate Animated Animal Pack', lizenz: 'CC0 1.0', lizenzLink: 'https://creativecommons.org/publicdomain/zero/1.0/',
@@ -94,11 +95,37 @@ async function spawn(kit, kind, pos, o) {
 /**
  * Jagdtier (Hirsch) an pos {x, z, y?, ry?} erscheinen lassen. Zustände: 'idle' | 'fressen' | 'gehen' | 'lauf' | 'tod'.
  * Bewegung (Weg, Flucht) macht die Spielmechanik: sie setzt group.position und ruft setZustand('lauf').
+ * Land: Liegt der Erscheinungsort im Wasser (See auf der Erde, Meer nach welt:wandel), erscheint das Tier am nächsten Landpunkt.
+ * Danach prüft es in jedem Bild seine Lage: steht es im Wasser, läuft es mit `tempo` (m/s) zurück zu seinem Landplatz.
+ * Das gilt auf der Erde-Karte, nach dem Wandel und nach dem Zurückschalten (Land/Wasser-Prüfung: istLand in antike-wandel.js).
  * @returns {Promise<{id, group, setZustand(z):boolean, treffer():void, zustand, tot:boolean, stats(), dispose()}>}
  */
 export async function spawnTier(kit, pos, o = {}) {
   const id = o.id || 'hirsch-' + nextId++; const S = await spawn(kit, 'tier', pos, { ...o, id });
   let zustand = 'idle', tot = false; S.play('idle');
+  const T = kit.terrain, tempo = o.tempo ?? 3.2;
+  // Erscheinungsort an Land legen
+  if (!istLand(kit, S.group.position.x, S.group.position.z)) {
+    const L = naechstesLand(kit, S.group.position.x, S.group.position.z);
+    if (L) { S.group.position.x = L.x; S.group.position.z = L.z; if (T && T.getHeightAt) S.group.position.y = T.getHeightAt(L.x, L.z); }
+  }
+  const platz = { x: S.group.position.x, z: S.group.position.z };
+  let rueck = null;
+  let weg = false;
+  const landWache = (dt) => {
+    if (weg || tot) return; const P = S.group.position;
+    if (istLand(kit, P.x, P.z)) { rueck = null; platz.x = P.x; platz.z = P.z; return; }
+    if (!rueck || !istLand(kit, rueck.x, rueck.z)) rueck = istLand(kit, platz.x, platz.z) ? { ...platz } : naechstesLand(kit, P.x, P.z);
+    if (!rueck) return;
+    const dx = rueck.x - P.x, dz = rueck.z - P.z, d = Math.hypot(dx, dz); if (d < 1e-3) return;
+    if (d < 0.8) { P.x = rueck.x; P.z = rueck.z; if (T && T.getHeightAt) P.y = T.getHeightAt(P.x, P.z); rueck = null; return; } // letzter Schritt an Land
+    const schritt = Math.min(d, tempo * Math.max(0, dt || 0));
+    P.x += (dx / d) * schritt; P.z += (dz / d) * schritt;
+    if (T && T.getHeightAt) P.y = T.getHeightAt(P.x, P.z);
+    let want = Math.atan2(dx, dz), dr = want - S.group.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); S.group.rotation.y += dr * Math.min(1, (dt || 0) * 6);
+    if (zustand !== 'lauf' && zustand !== 'gehen') { zustand = 'lauf'; S.play('lauf'); }
+  };
+  kit.onUpdate(landWache);
   const finished = (e) => { if (e.action === S.actions.tod && tot) kit.events && kit.events.emit('jagd:gefallen', { id, x: S.group.position.x, z: S.group.position.z }); };
   S.mixer.addEventListener('finished', finished);
   const api = {
@@ -107,7 +134,12 @@ export async function spawnTier(kit, pos, o = {}) {
     /** Treffer: Fallen/Tod-Animation (einmal, bleibt liegen) */
     treffer() { if (tot) return; tot = true; zustand = 'tod'; S.play('tod', { once: true, fade: 0.12 }); },
     stats: S.stats,
-    dispose() { gone = true; kit.events && kit.events.off && kit.events.off('jagd:treffer', onHit); S.mixer.removeEventListener('finished', finished); S.stop(); },
+    /** Landplatz, zu dem das Tier aus dem Wasser zurückläuft */
+    get landplatz() { return { ...platz }; },
+    imWasser() { return !istLand(kit, S.group.position.x, S.group.position.z); },
+    /** Land-Prüfung einmal ausführen (normalerweise pro Bild über kit.onUpdate; für Tests mit festen Zeitschritten) */
+    landSchritt(dt) { landWache(dt); },
+    dispose() { gone = true; kit.events && kit.events.off && kit.events.off('jagd:treffer', onHit); S.mixer.removeEventListener('finished', finished); weg = true; S.stop(); },
   };
   let gone = false; const onHit = (e) => { if (!gone && e && e.id === id) api.treffer(); };
   kit.events && kit.events.on && kit.events.on('jagd:treffer', onHit);

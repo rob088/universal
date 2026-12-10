@@ -16,6 +16,40 @@ export const WANDEL_EVENT = 'welt:wandel';
 export const MEER_Y = 0.0;
 const WATT = 0.6;
 
+/**
+ * Land/Wasser für Tiere (und andere Bodenfiguren): Wo ist gerade Wasser?
+ *   Erde-Karte ohne Wandel: nur der See im Tal neben dem Dorf (Kreis um (45, 40), Radius 26, Oberfläche wie im Gelände-Modul).
+ *   Nach dem Wandel (welt:wandel { ziel: 'antike' }) und auf der alten Antike-Welt: überall, wo das Gelände unter MEER_Y liegt (Meeresfläche).
+ * Der Zustand steht in kit.wasser (vom Wandel gesetzt); ohne Wandel-Modul wird er aus dem Gelände abgeleitet (kit.terrain.sea = alte Antike-Welt).
+ */
+export const ERDE_SEE = { x: 45, z: 40, r: 26 };
+/** Sicherheitsabstand über der Wasserlinie (m): Tiere bleiben auf trockenem Land, nicht im Ufersaum. */
+export const LAND_RAND = 0.25;
+export function wasserInfo(kit) {
+  const T = kit.terrain; const W = kit.wasser;
+  if (W && W.ueberall) return { ueberall: true, y: W.y ?? MEER_Y };
+  if (W && W.see) return { ueberall: false, see: W.see };
+  if (T && T.sea) return { ueberall: true, y: T.sea.position ? T.sea.position.y : 0 };
+  const lake = T && T.group && T.group.children.find((c) => c.isMesh && c.geometry && c.geometry.type === 'CircleGeometry');
+  return { ueberall: false, see: { ...ERDE_SEE, y: lake ? lake.position.y : Math.min(T.getHeightAt(ERDE_SEE.x, ERDE_SEE.z) + 0.6, 1.2) } };
+}
+/** true = (x, z) ist trockenes Land mit Abstand `rand` über der Wasserlinie (gilt für Erde, gewandelte Erde und alte Antike-Welt). */
+export function istLand(kit, x, z, rand = LAND_RAND) {
+  const T = kit.terrain; if (!T || !T.getHeightAt) return true;
+  const h = T.getHeightAt(x, z), W = wasserInfo(kit);
+  if (W.ueberall) return h >= W.y + rand;
+  const S = W.see; return Math.hypot(x - S.x, z - S.z) > S.r || h >= S.y + rand;
+}
+/** Nächster Landpunkt um (x, z) (Ringe von 1,5 m, 16 Richtungen); null, wenn im Umkreis `maxR` keiner liegt. */
+export function naechstesLand(kit, x, z, rand = LAND_RAND, maxR = 90) {
+  if (istLand(kit, x, z, rand)) return { x, z };
+  for (let r = 1.5; r <= maxR; r += 1.5) for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + r, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    if (istLand(kit, px, pz, rand)) return { x: px, z: pz };
+  }
+  return null;
+}
+
 /** Stätten auf der Erde-Karte (Mitte x/z, Drehung ry; Blickrichtung des Eingangs). Alle Plätze trocken, eben, ohne Bäume (geprüft). */
 export const ERDE_STAETTEN = {
   tempel:      { x: -24, z: 49, ry: 2.45, name: 'Tempel' },
@@ -319,6 +353,7 @@ export function applyAntikeWandel(kit, o = {}) {
   // ---- Variante Antike-Welt: nur das vorhandene Meer bekommt den Wasser-Shader (0 zusätzliche Draw-Calls) ----
   if (welt === 'antike') {
     const sea = T.sea; const oldMat = sea && sea.material;
+    kit.wasser = { ueberall: true, y: sea && sea.position ? sea.position.y : 0 };
     if (sea) { sea.material = Q.lite ? water.lite : water.full; sea.renderOrder = 1; }
     kit.perf.onLite((on) => { if (!dead && sea) sea.material = on ? water.lite : water.full; });
     return { welt, aktiv: true, city: null, staetten: {}, orte: [], kueste: KUESTE_V5.antike, wandel: () => false,
@@ -326,6 +361,10 @@ export function applyAntikeWandel(kit, o = {}) {
   }
 
   let built = null; const saved = {};
+  {
+    const lake0 = T.group && T.group.children.find((c) => c.isMesh && c.geometry && c.geometry.type === 'CircleGeometry');
+    kit.wasser = { ueberall: false, see: { ...ERDE_SEE, y: lake0 ? lake0.position.y : Math.min(T.getHeightAt(ERDE_SEE.x, ERDE_SEE.z) + 0.6, 1.2) } };
+  }
   const lite = () => !!Q.lite;
   const trees = T.trees, [trunkM, firM, leafM, rockM] = trees.group.children;
 
@@ -401,6 +440,7 @@ export function applyAntikeWandel(kit, o = {}) {
   // ---- Wandel an/aus ----
   function an() {
     if (aktiv || dead) return false; aktiv = true;
+    kit.wasser = { ueberall: true, y: MEER_Y }; // Tiere: Meer statt See (siehe istLand)
     const K = saved.K = findKulisse();
     // Licht/Himmel/Nebel
     if (o.look !== false) { try { saved.look = applyLookV4(kit, { preset: 'antike', zeit: o.zeit }); } catch (e) { console.warn('Look nicht umgeschaltet', e); } }
@@ -440,6 +480,7 @@ export function applyAntikeWandel(kit, o = {}) {
   }
   function aus() {
     if (!aktiv) return false; aktiv = false; const K = saved.K;
+    kit.wasser = { ueberall: false, see: { ...ERDE_SEE, y: saved.lake ? saved.lake.pos.y : Math.min(T.getHeightAt(ERDE_SEE.x, ERDE_SEE.z) + 0.6, 1.2) } };
     if (o.look !== false) { try { saved.look = applyLookV4(kit, { preset: 'nordisch', zeit: null }); } catch (_) { /* egal */ } }
     const cAttr = T.mesh.geometry.attributes.color; cAttr.array.set(saved.colors); cAttr.needsUpdate = true;
     const st = saved.trees; for (const [m, g] of [[trunkM, st.trunkG], [firM, st.firG], [leafM, st.leafG]]) { m.geometry.dispose(); m.geometry = g; }

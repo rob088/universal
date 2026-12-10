@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from '../vendor/jsm/utils/SkeletonUtils.js';
 import { loadModel } from './assets.js';
+import { istLand, naechstesLand } from '../world/antike-wandel.js';
 
 export const KINDS = {
   reh:    { model: 'reh',    label: 'Reh',    scale: 1.15, walk: 1.2, flee: 7.5, anims: { idle: 'idle', eat: 'graze', walk: 'walk', flee: 'trot' }, loot: { fell: 2 }, r: 0.9, y: 0.75 },
@@ -26,9 +27,32 @@ export class AnimalSystem {
       const x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
       if (T.inZone(x, z, 'village', 0.6) || T.inZone(x, z, 'future1', 1.4) || T.inZone(x, z, 'station', 1.2)) continue;
       if (Math.abs(x) > T.half - 20 || Math.abs(z) > T.half - 20 || T.getHeightAt(x, z) > 25) continue;
+      if (!istLand(this.kit, x, z)) continue; // nicht im See (Erde) bzw. im Meer (nach dem Wandel)
       return { x, z };
     }
-    return { x: Z.hunting.x, z: Z.hunting.z };
+    // Notfall: nächster Landpunkt beim Jagdgebiet
+    return naechstesLand(this.kit, Z.hunting.x, Z.hunting.z) || { x: Z.hunting.x, z: Z.hunting.z };
+  }
+  /** Ziel im Umkreis um home, das an Land liegt (sonst home, falls an Land, sonst nächster Landpunkt). */
+  landZiel(a, ang, d) {
+    for (let k = 0; k < 6; k++) {
+      const x = a.home.x + Math.cos(ang + k * 1.0472) * d, z = a.home.z + Math.sin(ang + k * 1.0472) * d;
+      if (istLand(this.kit, x, z)) return { x, z };
+    }
+    if (istLand(this.kit, a.home.x, a.home.z)) return { ...a.home };
+    return naechstesLand(this.kit, a.g.position.x, a.g.position.z);
+  }
+  /** Steht das Tier im Wasser (z. B. nach dem Wandel ist aus Wiese Meer geworden): zurück an Land laufen, bevorzugt zum Heimatplatz. */
+  zurueckAnLand(a) {
+    const P = a.g.position;
+    if (istLand(this.kit, P.x, P.z)) { a.wasser = false; if (!istLand(this.kit, a.home.x, a.home.z)) a.home = { x: P.x, z: P.z }; return false; }
+    if (!a.wasser || !a.rueck || !istLand(this.kit, a.rueck.x, a.rueck.z)) {
+      a.rueck = istLand(this.kit, a.home.x, a.home.z) ? { ...a.home } : naechstesLand(this.kit, P.x, P.z);
+    }
+    a.wasser = true;
+    if (a.rueck && Math.hypot(a.rueck.x - P.x, a.rueck.z - P.z) < 0.8) { P.x = a.rueck.x; P.z = a.rueck.z; a.target = null; a.wasser = false; return false; } // letzter Schritt an Land
+    if (a.rueck) { a.target = { ...a.rueck }; a.state = 'gehen'; a.t = Math.max(a.t, 2); }
+    return true;
   }
   nearVillage() {
     const T = this.kit.terrain, V = T.zones.village, r = Math.random;
@@ -81,7 +105,14 @@ export class AnimalSystem {
   }
   scare(a, from) {
     const dx = a.g.position.x - from.x, dz = a.g.position.z - from.z, d = Math.hypot(dx, dz) || 1;
-    a.state = 'flucht'; a.t = 3 + Math.random() * 2; a.target = { x: a.g.position.x + (dx / d) * 28, z: a.g.position.z + (dz / d) * 28 };
+    a.state = 'flucht'; a.t = 3 + Math.random() * 2;
+    // Fluchtziel: geradeaus weg, sonst seitlich gedreht, damit es nicht im Wasser liegt
+    a.target = null;
+    for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.2, -2.2]) {
+      const base = Math.atan2(dz, dx) + off, tx = a.g.position.x + Math.cos(base) * 28, tz = a.g.position.z + Math.sin(base) * 28;
+      if (istLand(this.kit, tx, tz)) { a.target = { x: tx, z: tz }; break; }
+    }
+    if (!a.target) a.target = this.landZiel(a, Math.atan2(dz, dx), 14);
     if (a.K.bird) { a.fly = Math.max(a.fly, 0.01); }
   }
   /** nächstes lebendes Tier nahe einem Bildschirmpunkt (für den Bogen-Modus). */
@@ -117,15 +148,16 @@ export class AnimalSystem {
         continue;
       }
       if (this.frozen) { if (animate) a.mixer.update(dt); continue; }
+      const imWasser = this.zurueckAnLand(a);
       a.t -= dt;
-      if (dist < (a.K.bird ? 7 : 11) && a.state !== 'flucht') this.scare(a, pp);
-      if (a.t <= 0) {
+      if (!imWasser && dist < (a.K.bird ? 7 : 11) && a.state !== 'flucht') this.scare(a, pp);
+      if (a.t <= 0 && !imWasser) {
         if (a.state === 'flucht') { a.state = 'idle'; a.target = null; }
         const r = Math.random();
-        if (r < 0.45) { a.state = 'gehen'; const ang = Math.random() * 6.283, d = 4 + Math.random() * 10; a.target = { x: a.home.x + Math.cos(ang) * d * 2, z: a.home.z + Math.sin(ang) * d * 2 }; a.t = 4 + Math.random() * 5; }
+        if (r < 0.45) { a.state = 'gehen'; const ang = Math.random() * 6.283, d = 4 + Math.random() * 10; a.target = this.landZiel(a, ang, d * 2); a.t = 4 + Math.random() * 5; }
         else if (r < 0.75) { a.state = 'fressen'; a.t = 3 + Math.random() * 4; }
         else { a.state = 'idle'; a.t = 2 + Math.random() * 3; }
-        if (a.K.bird && Math.random() < 0.45) { a.state = 'gehen'; a.fly = Math.max(a.fly, 0.01); a.t = 6 + Math.random() * 6; const ang = Math.random() * 6.283; a.target = { x: a.home.x + Math.cos(ang) * 30, z: a.home.z + Math.sin(ang) * 30 }; }
+        if (a.K.bird && Math.random() < 0.45) { a.state = 'gehen'; a.fly = Math.max(a.fly, 0.01); a.t = 6 + Math.random() * 6; const ang = Math.random() * 6.283; a.target = this.landZiel(a, ang, 30); }
       }
       let speed = 0;
       if (a.target && (a.state === 'gehen' || a.state === 'flucht')) {
@@ -134,7 +166,7 @@ export class AnimalSystem {
         else {
           speed = a.state === 'flucht' ? a.K.flee : a.K.walk; if (a.fly > 0) speed = a.state === 'flucht' ? 11 : 6;
           const nx = P.x + (dx / d) * speed * dt, nz = P.z + (dz / d) * speed * dt; const lim = T.half - 16;
-          if (Math.abs(nx) < lim && Math.abs(nz) < lim && !T.inZone(nx, nz, 'future1', 1.3)) { P.x = nx; P.z = nz; } else a.target = null;
+          if (Math.abs(nx) < lim && Math.abs(nz) < lim && !T.inZone(nx, nz, 'future1', 1.3) && (imWasser || istLand(this.kit, nx, nz))) { P.x = nx; P.z = nz; } else a.target = null;
           let want = Math.atan2(dx, dz), dr = want - a.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.g.rotation.y += dr * Math.min(1, dt * 6);
         }
       }
