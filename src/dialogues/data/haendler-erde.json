@@ -37,7 +37,7 @@
         },
         {
           "when": {
-            "figure": "christinefee"
+            "figure": "christine"
           },
           "text": "Willkommen, Meisterin der vier Elemente. Dein Blick ist klar wie Quellwasser. Womit kann ich dir helfen?"
         },
@@ -81,7 +81,7 @@
           "when": {
             "figure": [
               "magiceric",
-              "christinefee",
+              "christine",
               "doris"
             ]
           }
@@ -131,7 +131,7 @@
         },
         {
           "when": {
-            "figure": "christinefee"
+            "figure": "christine"
           },
           "text": "Schön, dich wiederzusehen, Meisterin. Mein Stand ist immer offen für dich."
         },
@@ -175,7 +175,7 @@
           "when": {
             "figure": [
               "magiceric",
-              "christinefee",
+              "christine",
               "doris"
             ]
           }
@@ -953,7 +953,7 @@
         },
         {
           "when": {
-            "figure": "christinefee"
+            "figure": "christine"
           },
           "text": "Für die vier Elemente habe ich keine Ware. Aber ein weißer Wolf soll im Wald umgehen. Er spricht, sagt man, mit denen, die nicht schießen."
         },

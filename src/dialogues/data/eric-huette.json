@@ -35,7 +35,7 @@
         },
         {
           "when": {
-            "figure": "christinefee"
+            "figure": "christine"
           },
           "text": "In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Meisterin der vier Elemente. Schön, dass du den Weg gefunden hast.“"
         },
@@ -76,7 +76,7 @@
           "when": {
             "figure": [
               "magiceric",
-              "christinefee",
+              "christine",
               "doris"
             ]
           }
@@ -102,7 +102,7 @@
         },
         {
           "when": {
-            "figure": "christinefee"
+            "figure": "christine"
           },
           "text": "„Die vier Elemente sind wie vier Geschwister. Du hältst sie zusammen. Der Orden lernt von dir.“"
         },

@@ -44,7 +44,7 @@ const OLIVES_NEED = 5;
 const QUESTS = [
   { id: 'handel', text: (s) => `Beim Händler handeln ${s.m.trade ? 1 : 0}/1`, ok: (s) => !!s.m.trade, show: (s) => !s.m.choice },
   { id: 'jagd', text: (s) => `Ein Tier mit dem Bogen treffen ${s.m.hit ? 1 : 0}/1`, ok: (s) => !!s.m.hit, show: (s) => !s.m.choice },
-  { id: 'orden', text: () => 'Entdecke die schwarze Hütte im Norden', ok: (s) => !!s.visited.orden, show: (s) => s.m.choice === 'erde' },
+  { id: 'orden', text: () => 'Entdecke die schwarze Hütte im Nordwesten', ok: (s) => !!s.visited.orden, show: (s) => s.m.choice === 'erde' },
   { id: 'oliven', text: (s) => `Oliven sammeln ${Math.min(OLIVES_NEED, s.total.oliven || 0)}/${OLIVES_NEED}`, ok: (s) => (s.total.oliven || 0) >= OLIVES_NEED, show: (s) => s.m.choice === 'antike' },
 ];
 

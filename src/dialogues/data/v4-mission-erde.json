@@ -145,7 +145,7 @@
       ]
     },
     "wahl": {
-      "text": "Bleib auf der Erde und entdecke den Geheimorden im Norden. Oder reise in die Antike: Dann verwandelt sich die ganze Welt.",
+      "text": "Bleib auf der Erde und entdecke den Geheimorden im Nordwesten. Oder reise in die Antike: Dann verwandelt sich die ganze Welt.",
       "options": [
         {
           "text": "Ich bleibe auf der Erde.",
@@ -162,7 +162,7 @@
       ]
     },
     "wahl_erde": {
-      "text": "Gute Wahl. Im Norden, tief im Wald, lebt ein Geheimorden. Ich zeige dir den Ort auf der Karte.",
+      "text": "Gute Wahl. Im Nordwesten, tief im Wald, lebt ein Geheimorden. Ich zeige dir den Ort auf der Karte.",
       "options": [
         {
           "text": "Zeig ihn mir.",
@@ -218,7 +218,7 @@
       "text": [
         {
           "when": "wahlErde",
-          "text": "Der Geheimorden wartet im Norden. Folge dem Marker auf deiner Karte."
+          "text": "Der Geheimorden wartet im Nordwesten. Folge dem Marker auf deiner Karte."
         },
         {
           "text": "Du hast deinen Weg gewählt. Viel Glück!"

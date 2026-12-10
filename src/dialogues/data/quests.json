@@ -24,7 +24,7 @@
   {
     "id": "v4_orden",
     "titel": "Den Geheimorden finden",
-    "text": "Folge dem Marker im Norden und finde den Geheimorden.",
+    "text": "Folge dem Marker im Nordwesten und finde den Geheimorden.",
     "bedingung": {
       "flag": "ordenGefunden"
     },
