@@ -88,7 +88,7 @@ const VIEWS_ANTIKE = [['land', 'Landeplatz (3,95)', 3, 95, 0, 0.15], ['forum', '
     await settle(p);
     // Spielstand setzen (vorhandene Felder) und Ereignisse mitschreiben
     await p.evaluate(() => {
-      window.__v5marker = 42; const g = window.__ugame; const s = g.state(); s.res.gold = 123; s.res.holz = 77; s.res.fell = 5; s.res.pfeile = 9; s.visited.v5_ueberfahrt_aktiv = true; g.give(0, 0);
+      window.__v5marker = 42; const g = window.__ugame; const s = g.state(); s.res.gold = 123; s.res.holz = 77; s.res.fell = 5; s.res.pfeile = 9; s.visited.v5_ueberfahrt_aktiv = true; s.m = { trade: true, hit: true, holz: true, choice: null }; g.give(0, 0);
       const log = window.__v5log = []; const k = window.__uvt;
       for (const n of ['reise:start', 'reise:abfahrt', 'reise:wechsel', 'reise:ankunft', 'welt:wandel', 'welt:gewandelt']) k.events.on(n, (e) => log.push([n, JSON.parse(JSON.stringify(e || {}))]));
     });
@@ -100,7 +100,13 @@ const VIEWS_ANTIKE = [['land', 'Landeplatz (3,95)', 3, 95, 0, 0.15], ['forum', '
     check(g0.item && g0.sichtbar && g0.cur === 'v5-galeere-erde', `${tag}: Galeere am Anleger sichtbar, Interaktion „${g0.label}“`);
     // Hinfahrt über die eigene Interaktion (E), echte Animation
     const arrive1 = waitEvent(p, 'reise:ankunft');
+    // V5-Geschichte: E am Anleger öffnet das Kapitän-Gespräch (nach den drei Erde-Schritten); die Fahrt startet mit „Leinen los!“
     await p.evaluate(() => window.__uvt.interact.interact());
+    await p.waitForFunction(() => document.querySelector('.udlg-opt'), null, { timeout: 15000 }).catch(() => {});
+    for (const t of ['Wohin soll es gehen', 'Ich komme mit', 'Leinen los']) {
+      await p.waitForFunction((t) => [...document.querySelectorAll('.udlg-opt')].some((b) => b.textContent.includes(t)), t, { timeout: 15000 }).catch(() => {});
+      await p.evaluate((t) => { const b = [...document.querySelectorAll('.udlg-opt')].find((x) => x.textContent.includes(t)); if (b) b.click(); }, t); await T(200);
+    }
     await T(600);
     const mid = await p.evaluate(() => ({ state: window.__uv5.state, phase: window.__uv5.phase, veh: !!window.__uvt.vehicle, ship: window.__uv5.reiseSchiff.visible }));
     check(mid.state === 'unterwegs' && mid.veh && mid.ship, `${tag}: Galeere legt ab (Figur an Bord, Phase ${mid.phase})`);
