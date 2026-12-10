@@ -1,6 +1,6 @@
 # Universal · Offene Welt V2 (Prototyp, interner Test)
 
-**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, gesperrte Raumstation. Zwei Ausrüstungen beim Händler aufwerten → Raumstation frei → betreten → Gebiet „Zukunft 1“ erscheint auf der Karte. Figuren: Robin Hood, Magic E, Holy C. (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
+**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, gesperrte Raumstation. Zwei Ausrüstungen beim Händler aufwerten → Raumstation frei → betreten → Gebiet „Zukunft 1“ erscheint auf der Karte. Figuren: Robin Hood, Magic Eric, Holy C. (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
 
 ## V2 kurz
 | Pfad | Inhalt |
@@ -24,7 +24,7 @@ rm -rf _site && mkdir -p _site && for f in index.html feedback.html main.js og.p
 ---
 ## Früherer Stand (V1 Erde, Planet) – nur zur Einordnung
 
-Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic E oder Holy C.) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Raumstation und nach Zukunft 1. Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
+Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic Eric oder Holy C.) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Raumstation und nach Zukunft 1. Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
 Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird gesendet, Spielstand nur im eigenen Browser.
 
 ## Aufbau

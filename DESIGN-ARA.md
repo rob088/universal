@@ -19,5 +19,5 @@ Genutzt wird nur, was zur Erde passt. Alles andere (Login, Supabase, Raumschiff-
 - Zeitalter-Liste: 19:08 neun Zeitalter (Steinzeit … Zukunft 2), 21:08 sechs (Steinzeit, Antike, Mittelalter, Industrie, Zukunft 1, Zukunft 2), jetzt nur Gegenwart, Raumstation, Zukunft 1. Offen, mit Robin klären.
 - „Rein statisch“ (19:08) gegenüber Login mit Google/Apple über Supabase (19:09): Login ist in der Erde nicht enthalten, Spielstand liegt nur lokal im Browser.
 - Hosting auf GitHub Pages ist für Vorschau und Showcase gedacht; die echte Firmenseite: offen, mit Robin klären.
-- Namen der Figuren: Rollen „Robin Hood“, „Magic E“, „Holy C.“ sind Spielfiguren ohne echte Personen. Weitere Figuren (Kriegerin, Hippie, Coachin, Schamane, Mann im Anzug) sind nur als „Bald“ gelistet.
+- Namen der Figuren: Rollen „Robin Hood“, „Magic Eric“, „Holy C.“ sind Spielfiguren; die Figurennamen sind von Robin freigegeben. Weitere Figuren (Kriegerin, Hippie, Coachin, Schamane, Mann im Anzug) sind nur als „Bald“ gelistet.
 - Das Raumschiff-Menü und die anderen Zeitalter sind abgeschaltet (`features` in `ages.json`), der Code liegt unter `legacy/raumschiff-v2/`.

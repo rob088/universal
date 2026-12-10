@@ -78,7 +78,8 @@ const game = startGame(kit, {
 });
 
 // Gottheiten: 13 Nichtspielerfiguren, nur in der Nähe geladen
-const deities = createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
+// Flag ?gottheiten=0 schaltet die Figuren ab (Leistung auf schwachen Handys)
+const deities = params.get('gottheiten') === '0' ? { list: [], sites: [], defs: [], loaded: 0, loading: 0, disabled: true } : createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
 if (params.has('test')) window.__udeities = deities;
 
 // Spielhilfe (englisch): beim ersten Start sichtbar, danach über „?“

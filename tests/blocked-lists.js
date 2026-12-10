@@ -2,17 +2,20 @@
 'use strict';
 const j = (...p) => p.join(''); // zusammengesetzt, damit die Listen sich nicht selbst in Kopien melden
 
+// Freigegebene Figurennamen (Robin, Stand 10.12.2026). Nur diese fünf dürfen als Figurenname erscheinen, sonst keine Personennamen.
+// "Magic Eric" wird mit c geschrieben.
+const releasedNames = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon'];
+// Gesperrte Namen (Wortgrenzen, ohne Groß-/Kleinschreibung). Die Krähenhüterin darf nur unter dieser Rolle vorkommen, nie mit Eigennamen.
 // Echte Personen: nur erlaubt, wenn ein Eintrag in ages.json (characters) mit passendem Namen realPersonConsent: true hat.
-// Freigegeben von Robin 10.12.2026: die vier Figurennamen Christine Fee, Simon, Levent und Erik dürfen in Figurendaten und Beschriftungen stehen.
-// Weiterhin gesperrt: Khali.
-const releasedNames = [j('Chris', 'tine Fee'), 'Simon', j('Lev', 'ent'), j('Er', 'ik')];
-const blockedRealNames = [j('Kha', 'li')];
+const blockedRealNames = [j('Kha', 'li'), j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla')];
 
 // Firmen-/Markennamen, die nicht öffentlich erscheinen sollen
 const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j('Universal ', 'Solutions')];
 
 // Fremde Spiele/Hersteller (keine fremden Namen/Assets)
-const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Lower ', 'Decks'), j('Star ', 'Trek'), j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios')];
+const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Lower ', 'Decks'), j('Star ', 'Trek'), j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios'),
+  j('Ava', 'tar'), j('Seven ', 'Havens'), j('Pa', 'vi'), j('Ni', 'sha'), j('Kor', 'ra'),
+  j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
 
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];
