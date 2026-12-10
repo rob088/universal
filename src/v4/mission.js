@@ -21,7 +21,7 @@ export function createMission(kit, o) {
   if (!document.getElementById('v4m-css')) { const e = document.createElement('style'); e.id = 'v4m-css'; e.textContent = CSS; document.head.appendChild(e); }
   const el = document.createElement('div'); el.id = 'v4-choice'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'v4-ch-t');
   el.innerHTML = `<div class="box"><h2 id="v4-ch-t">${TX.title}</h2><p class="lead">${TX.lead}</p><div class="opts">`
-    + [['erde', TX.erde], ['antike', TX.antike]].map(([id, c]) => { const soon = id === 'antike' && !o.antikeLive; return `<button type="button" data-choice="${id}"${soon ? ' class="soon" aria-disabled="true"' : ''}><span class="k">${c.key}${soon ? ' · ' + TX.soonTag : ''}</span><b>${c.title}</b><span class="t">${soon ? TX.soonText : c.text}</span></button>`; }).join('') + '</div></div>';
+    + [['erde', TX.erde], ['antike', TX.antike]].map(([id, c]) => { const soon = id === 'antike' && !o.antikeLive; return `<button type="button" data-choice="${id}"${soon ? ' class="soon"' : ''}><span class="k">${c.key}${soon ? ' · ' + TX.soonTag : ''}</span><b>${c.title}</b><span class="t">${soon ? TX.soonText : c.text}</span></button>`; }).join('') + '</div></div>';
   document.body.appendChild(el);
   let open = false, prevInput = true, timer = 0;
   const bothDone = () => { const m = st().m; return m.trade && m.hit; };
