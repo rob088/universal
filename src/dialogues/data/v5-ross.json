@@ -45,7 +45,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Sieh dort, das weiße Pferd. Es wartet ruhig am Weg. Steig auf, es trägt dich schnell zum Hafen.",
+      "text": "Sieh dort, das weiße Pferd. Es steht ruhig im Morgenlicht und wartet am Weg. Steig auf, es trägt dich schnell zum Hafen.",
       "options": [
         {
           "text": "Wie steige ich auf?",
@@ -66,7 +66,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Da steht das weiße Pferd. Ein gutes Tier, ruhig und stark. Steig auf und reite zum Hafen.",
+      "text": "Da steht das weiße Pferd. Ein gutes Tier, ruhig und stark, mit klarem Blick. Steig auf und reite zum Hafen.",
       "options": [
         {
           "text": "Wie steige ich auf?",
@@ -87,7 +87,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Dort drüben steht das weiße Pferd. Steig auf und reite zum Hafen, dort wartet der Kapitän.",
+      "text": "Dort drüben steht das weiße Pferd. Ein feines Tier. Steig auf und reite zum Hafen, dort wartet der Kapitän.",
       "options": [
         {
           "text": "Wie steige ich auf?",
@@ -121,7 +121,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Schau, das weiße Pferd. Es ist sanft. Steig auf, dann bist du schnell am Hafen.",
+      "text": "Schau, das weiße Pferd. Es ist sanft und geduldig. Steig auf, dann bist du schnell am Hafen.",
       "options": [
         {
           "text": "Wie steige ich auf?",

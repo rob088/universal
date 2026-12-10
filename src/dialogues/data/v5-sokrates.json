@@ -35,7 +35,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Sei gegrüßt, Fremder. Ich bin Sokrates. Ich weiß nur, dass ich nichts weiß. Und du? Was ist ein gutes Leben?",
+      "text": "Sei gegrüßt, Fremder. Setz dich in den Schatten der Säulen. Ich bin Sokrates, und ich weiß nur, dass ich nichts weiß. Sag mir: Was ist ein gutes Leben?",
       "options": [
         {
           "text": "Reich sein.",
@@ -52,7 +52,7 @@
       ]
     },
     "reich": {
-      "text": "Und wenn du reich bist, aber ungerecht? Wärst du dann glücklich?",
+      "text": "Reich, sagst du. Und wenn du reich bist, aber ungerecht zu anderen? Wärst du dann glücklich, während andere hungern?",
       "options": [
         {
           "text": "Nein, wohl nicht.",
@@ -78,7 +78,7 @@
       ]
     },
     "klug": {
-      "text": "Klug, sagst du. Wer ist klüger: wer alles zu wissen glaubt, oder wer seine Lücken kennt?",
+      "text": "Klug, sagst du. Doch wer ist klüger: wer alles zu wissen glaubt, oder wer seine eigenen Lücken kennt?",
       "options": [
         {
           "text": "Wer seine Lücken kennt.",
@@ -91,7 +91,7 @@
       ]
     },
     "nichtwissen": {
-      "text": "Gut. Wer merkt, dass er nicht weiß, fängt an zu suchen. Das ist der Anfang der Weisheit.",
+      "text": "Gut geantwortet. Wer merkt, dass er nicht weiß, fängt an zu suchen. Genau dort beginnt die Weisheit.",
       "options": [
         {
           "text": "Was soll ich tun?",
@@ -117,7 +117,7 @@
       ]
     },
     "auftrag": {
-      "text": "Dann prüfe es selbst. Sprich mit den Geistern an der Stoa und am Tempel. Und steig die Stufen des Hephaistos-Tempels hinauf.",
+      "text": "Dann prüfe es selbst, nicht mit meinen Worten. Sprich mit den Geistern an der Stoa und am Tempel, und steig die Stufen des Hephaistos-Tempels hinauf.",
       "options": [
         {
           "text": "Das mache ich.",

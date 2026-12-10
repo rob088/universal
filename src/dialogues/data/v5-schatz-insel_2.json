@@ -18,7 +18,7 @@
       ]
     },
     "zu": {
-      "text": "Eine verschlossene Truhe. Das Schloss ist verrostet, aber nicht fest.",
+      "text": "Zwischen Felsen steht eine verschlossene Truhe. Moos bedeckt den Deckel, das Schloss ist schwer, aber locker.",
       "options": [
         {
           "text": "Truhe öffnen.",
@@ -31,7 +31,7 @@
       ]
     },
     "offen": {
-      "text": "Die Truhe ist schwer und mit Moos bewachsen. Zwischen alten Tüchern liegt Gold. Du nimmst das Gold an dich.",
+      "text": "Die Truhe ist schwer und mit Moos bewachsen. Zwischen alten Tüchern liegt Gold, kühl und hell.",
       "options": [
         {
           "text": "Gold nehmen.",
@@ -51,7 +51,7 @@
           "status": "done"
         }
       ],
-      "text": "Die Truhe ist jetzt leer. Der Wind trägt den Geruch von Salz und alten Geschichten.",
+      "text": "Die Truhe ist jetzt leer. Der Wind trägt den Geruch von Salz und alten Geschichten über die Insel.",
       "options": [
         {
           "text": "Weiter.",

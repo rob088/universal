@@ -5,7 +5,7 @@
   "start": "ablegen",
   "nodes": {
     "ablegen": {
-      "text": "Leinen los! Zurück nach Hause. Die Küste wird klein, die Säulen leuchten noch einmal.",
+      "text": "Leinen los! Zurück nach Hause. Die Küste wird klein, die Säulen leuchten noch einmal golden im Abendlicht.",
       "options": [
         {
           "text": "Wie war es für euch?",
@@ -19,7 +19,7 @@
     },
     "nebel": {
       "speaker": "Bordbuch",
-      "text": "Der Nebel kommt wieder, diesmal in die andere Richtung. Es wird kühl und still.",
+      "text": "Der Nebel kommt wieder, diesmal in die andere Richtung. Es wird kühl und still, als hielte die Welt den Atem an.",
       "options": [
         {
           "text": "Festhalten!",
@@ -32,7 +32,7 @@
       ]
     },
     "anlegen": {
-      "text": "Der Nebel lichtet sich. Ich sehe den Hafen am Dorf. Festhalten, ich lege an.",
+      "text": "Der Nebel lichtet sich. Ich sehe den Hafen am Dorf, den Rauch über den Dächern. Festhalten, ich lege an.",
       "options": [
         {
           "text": "An Land gehen.",

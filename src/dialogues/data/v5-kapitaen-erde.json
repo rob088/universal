@@ -69,7 +69,7 @@
       ]
     },
     "meer_vor": {
-      "text": "Fischer erzählen von einer alten Küste hinter dem Nebel: helle Säulen, warmes Licht. Ich will sie sehen, aber erst mit dir.",
+      "text": "Fischer erzählen von einer alten Küste hinter dem Nebel: helle Säulen, warmes Licht, Stimmen aus alter Zeit. Ich will sie sehen, aber erst mit dir.",
       "options": [
         {
           "text": "Ich bereite mich vor.",
@@ -92,7 +92,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Ich bin der Kapitän des Schiffs. Man sagt, du handelst fair und triffst, was du anlegst. Das Schiff liegt bereit, aber wir legen nur ab, wenn du es willst.",
+      "text": "Ich bin der Kapitän des Schiffs. Man sagt, du handelst fair und triffst, was du anlegst. Das Schiff liegt bereit, die Segel sind geflickt. Doch wir legen nur ab, wenn du es willst.",
       "options": [
         {
           "text": "Wohin soll es gehen?",
@@ -126,7 +126,7 @@
       ]
     },
     "nebel": {
-      "text": "Wer hindurchfährt, kommt in einer anderen Zeit an. Meine Karte nennt es den Wandel. Das Schiff ist alt, aber dicht.",
+      "text": "Der Nebel ist kein gewöhnlicher Nebel. Wer hindurchfährt, kommt in einer anderen Zeit an. Meine Karte nennt es den Wandel. Das Schiff ist alt, aber dicht.",
       "options": [
         {
           "text": "Und zurück?",
@@ -139,7 +139,7 @@
       ]
     },
     "zurueck": {
-      "text": "Derselbe Weg zurück. Am Anleger drüben warte ich auf dich. Ich lasse niemanden dort.",
+      "text": "Derselbe Weg zurück, durch denselben Nebel. Am Anleger drüben warte ich auf dich. Ich lasse niemanden dort.",
       "options": [
         {
           "text": "Dann los.",
@@ -152,7 +152,7 @@
       ]
     },
     "ablegen_frage": {
-      "text": "Du entscheidest. Wenn du bereit bist: Leinen los! Dein Vorrat reist mit: Gold, Holz und Felle. Die Fahrt ist kurz.",
+      "text": "Du entscheidest. Wenn du bereit bist: Leinen los! Dein Vorrat reist mit: Gold, Holz und Felle. Die Fahrt ist kurz, der Nebel lang.",
       "options": [
         {
           "text": "Leinen los!",

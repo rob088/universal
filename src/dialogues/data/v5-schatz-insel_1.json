@@ -18,7 +18,7 @@
       ]
     },
     "zu": {
-      "text": "Eine verschlossene Truhe. Das Schloss ist verrostet, aber nicht fest.",
+      "text": "Halb im Sand liegt eine verschlossene Truhe. Das Schloss ist verrostet, aber nicht fest. Wellen rauschen ganz nah.",
       "options": [
         {
           "text": "Truhe öffnen.",
@@ -31,7 +31,7 @@
       ]
     },
     "offen": {
-      "text": "Die Truhe ist alt und mit Salz überzogen. Darin glänzen Goldmünzen. Du nimmst das Gold an dich.",
+      "text": "Die Truhe ist alt und mit Salz überzogen. Darin glänzen Goldmünzen, als hätten sie auf dich gewartet.",
       "options": [
         {
           "text": "Gold nehmen.",
@@ -51,7 +51,7 @@
           "status": "done"
         }
       ],
-      "text": "Die Truhe ist jetzt leer. Der Wind trägt den Geruch von Salz und alten Geschichten.",
+      "text": "Die Truhe ist jetzt leer. Der Wind trägt den Geruch von Salz und alten Geschichten über die Insel.",
       "options": [
         {
           "text": "Weiter.",

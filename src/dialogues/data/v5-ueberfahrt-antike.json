@@ -5,7 +5,7 @@
   "start": "ablegen",
   "nodes": {
     "ablegen": {
-      "text": "Leinen los! Das Schiff gleitet aus der Bucht. Hinter uns wird das Dorf klein.",
+      "text": "Leinen los! Das Schiff gleitet aus der Bucht, das Segel bläht sich. Hinter uns wird das Dorf klein wie ein Spielzeug.",
       "options": [
         {
           "text": "Wer ist alles an Bord?",
@@ -19,7 +19,7 @@
     },
     "meer": {
       "speaker": "Bordbuch",
-      "text": "Die Wellen sind ruhig. Möwen folgen dem Schiff, dann werden sie weniger. Am Horizont liegt ein heller Streifen: der Nebel.",
+      "text": "Die Wellen sind ruhig und glänzen wie geschliffenes Glas. Möwen folgen dem Schiff, dann werden sie weniger. Am Horizont liegt ein heller Streifen: der Nebel.",
       "options": [
         {
           "text": "Wer ist an Bord?",
@@ -32,7 +32,7 @@
       ]
     },
     "bord2": {
-      "text": "Nebel voraus! Die Segel sind gerefft. Willst du noch jemanden sprechen?",
+      "text": "Nebel voraus! Die Segel sind gerefft, das Holz knarrt. Willst du noch jemanden sprechen?",
       "options": [
         {
           "text": "Ja, noch einmal.",
@@ -45,7 +45,7 @@
       ]
     },
     "kein_zurueck": {
-      "text": "Im Nebel zählt nur vorwärts. Aber wir fahren zurück, versprochen.",
+      "text": "Im Nebel zählt nur vorwärts. Aber wir fahren zurück, versprochen. Halt dich fest.",
       "options": [
         {
           "text": "Dann los.",
@@ -59,7 +59,7 @@
     },
     "wandel": {
       "speaker": "Bordbuch",
-      "text": "Der Nebel wird warm und hell. Die Zeit dreht sich zurück. Ein Ufer mit Säulen taucht auf.",
+      "text": "Der Nebel wird warm und hell, als würde die Sonne darin wohnen. Die Zeit dreht sich zurück. Ein Ufer mit Säulen taucht auf.",
       "options": [
         {
           "text": "Land in Sicht!",
@@ -85,7 +85,7 @@
       ]
     },
     "anlegen": {
-      "text": "Der Nebel reißt auf. Festhalten, ich lege am Anleger an. Willkommen in der Antike.",
+      "text": "Der Nebel reißt auf wie ein Vorhang. Festhalten, ich lege am Anleger an. Willkommen in der Antike.",
       "options": [
         {
           "text": "An Land gehen.",
@@ -99,7 +99,7 @@
     },
     "gef_doris": {
       "speaker": "Doris · Späherin",
-      "text": "Ich spüre den Wind und das Wasser, lange bevor man sie sieht. Das hilft uns im Nebel.",
+      "text": "Ich spüre den Wind und das Wasser, lange bevor man sie sieht. Das hilft uns im Nebel. Hörst du, wie das Meer atmet?",
       "options": [
         {
           "text": "Was suchst du dort?",
@@ -113,10 +113,10 @@
     },
     "wunsch_doris": {
       "speaker": "Doris · Späherin",
-      "text": "In der Stadt möchte ich die alten Zeichen an den Säulen lesen.",
+      "text": "In der Stadt möchte ich die alten Zeichen an den Säulen lesen. Vielleicht erzählen sie, wer den Nebel gemacht hat.",
       "options": [
         {
-          "text": "Ich sehe, was sich machen lässt.",
+          "text": "Ich helfe dir suchen.",
           "next": "bord2"
         },
         {
@@ -127,7 +127,7 @@
     },
     "gef_robinhood": {
       "speaker": "Robin Hood · Jäger",
-      "text": "Ich sehe die Küste, bevor ihr sie seht. Meine Augen sind gut.",
+      "text": "Ich sehe die Küste, bevor ihr sie seht. Meine Augen sind gut, mein Bogen auch. Da vorn bewegt sich etwas im Nebel... nur ein Vogel.",
       "options": [
         {
           "text": "Was suchst du dort?",
@@ -141,10 +141,10 @@
     },
     "wunsch_robinhood": {
       "speaker": "Robin Hood · Jäger",
-      "text": "Drüben suche ich einen ruhigen Olivenhain zum Ausruhen.",
+      "text": "Drüben suche ich einen ruhigen Olivenhain zum Ausruhen. Nach der Jagd im Wald tut Stille gut.",
       "options": [
         {
-          "text": "Ich sehe, was sich machen lässt.",
+          "text": "Ich helfe dir suchen.",
           "next": "bord2"
         },
         {
@@ -155,7 +155,7 @@
     },
     "gef_christine": {
       "speaker": "Christine Fee · Heilerin",
-      "text": "Keine Sorge, bei mir wird niemand seekrank. Ich habe Tee und Licht dabei.",
+      "text": "Keine Sorge, bei mir wird niemand seekrank. Ich habe Tee und Licht dabei. Atme ruhig, dann trägt dich das Schiff.",
       "options": [
         {
           "text": "Was suchst du dort?",
@@ -169,10 +169,10 @@
     },
     "wunsch_christine": {
       "speaker": "Christine Fee · Heilerin",
-      "text": "Ich möchte frische Oliven pflücken, fünf Stück.",
+      "text": "Ich möchte frische Oliven pflücken, fünf Stück. Daraus mache ich ein Öl, das Wunden heilt.",
       "options": [
         {
-          "text": "Ich sehe, was sich machen lässt.",
+          "text": "Ich helfe dir suchen.",
           "next": "bord2"
         },
         {
@@ -183,7 +183,7 @@
     },
     "gef_siva": {
       "speaker": "Siva · Händlerin",
-      "text": "Ich handle mit allem, was an Bord ist. Auch mit guten Worten.",
+      "text": "Ich handle mit allem, was an Bord ist. Auch mit guten Worten. Ein guter Handel ist wie ein gutes Gespräch: Beide gehen zufrieden.",
       "options": [
         {
           "text": "Was suchst du dort?",
@@ -197,10 +197,10 @@
     },
     "wunsch_siva": {
       "speaker": "Siva · Händlerin",
-      "text": "Am Markt der Agora will ich einen guten Handel machen.",
+      "text": "Am Markt der Agora will ich einen guten Handel machen. Alte Waren, neue Freunde.",
       "options": [
         {
-          "text": "Ich sehe, was sich machen lässt.",
+          "text": "Ich helfe dir suchen.",
           "next": "bord2"
         },
         {
@@ -224,7 +224,7 @@
     },
     "nebel_vor_doris": {
       "speaker": "Doris · Späherin",
-      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein.",
+      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein. Ich spüre, wie das Wasser unter uns kälter wird.",
       "options": [
         {
           "text": "Festhalten!",
@@ -238,7 +238,7 @@
     },
     "nebel_vor_rh": {
       "speaker": "Robin Hood · Jäger",
-      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein.",
+      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein. Ich halte die Augen offen, auch wenn ich nichts sehe.",
       "options": [
         {
           "text": "Festhalten!",
@@ -265,7 +265,7 @@
     },
     "gef_simon": {
       "speaker": "Simon · Freund des Wassers",
-      "text": "Das Wasser trägt uns, ich höre es am Rumpf. Es ist ruhig heute, das ist ein gutes Zeichen.",
+      "text": "Das Wasser trägt uns, ich höre es am Rumpf. Es ist ruhig heute, das ist ein gutes Zeichen. Das Wasser lügt nie.",
       "options": [
         {
           "text": "Was suchst du dort?",

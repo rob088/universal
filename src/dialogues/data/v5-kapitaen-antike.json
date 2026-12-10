@@ -13,7 +13,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Das Schiff ist klar. Willst du schon heim, oder siehst du dich noch um?",
+      "text": "Das Schiff liegt ruhig am Anleger, die Sonne steht warm über den Säulen. Willst du schon heim, oder siehst du dich noch um?",
       "options": [
         {
           "text": "Zurück zur Erde.",
@@ -30,7 +30,7 @@
       ]
     },
     "heim_frage": {
-      "text": "Gut. Alle an Bord, dein Vorrat reist mit. Danach ist die alte Küste wieder im Nebel. Leinen los?",
+      "text": "Gut. Alle an Bord, dein Vorrat reist mit. Danach liegt die alte Küste wieder im Nebel, als wäre sie nie da gewesen. Leinen los?",
       "options": [
         {
           "text": "Leinen los!",

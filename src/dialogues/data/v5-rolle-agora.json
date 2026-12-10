@@ -37,7 +37,7 @@
       ]
     },
     "wahl": {
-      "text": "Willkommen an der Agora. Jeder hier hat eine Rolle. Welche willst du übernehmen?",
+      "text": "Willkommen an der Agora. Hier hallen Stimmen zwischen den Säulen, Händler rufen, Denker streiten. Jeder hier hat eine Rolle. Welche willst du übernehmen?",
       "options": [
         {
           "text": "Schüler des Sokrates.",
@@ -54,7 +54,7 @@
       ]
     },
     "info_schueler": {
-      "text": "Als Schüler des Sokrates lernst du durch Fragen. Sprich mit Sokrates an der Agora und denk mit ihm nach.",
+      "text": "Als Schüler des Sokrates lernst du durch Fragen. Wer fragt, bleibt wach. Sprich mit Sokrates an der Agora und denk mit ihm nach.",
       "options": [
         {
           "text": "Das bin ich.",
@@ -67,7 +67,7 @@
       ]
     },
     "info_haendler": {
-      "text": "Als Händler sorgst du für Waren und Gold. Handle am Markt der Agora.",
+      "text": "Als Händler sorgst du für Waren und Gold. Am Markt der Agora treffen sich Wege aus aller Welt. Handle dort.",
       "options": [
         {
           "text": "Das bin ich.",
@@ -80,7 +80,7 @@
       ]
     },
     "info_waechter": {
-      "text": "Als Tempelwächter hütest du den Hephaistos-Tempel. Steig die Stufen hinauf und sprich mit dem Geist oben.",
+      "text": "Als Tempelwächter hütest du den Hephaistos-Tempel. Steig die Stufen hinauf und sprich mit dem Geist oben. Die alten Wächter warten.",
       "options": [
         {
           "text": "Das bin ich.",
