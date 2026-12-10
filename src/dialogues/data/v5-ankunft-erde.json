@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "v5-ankunft-erde",
+  "speaker": "Kapitän Jorin",
+  "world": "erde",
+  "start": "an_land",
+  "nodes": {
+    "an_land": {
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_rueckkehr",
+          "status": "done"
+        }
+      ],
+      "text": "Zuhause. Das Dorf, der Rauch, der Wald. Gut, wieder festen Boden unter den Füßen zu haben.",
+      "options": [
+        {
+          "text": "Danke für die Fahrt.",
+          "next": "abschied"
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
+    "abschied": {
+      "text": "Tessa, Bero und Mirel winken dir zu. Du hast den Wandel durchfahren, das kann nicht jeder.",
+      "options": [
+        {
+          "text": "Bis bald!",
+          "close": true
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
+    "wieder": {
+      "text": "Jederzeit. Die Salzlerche liegt am Anleger. Sprich mich dort an.",
+      "options": [
+        {
+          "text": "Bis bald.",
+          "close": true
+        },
+        {
+          "text": "Wer fährt dann mit?",
+          "next": "crew"
+        }
+      ]
+    },
+    "crew": {
+      "text": "Tessa, Bero und Mirel fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+      "options": [
+        {
+          "text": "Gut.",
+          "close": true
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

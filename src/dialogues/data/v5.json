@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "schiff": "Salzlerche",
+  "personen": {
+    "jorin": {
+      "name": "Jorin",
+      "titel": "Kapitän",
+      "speaker": "Kapitän Jorin",
+      "rolle": "Neuer Kapitän der Salzlerche; steht an den Anlegern beider Welten.",
+      "ort": {
+        "erde": "Hafen am Dorf",
+        "antike": "Hafen beim Landeplatz"
+      }
+    },
+    "tessa": {
+      "name": "Tessa",
+      "titel": "Navigatorin",
+      "speaker": "Tessa · Navigatorin",
+      "rolle": "Liest Sterne und Wellen; schickt dich in der Antike zum Forum (Auftrag markt)."
+    },
+    "bero": {
+      "name": "Bero",
+      "titel": "Zimmermann",
+      "speaker": "Bero · Zimmermann",
+      "rolle": "Baut und flickt das Schiff; sucht Holz für einen Mast."
+    },
+    "mirel": {
+      "name": "Mirel",
+      "titel": "Kräuterkundige",
+      "speaker": "Mirel · Kräuterkundige",
+      "rolle": "Heilt und kocht; wünscht sich 5 Oliven (Auftrag sammeln)."
+    }
+  },
+  "ablauf": {
+    "antike": {
+      "hafen": "v5-kapitaen-erde",
+      "reise": "v5-ueberfahrt-antike",
+      "ankunft": "v5-ankunft-antike"
+    },
+    "erde": {
+      "hafen": "v5-kapitaen-antike",
+      "reise": "v5-ueberfahrt-erde",
+      "ankunft": "v5-ankunft-erde"
+    }
+  },
+  "auftraege": [
+    "v5_ueberfahrt",
+    "v5_ankunft",
+    "v5_rueckkehr"
+  ],
+  "ereignisse": {
+    "start": "schiff:reise",
+    "wandel": "welt:wandel",
+    "gewandelt": "welt:gewandelt",
+    "quest": "quest:update"
+  },
+  "texte": {
+    "interagieren_erde": "Mit Kapitän Jorin sprechen",
+    "interagieren_antike": "Mit Kapitän Jorin sprechen",
+    "hafen_marker_erde": "Hafen am Dorf",
+    "hafen_marker_antike": "Hafen beim Landeplatz",
+    "reise_titel_antike": "Die Überfahrt",
+    "reise_text_antike": "Die Salzlerche fährt in den Nebel. Die Zeit dreht sich zurück.",
+    "reise_titel_erde": "Die Heimfahrt",
+    "reise_text_erde": "Die Salzlerche fährt zurück in den Nebel. Das Dorf ist nicht mehr weit.",
+    "ankunft_antike": "Angekommen in der Antike. Sprich mit Jorin am Anleger.",
+    "ankunft_erde": "Wieder zu Hause. Die Salzlerche wartet am Hafen.",
+    "hinweis_noch_nicht": "Handle einmal und erlege ein Tier, dann nimmt dich Jorin mit."
+  }
+}

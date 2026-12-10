@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "id": "v5-ueberfahrt-antike",
+  "speaker": "Kapitän Jorin",
+  "start": "ablegen",
+  "nodes": {
+    "ablegen": {
+      "text": "Leinen los! Die Salzlerche gleitet aus der Bucht. Hinter uns wird das Dorf klein.",
+      "options": [
+        {
+          "text": "Wer ist alles an Bord?",
+          "next": "bord"
+        },
+        {
+          "text": "Ich schaue aufs Meer.",
+          "next": "meer"
+        }
+      ]
+    },
+    "meer": {
+      "speaker": "Bordbuch",
+      "text": "Die Wellen sind ruhig. Möwen folgen dem Schiff, dann werden sie weniger. Am Horizont liegt ein heller Streifen: der Nebel.",
+      "options": [
+        {
+          "text": "Wer ist an Bord?",
+          "next": "bord"
+        },
+        {
+          "text": "Auf den Nebel zu.",
+          "next": "nebel_vor"
+        }
+      ]
+    },
+    "bord": {
+      "text": "Tessa am Ruder, Bero am Segel, Mirel bei den Körben. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Tessa fragen",
+          "next": "tessa"
+        },
+        {
+          "text": "Bero fragen",
+          "next": "bero"
+        },
+        {
+          "text": "Mirel fragen",
+          "next": "mirel"
+        }
+      ]
+    },
+    "tessa": {
+      "speaker": "Tessa · Navigatorin",
+      "text": "Ich lese die Sterne, am Tag die Wellen. Im Nebel hilft nur Gefühl, und das habe ich.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "tessa_wunsch"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "tessa_wunsch": {
+      "speaker": "Tessa · Navigatorin",
+      "text": "Alte Seekarten, am Forum. Vielleicht tauschst du dort für mich mit. Ein Handel genügt.",
+      "options": [
+        {
+          "text": "Ich sehe, was sich machen lässt.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "bero": {
+      "speaker": "Bero · Zimmermann",
+      "text": "Dreißig Jahre Holz, nie Salz gerochen. Jetzt hält mein Mast ein ganzes Schiff.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "bero_wunsch"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "bero_wunsch": {
+      "speaker": "Bero · Zimmermann",
+      "text": "Gutes Holz für einen neuen Mast. Wenn drüben Bäume stehen, sag Bescheid.",
+      "options": [
+        {
+          "text": "Mache ich.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "mirel": {
+      "speaker": "Mirel · Kräuterkundige",
+      "text": "Ich habe Salbe, Tee und Geschichten für jede Lage. Seekrank wird hier keiner.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "mirel_wunsch"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "mirel_wunsch": {
+      "speaker": "Mirel · Kräuterkundige",
+      "text": "Frische Oliven, fünf Stück. Daraus mache ich ein Öl, das Wunden heilt.",
+      "options": [
+        {
+          "text": "Ich pflücke dir welche.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "bord2": {
+      "text": "Nebel voraus! Die Segel sind gerefft. Willst du noch jemanden sprechen?",
+      "options": [
+        {
+          "text": "Ja, noch einmal.",
+          "next": "bord"
+        },
+        {
+          "text": "Durch den Nebel!",
+          "next": "nebel_vor"
+        }
+      ]
+    },
+    "nebel_vor": {
+      "speaker": "Tessa · Navigatorin",
+      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein.",
+      "options": [
+        {
+          "text": "Festhalten!",
+          "next": "wandel"
+        },
+        {
+          "text": "Kann man umkehren?",
+          "next": "kein_zurueck"
+        }
+      ]
+    },
+    "kein_zurueck": {
+      "text": "Im Nebel zählt nur vorwärts. Aber wir fahren zurück, versprochen.",
+      "options": [
+        {
+          "text": "Dann los.",
+          "next": "wandel"
+        },
+        {
+          "text": "Ich vertraue dir.",
+          "next": "wandel"
+        }
+      ]
+    },
+    "wandel": {
+      "speaker": "Bordbuch",
+      "text": "Der Nebel wird warm und hell. Die Zeit dreht sich zurück. Ein Ufer mit Säulen taucht auf.",
+      "options": [
+        {
+          "text": "Land in Sicht!",
+          "next": "anlegen"
+        },
+        {
+          "text": "Ist das die Antike?",
+          "next": "antike_frage"
+        }
+      ]
+    },
+    "antike_frage": {
+      "text": "Genau so, wie die Fischer erzählen. Gleich legen wir an.",
+      "options": [
+        {
+          "text": "Anlegen!",
+          "next": "anlegen"
+        },
+        {
+          "text": "Wunderschön.",
+          "next": "anlegen"
+        }
+      ]
+    },
+    "anlegen": {
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ueberfahrt",
+          "status": "done"
+        }
+      ],
+      "text": "Der Nebel reißt auf. Festhalten, ich lege am Anleger an. Willkommen in der Antike.",
+      "options": [
+        {
+          "text": "An Land gehen.",
+          "close": true
+        },
+        {
+          "text": "Danke, Jorin.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

@@ -13,6 +13,13 @@ import globalFlags from './data/global-flags.json' with { type: 'json' };
 import characterSelect from './data/character-select.json' with { type: 'json' };
 import v4Mission from './data/v4-mission-erde.json' with { type: 'json' };
 import v4 from './data/v4.json' with { type: 'json' };
+import v5 from './data/v5.json' with { type: 'json' };
+import v5KapitaenErde from './data/v5-kapitaen-erde.json' with { type: 'json' };
+import v5UeberfahrtAntike from './data/v5-ueberfahrt-antike.json' with { type: 'json' };
+import v5AnkunftAntike from './data/v5-ankunft-antike.json' with { type: 'json' };
+import v5KapitaenAntike from './data/v5-kapitaen-antike.json' with { type: 'json' };
+import v5UeberfahrtErde from './data/v5-ueberfahrt-erde.json' with { type: 'json' };
+import v5AnkunftErde from './data/v5-ankunft-erde.json' with { type: 'json' };
 
 /** Alle Bäume nach Baum-ID (= Schlüssel im Speicher 'universal-dialog', nie ändern). */
 export const TREES = Object.freeze({
@@ -23,10 +30,21 @@ export const TREES = Object.freeze({
   [waechter.id]: waechter,
   [gelehrte.id]: gelehrte,
   [v4Mission.id]: v4Mission,
+  [v5KapitaenErde.id]: v5KapitaenErde,
+  [v5UeberfahrtAntike.id]: v5UeberfahrtAntike,
+  [v5AnkunftAntike.id]: v5AnkunftAntike,
+  [v5KapitaenAntike.id]: v5KapitaenAntike,
+  [v5UeberfahrtErde.id]: v5UeberfahrtErde,
+  [v5AnkunftErde.id]: v5AnkunftErde,
 });
 /** V4: Startwerte, erste Mission, Wahl Erde/Antike, Übergangs- und Marker-Texte. Start-Holz 500 = Platzhalter (OFFEN.md). */
 export const V4 = v4;
 export const getTree = (id) => TREES[id] || null;
+/**
+ * V5: Geschichte der Überfahrt (Kapitän Jorin, Tessa, Bero, Mirel). Reine Daten.
+ * V5.baum(ziel, phase): ziel 'antike' | 'erde' = wohin die Fahrt geht; phase 'hafen' (Kapitän am Abfahrts-Anleger) | 'reise' (an Bord) | 'ankunft' (nach der Landung).
+ */
+export const V5 = Object.freeze({ ...v5, baum: (ziel, phase) => getTree(((v5.ablauf || {})[ziel] || {})[phase]) });
 export { quests as QUESTS, shrines as SHRINES, orte as ORTE };
 /** Texte der Figurwahl (nur Daten; die Oberfläche baut Ara, AP3.2). Speicher bleibt 'universal-character-1'. */
 export const CHARACTER_SELECT = characterSelect;
@@ -98,4 +116,4 @@ export function wireBewohner(bewohner, dialog) {
 /** Hinweistext zu einem Ort (place:enter). */
 export const placeHint = (id) => (orte[id] && orte[id].hinweis) || '';
 
-export default { TREES, getTree, CHARACTER_SELECT, selectableCharacters, QUESTS: quests, SHRINES: shrines, ORTE: orte, GLOBAL_FLAGS, questsFor, shrineCode, shrineText, placeHint, wireBewohner, V4 };
+export default { TREES, getTree, CHARACTER_SELECT, selectableCharacters, QUESTS: quests, SHRINES: shrines, ORTE: orte, GLOBAL_FLAGS, questsFor, shrineCode, shrineText, placeHint, wireBewohner, V4, V5 };

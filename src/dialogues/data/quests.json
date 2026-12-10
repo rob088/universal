@@ -54,5 +54,37 @@
     },
     "erledigt": "Handel am Forum",
     "welt": "antike"
+  },
+  {
+    "id": "v5_ueberfahrt",
+    "titel": "Über das Meer",
+    "text": "Sprich am Hafen mit Kapitän Jorin und fahre mit der Salzlerche los.",
+    "bedingung": {
+      "visited": "v5_ueberfahrt"
+    },
+    "erledigt": "Das Meer überquert",
+    "welt": "erde",
+    "manuell": true
+  },
+  {
+    "id": "v5_ankunft",
+    "titel": "Ankunft in der Antike",
+    "text": "Sprich am Anleger mit Jorin, Tessa, Bero und Mirel.",
+    "bedingung": {
+      "visited": "v5_ankunft"
+    },
+    "erledigt": "In der Antike angekommen",
+    "welt": "antike"
+  },
+  {
+    "id": "v5_rueckkehr",
+    "titel": "Zurück zur Erde",
+    "text": "Sprich am Anleger mit Jorin, wenn du heimfahren willst.",
+    "bedingung": {
+      "visited": "v5_rueckkehr"
+    },
+    "erledigt": "Heimgekehrt",
+    "welt": "antike",
+    "manuell": true
   }
 ]

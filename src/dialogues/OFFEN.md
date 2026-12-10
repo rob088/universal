@@ -24,3 +24,4 @@ Alles, was eine Entscheidung von Robin braucht, steht deshalb **hier** und in `o
 | [OFFEN: Ersatznamen] | Ersatz für gesperrte Namen | nirgends verwendet | keine Personennamen außer freigegebenen |
 | [OFFEN: Stärken der Figuren] | Zahlenwerte/Boni je Figur (E2b) | `data/character-select.json` `staerken` | nur Fakten aus `chakras.js` und Ausrüstung, keine Zahlen |
 | [OFFEN: E1 Orden-Hütte Antike] | Hütte auch in der Antike? | kein Baum angelegt | Hütte nur auf der Erde |
+| [OFFEN: V5 Namen] | Robin: Kapitän Jorin, Tessa, Bero, Mirel, Schiff Salzlerche freigeben? | `data/v5*.json`, `quests.json` | Vorschlag steht im Spiel-Datensatz; Namen lassen sich in `v5.json` und den Bäumen tauschen |

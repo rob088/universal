@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "v5-ueberfahrt-erde",
+  "speaker": "Kapitän Jorin",
+  "start": "ablegen",
+  "nodes": {
+    "ablegen": {
+      "text": "Leinen los! Zurück nach Hause. Die Küste wird klein, die Säulen leuchten noch einmal.",
+      "options": [
+        {
+          "text": "Wie war es für euch?",
+          "next": "tessa"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "tessa": {
+      "speaker": "Tessa · Navigatorin",
+      "text": "Ich habe die Sterne gesehen, wie sie früher standen. Ich schreibe alles auf.",
+      "options": [
+        {
+          "text": "Und Bero?",
+          "next": "bero"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "bero": {
+      "speaker": "Bero · Zimmermann",
+      "text": "Das Holz dort ist gut, unseres ist besser. Heimat riecht nach Harz.",
+      "options": [
+        {
+          "text": "Und Mirel?",
+          "next": "mirel"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "mirel": {
+      "speaker": "Mirel · Kräuterkundige",
+      "text": "Salbe gerührt, Geschichten gesammelt. Das reicht für den ganzen Winter.",
+      "options": [
+        {
+          "text": "Und Jorin?",
+          "next": "jorin"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "jorin": {
+      "text": "Ich war der Neue. Jetzt kennt mich das Meer.",
+      "options": [
+        {
+          "text": "Gut so.",
+          "next": "nebel"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "nebel": {
+      "speaker": "Bordbuch",
+      "text": "Der Nebel kommt wieder, diesmal in die andere Richtung. Es wird kühl und still.",
+      "options": [
+        {
+          "text": "Festhalten!",
+          "next": "anlegen"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "anlegen"
+        }
+      ]
+    },
+    "anlegen": {
+      "text": "Der Nebel lichtet sich. Ich sehe den Hafen am Dorf. Festhalten, ich lege an.",
+      "options": [
+        {
+          "text": "An Land gehen.",
+          "close": true
+        },
+        {
+          "text": "Danke, Jorin.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

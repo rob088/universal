@@ -24,8 +24,8 @@ const NODE_KEYS = ['route', 'fallback', 'speaker', 'enter', 'once', 'text', 'opt
 const OPT_KEYS = ['text', 'next', 'close', 'when', 'effects', 'tag', 'keep'];
 const ROUTE_KEYS = ['when', 'goto'];
 const COND_KEYS = ['flag', 'not', 'figure', 'res', 'total', 'trades', 'upg', 'visited', 'unlocked', 'notUnlocked', 'path', 'all', 'any', 'chakra', 'notChakra', 'world', 'planet'];
-const EFFECT_KEYS = ['flag', 'value', 'setFlag', 'clearFlag', 'close', 'action', 'text', 'give', 'get', 'unlockChakra', 'figure', 'revealMapMarker', 'enterOverviewMode', 'exitOverviewMode', 'id', 'status', 'res', 'closeDialog', 'label_de', 'x', 'z', 'type'];
-const ACTIONS = ['trade', 'barter', 'hint', 'mission', 'quest', 'giveRes', 'weltWandel']; // weltWandel: V4, Hook sendet welt:wandel
+const EFFECT_KEYS = ['flag', 'value', 'setFlag', 'clearFlag', 'close', 'action', 'text', 'give', 'get', 'unlockChakra', 'figure', 'revealMapMarker', 'enterOverviewMode', 'exitOverviewMode', 'id', 'status', 'res', 'closeDialog', 'label_de', 'x', 'z', 'type', 'ziel'];
+const ACTIONS = ['trade', 'barter', 'hint', 'mission', 'quest', 'giveRes', 'weltWandel', 'schiffReise']; // schiffReise: V5, Hook sendet schiff:reise // weltWandel: V4, Hook sendet welt:wandel
 const FORBIDDEN_KEY = /^(en|de|lang|locale|i18n|translations?)$|_en$|^text_/;
 // Englische Stoppwörter (A-2-Liste + übliche), nur ganze Wörter, ohne Groß/Klein
 const STOP = ['the', 'and', 'you', 'with', 'your', 'please', 'press', 'click', 'loading', 'gather', 'trade', 'quest', 'shrine', 'hunt', 'got it', 'how to', 'play', 'controls', 'walk', 'move', 'run', 'map', 'tap', 'hold', 'fly', 'board', 'spaceship', 'temple', 'market', 'shop', 'buy', 'sell', 'wood', 'statues', 'gods', 'meet', 'interact', 'bow', 'back', 'home', 'yes', 'next', 'close'];
@@ -198,6 +198,14 @@ for (const f of files) {
     for (const k of ['gold', 'holz']) if (!Number.isFinite((j.start || {})[k])) err(f, `start.${k} fehlt`);
     deepText(f, 'texte', j.texte || {});
     summary.push({ datei: f, texte: Object.keys(j.texte || {}).length });
+  } else if (f === 'v5.json') {
+    keysCheck(f, 'v5', j, ['schema', 'schiff', 'personen', 'ablauf', 'auftraege', 'ereignisse', 'texte']);
+    const qids = new Set(asArr(JSON.parse(readFileSync(`${DATA}/quests.json`, 'utf8'))).map((q) => q.id));
+    for (const id of asArr(j.auftraege)) if (!qids.has(id)) err(f, `Auftrag ${id} fehlt in quests.json`);
+    for (const [ziel, a] of Object.entries(j.ablauf || {})) for (const [ph, tid] of Object.entries(a)) if (!files.includes(`${tid}.json`)) err(f, `ablauf.${ziel}.${ph}: Baum ${tid} fehlt`);
+    if (j.ereignisse && j.ereignisse.wandel !== 'welt:wandel') err(f, 'ereignisse.wandel muss welt:wandel sein');
+    deepText(f, 'v5', { schiff: j.schiff, personen: j.personen, texte: j.texte });
+    summary.push({ datei: f, personen: Object.keys(j.personen || {}).length, texte: Object.keys(j.texte || {}).length });
   } else if (f === 'orte.json') {
     for (const [id, o] of Object.entries(j)) { keysCheck(f, id, o, ['name', 'hinweis']); if (!o.name || !o.hinweis) err(f, `${id}: name/hinweis fehlt`); deepText(f, id, o); }
     summary.push({ datei: f, orte: Object.keys(j).length });
@@ -227,7 +235,7 @@ for (const f of files) {
     summary.push({ datei: f, flags: (j.flags || []).length });
   } else {
     summary.push({ datei: f, ...checkTree(f, j) });
-    if (j.world === 'antike' || FIXED_TREES.includes(f)) checkFixedPaths(f, j);
+    if (j.world === 'antike' || FIXED_TREES.includes(f) || /^v5-/.test(f)) checkFixedPaths(f, j);
   }
   if (errors.length === before) nOk++;
 }

@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "v5-ankunft-antike",
+  "speaker": "Kapitän Jorin",
+  "world": "antike",
+  "start": "an_land",
+  "nodes": {
+    "an_land": {
+      "text": "Fest am Anleger. Seht euch das an: warmer Stein, Säulen, Olivenhaine. Die alte Küste gibt es wirklich.",
+      "options": [
+        {
+          "text": "Was machen wir jetzt?",
+          "next": "plan"
+        },
+        {
+          "text": "Wer geht wohin?",
+          "next": "verteilung"
+        }
+      ]
+    },
+    "plan": {
+      "text": "Ich bleibe beim Schiff und flicke das Segel. Seht euch um, lernt die Leute kennen. Wollt ihr heim, ich warte hier.",
+      "options": [
+        {
+          "text": "Wer geht wohin?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Verstanden.",
+          "next": "ende"
+        }
+      ]
+    },
+    "verteilung": {
+      "text": "Tessa zieht zum Forum, Bero zu den Bäumen, Mirel in den Olivenhain. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Tessa fragen",
+          "next": "tessa_an"
+        },
+        {
+          "text": "Bero fragen",
+          "next": "bero_an"
+        },
+        {
+          "text": "Mirel fragen",
+          "next": "mirel_an"
+        }
+      ]
+    },
+    "tessa_an": {
+      "speaker": "Tessa · Navigatorin",
+      "text": "Dort im Norden liegt der Marktplatz, das Forum. Handle einmal am Stand mit, das bringt Glück.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "bero_an": {
+      "speaker": "Bero · Zimmermann",
+      "text": "Die Stämme hier sind trocken und fest. Ich suche am Hain nach einem Mast. Brauchst du Holz, frag mich.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "mirel_an": {
+      "speaker": "Mirel · Kräuterkundige",
+      "text": "Die Oliven sind reif. Pflück fünf Stück, dann koche ich dir etwas Gutes.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "ende": {
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ankunft",
+          "status": "done"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rueckkehr",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Gut. Ich warte am Anleger. Sprich mich an, wenn du heim willst. Die Salzlerche kennt den Weg.",
+      "options": [
+        {
+          "text": "Bis später.",
+          "close": true
+        },
+        {
+          "text": "Los geht's.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

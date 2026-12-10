@@ -17,7 +17,7 @@ export function questProgress(cond, s = {}) {
   if (c.trades != null) parts.push(`Handel ${Math.min(c.trades, num(s.trades))}/${c.trades}`);
   // V5: Schritte des Erde-Auftrags im Auftragsobjekt m des Spielstands (m.trade, m.holz, m.hit)
   if (c.path) for (const [k, v] of Object.entries(c.path)) if (PATH_NAMES[k] && typeof v === 'number') { const got = String(k).split('.').reduce((o, x) => (o == null ? undefined : o[x]), s); parts.push(`${PATH_NAMES[k]} ${Math.min(v, got === true ? 1 : num(got))}/${v}`); }
-  if (c.visited != null) { const v = asArr(c.visited); parts.push(`Orte ${v.filter((x) => s.visited && s.visited[x]).length}/${v.length}`); }
+  if (c.visited != null) { const v = asArr(c.visited); if (!v.every((x) => /^v5_/.test(x))) parts.push(`Orte ${v.filter((x) => s.visited && s.visited[x]).length}/${v.length}`); }
   return parts.join(' · ');
 }
 export function questDone(q, s = {}) { return !!((s.done && s.done[q.id]) || checkCond(q.bedingung, s)); }
@@ -47,7 +47,8 @@ export function createQuestHud(o) {
   }
   function refresh() {
     const s = (o.state && o.state()) || {};
-    const rows = o.quests.filter((q) => !q.manuell || status[q.id]).map((q) => ({ q, done: status[q.id] === 'done' || questDone(q, s), prog: questProgress(q.bedingung, s) }));
+    // V5: manuelle Aufträge bleiben nach dem Neuladen sichtbar, wenn der Spielstand visited.<id>_aktiv trägt (setzt der quest:update-Hörer)
+    const rows = o.quests.filter((q) => !q.manuell || status[q.id] || (s.visited && s.visited[`${q.id}_aktiv`])).map((q) => ({ q, done: status[q.id] === 'done' || questDone(q, s), prog: questProgress(q.bedingung, s) }));
     const key = JSON.stringify(rows.map((r) => [r.q.id, r.done, r.prog]));
     if (key !== last) {
       last = key;

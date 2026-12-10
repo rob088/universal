@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "v5-kapitaen-antike",
+  "speaker": "Kapitän Jorin",
+  "world": "antike",
+  "start": "hub",
+  "nodes": {
+    "hub": {
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_rueckkehr",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Die Salzlerche ist klar. Willst du schon heim, oder siehst du dich noch um?",
+      "options": [
+        {
+          "text": "Zurück zur Erde.",
+          "next": "heim_frage"
+        },
+        {
+          "text": "Wie geht es den Dreien?",
+          "next": "crew"
+        },
+        {
+          "text": "Ich sehe mich um.",
+          "close": true
+        }
+      ]
+    },
+    "crew": {
+      "text": "Tessa feilscht am Forum, Bero zählt Stämme, Mirel hat die Körbe voll. Allen geht es gut.",
+      "options": [
+        {
+          "text": "Zurück zur Erde.",
+          "next": "heim_frage"
+        },
+        {
+          "text": "Danke.",
+          "close": true
+        }
+      ]
+    },
+    "heim_frage": {
+      "text": "Gut. Alle an Bord, dein Vorrat reist mit. Danach ist die alte Küste wieder im Nebel. Leinen los?",
+      "options": [
+        {
+          "text": "Leinen los!",
+          "close": true,
+          "effects": [
+            {
+              "action": "schiffReise",
+              "ziel": "erde"
+            }
+          ]
+        },
+        {
+          "text": "Noch nicht.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "id": "v5-kapitaen-erde",
+  "speaker": "Kapitän Jorin",
+  "world": "erde",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "flag": "kennt",
+            "trades": 1,
+            "total": {
+              "fell": 1
+            }
+          },
+          "goto": "wieder"
+        },
+        {
+          "when": {
+            "trades": 1,
+            "total": {
+              "fell": 1
+            }
+          },
+          "goto": "begruessung"
+        },
+        {
+          "when": {
+            "flag": "kennt"
+          },
+          "goto": "noch_nicht_wieder"
+        },
+        {
+          "goto": "noch_nicht"
+        }
+      ]
+    },
+    "noch_nicht": {
+      "once": [
+        {
+          "flag": "kennt"
+        }
+      ],
+      "text": "Ich bin Jorin, neu am Hafen. Die Salzlerche ist klar, doch ich nehme nur Leute mit, die das Dorf kennen. Handle einmal und erlege ein Tier.",
+      "options": [
+        {
+          "text": "Was liegt hinter dem Meer?",
+          "next": "meer_vor"
+        },
+        {
+          "text": "Verstanden, ich komme wieder.",
+          "close": true
+        }
+      ]
+    },
+    "noch_nicht_wieder": {
+      "text": "Noch nicht ganz. Ein Handel im Dorf, ein erlegtes Tier, dann nehme ich dich mit.",
+      "options": [
+        {
+          "text": "Was liegt hinter dem Meer?",
+          "next": "meer_vor"
+        },
+        {
+          "text": "Bis gleich.",
+          "close": true
+        }
+      ]
+    },
+    "meer_vor": {
+      "text": "Fischer erzählen von einer alten Küste hinter dem Nebel: helle Säulen, warmes Licht. Ich will sie sehen, aber erst mit dir.",
+      "options": [
+        {
+          "text": "Ich bereite mich vor.",
+          "close": true
+        },
+        {
+          "text": "Bis gleich.",
+          "close": true
+        }
+      ]
+    },
+    "begruessung": {
+      "once": [
+        {
+          "flag": "kennt"
+        },
+        {
+          "action": "quest",
+          "id": "v5_ueberfahrt",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Ich bin Jorin, seit gestern Kapitän der Salzlerche. Man sagt, du handelst fair und triffst, was du anlegst. Ich suche Leute für eine Fahrt.",
+      "options": [
+        {
+          "text": "Wohin soll es gehen?",
+          "next": "ziel"
+        },
+        {
+          "text": "Wer fährt mit?",
+          "next": "crew"
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "ziel": {
+      "text": "Über das Meer liegt eine alte Küste mit Tempeln und Säulen. Dazwischen liegt eine Nebelbank, die niemand kennt.",
+      "options": [
+        {
+          "text": "Was ist mit dem Nebel?",
+          "next": "nebel"
+        },
+        {
+          "text": "Wer fährt mit?",
+          "next": "crew"
+        },
+        {
+          "text": "Ich komme mit.",
+          "next": "ablegen_frage"
+        }
+      ]
+    },
+    "nebel": {
+      "text": "Wer hindurchfährt, kommt in einer anderen Zeit an. Meine Karte nennt es den Wandel. Das Schiff ist alt, aber dicht.",
+      "options": [
+        {
+          "text": "Und zurück?",
+          "next": "zurueck"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        }
+      ]
+    },
+    "zurueck": {
+      "text": "Derselbe Weg zurück. Am Anleger drüben warte ich auf dich. Ich lasse niemanden dort.",
+      "options": [
+        {
+          "text": "Dann los.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Ich überlege noch.",
+          "close": true
+        }
+      ]
+    },
+    "crew": {
+      "text": "Drei fahren mit: Tessa liest die Sterne, Bero baut und flickt, Mirel kennt Kräuter. Du triffst sie an Bord.",
+      "options": [
+        {
+          "text": "Wohin geht es?",
+          "next": "ziel"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "ablegen_frage": {
+      "text": "Dann Leinen los! Dein Vorrat reist mit: Gold, Holz und Felle. Die Fahrt ist kurz.",
+      "options": [
+        {
+          "text": "Leinen los!",
+          "close": true,
+          "effects": [
+            {
+              "action": "schiffReise",
+              "ziel": "antike"
+            }
+          ]
+        },
+        {
+          "text": "Noch nicht.",
+          "close": true
+        }
+      ]
+    },
+    "wieder": {
+      "text": "Da bist du. Die Salzlerche ist klar, die Drei warten an Bord. Fahren wir zur alten Küste?",
+      "options": [
+        {
+          "text": "Leinen los!",
+          "close": true,
+          "effects": [
+            {
+              "action": "schiffReise",
+              "ziel": "antike"
+            }
+          ]
+        },
+        {
+          "text": "Wer fährt mit?",
+          "next": "crew"
+        },
+        {
+          "text": "Noch nicht.",
+          "close": true
+        }
+      ]
+    }
+  }
+}
