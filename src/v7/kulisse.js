@@ -2,14 +2,19 @@
 // Gelände wird in Blöcken (8×8 Kacheln) vorgerendert und zwischengespeichert; Objekte als vorgerenderte Bilder je Skala.
 import { T, KACHEL } from './welt.js';
 import { INK } from './zeichnen.js';
+import { ARTEN9, rahmen9, zeichneObjekt9 } from '../v9/zeichnen9.js';
 
 const FARBEN = {
   moderne: { [KACHEL.gras]: ['#8fd062', '#74b84c'], [KACHEL.wald]: ['#5f9e48', '#4d863a'], [KACHEL.moos]: ['#cdeb94', '#b2d878'], [KACHEL.weg]: ['#9ea0aa', '#888a94'],
     [KACHEL.platz]: ['#e6dac4', '#cfc1a8'], [KACHEL.wasser]: ['#3b9be2', '#2f86c8'], [KACHEL.sand]: ['#f2dea2', '#dcc483'], [KACHEL.steg]: ['#b97c4a', '#8f5a30'],
-    [KACHEL.feld]: ['#ecd46a', '#c9ab45'], [KACHEL.huegel]: ['#7cc456', '#5e9e40'] },
+    [KACHEL.feld]: ['#ecd46a', '#c9ab45'], [KACHEL.huegel]: ['#7cc456', '#5e9e40'],
+    // V9: Gebirge, Steppe und Schnee
+    [KACHEL.trocken]: ['#cfc77e', '#b0a862'], [KACHEL.klippe]: ['#9a8a7a', '#776858'], [KACHEL.schnee]: ['#f4f8fc', '#d4e2ee'], [KACHEL.marmor]: ['#f0ece2', '#d8d2c4'], [KACHEL.treppe]: ['#e6dac4', '#cfc1a8'] },
   antike: { [KACHEL.trocken]: ['#d9c77e', '#c2ad62'], [KACHEL.sand]: ['#f4e2aa', '#dfc98a'], [KACHEL.wasser]: ['#2f9fd4', '#2286ba'], [KACHEL.weg]: ['#d8cdb4', '#bfb196'],
     [KACHEL.marmor]: ['#f5f1e7', '#ddd6c6'], [KACHEL.klippe]: ['#b39468', '#8f744e'], [KACHEL.treppe]: ['#ece4d2', '#cfc4ae'], [KACHEL.steg]: ['#b97c4a', '#8f5a30'],
-    [KACHEL.feld]: ['#c99a66', '#a87a4a'], [KACHEL.huegel]: ['#cdb874', '#ae9a58'] },
+    [KACHEL.feld]: ['#c99a66', '#a87a4a'], [KACHEL.huegel]: ['#cdb874', '#ae9a58'],
+    // V9: Pinienwald, Wiesen und Schnee
+    [KACHEL.gras]: ['#a8c86a', '#8aac50'], [KACHEL.wald]: ['#6a9a4a', '#527e38'], [KACHEL.moos]: ['#c8dc8a', '#aec270'], [KACHEL.schnee]: ['#f6f8fa', '#d8e2ea'], [KACHEL.platz]: ['#ece4d2', '#cfc4ae'] },
 };
 const gruppe = (k) => (k === KACHEL.wasser ? 'w' : k === KACHEL.klippe ? 'k' : [KACHEL.weg, KACHEL.platz, KACHEL.marmor, KACHEL.steg, KACHEL.treppe, KACHEL.moos, KACHEL.feld].includes(k) ? 'p' + k : 'n');
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
@@ -38,6 +43,7 @@ function kachel(c, welt, k, x, y, s) {
     case KACHEL.steg: c.strokeStyle = INK; c.lineWidth = 1.2; c.globalAlpha = 0.6; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(px, py + i * 8); c.lineTo(px + T, py + i * 8); c.stroke(); } c.globalAlpha = 1; break;
     case KACHEL.feld: c.lineWidth = 2; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(px, py + 4 + i * 8); c.lineTo(px + T, py + 4 + i * 8); c.stroke(); } break; // Furchen
     case KACHEL.huegel: for (let i = 0; i < 2; i++) { const gx = px + 6 + r(i) * 20, gy = py + 10 + r(i + 2) * 16; c.beginPath(); c.moveTo(gx - 4, gy); c.quadraticCurveTo(gx, gy - 4, gx + 4, gy); c.stroke(); } break;
+    case KACHEL.schnee: c.fillStyle = '#ffffff'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(px + 5 + r(i) * 22, py + 5 + r(i + 3) * 22, 1.8, 0, 7); c.fill(); } c.strokeStyle = d; for (let i = 0; i < 2; i++) { const gx = px + 6 + r(i + 5) * 20, gy = py + 10 + r(i + 7) * 16; c.beginPath(); c.moveTo(gx - 4, gy); c.quadraticCurveTo(gx, gy - 3, gx + 4, gy); c.stroke(); } break;
     case KACHEL.treppe: c.strokeStyle = INK; c.lineWidth = 1.4; c.globalAlpha = 0.7; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(px, py + i * 8); c.lineTo(px + T, py + i * 8); c.stroke(); } c.globalAlpha = 1; break;
   }
 }
@@ -105,6 +111,7 @@ function krone(c, x, y, r, f, d) { pf(c, f, (k) => { for (let i = 0; i < 9; i++)
 
 /** Rahmen je Art (Welt-Einheiten): [breite, höhe, fußX, fußY]. */
 function rahmen(o) {
+  if (ARTEN9.has(o.art)) return rahmen9(o);
   const w = (o.w || 1) * T, h = (o.h || 1) * T;
   switch (o.art) {
     case 'haus': case 'villa': case 'huette': return [w + 16, h + 76, w / 2 + 8, h + 70];
@@ -125,6 +132,7 @@ function rahmen(o) {
 }
 
 function zeichneObjekt(c, o, welt) {
+  if (ARTEN9.has(o.art)) { zeichneObjekt9(c, o); return; }
   const w = (o.w || 1) * T, h = (o.h || 1) * T;
   switch (o.art) {
     case 'baum': schatten(c, 14); pf(c, '#8a5a32', (k) => rr(k, -4, -22, 8, 22, 2)); krone(c, 0, -34, 17, '#58b048', '#3f8c36'); break;
@@ -210,7 +218,7 @@ export function createObjektBilder() {
   return {
     setSkala(s) { if (s !== skala) { skala = s; cache.clear(); } },
     bild(o, welt) {
-      const key = o.art + (o.w || 1) + 'x' + (o.h || 1) + (o.dach || '') + (o.v || 0) + welt;
+      const key = o.art + (o.w || 1) + 'x' + (o.h || 1) + (o.dach || '') + (o.v || 0) + welt + (ARTEN9.has(o.art) ? (o.zustand === 'leer' ? 'L' : '') + (o.aktiv ? 'A' : '') : '');
       let e = cache.get(key); if (e) return e;
       const [bw, bh, fx, fy] = rahmen(o);
       const c = document.createElement('canvas'); c.width = Math.ceil(bw * skala); c.height = Math.ceil(bh * skala);

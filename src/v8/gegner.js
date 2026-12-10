@@ -66,13 +66,13 @@ export function zeichneZahl(c, z) {
 }
 
 /** Zielpfeil rund um die Spielfigur (Weltkoordinaten) und Markierung am Ziel. */
-export function zeichneZielpfeil(c, sx, sy, zx, zy, zeit, imBild) {
+export function zeichneZielpfeil(c, sx, sy, zx, zy, zeit, imBild, farbe = '#ffe14a') {
   const dx = zx - sx, dy = zy - sy, d = Math.hypot(dx, dy); if (d < 1) return;
   if (d > 3 * 32) {
     const nx = dx / d, ny = dy / d; const r = 54 + Math.sin(zeit * 5) * 3;
     c.save(); c.translate(sx + nx * r, sy - 26 + ny * r * 0.8); c.rotate(Math.atan2(ny, nx));
-    pf(c, '#ffe14a', (k) => { k.moveTo(12, 0); k.lineTo(-6, -9); k.lineTo(-2, 0); k.lineTo(-6, 9); k.closePath(); }, 2.4); c.restore();
+    pf(c, farbe, (k) => { k.moveTo(12, 0); k.lineTo(-6, -9); k.lineTo(-2, 0); k.lineTo(-6, 9); k.closePath(); }, 2.4); c.restore();
   }
-  if (imBild) { c.save(); c.translate(zx, zy); c.globalAlpha = 0.55 + 0.3 * Math.sin(zeit * 4); c.strokeStyle = '#ffe14a'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 22 + Math.sin(zeit * 4) * 3, 9, 0, 0, 7); c.stroke();
-    c.globalAlpha = 1; c.translate(0, -70 + Math.sin(zeit * 4) * 4); pf(c, '#ffe14a', (k) => { k.moveTo(0, 12); k.lineTo(-9, 0); k.lineTo(-4, 0); k.lineTo(-4, -10); k.lineTo(4, -10); k.lineTo(4, 0); k.lineTo(9, 0); k.closePath(); }, 2.4); c.restore(); }
+  if (imBild) { c.save(); c.translate(zx, zy); c.globalAlpha = 0.55 + 0.3 * Math.sin(zeit * 4); c.strokeStyle = farbe; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 22 + Math.sin(zeit * 4) * 3, 9, 0, 0, 7); c.stroke();
+    c.globalAlpha = 1; c.translate(0, -70 + Math.sin(zeit * 4) * 4); pf(c, farbe, (k) => { k.moveTo(0, 12); k.lineTo(-9, 0); k.lineTo(-4, 0); k.lineTo(-4, -10); k.lineTo(4, -10); k.lineTo(4, 0); k.lineTo(9, 0); k.closePath(); }, 2.4); c.restore(); }
 }

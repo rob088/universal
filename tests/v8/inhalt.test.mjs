@@ -5,24 +5,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { baueWelt, istFest, T } from '../../src/v7/welt.js';
+import { createRequire } from 'node:module';
+const L = createRequire(import.meta.url)('../blocked-lists.js');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lies = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
-test('index.html: Banner V8, noindex/nofollow, nur relative Pfade, deutsch', () => {
+test('index.html: Banner V8 (Branch v9: V9), noindex/nofollow, nur relative Pfade, deutsch', () => {
   const h = lies('index.html');
-  assert.match(h, /<div id="banner">Prototyp V8<\/div>/); assert.match(h, /<html lang="de">/);
+  assert.match(h, /<div id="banner">Prototyp V[89]<\/div>/); assert.match(h, /<html lang="de">/);
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
   for (const m of h.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(m[1].startsWith('./'), m[1]);
   assert.match(lies('robots.txt'), /^Disallow: \/$/m);
 });
-test('Service Worker V8: Präfix universal-v8-, löst V7-Caches im selben Scope ab, sonst nichts Fremdes', async () => {
+test('Service Worker V8/V9: eigenes Präfix, löst Vorgänger-Caches im selben Scope ab, sonst nichts Fremdes', async () => {
   const sw = lies('sw.js');
-  assert.match(sw, /const PREFIX = 'universal-v8-';/); assert.match(sw, /const CACHE = 'universal-v8-\d+';/);
+  const PREFIX = sw.match(/const PREFIX = '(universal-v[89]-)';/)[1]; assert.match(sw, /const CACHE = 'universal-v[89]-\d+';/);
   // Aufräumlogik nachstellen
   const abgeloest = JSON.parse(sw.match(/const ABGELOEST = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   const CACHE = sw.match(/const CACHE = '([^']+)'/)[1];
-  const weg = (k) => (k.startsWith('universal-v8-') && k !== CACHE) || abgeloest.some((p) => k.startsWith(p));
+  const weg = (k) => (k.startsWith(PREFIX) && k !== CACHE) || abgeloest.some((p) => k.startsWith(p));
   assert.ok(weg('universal-v7-3') && weg('universal-v7-1') && weg('universal-v8-0'));
   assert.ok(!weg(CACHE) && !weg('universal-kids-1') && !weg('mymatch-1') && !weg('workbox-precache'));
   assert.match(sw, /self\.skipWaiting\(\)/); assert.match(sw, /clients\.claim\(\)/);
@@ -36,8 +38,8 @@ test('Bestehende Verträge: alte Spielstand-Schlüssel und Ereignisnamen bleiben
   assert.ok(!lies('src/v8/abenteuer.js').includes('universal-v7-'), 'V8 schreibt nie in V7-Schlüssel');
 });
 test('Inhaltsregeln im Spielcode: kein Euro, keine externen Adressen, keine Bilder/Audiodateien von außen', () => {
-  const js = lies('main.js');
-  assert.ok(!js.includes('\u20ac'));
+  const js = L.ohnePreisAusnahme(lies('main.js')); // V9: nur die V10-Vorschau-Zeile ist ausgenommen
+  assert.ok(!js.includes('\u20ac') && !/\\u20ac/i.test(js));
   const urls = [...js.matchAll(/https?:\/\/[^"'`\s)]+/g)].map((m) => m[0]).filter((u) => u !== 'https://rob088.github.io/universal/');
   assert.deepEqual(urls, []);
   for (const f of fs.readdirSync(path.join(root, 'src/v8'))) assert.match(f, /\.(js|css)$/, 'nur Code, keine Asset-Dateien: ' + f);
@@ -54,6 +56,6 @@ test('Kolosse erscheinen auf begehbarem Boden (nahe Windmühle bzw. Theater)', (
   }
 });
 test('Größenbudget: main.js bleibt klein (Canvas2D, ohne 3D-Bibliothek)', () => {
-  const n = fs.statSync(path.join(root, 'main.js')).size; assert.ok(n < 260 * 1024, `${n} Bytes`);
+  const n = fs.statSync(path.join(root, 'main.js')).size; assert.ok(n < 340 * 1024, `${n} Bytes`); // V9: Budget 340 KB (V8: 260 KB) für große Welt, Siedlung, Vorschau
   assert.ok(!/three/i.test(lies('main.js').slice(0, 2000)));
 });

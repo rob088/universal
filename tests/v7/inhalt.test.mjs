@@ -28,8 +28,9 @@ test('Sperrsuche erkennt die V7-Begriffe (Gegenprobe)', () => {
 test('gebautes main.js: kein Euro, kein Preis, keine Zahlung, keine externen Links', () => {
   const js = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
   assert.ok(js.length > 1000, 'main.js gebaut');
-  assert.ok(!js.includes('\u20ac'));
-  for (const { re } of [...L.pricePatterns, ...L.paymentPatterns]) assert.ok(!new RegExp(re.source, re.flags).test(js.replace(L.paymentAllow, '')), re.source);
+  // V9: einzige Ausnahme ist die Zeile der V10-Vorschau (L.priceAllow); sonst kein Euro – auch nicht in der \u-Schreibweise
+  const ohne = L.ohnePreisAusnahme(js); assert.ok(!ohne.includes('\u20ac') && !/\\u20ac/i.test(ohne));
+  for (const { re } of [...L.pricePatterns, ...L.paymentPatterns]) assert.ok(!new RegExp(re.source, re.flags).test(ohne.replace(L.paymentAllow, '')), re.source);
   // einzige Adresse: Rücksprung der (abgeschalteten) Google-Anmeldung auf die eigene Seite (src/save/supabase.json, aus v6)
   const urls = [...js.matchAll(/https?:\/\/[^"'`\s)]+/g)].map((m) => m[0]).filter((u) => u !== 'https://rob088.github.io/universal/');
   assert.deepEqual(urls, [], 'keine externen Links im Spiel');
@@ -39,7 +40,7 @@ test('gebautes main.js: kein Euro, kein Preis, keine Zahlung, keine externen Lin
 test('index.html: noindex, Banner (V7 bzw. auf Branch v8: V8), keine fremden Skripte; robots sperrt alles', () => {
   const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(h, /Prototyp V[78]/); // Branch v8: Banner V8 (eigene Prüfung in tests/v8/inhalt.test.mjs)
+  assert.match(h, /Prototyp V[789]/); // Branch v8/v9: Banner V8 bzw. V9 (eigene Prüfung in tests/v8/inhalt.test.mjs)
   assert.ok(!/<script[^>]+src="https?:/.test(h));
   assert.match(fs.readFileSync(path.join(root, 'robots.txt'), 'utf8'), /Disallow: \//);
 });
@@ -72,9 +73,9 @@ test('CI-Dateiliste: alle Pflichtdateien vorhanden', () => {
 
 test('Service Worker: versionierter Cache-Name mit eigenem Präfix, nur relative Pfade (V8-Regeln in tests/v8)', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /const CACHE = 'universal-v[78]-\d+';/);
+  assert.match(sw, /const CACHE = 'universal-v[789]-\d+';/);
   assert.match(sw, /k\.startsWith\(PREFIX\) && k !== CACHE/, 'räumt eigene alte Caches auf');
-  assert.match(sw, /const PREFIX = 'universal-v[78]-';/);
+  assert.match(sw, /const PREFIX = 'universal-v[789]-';/);
   const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
   assert.equal(man.start_url, './'); assert.equal(man.scope, './'); assert.equal(man.id, './');
   const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

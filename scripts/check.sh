@@ -45,10 +45,12 @@ fi
 # 5) Preis-/Zahlungs-Sperre: keine Preise, keine Zahlungsanbieter, kein Bezahlvorgang.
 #    Muster werden zusammengesetzt, damit dieses Skript sich nicht selbst meldet.
 E='€'
-PAT_PRICE="[0-9][[:space:]]*${E}|${E}[[:space:]]*[0-9]"
+PAT_PRICE="[0-9][[:space:]]*${E}|${E}[[:space:]]*[0-9]|[0-9][[:space:]]*\\\\u20[aA][cC]"
 PAT_WORDS='\b'"EU"'R\b|'"stri"'pe\b|'"pay"'pal\b|'"check"'out\b|js\.'"stri"'pe\.com'
 # Technischer Begriff, kein Bezahlvorgang: die GitHub-Action "actions/checkout@v4" wird ausgeblendet.
 ALLOW='s#actions/'"check"'out@[0-9a-zA-Z./_-]*##g'
+# V9 (Robin, 10.12.2026): einzige erlaubte Preisangabe = genau die Zeile der V10-Vorschau-Tafel (auch in der \u-Schreibweise im Bündel main.js).
+ALLOW="${ALLOW};s#Universal V10 · Reise zu vielen Planeten · ab 01[.]01[.]2027 · 5,99 ${E} · nur 200 Plätze##g;s#Universal V10 [\\]xB7 Reise zu vielen Planeten [\\]xB7 ab 01[.]01[.]2027 [\\]xB7 5,99 [\\]u20AC [\\]xB7 nur 200 Pl[\\]xE4tze##g"
 # tests/ enthält absichtlich fehlerhafte Fixtures (Negativtests) → nicht Teil der Prüfung.
 # Das Wort für einen leuchtenden Streifen (JS-Bezeichner in main.js) ist kein Zahlungsanbieter → nur Warnung.
 all=$(find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o -type f -print0 \
@@ -75,7 +77,7 @@ fi
 #     Muster zusammengesetzt, damit dieses Skript sich nicht selbst meldet.
 #     Freigegeben (Robin, 10.12.2026): Magic Eric, Christine Fee, Robin Hood, Doris, Simon, Siva, Maya. Alle anderen Personennamen bleiben gesperrt.
 #     Einzelwörter nur mit Wortgrenzen (kein Treffer in fremden Wörtern); Mehrwort-Namen als Teilstring.
-PAT_PHRASE='Lower '"De"'cks|Star '"Tr"'ek|Empire '"Ea"'rth|Age of '"Emp"'ires|League of '"Leg"'ends|Assas'"sin"'|Ubi'"soft"'|Universal '"Solu"'tions|Brand '"Solu"'tions|Seven '"Hav"'ens|Rick '"and Mor"'ty|Rick '"und Mor"'ty|Summer '"Sm"'ith|Air'"ben"'der|Ava'"tar"'in|Meister(in)? (aller|der) vier '"Ele"'mente|Freund des '"Was"'sers|(^|[^[:alnum:]_])den '"Drei"'en($|[^[:alnum:]_])|Ägäis-'"Kapi"'tän'
+PAT_PHRASE='Rise of '"Na"'tions|Age of '"Myth"'ology|Civili'"za"'tion|Die '"Sied"'ler|The '"Sett"'lers|Stron'"ghold"'|War'"cr"'aft|Star'"cr"'aft|Sim'"Ci"'ty|Forge of '"Emp"'ires|Clash of '"Cl"'ans|Lower '"De"'cks|Star '"Tr"'ek|Empire '"Ea"'rth|Age of '"Emp"'ires|League of '"Leg"'ends|Assas'"sin"'|Ubi'"soft"'|Universal '"Solu"'tions|Brand '"Solu"'tions|Seven '"Hav"'ens|Rick '"and Mor"'ty|Rick '"und Mor"'ty|Summer '"Sm"'ith|Air'"ben"'der|Ava'"tar"'in|Meister(in)? (aller|der) vier '"Ele"'mente|Freund des '"Was"'sers|(^|[^[:alnum:]_])den '"Drei"'en($|[^[:alnum:]_])|Ägäis-'"Kapi"'tän'
 PAT_WORD='Kha'"li"'|Lev'"ent"'|La'"ra"'|Ste'"lla"'|Ava'"tar"'|Pa'"vi"'|Ni'"sha"'|Kor'"ra"'|Mor'"ty"'|Jo'"rin"'|Tes'"sa"'|Be'"ro"'|Mi'"rel"'|Salz'"lerche"'|Fa'"ye"'|Rag'"nar"'|Barba'"rossa"
 PAT_BLOCK="${PAT_PHRASE}|(^|[^[:alnum:]_])(${PAT_WORD})($|[^[:alnum:]_])"
 bhits=$(find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o -path ./legacy -prune -o -path ./node_modules -prune -o -type f \( -name '*.html' -o -name '*.js' -o -name '*.json' -o -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.webmanifest' \) -print0 \
@@ -108,7 +110,7 @@ raise SystemExit(1 if bad else 0)
 PY
 fi
 if [ -f sw.js ]; then
-  if grep -qE "const[[:space:]]+CACHE[[:space:]]*=[[:space:]]*['\"]universal-v[0-9]+(-[0-9]+)?['\"]" sw.js; then ok "sw.js Cache-Name versioniert ($(grep -oE "universal-v[0-9]+(-[0-9]+)?" sw.js | head -1))"
+  if grep -qE "const[[:space:]]+CACHE[[:space:]]*=[[:space:]]*['\"]universal-v[0-9]+(-[0-9]+)?['\"]" sw.js; then ok "sw.js Cache-Name versioniert ($(grep -oE "CACHE = .universal-v[0-9]+-[0-9]+" sw.js | grep -oE "universal-v[0-9]+-[0-9]+"))"
   else bad "sw.js: kein versionierter Cache-Name (universal-vN-M)"; fi
   if grep -q "addEventListener('activate'" sw.js && grep -q "caches.delete" sw.js; then ok "sw.js löscht alte Caches beim Aktivieren"
   else bad "sw.js: keine Aufräumlogik für alte Caches beim Aktivieren"; fi

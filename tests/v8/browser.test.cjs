@@ -14,6 +14,8 @@ const STAERKER = { feuer: 'wasser', luft: 'feuer', erde: 'luft', wasser: 'erde' 
 
 async function neueSeite(browser, opts) {
   const ctx = await browser.newContext(opts); const p = await ctx.newPage(); const seitenFehler = [], extern = [];
+  // Branch v9: Die V10-Vorschau startet einmalig nach dem ersten Koloss; hier gilt sie als schon gesehen (eigener Test in tests/v9).
+  await ctx.addInitScript(() => { try { localStorage.setItem('universal-v9-teaser', '1'); } catch (_) { /* */ } });
   p.on('pageerror', (e) => seitenFehler.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') seitenFehler.push(m.text()); });
   await p.route('**/*', (r) => { const u = new URL(r.request().url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname)) { extern.push(u.href); return r.abort(); } return r.continue(); });
   return { ctx, p, seitenFehler, extern };
@@ -42,7 +44,7 @@ async function desktop(browser) {
   const shot = (n) => p.screenshot({ path: path.join(SHOTS, `desktop-${n}.png`) }).then(() => `desktop-${n}.png`);
   await p.goto(URL0 + '?test'); await p.waitForFunction(() => window.__v7 && window.__v8); await p.evaluate(() => document.fonts.ready);
   await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('universal-v8-')) localStorage.removeItem(k); });
-  pruef('Banner „Prototyp V8“, noindex', await p.evaluate(() => document.getElementById('banner').textContent === 'Prototyp V8' && document.querySelector('meta[name="robots"]').content === 'noindex, nofollow'));
+  pruef('Banner „Prototyp V8“ (Branch v9: V9), noindex', await p.evaluate(() => /^Prototyp V[89]$/.test(document.getElementById('banner').textContent) && document.querySelector('meta[name="robots"]').content === 'noindex, nofollow'));
   pruef('Schrift Philosopher geladen', await p.evaluate(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Philosopher' && f.status === 'loaded')));
   await p.locator('.v7-welt[data-welt="moderne"]').click(); await warte(p, 300);
   pruef('sechs Startkarten wie in V7', (await p.locator('.v7-karte').evaluateAll((l) => l.map((k) => k.dataset.figur))).join() === 'doris,robinhood,simon,christine,magiceric,maya');
@@ -72,7 +74,7 @@ async function desktop(browser) {
   await p.evaluate(() => __v7.wirke('wasser')); await warte(p, 220);
   console.log('    ' + await shot('4-kampf'));
   const treffer = (await p.evaluate(() => __v7.zustand().log)).slice(vor).filter((e) => e.typ === 'gegner:getroffen');
-  pruef('Wasser trifft Glutling stark (×2, Zahl sichtbar)', treffer.some((t) => t.art === 'stark' && t.schaden === 4) && (await z8(p)).zahlen > 0, JSON.stringify(treffer[0] || {}));
+  pruef('Wasser trifft Glutling stark (×2, Zahl sichtbar)', treffer.some((t) => t.art === 'stark' && t.schaden >= 4) /* V9: +Kombo-Bonus möglich, wenn kurz vorher Erde traf */ && (await z8(p)).zahlen > 0, JSON.stringify(treffer[0] || {}));
   // Gegner holt aus und trifft, wenn man stehen bleibt
   await p.evaluate(() => __v7.spiel.vollHeilen()); const l0 = (await z8(p)).leben;
   const nah = (await z8(p)).gegner.find((g) => !g.tot && !g.boss);
@@ -125,7 +127,7 @@ async function desktop(browser) {
   pruef('Zurück am Rastplatz mit vollen Herzen', z.leben === z.maxLeben && z.statistik.niederlagen >= 1, `Rastplatz ${cp}`);
   // Speichern: neuer Namensraum, nach Neuladen erhalten
   const keys = await p.evaluate(() => Object.keys(localStorage));
-  pruef('Spielstand unter universal-v8-*', keys.includes('universal-v8-spielstand') && keys.includes('universal-v8-entdeckt') && !keys.includes('universal-v7-entdeckt'), keys.join(','));
+  pruef('Spielstand unter universal-v8-* (Branch v9: universal-v9-*)', ['v8', 'v9'].some((v) => keys.includes(`universal-${v}-spielstand`) && keys.includes(`universal-${v}-entdeckt`)) && !keys.includes('universal-v7-entdeckt'), keys.join(','));
   const vorher = await z8(p);
   await p.goto(URL0 + '?test&welt=moderne&figur=simon'); await p.waitForFunction(() => window.__v8 && __v8.zustand().welt); await warte(p, 500);
   z = await z8(p); pruef('Nach Neuladen: Stufe und fertige Kette erhalten (Figurwechsel behält Fortschritt)', z.stufe === vorher.stufe && z.kette.fertig, `Stufe ${z.stufe}`);
@@ -175,6 +177,8 @@ async function iphone(browser) {
   // Element-Knopf antippen wirkt (Ereignis) → Kampf
   await p.evaluate(() => __v8.setzeSchritt(1)); await warte(p, 200);
   const g = (await z8(p)).gegner.find((x) => x.element === 'feuer' && !x.boss);
+  // V9: Wildlinge stehen dichter (Lager); andere Wildlinge kurz beiseite, damit der Strahl den Feuer-Wildling trifft
+  await p.evaluate((id) => { for (const m of __v7.spiel.monster) if (m.id !== id && !m.boss) { m.x += 8 * 32; m.heim = { x: m.x, y: m.y }; } }, g.id);
   await tp(p, g.x - 1.3, g.y, 1, 0); await warte(p, 900);
   const vor = await p.evaluate(() => __v7.zustand().log.length);
   await p.locator('.v7-el[data-element="wasser"]').tap(); await warte(p, 200);

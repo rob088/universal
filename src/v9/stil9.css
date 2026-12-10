@@ -1,0 +1,84 @@
+/* V9 · Aufbau-Oberfläche: Rohstoffe, Aufbau-Ziel, Aktions-Knöpfe, Befehlsleiste, Siedlungs-Tafel, Wellen, Epochen-Meldung, Schnellreise,
+   V10-Vorschau. Nur Philosopher (lokal), Comic-Look wie V7/V8. */
+.v9-res { position: absolute; right: calc(var(--sar) + 12px); top: calc(var(--sat) + 76px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 420px; pointer-events: none !important; }
+.v9-roh, .v9-epoche-chip { display: inline-flex; align-items: center; gap: 4px; font: 800 13px/1 var(--held); color: var(--ink); background: var(--papier); border: 3px solid var(--ink); border-radius: 9px; padding: 3px 7px; box-shadow: 2px 2px 0 var(--ink); }
+.v9-roh i { width: 11px; height: 11px; border-radius: 50%; background: var(--f); border: 2px solid var(--ink); }
+.v9-roh small { font: 700 11px var(--held); color: #6a5a4a; }
+.v9-epoche-chip { background: #dff2ff; }
+.v9-ziel { position: absolute; left: 50%; top: calc(var(--sat) + 80px); transform: translateX(-50%); max-width: min(440px, 44vw); display: flex; align-items: center; gap: 8px; font: 800 14px/1.15 var(--held); color: var(--ink); background: #eaf6ff; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 4px 12px 4px 8px; cursor: pointer; text-align: left; }
+.v9-ziel[hidden] { display: none; }
+.v9-ziel b { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #7bd2ff; border: 2px solid var(--ink); font: 900 12px var(--held); }
+.v9-ziel small { display: block; font: 700 11px var(--held); color: #4a5a6a; }
+.v8-boss { top: calc(var(--sat) + 128px); }
+.v9-aktionen { position: absolute; right: calc(var(--sar) + 14px); bottom: calc(var(--sab) + 172px); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.v9-akt { position: relative; font: 800 14px var(--held); color: var(--ink); background: var(--papier); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); padding: 6px 12px; min-height: 42px; min-width: 104px; cursor: pointer; touch-action: manipulation; }
+.v9-akt.an { background: #7bd2ff; } .v9-sammeln.bereit { background: #c8ffb0; } .v9-akt.nein { animation: v9nein .3s; }
+.v9-rolle { background: #fff3a0; }
+.v9-ring { position: absolute; inset: 0; border-radius: 9px; background: rgba(27,20,16,.28); transform-origin: left; transform: scaleX(var(--a, 0)); pointer-events: none; }
+.v9-welle { position: absolute; left: 50%; top: calc(var(--sat) + 128px); transform: translateX(-50%); font: 900 16px var(--held); color: #fff; background: #e8432e; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 4px 14px; pointer-events: none !important; animation: v9puls 1s infinite; }
+.v9-welle[hidden] { display: none; } .v9-welle.aktiv { animation: none; background: #b8301e; }
+.v9-befehle { position: absolute; left: 50%; bottom: calc(var(--sab) + 44px); transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; background: var(--papier); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 8px; z-index: 5; max-width: calc(100vw - 24px); }
+.v9-befehle[hidden] { display: none; }
+.v9-wahl, .v9-cmd { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.v9-befehle button { font: 800 14px var(--held); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 4px 10px; min-height: 38px; cursor: pointer; }
+.v9-wahl button.an { background: #ffe14a; } .v9-cmd button { background: #eaf6ff; }
+.v9-hinweis { font: 800 13px var(--held); background: #ffe14a; border: 2px solid var(--ink); padding: 2px 8px; }
+.v9-hinweis[hidden] { display: none; }
+.v9-banner { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); z-index: 31; text-align: center; pointer-events: none !important; }
+.v9-banner[hidden] { display: none; }
+.v9-banner h2 { margin: 0; font-size: clamp(32px, 7vh, 58px); transform: rotate(-2deg); color: var(--f, #ffe14a); }
+.v9-banner p { margin: 6px auto 0; display: inline-block; font: 800 15px var(--held); color: var(--ink); background: var(--papier); border: 3px solid var(--ink); padding: 3px 12px; box-shadow: 3px 3px 0 var(--ink); max-width: 86vw; }
+.v9-banner.an { animation: v8plopp .5s ease-out; }
+.v9-blitz::after { content: ""; position: absolute; inset: 0; z-index: 30; background: radial-gradient(circle, rgba(123,210,255,.75), rgba(255,255,255,0) 70%); pointer-events: none; animation: v9blitz 1.2s ease-out forwards; }
+.v9-kasten { width: min(640px, 100%); }
+.v9-tres { display: flex; flex-wrap: wrap; gap: 6px; } .v9-tres span { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--ink); background: #fff; padding: 2px 6px; font-size: 13px; }
+.v9-tres i { width: 10px; height: 10px; border-radius: 50%; background: var(--f); border: 2px solid var(--ink); }
+.v9-klein { margin: 2px 0; font-size: 13px; } .v9-fehlt { font: 700 12px var(--held); color: #a03a2a; align-self: center; }
+.v9-plaetze { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, auto); gap: 4px; }
+.v9-platz { font: 800 12px/1.1 var(--held); color: var(--ink); background: var(--f); border: 3px solid var(--ink); border-radius: 8px; min-height: 44px; padding: 2px; cursor: pointer; }
+.v9-platz:not(.voll) { background: repeating-linear-gradient(45deg, #fff, #fff 6px, #f4ecdc 6px, #f4ecdc 12px); }
+.v9-platz.voll { color: #fff; -webkit-text-stroke: .4px var(--ink); } .v9-platz.an { outline: 4px solid #ffe14a; outline-offset: 1px; }
+.v9-platz small { display: block; font: 700 10px var(--held); }
+.v9-herz { display: grid; place-items: center; font: 900 13px var(--held); background: #ffcf3f; border: 3px solid var(--ink); border-radius: 50%; min-height: 44px; }
+.v9-liste { display: flex; flex-direction: column; gap: 4px; }
+.v9-zeile { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0 8px; align-items: center; border: 2px solid var(--ink); background: #fff; padding: 3px 6px; }
+.v9-zeile small { grid-column: 1; font: 600 11px var(--held); color: #6a5a4a; } .v9-zeile span { grid-column: 1; font: 700 12px var(--held); }
+.v9-zeile button { grid-column: 2; grid-row: 1 / span 3; min-height: 36px; padding: 4px 12px; }
+.v9-zeile b { grid-column: 1; }
+.v9-kasten button[disabled] { opacity: .45; cursor: default; }
+.v9-reise { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font: 800 13px var(--held); color: var(--ink); }
+.v9-reise button { min-height: 34px; padding: 3px 10px; font-size: 13px; } .v9-reise button[disabled] { opacity: .4; }
+.v9-start-vorschau { margin: 10px auto 0; display: block; background: #dff2ff; }
+/* V10-Vorschau */
+.v9-teaser { position: absolute; inset: 0; z-index: 40; background: #0b1020; }
+.v9-teaser[hidden] { display: none; }
+.v9-teaser canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v9-teaser-oben { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 30px); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; gap: 10px; }
+.v9-teaser-titel { font-size: clamp(16px, min(3.2vh, 4.6vw), 28px); color: #ffe14a; white-space: nowrap; }
+.v9-teaser-skip[hidden] { display: none; }
+.v9-teaser-skip { background: var(--papier); }
+.v9-teaser-info { position: absolute; left: 50%; bottom: calc(var(--sab) + 22px); transform: translateX(-50%); font: 800 16px var(--held); color: var(--ink); background: #ffe14a; border: 3px solid var(--ink); padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.v9-teaser-karte { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-1deg); width: min(560px, 90vw); background: var(--papier); border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); padding: 18px 18px 14px; text-align: center; }
+.v9-teaser-karte[hidden] { display: none; } .v9-teaser-karte.an { animation: v9karte .6s ease-out; }
+.v9-teaser-text { margin: 0 0 12px; font: 900 clamp(18px, 3.4vh, 26px)/1.3 var(--held); color: var(--ink); }
+@keyframes v9karte { 0% { transform: translate(-50%, -50%) scale(.4) rotate(-6deg); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-1deg); opacity: 1; } }
+@keyframes v9puls { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+@keyframes v9nein { 0%, 100% { transform: none; } 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+@keyframes v9blitz { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-height: 460px) {
+  .v9-res { top: calc(var(--sat) + 66px); max-width: 300px; } .v9-roh small { display: none; }
+  .v9-ziel { top: calc(var(--sat) + 62px); font-size: 12px; max-width: 38vw; padding: 2px 8px 2px 5px; } .v9-ziel small { display: none; }
+  .v8-boss { top: calc(var(--sat) + 100px); } .v9-welle { top: calc(var(--sat) + 100px); font-size: 14px; }
+  .v9-aktionen { flex-direction: row; right: calc(var(--sar) + 160px); bottom: calc(var(--sab) + 84px); }
+  .v9-akt { min-width: 0; min-height: 38px; font-size: 13px; padding: 4px 9px; }
+  .v9-befehle { bottom: calc(var(--sab) + 130px); }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .v9-ziel { left: 12px; right: 12px; transform: none; max-width: none; top: calc(var(--sat) + 166px); font-size: 13px; padding: 3px 10px 3px 6px; } .v9-ziel small { display: none; }
+  .v7-mini { top: calc(var(--sat) + 210px); }
+  .v9-res { top: calc(var(--sat) + 210px); left: 136px; right: 12px; max-width: none; justify-content: flex-start; } .v9-roh small { display: none; } .v9-roh, .v9-epoche-chip { font-size: 12px; padding: 2px 6px; }
+  .v8-boss { top: calc(var(--sat) + 300px); } .v9-welle { top: calc(var(--sat) + 300px); left: 12px; right: 12px; transform: none; font-size: 14px; animation: none; text-align: center; }
+  .v7-gruppe { top: calc(var(--sat) + 300px); } .v7-toast { top: calc(var(--sat) + 340px); }
+  .v9-aktionen { bottom: calc(var(--sab) + 168px); gap: 6px; } .v9-akt { min-width: 92px; font-size: 13px; min-height: 40px; padding: 4px 8px; }
+  .v9-befehle { bottom: calc(var(--sab) + 210px); left: 12px; right: 112px; transform: none; } .v9-befehle button { font-size: 12px; padding: 3px 7px; min-height: 34px; }
+}

@@ -12,10 +12,11 @@ const HERZ = '<svg class="v8-herz" viewBox="0 0 16 15"><path d="M8 14 C1 9 0 6 0
 const WELT_NAME = { moderne: 'Moderne', antike: 'Antike' };
 const zeitText = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`;
 
-export function createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher, melde, reise, test = false }) {
+export function createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher, melde, reise, test = false, schluessel = SCHLUESSEL_V8 }) {
+  const K = schluessel; // V9: Schlüssel-Namensraum universal-v9-*
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  const fort = createFortschritt(speicher);
-  const ton = createTon(speicher, SCHLUESSEL_V8.ton);
+  const fort = createFortschritt(speicher, undefined, K.stand);
+  const ton = createTon(speicher, K.ton);
   let logIdx = 0, welt = null, zielT = 0, zuletzt = '', offen = null;
 
   // ---------- Oberfläche ----------
@@ -35,7 +36,7 @@ export function createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher, me
     offen = art; tafel.innerHTML = `<div class="v8-kasten" role="dialog" aria-label="${art}">${html}</div>`; tafel.hidden = false; pause(true);
     const x = tafel.querySelector('.v8-x'); if (x) x.addEventListener('click', (e) => { e.stopPropagation(); tafelZu(); });
   }
-  function tafelZu() { if (tafel.hidden) return; tafel.hidden = true; const war = offen; offen = null; pause(false); if (war === 'Einführung') { try { speicher && speicher.setItem(SCHLUESSEL_V8.tutorial, '1'); } catch (_) { /* */ } } }
+  function tafelZu() { if (tafel.hidden) return; tafel.hidden = true; const war = offen; offen = null; pause(false); if (war === 'Einführung') { try { speicher && speicher.setItem(K.tutorial, '1'); } catch (_) { /* */ } } }
   tafel.addEventListener('click', (e) => { if (e.target === tafel && offen !== 'Einführung') tafelZu(); });
   tafel.addEventListener('pointerdown', (e) => e.stopPropagation());
 
@@ -142,7 +143,9 @@ export function createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher, me
       <li><i>4</i>Wildlinge holen aus, bevor sie treffen (rotes !). Weich aus oder unterbrich sie mit einem Treffer.</li>
       <li><i>5</i>Jeder Wildling trägt sein Element als Zeichen. Wasser schlägt Feuer, Feuer schlägt Luft, Luft schlägt Erde, Erde schlägt Wasser.</li>
       <li><i>6</i>Funde und Erholung heilen Herzen. Erfahrung bringt Stufen und stärkere Elemente.</li>
-      ${touch ? '' : '<li><i>7</i>Q: Aufträge · M: Karte · E: reden</li>'}</ul>
+      <li><i>7</i>${touch ? 'Knopf „Ausweichen“' : 'Leertaste'}: kurz wegrollen, dabei trifft dich nichts. Zwei verschiedene Elemente kurz nacheinander auf einen Wildling ergeben eine Kombo.</li>
+      <li><i>8</i>Siedlung: Sammle Holz, Stein, Nahrung und Kristall, baue Gebäude, hol Helfer und steig in neue Epochen auf. Das blaue Ziel zeigt den Aufbau.</li>
+      ${touch ? '' : '<li><i>9</i>Q: Aufträge · M: Karte · E: reden · F: sammeln · B: Siedlung · C: Helfer-Befehle</li>'}</ul>
       <div class="v8-reihe"><button type="button" class="v7-knopf v7-los" data-a="v8-los">Los geht's!</button></div>`);
     tafel.querySelector('[data-a="v8-los"]').addEventListener('click', () => tafelZu());
   }
@@ -174,18 +177,20 @@ export function createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher, me
     const k0 = fort.kette(w); const sch = fort.starte(w);
     if (sch) { if (!k0 || neu) setTimeout(() => sivaSagt(sch.siva), 900); if (sch.typ === 'boss') spiel.bossSetzen(sch.boss); if (sch.typ === 'ort' && spiel.ent.istEntdeckt(sch.ort)) setTimeout(() => verarbeite({ typ: 'ort', id: sch.ort }), 900); }
     zeigeStatus(); zeigeZiel(true); zielT = 0;
-    let gesehen = false; try { gesehen = !!(speicher && speicher.getItem(SCHLUESSEL_V8.tutorial)); } catch (_) { /* */ }
+    let gesehen = false; try { gesehen = !!(speicher && speicher.getItem(K.tutorial)); } catch (_) { /* */ }
     if (!gesehen && !test) setTimeout(() => { if (!offen) einfuehrung(); }, 400);
   }
 
-  const api = { betreten, tick, fort, ton, get offen() { return offen; }, tafelZu, auftragsbuch, einfuehrung, bilanz };
+  /** V9: EP von außen (Siedlung, Wellen, Kombos) gutschreiben, mit Stufen-Meldung. */
+  function epDazu(n) { const r = fort.gibEp(n); stufeAnwenden({ stufe: r }); zeigeStatus(); return r; }
+  const api = { betreten, tick, fort, ton, get offen() { return offen; }, tafelZu, auftragsbuch, einfuehrung, bilanz, epDazu, sivaSagt };
   if (test) window.__v8 = { ...api,
     zustand: () => ({ welt, leben: spiel.spieler.leben, maxLeben: spiel.spieler.maxLeben, stufe: fort.stufe, ep: fort.ep, schritt: welt && fort.schritt(welt) ? fort.schritt(welt).id : null, zaehler: welt ? fort.zaehler(welt) : 0,
       kette: welt ? fort.kette(welt) : null, ziel: spiel.zielPunkt ? { x: spiel.zielPunkt.x / T, y: spiel.zielPunkt.y / T } : null, offen, checkpoint: spiel.checkpoint && spiel.checkpoint.name,
       gegner: spiel.monster.map((m) => ({ id: m.id, typ: m.typ, element: m.element, boss: m.boss, leben: m.leben, max: m.maxLeben, tot: !!m.tot, zustand: m.zustand, x: m.x / T, y: m.y / T })), statistik: fort.statistik, zahlen: spiel.zahlen.length }),
     setzeSchritt: (i) => { const s = fort.setzeSchritt(welt, i); schrittBeginnt(s); return s.id; },
     ep: (n) => { const r = fort.gibEp(n); stufeAnwenden({ stufe: r }); zeigeStatus(); return fort.stufe; },
-    zuruecksetzen: () => { fort.zuruecksetzen(); try { speicher.removeItem(SCHLUESSEL_V8.entdeckt); } catch (_) { /* */ } spiel.ent.zuruecksetzen(); betreten(welt); },
+    zuruecksetzen: () => { fort.zuruecksetzen(); try { speicher.removeItem(K.entdeckt); } catch (_) { /* */ } spiel.ent.zuruecksetzen(); betreten(welt); },
     schaden: (n) => spiel.schadeSpieler(n),
   };
   return api;

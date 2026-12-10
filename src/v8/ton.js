@@ -8,6 +8,11 @@ const NOTEN = {
   stufe: [[523, 0.09, 'square', 0.08], [659, 0.09, 'square', 0.08, 0.09], [784, 0.09, 'square', 0.08, 0.18], [1047, 0.25, 'square', 0.08, 0.27]],
   boss: [[110, 0.4, 'sawtooth', 0.1], [82, 0.5, 'sawtooth', 0.08, 0.2]], stampf: [[70, 0.25, 'square', 0.12]],
   sieg: [[523, 0.12, 'triangle', 0.12], [659, 0.12, 'triangle', 0.12, 0.12], [784, 0.12, 'triangle', 0.12, 0.24], [1047, 0.4, 'triangle', 0.14, 0.36]],
+  // V9
+  sammeln: [[660, 0.05, 'triangle', 0.08], [990, 0.06, 'triangle', 0.06, 0.04]], bauen: [[196, 0.08, 'square', 0.08], [262, 0.08, 'square', 0.08, 0.1], [330, 0.14, 'triangle', 0.1, 0.2]],
+  epoche: [[392, 0.14, 'triangle', 0.12], [523, 0.14, 'triangle', 0.12, 0.14], [659, 0.14, 'triangle', 0.12, 0.28], [784, 0.14, 'triangle', 0.12, 0.42], [1047, 0.5, 'triangle', 0.14, 0.56]],
+  welle: [[147, 0.3, 'sawtooth', 0.08], [147, 0.3, 'sawtooth', 0.08, 0.4]], kombo: [[880, 0.06, 'square', 0.08], [1175, 0.06, 'square', 0.08, 0.05], [1568, 0.12, 'square', 0.08, 0.1]],
+  rolle: [[300, 0.08, 'sine', 0.08], [500, 0.06, 'sine', 0.06, 0.04]], wurf: [[400, 0.06, 'triangle', 0.05]], rekrut: [[523, 0.08, 'sine', 0.1], [784, 0.12, 'sine', 0.1, 0.08]],
 };
 export function createTon(speicher, schluessel) {
   let ctx = null; let an = true;

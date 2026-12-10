@@ -19,7 +19,10 @@ const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j(
 // Fremde Spiele/Hersteller (keine fremden Namen/Assets)
 const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Lower ', 'Decks'), j('Star ', 'Trek'), j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios'),
   j('Ava', 'tar'), j('Seven ', 'Havens'), j('Pa', 'vi'), j('Ni', 'sha'), j('Kor', 'ra'),
-  j('Air', 'bender'), j('Odys', 'sey'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
+  j('Air', 'bender'), j('Odys', 'sey'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith'),
+  // V9 (Strategie-Elemente): keine Namen kommerzieller Aufbau-/Strategiespiele in Code, Oberfläche oder Doku
+  j('Age of ', 'Mythology'), j('Rise of ', 'Nations'), j('Civili', 'zation'), j('Die ', 'Siedler'), j('The ', 'Settlers'), j('Stron', 'ghold'), j('War', 'craft'), j('Star', 'craft'),
+  j('Sim', 'City'), j('Anno ', '1602'), j('Anno ', '1800'), j('Forge of ', 'Empires'), j('Clash of ', 'Clans'), j('Command ', '& ', 'Conquer')];
 
 // V7: gesperrte Formulierungen (Beinamen/Titel, die an fremde Werke erinnern oder Robin gestrichen hat). Regex, ohne Groß-/Kleinschreibung.
 const blockedPhrases = [
@@ -50,6 +53,7 @@ const internalPatterns = [
 const E = '\u20ac';
 const pricePatterns = [
   { name: 'Preis (Euro-Betrag)', re: new RegExp(`[0-9]\\s*${E}|${E}\\s*[0-9]`) },
+  { name: 'Preis (Euro-Betrag, \\u-Schreibweise im Bündel)', re: /[0-9]\s*\\u20ac|\\u20ac\s*[0-9]/i },
   { name: 'Preis (Währungskürzel)', re: new RegExp(`\\b${j('EU', 'R')}\\b\\s*[0-9]|[0-9]\\s*\\b${j('EU', 'R')}\\b`) },
   // $ zählt nur als Preis, wenn es nicht Teil eines Bezeichners ist (three.js-Bundler erzeugt Namen wie _quaternion$4, _v0$2).
   // $ zählt nur, wenn links kein Bezeichner/Anführungszeichen steht ('$1' = Regex-Rückverweis) und rechts kein '{' (Template ${x}).
@@ -65,6 +69,12 @@ const paymentPatterns = [
 ];
 // Technischer Begriff, kein Bezahlvorgang: die GitHub-Action "actions/checkout@v4" wird vor der Prüfung ausgeblendet.
 const paymentAllow = new RegExp(j('actions/', 'check', 'out@[0-9a-zA-Z./_-]*'), 'g');
+// V9: Einzige erlaubte Preisangabe (Robin, 10.12.2026): genau dieser Text der V10-Vorschau-Tafel – auch in der \u-Schreibweise im Bündel.
+// Jede andere Preisangabe (auch ein abweichender Betrag in dieser Zeile) bleibt rot.
+const teaserText = j('Universal V10 · Reise zu vielen Planeten · ab 01.01.2027 · 5,99 ', E, ' · nur 200 Plätze');
+const priceAllow = [teaserText, j('Universal V10 \\xB7 Reise zu vielen Planeten \\xB7 ab 01.01.2027 \\xB7 5,99 \\u20AC \\xB7 nur 200 Pl\\xE4tze')];
+/** Text ohne die erlaubte Vorschau-Zeile (für die Preis-Prüfung). */
+const ohnePreisAusnahme = (txt) => priceAllow.reduce((t, a) => t.split(a).join(''), txt);
 
 // API-Keys und Tokens (typische Präfixe/Zuweisungen)
 const secretPatterns = [
@@ -77,4 +87,4 @@ const secretPatterns = [
   { name: 'API-Key/Token', re: /\b(api[_-]?key|secret|access[_-]?token)\b\s*[:=]\s*["'][0-9A-Za-z_\-]{12,}["']/i },
 ];
 
-module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, blockedWendungen, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };
+module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, blockedWendungen, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns, teaserText, priceAllow, ohnePreisAusnahme };

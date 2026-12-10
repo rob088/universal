@@ -1,7 +1,8 @@
 // V7 · Welten als Kachelkarte (Draufsicht, 3/4-Blick): „Moderne“ (Erde, Dorf, Hafen) und „Antike“ (Küste, Olivenhain, Akropolis).
-// Reine Daten und Rechnung, kein DOM. Feste Karten (gleicher Zufallskeim), damit Tests und Bilder gleich bleiben.
+// Reine Daten und Rechnung, kein DOM. V9: baueWelt erweitert die Karte um vier Regionen (src/v9/grosswelt.js). Feste Karten (gleicher Zufallskeim), damit Tests und Bilder gleich bleiben.
+import { erweitereWelt } from '../v9/grosswelt.js';
 export const T = 32; // Kachelgröße in Welt-Einheiten
-export const KACHEL = { gras: 0, weg: 1, wasser: 2, sand: 3, platz: 4, moos: 5, wald: 6, marmor: 7, trocken: 8, klippe: 9, steg: 10, treppe: 11, feld: 12, huegel: 13 };
+export const KACHEL = { gras: 0, weg: 1, wasser: 2, sand: 3, platz: 4, moos: 5, wald: 6, marmor: 7, trocken: 8, klippe: 9, steg: 10, treppe: 11, feld: 12, huegel: 13, schnee: 14 };
 export const FEST_KACHEL = new Set([KACHEL.wasser, KACHEL.klippe]);
 
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -16,6 +17,8 @@ export const ARTEN = {
   // V7-Ausbau: Wahrzeichen und Kulisse der neuen Gebiete
   leuchtturm: { fest: true, flaeche: true }, muehle: { fest: true, flaeche: true }, theater: { fest: true, flaeche: true }, quelle: { fest: true, flaeche: true },
   ruine: { fest: true }, fernrohr: { fest: true }, rebe: { fest: false, deko: true },
+  // V9: Rohstoffe und Reisesteine
+  beerenbusch: { fest: false, rohstoff: 'nahrung' }, steinhaufen: { fest: true, rohstoff: 'stein' }, kristall: { fest: true, rohstoff: 'kristall' }, reisestein: { fest: true },
 };
 /** Fund-Arten (kleine Sammelstücke, nur Anzeige, keine Geschichte). */
 export const FUND_ARTEN = { muschel: 'Muschel', feder: 'Feder', glanzstein: 'Glanzstein', seestern: 'Seestern', kleeblatt: 'Kleeblatt', tonscherbe: 'Tonscherbe', zapfen: 'Zapfen' };
@@ -29,9 +32,11 @@ function ellipse(m, cx, cy, rx, ry, k) { for (let y = Math.floor(cy - ry); y <= 
  * { id, w, h, karte (Zeilen Uint8Array), obj [{id,art,x,y,(w,h),zustand}], npc [{id,art,x,y,baum,name}], start {x,y}, anleger {x,y}, monsterOrte, figurOrte }
  * Koordinaten in Welt-Einheiten (Kachel * T), Fußpunkt.
  */
-export function baueWelt(id) { return id === 'antike' ? antike() : moderne(); }
+export function baueWelt(id) { return erweitereWelt(id === 'antike' ? antike() : moderne()); }
+/** Nur die V7/V8-Grundkarte (112×66), ohne die V9-Regionen. */
+export function baueGrundwelt(id) { return id === 'antike' ? antike() : moderne(); }
 
-function fertig(w) {
+export function fertig(w) {
   // Zufällig gesetzte Bäume/Büsche dürfen Start, Anleger, Figuren, Gesprächspartner und Monster nicht einsperren
   const frei = [w.start, w.anleger, ...Object.values(w.figurOrte || {}), ...(w.monsterOrte || []), ...(w.npc || []), ...(w.orte || []), ...(w.funde || [])];
   const ZUFALL = new Set(['baum', 'eiche', 'olive', 'zypresse', 'busch', 'blume']);

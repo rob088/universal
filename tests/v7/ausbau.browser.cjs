@@ -29,8 +29,8 @@ async function lauf(browser, g) {
   await p.goto(URL0 + '?test&welt=moderne&figur=doris'); await p.waitForFunction(() => window.__v7 && __v7.zustand().welt); await p.evaluate(() => document.fonts.ready);
   await p.evaluate(() => __v7.entdeckenZuruecksetzen()); await p.waitForTimeout(300);
   let s = await z();
-  pruef(`${g}: Welt größer (112×66)`, s.welt_groesse.w === 112 && s.welt_groesse.h === 66, `${s.welt_groesse.w}×${s.welt_groesse.h}`);
-  pruef(`${g}: Zähler sichtbar`, /Orte \d+\/15 · Funde \d+\/15/.test(await p.locator('.v7-zaehler').innerText()), await p.locator('.v7-zaehler').innerText());
+  pruef(`${g}: Welt größer (mind. 112×66; V9: 224×132)`, s.welt_groesse.w >= 112 && s.welt_groesse.h >= 66, `${s.welt_groesse.w}×${s.welt_groesse.h}`);
+  pruef(`${g}: Zähler sichtbar`, /Orte \d+\/(15|20) · Funde \d+\/(15|31)/.test(await p.locator('.v7-zaehler').innerText()), await p.locator('.v7-zaehler').innerText());
   // Entdecken: Leuchtturm im neuen Osten, Fund an der Landzunge
   await tp(104.5, 43.6); await p.waitForTimeout(250);
   s = await z(); const toast = await p.locator('.v7-toast').innerText().catch(() => '');
