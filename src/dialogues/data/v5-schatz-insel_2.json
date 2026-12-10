@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "v5-schatz-insel_2",
+  "speaker": "Truhe",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "visited": "v6_schatz_insel_2"
+          },
+          "goto": "leer"
+        },
+        {
+          "goto": "zu"
+        }
+      ]
+    },
+    "zu": {
+      "text": "Eine verschlossene Truhe. Das Schloss ist verrostet, aber nicht fest.",
+      "options": [
+        {
+          "text": "Truhe öffnen.",
+          "next": "offen"
+        },
+        {
+          "text": "Lieber nicht.",
+          "close": true
+        }
+      ]
+    },
+    "offen": {
+      "text": "Die Truhe ist schwer und mit Moos bewachsen. Zwischen alten Tüchern liegt Gold. Du nimmst das Gold an dich.",
+      "options": [
+        {
+          "text": "Gold nehmen.",
+          "next": "genommen"
+        },
+        {
+          "text": "Zurück.",
+          "next": "zu"
+        }
+      ]
+    },
+    "genommen": {
+      "once": [
+        {
+          "action": "quest",
+          "id": "v6_schatz_insel_2",
+          "status": "done"
+        }
+      ],
+      "text": "Die Truhe ist jetzt leer. Der Wind trägt den Geruch von Salz und alten Geschichten.",
+      "options": [
+        {
+          "text": "Weiter.",
+          "close": true
+        },
+        {
+          "text": "Zurück zum Schiff.",
+          "close": true
+        }
+      ]
+    },
+    "leer": {
+      "text": "Die Truhe ist leer. Du hast das Gold schon gefunden.",
+      "options": [
+        {
+          "text": "Weiter.",
+          "close": true
+        },
+        {
+          "text": "Zurück zum Schiff.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

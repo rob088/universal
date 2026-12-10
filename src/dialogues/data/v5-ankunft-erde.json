@@ -37,26 +37,38 @@
           "when": {
             "figure": "doris"
           },
-          "goto": "abschied_liste_doris"
+          "goto": "abschied__robinhood_christine_siva"
         },
         {
           "when": {
             "figure": "robinhood"
           },
-          "goto": "abschied_liste_robinhood"
+          "goto": "abschied__christine_siva_simon"
         },
         {
           "when": {
             "figure": "christine"
           },
-          "goto": "abschied_liste_christine"
+          "goto": "abschied__siva_simon_doris"
         },
         {
-          "goto": "abschied_liste"
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "abschied__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "abschied__doris_robinhood_christine"
+        },
+        {
+          "goto": "abschied__doris_robinhood_christine"
         }
       ]
     },
-    "abschied_liste": {
+    "abschied__doris_robinhood_christine": {
       "text": "Doris, Robin Hood und Christine Fee winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
       "options": [
         {
@@ -69,7 +81,7 @@
         }
       ]
     },
-    "abschied_liste_doris": {
+    "abschied__robinhood_christine_siva": {
       "text": "Robin Hood, Christine Fee und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
       "options": [
         {
@@ -82,8 +94,8 @@
         }
       ]
     },
-    "abschied_liste_robinhood": {
-      "text": "Doris, Christine Fee und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+    "abschied__christine_siva_simon": {
+      "text": "Christine Fee, Siva und Simon winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
       "options": [
         {
           "text": "Bis bald!",
@@ -95,8 +107,21 @@
         }
       ]
     },
-    "abschied_liste_christine": {
-      "text": "Doris, Robin Hood und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+    "abschied__siva_simon_doris": {
+      "text": "Siva, Simon und Doris winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "options": [
+        {
+          "text": "Bis bald!",
+          "close": true
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
+    "abschied__simon_doris_robinhood": {
+      "text": "Simon, Doris und Robin Hood winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
       "options": [
         {
           "text": "Bis bald!",
@@ -114,26 +139,38 @@
           "when": {
             "figure": "doris"
           },
-          "goto": "crew_liste_doris"
+          "goto": "crew__robinhood_christine_siva"
         },
         {
           "when": {
             "figure": "robinhood"
           },
-          "goto": "crew_liste_robinhood"
+          "goto": "crew__christine_siva_simon"
         },
         {
           "when": {
             "figure": "christine"
           },
-          "goto": "crew_liste_christine"
+          "goto": "crew__siva_simon_doris"
         },
         {
-          "goto": "crew_liste"
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "crew__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "crew__doris_robinhood_christine"
+        },
+        {
+          "goto": "crew__doris_robinhood_christine"
         }
       ]
     },
-    "crew_liste": {
+    "crew__doris_robinhood_christine": {
       "text": "Doris, Robin Hood und Christine Fee fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
@@ -146,7 +183,7 @@
         }
       ]
     },
-    "crew_liste_doris": {
+    "crew__robinhood_christine_siva": {
       "text": "Robin Hood, Christine Fee und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
@@ -159,8 +196,8 @@
         }
       ]
     },
-    "crew_liste_robinhood": {
-      "text": "Doris, Christine Fee und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+    "crew__christine_siva_simon": {
+      "text": "Christine Fee, Siva und Simon fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
           "text": "Gut.",
@@ -172,8 +209,21 @@
         }
       ]
     },
-    "crew_liste_christine": {
-      "text": "Doris, Robin Hood und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+    "crew__siva_simon_doris": {
+      "text": "Siva, Simon und Doris fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+      "options": [
+        {
+          "text": "Gut.",
+          "close": true
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "crew__simon_doris_robinhood": {
+      "text": "Simon, Doris und Robin Hood fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
           "text": "Gut.",

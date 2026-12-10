@@ -24,6 +24,9 @@ import v5Sokrates from './data/v5-sokrates.json' with { type: 'json' };
 import v5GeistTempel from './data/v5-geist-tempel.json' with { type: 'json' };
 import v5GeistStoa from './data/v5-geist-stoa.json' with { type: 'json' };
 import v5RolleAgora from './data/v5-rolle-agora.json' with { type: 'json' };
+import v5Ross from './data/v5-ross.json' with { type: 'json' };
+import v5SchatzInsel1 from './data/v5-schatz-insel_1.json' with { type: 'json' };
+import v5SchatzInsel2 from './data/v5-schatz-insel_2.json' with { type: 'json' };
 
 /** Alle Bäume nach Baum-ID (= Schlüssel im Speicher 'universal-dialog', nie ändern). */
 export const TREES = Object.freeze({
@@ -44,6 +47,9 @@ export const TREES = Object.freeze({
   [v5GeistTempel.id]: v5GeistTempel,
   [v5GeistStoa.id]: v5GeistStoa,
   [v5RolleAgora.id]: v5RolleAgora,
+  [v5Ross.id]: v5Ross,
+  [v5SchatzInsel1.id]: v5SchatzInsel1,
+  [v5SchatzInsel2.id]: v5SchatzInsel2,
 });
 /** V4: Startwerte, erste Mission, Wahl Erde/Antike, Übergangs- und Marker-Texte. Start-Holz 500 = Platzhalter (OFFEN.md). */
 export const V4 = v4;
@@ -78,6 +84,9 @@ export const V5 = Object.freeze({
  * geist:begegnet {id:'geist_tempel'|'geist_stoa'} -> visited.v5_geist_tempel / visited.v5_geist_stoa (beide -> v5_geister erledigt)
  * gold:gesammelt {menge, quelle} -> Bestand ändert die Mechanik; Auftrag v5_gold prüft res.gold bzw. res.muenzen
  * rolle:gewaehlt {rolle:'schueler'|'haendler'|'waechter'} -> v5_rolle erledigt, v5_rolle_<rolle> aktiv
+ * ross:aufgesessen -> v5_ross erledigt (Pferd ohne Namen: das weiße Pferd)
+ * schatz:gefunden {insel:'insel_1'|'insel_2',id,menge} -> v6_schatz_<insel> erledigt (V6, vorbereitet)
+ * gold:gesammelt {menge, quelle:'schatz'} -> Bestand ändert die Mechanik, kein eigener Auftrag
  */
 export const V5_STADT_BAEUME = Object.freeze({ sokrates: 'v5-sokrates', geist_tempel: 'v5-geist-tempel', geist_stoa: 'v5-geist-stoa', rolle: 'v5-rolle-agora' });
 export const V5_ROLLEN = Object.freeze(['schueler', 'haendler', 'waechter']);
@@ -85,7 +94,14 @@ export function v5StadtAuftraege(event, p = {}) {
   const done = (id) => ({ id, status: 'done' });
   if (event === 'tempel:oben') return p.ort && p.ort !== 'hephaistos' ? [] : [done('v5_tempel')];
   if (event === 'geist:begegnet') return ['geist_tempel', 'geist_stoa'].includes(p.id) ? [done('v5_' + p.id)] : [];
-  if (event === 'rolle:gewaehlt') return V5_ROLLEN.includes(p.rolle) ? [done('v5_rolle'), { id: 'v5_rolle_' + p.rolle, status: 'aktiv' }] : [];
+  if (event === 'ross:aufgesessen') return [done('v5_ross')];
+  if (event === 'schatz:gefunden') return ['insel_1', 'insel_2'].includes(p.insel) ? [done('v6_schatz_' + p.insel)] : [];
+  if (event === 'rolle:gewaehlt') {
+    if (!V5_ROLLEN.includes(p.rolle)) return [];
+    // Nur die gewählte Rolle ist aktiv. Die anderen Rollen-Aufträge werden pausiert (Fortschritt bleibt in visited.*), beim Zurückwechseln wieder aktiv.
+    return [done('v5_rolle'), { id: 'v5_rolle_' + p.rolle, status: 'aktiv' },
+      ...V5_ROLLEN.filter((r) => r !== p.rolle).map((r) => ({ id: 'v5_rolle_' + r, status: 'pausiert' }))];
+  }
   return [];
 }
 export { quests as QUESTS, shrines as SHRINES, orte as ORTE };

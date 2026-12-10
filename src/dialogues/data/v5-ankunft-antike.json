@@ -44,99 +44,6 @@
         }
       ]
     },
-    "verteilung": {
-      "route": [
-        {
-          "when": {
-            "figure": "doris"
-          },
-          "goto": "verteilung_liste_doris"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "verteilung_liste_robinhood"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "verteilung_liste_christine"
-        },
-        {
-          "goto": "verteilung_liste"
-        }
-      ]
-    },
-    "verteilung_liste": {
-      "text": "Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Christine Fee geht in den Olivenhain. Frag sie, was sie vorhaben.",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "ank_doris"
-        },
-        {
-          "text": "Robin Hood fragen",
-          "next": "ank_robinhood"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "ank_christine"
-        }
-      ]
-    },
-    "verteilung_liste_doris": {
-      "text": "Robin Hood schaut sich am Hain um. Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
-      "options": [
-        {
-          "text": "Robin Hood fragen",
-          "next": "ank_robinhood"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "ank_christine"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "ank_siva"
-        }
-      ]
-    },
-    "verteilung_liste_robinhood": {
-      "text": "Doris geht zu den Säulen am Rand der Agora. Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "ank_doris"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "ank_christine"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "ank_siva"
-        }
-      ]
-    },
-    "verteilung_liste_christine": {
-      "text": "Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "ank_doris"
-        },
-        {
-          "text": "Robin Hood fragen",
-          "next": "ank_robinhood"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "ank_siva"
-        }
-      ]
-    },
     "ank_doris": {
       "speaker": "Doris · Späherin",
       "text": "An den Säulen sind alte Zeichen. Ich lese sie für uns.",
@@ -182,6 +89,142 @@
     "ank_siva": {
       "speaker": "Siva · Händlerin",
       "text": "Am Markt der Agora gibt es viel zu handeln. Komm mit, wenn du magst.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "verteilung": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "verteilung__robinhood_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "verteilung__christine_siva_simon"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "verteilung__siva_simon_doris"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "verteilung__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "verteilung__doris_robinhood_christine"
+        },
+        {
+          "goto": "verteilung__doris_robinhood_christine"
+        }
+      ]
+    },
+    "verteilung__doris_robinhood_christine": {
+      "text": "Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Christine Fee geht in den Olivenhain. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "ank_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "ank_christine"
+        }
+      ]
+    },
+    "verteilung__robinhood_christine_siva": {
+      "text": "Robin Hood schaut sich am Hain um. Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Robin Hood fragen",
+          "next": "ank_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "ank_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
+        }
+      ]
+    },
+    "verteilung__christine_siva_simon": {
+      "text": "Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Simon bleibt am Anleger beim Wasser. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Christine Fee fragen",
+          "next": "ank_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
+        },
+        {
+          "text": "Simon fragen",
+          "next": "ank_simon"
+        }
+      ]
+    },
+    "verteilung__siva_simon_doris": {
+      "text": "Siva geht zum Markt der Agora. Simon bleibt am Anleger beim Wasser. Doris geht zu den Säulen am Rand der Agora. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
+        },
+        {
+          "text": "Simon fragen",
+          "next": "ank_simon"
+        },
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        }
+      ]
+    },
+    "verteilung__simon_doris_robinhood": {
+      "text": "Simon bleibt am Anleger beim Wasser. Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "ank_simon"
+        },
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "ank_robinhood"
+        }
+      ]
+    },
+    "ank_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Ich bleibe am Anleger und schaue aufs Wasser. Das Meer hier ist klar. Wenn du Fragen zum Wasser hast, frag mich.",
       "options": [
         {
           "text": "Noch jemand?",

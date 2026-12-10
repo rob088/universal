@@ -44,99 +44,6 @@
         }
       ]
     },
-    "rueck_wahl": {
-      "route": [
-        {
-          "when": {
-            "figure": "doris"
-          },
-          "goto": "rueck_liste_doris"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "rueck_liste_robinhood"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "rueck_liste_christine"
-        },
-        {
-          "goto": "rueck_liste"
-        }
-      ]
-    },
-    "rueck_liste": {
-      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "rueck_doris"
-        },
-        {
-          "text": "Robin Hood fragen",
-          "next": "rueck_robinhood"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "rueck_christine"
-        }
-      ]
-    },
-    "rueck_liste_doris": {
-      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
-      "options": [
-        {
-          "text": "Robin Hood fragen",
-          "next": "rueck_robinhood"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "rueck_christine"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "rueck_siva"
-        }
-      ]
-    },
-    "rueck_liste_robinhood": {
-      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "rueck_doris"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "rueck_christine"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "rueck_siva"
-        }
-      ]
-    },
-    "rueck_liste_christine": {
-      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "rueck_doris"
-        },
-        {
-          "text": "Robin Hood fragen",
-          "next": "rueck_robinhood"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "rueck_siva"
-        }
-      ]
-    },
     "rueck_doris": {
       "speaker": "Doris · Späherin",
       "text": "Ich habe die Zeichen an den Säulen gelesen. Sie erzählen von Wind und Wasser.",
@@ -182,6 +89,142 @@
     "rueck_siva": {
       "speaker": "Siva · Händlerin",
       "text": "Der Handel am Markt der Agora hat sich gelohnt.",
+      "options": [
+        {
+          "text": "Und die anderen?",
+          "next": "rueck_wahl"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "rueck_wahl": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "rueck_wahl__robinhood_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "rueck_wahl__christine_siva_simon"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "rueck_wahl__siva_simon_doris"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "rueck_wahl__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "rueck_wahl__doris_robinhood_christine"
+        },
+        {
+          "goto": "rueck_wahl__doris_robinhood_christine"
+        }
+      ]
+    },
+    "rueck_wahl__doris_robinhood_christine": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "rueck_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "rueck_christine"
+        }
+      ]
+    },
+    "rueck_wahl__robinhood_christine_siva": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Robin Hood fragen",
+          "next": "rueck_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "rueck_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
+        }
+      ]
+    },
+    "rueck_wahl__christine_siva_simon": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Christine Fee fragen",
+          "next": "rueck_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
+        },
+        {
+          "text": "Simon fragen",
+          "next": "rueck_simon"
+        }
+      ]
+    },
+    "rueck_wahl__siva_simon_doris": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
+        },
+        {
+          "text": "Simon fragen",
+          "next": "rueck_simon"
+        },
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        }
+      ]
+    },
+    "rueck_wahl__simon_doris_robinhood": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "rueck_simon"
+        },
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "rueck_robinhood"
+        }
+      ]
+    },
+    "rueck_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Das Wasser hat uns sicher getragen. Ich habe mir gemerkt, wo die Strömung ruhig ist.",
       "options": [
         {
           "text": "Und die anderen?",

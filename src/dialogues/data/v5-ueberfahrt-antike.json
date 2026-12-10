@@ -97,99 +97,6 @@
         }
       ]
     },
-    "bord": {
-      "route": [
-        {
-          "when": {
-            "figure": "doris"
-          },
-          "goto": "bord_liste_doris"
-        },
-        {
-          "when": {
-            "figure": "robinhood"
-          },
-          "goto": "bord_liste_robinhood"
-        },
-        {
-          "when": {
-            "figure": "christine"
-          },
-          "goto": "bord_liste_christine"
-        },
-        {
-          "goto": "bord_liste"
-        }
-      ]
-    },
-    "bord_liste": {
-      "text": "Doris, Robin Hood und Christine Fee sind an Bord. Sprich mit wem du magst.",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "gef_doris"
-        },
-        {
-          "text": "Robin Hood fragen",
-          "next": "gef_robinhood"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "gef_christine"
-        }
-      ]
-    },
-    "bord_liste_doris": {
-      "text": "Robin Hood, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
-      "options": [
-        {
-          "text": "Robin Hood fragen",
-          "next": "gef_robinhood"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "gef_christine"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "gef_siva"
-        }
-      ]
-    },
-    "bord_liste_robinhood": {
-      "text": "Doris, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "gef_doris"
-        },
-        {
-          "text": "Christine Fee fragen",
-          "next": "gef_christine"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "gef_siva"
-        }
-      ]
-    },
-    "bord_liste_christine": {
-      "text": "Doris, Robin Hood und Siva sind an Bord. Sprich mit wem du magst.",
-      "options": [
-        {
-          "text": "Doris fragen",
-          "next": "gef_doris"
-        },
-        {
-          "text": "Robin Hood fragen",
-          "next": "gef_robinhood"
-        },
-        {
-          "text": "Siva fragen",
-          "next": "gef_siva"
-        }
-      ]
-    },
     "gef_doris": {
       "speaker": "Doris · Späherin",
       "text": "Ich spüre den Wind und das Wasser, lange bevor man sie sieht. Das hilft uns im Nebel.",
@@ -340,6 +247,156 @@
         {
           "text": "Kann man umkehren?",
           "next": "kein_zurueck"
+        }
+      ]
+    },
+    "bord": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "bord__robinhood_christine_siva"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "bord__christine_siva_simon"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "bord__siva_simon_doris"
+        },
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "bord__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "bord__doris_robinhood_christine"
+        },
+        {
+          "goto": "bord__doris_robinhood_christine"
+        }
+      ]
+    },
+    "bord__doris_robinhood_christine": {
+      "text": "Doris, Robin Hood und Christine Fee sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "gef_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "gef_christine"
+        }
+      ]
+    },
+    "bord__robinhood_christine_siva": {
+      "text": "Robin Hood, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Robin Hood fragen",
+          "next": "gef_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "gef_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
+        }
+      ]
+    },
+    "bord__christine_siva_simon": {
+      "text": "Christine Fee, Siva und Simon sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Christine Fee fragen",
+          "next": "gef_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
+        },
+        {
+          "text": "Simon fragen",
+          "next": "gef_simon"
+        }
+      ]
+    },
+    "bord__siva_simon_doris": {
+      "text": "Siva, Simon und Doris sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
+        },
+        {
+          "text": "Simon fragen",
+          "next": "gef_simon"
+        },
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        }
+      ]
+    },
+    "bord__simon_doris_robinhood": {
+      "text": "Simon, Doris und Robin Hood sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Simon fragen",
+          "next": "gef_simon"
+        },
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "gef_robinhood"
+        }
+      ]
+    },
+    "gef_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Das Wasser trägt uns, ich höre es am Rumpf. Es ist ruhig heute, das ist ein gutes Zeichen.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "wunsch_simon"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "wunsch_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Ich will wissen, wohin die Strömung führt. Vielleicht gibt es hinter dem Nebel noch mehr Inseln.",
+      "options": [
+        {
+          "text": "Vielleicht finden wir es heraus.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
         }
       ]
     }

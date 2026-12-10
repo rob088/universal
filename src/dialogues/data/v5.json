@@ -34,6 +34,12 @@
       "titel": "Händlerin",
       "speaker": "Siva · Händlerin",
       "rolle": "Gefährtin; handelt am Markt der Agora."
+    },
+    "simon": {
+      "name": "Simon",
+      "titel": "Freund des Wassers",
+      "speaker": "Simon · Freund des Wassers",
+      "rolle": "Gefährte; kennt das Wasser und den Hafen, gibt Hinweise aufs Meer und auf weitere Inseln (V6)."
     }
   },
   "ablauf": {
@@ -77,7 +83,56 @@
     "erde": "Erde"
   },
   "gefaehrten": {
-    "regel": "Drei Gefährten fahren mit: alle Figuren aus [doris, robinhood, christine, siva] außer der gewählten Spielfigur. Ist die Spielfigur keine dieser vier (oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
+    "pool": [
+      "doris",
+      "robinhood",
+      "christine",
+      "siva",
+      "simon"
+    ],
+    "regel": "Drei Gefährten fahren mit, aus dem Ring [doris, robinhood, christine, siva, simon]: die drei Figuren, die im Ring nach der gewählten Spielfigur kommen. Ist die Spielfigur keine dieser fünf (andere Spielfigur oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
+    "nach_spielfigur": {
+      "doris": [
+        "robinhood",
+        "christine",
+        "siva"
+      ],
+      "robinhood": [
+        "christine",
+        "siva",
+        "simon"
+      ],
+      "christine": [
+        "siva",
+        "simon",
+        "doris"
+      ],
+      "siva": [
+        "simon",
+        "doris",
+        "robinhood"
+      ],
+      "simon": [
+        "doris",
+        "robinhood",
+        "christine"
+      ],
+      "sonst": [
+        "doris",
+        "robinhood",
+        "christine"
+      ]
+    },
     "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)"
+  },
+  "v6_inseln": {
+    "datei": "vorschlaege/v6-reise-inseln.json",
+    "aktiv": false,
+    "hinweis": "V6-Ziele insel_1/insel_2 vorbereitet, gesperrt. In V5 nur Ziel 'antike'."
+  },
+  "weitere_baeume": {
+    "ross": "v5-ross",
+    "schatz_insel_1": "v5-schatz-insel_1",
+    "schatz_insel_2": "v5-schatz-insel_2"
   }
 }

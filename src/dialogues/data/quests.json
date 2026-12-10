@@ -163,7 +163,8 @@
     },
     "erledigt": "Schüler des Sokrates",
     "welt": "antike",
-    "manuell": true
+    "manuell": true,
+    "rolle": "schueler"
   },
   {
     "id": "v5_rolle_haendler",
@@ -174,7 +175,8 @@
     },
     "erledigt": "Handel an der Agora",
     "welt": "antike",
-    "manuell": true
+    "manuell": true,
+    "rolle": "haendler"
   },
   {
     "id": "v5_rolle_waechter",
@@ -188,6 +190,38 @@
     },
     "erledigt": "Tempel bewacht",
     "welt": "antike",
+    "manuell": true,
+    "rolle": "waechter"
+  },
+  {
+    "id": "v5_ross",
+    "titel": "Reite zum Hafen",
+    "text": "Steig auf das weiße Pferd und reite zum Hafen.",
+    "bedingung": {
+      "visited": "v5_ross"
+    },
+    "erledigt": "Zum Hafen geritten",
+    "welt": "erde",
+    "manuell": true
+  },
+  {
+    "id": "v6_schatz_insel_1",
+    "titel": "Schatz auf der ersten Insel",
+    "text": "Finde die Truhe auf der Insel.",
+    "bedingung": {
+      "visited": "v6_schatz_insel_1"
+    },
+    "erledigt": "Schatz gefunden",
+    "manuell": true
+  },
+  {
+    "id": "v6_schatz_insel_2",
+    "titel": "Schatz auf der zweiten Insel",
+    "text": "Finde die Truhe auf der Insel.",
+    "bedingung": {
+      "visited": "v6_schatz_insel_2"
+    },
+    "erledigt": "Schatz gefunden",
     "manuell": true
   }
 ]

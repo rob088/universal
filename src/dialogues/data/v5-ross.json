@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "id": "v5-ross",
+  "speaker": "Gefährte",
+  "world": "erde",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "zeig_doris"
+        },
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "zeig_robinhood"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "zeig_christine"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "zeig_simon"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "zeig_doris"
+        },
+        {
+          "goto": "zeig_siva"
+        }
+      ]
+    },
+    "zeig_doris": {
+      "speaker": "Doris · Späherin",
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ross",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Sieh dort, das weiße Pferd. Es wartet ruhig am Weg. Steig auf, es trägt dich schnell zum Hafen.",
+      "options": [
+        {
+          "text": "Wie steige ich auf?",
+          "next": "wie"
+        },
+        {
+          "text": "Danke, ich gehe hin.",
+          "close": true
+        }
+      ]
+    },
+    "zeig_robinhood": {
+      "speaker": "Robin Hood · Jäger",
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ross",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Da steht das weiße Pferd. Ein gutes Tier, ruhig und stark. Steig auf und reite zum Hafen.",
+      "options": [
+        {
+          "text": "Wie steige ich auf?",
+          "next": "wie"
+        },
+        {
+          "text": "Danke, ich gehe hin.",
+          "close": true
+        }
+      ]
+    },
+    "zeig_siva": {
+      "speaker": "Siva · Händlerin",
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ross",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Dort drüben steht das weiße Pferd. Steig auf und reite zum Hafen, dort wartet der Kapitän.",
+      "options": [
+        {
+          "text": "Wie steige ich auf?",
+          "next": "wie"
+        },
+        {
+          "text": "Danke, ich gehe hin.",
+          "close": true
+        }
+      ]
+    },
+    "wie": {
+      "text": "Geh nah an das Pferd heran und drück R. Oben sitzt du, und es geht schneller. Am Hafen steigst du wieder ab.",
+      "options": [
+        {
+          "text": "Verstanden.",
+          "close": true
+        },
+        {
+          "text": "Ich gehe hin.",
+          "close": true
+        }
+      ]
+    },
+    "zeig_simon": {
+      "speaker": "Simon · Freund des Wassers",
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ross",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Siehst du das weiße Pferd dort? Der Weg zum Hafen führt am Wasser entlang. Steig auf, es bringt dich schnell hin.",
+      "options": [
+        {
+          "text": "Wie steige ich auf?",
+          "next": "wie"
+        },
+        {
+          "text": "Danke, ich gehe hin.",
+          "close": true
+        }
+      ]
+    },
+    "zeig_christine": {
+      "speaker": "Christine Fee · Heilerin",
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_ross",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Schau, das weiße Pferd. Es ist sanft. Steig auf, dann bist du schnell am Hafen.",
+      "options": [
+        {
+          "text": "Wie steige ich auf?",
+          "next": "wie"
+        },
+        {
+          "text": "Danke, ich gehe hin.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

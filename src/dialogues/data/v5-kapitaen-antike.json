@@ -54,26 +54,38 @@
           "when": {
             "figure": "doris"
           },
-          "goto": "crew_liste_doris"
+          "goto": "crew__robinhood_christine_siva"
         },
         {
           "when": {
             "figure": "robinhood"
           },
-          "goto": "crew_liste_robinhood"
+          "goto": "crew__christine_siva_simon"
         },
         {
           "when": {
             "figure": "christine"
           },
-          "goto": "crew_liste_christine"
+          "goto": "crew__siva_simon_doris"
         },
         {
-          "goto": "crew_liste"
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "crew__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "crew__doris_robinhood_christine"
+        },
+        {
+          "goto": "crew__doris_robinhood_christine"
         }
       ]
     },
-    "crew_liste": {
+    "crew__doris_robinhood_christine": {
       "text": "Doris, Robin Hood und Christine Fee sind in der Stadt unterwegs. Allen geht es gut.",
       "options": [
         {
@@ -86,7 +98,7 @@
         }
       ]
     },
-    "crew_liste_doris": {
+    "crew__robinhood_christine_siva": {
       "text": "Robin Hood, Christine Fee und Siva sind in der Stadt unterwegs. Allen geht es gut.",
       "options": [
         {
@@ -99,8 +111,8 @@
         }
       ]
     },
-    "crew_liste_robinhood": {
-      "text": "Doris, Christine Fee und Siva sind in der Stadt unterwegs. Allen geht es gut.",
+    "crew__christine_siva_simon": {
+      "text": "Christine Fee, Siva und Simon sind in der Stadt unterwegs. Allen geht es gut.",
       "options": [
         {
           "text": "Zurück zur Erde.",
@@ -112,8 +124,21 @@
         }
       ]
     },
-    "crew_liste_christine": {
-      "text": "Doris, Robin Hood und Siva sind in der Stadt unterwegs. Allen geht es gut.",
+    "crew__siva_simon_doris": {
+      "text": "Siva, Simon und Doris sind in der Stadt unterwegs. Allen geht es gut.",
+      "options": [
+        {
+          "text": "Zurück zur Erde.",
+          "next": "heim_frage"
+        },
+        {
+          "text": "Danke.",
+          "close": true
+        }
+      ]
+    },
+    "crew__simon_doris_robinhood": {
+      "text": "Simon, Doris und Robin Hood sind in der Stadt unterwegs. Allen geht es gut.",
       "options": [
         {
           "text": "Zurück zur Erde.",

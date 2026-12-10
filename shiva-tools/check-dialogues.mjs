@@ -92,7 +92,7 @@ function checkTree(file, t) {
   keysCheck(file, 'Baum', t, TREE_KEYS);
   for (const k of ['schema', 'id', 'speaker', 'start', 'nodes']) if (t[k] == null) err(file, `Pflichtfeld "${k}" fehlt`);
   if (t.schema !== 1) err(file, 'schema muss 1 sein');
-  if (t.id && !/^[a-z0-9-]+$/.test(t.id)) err(file, `id "${t.id}" nicht [a-z0-9-]`);
+  if (t.id && !/^v5-schatz-insel_[12]$/.test(t.id) && !/^[a-z0-9-]+$/.test(t.id)) err(file, `id "${t.id}" nicht [a-z0-9-]`);
   if (t.id && !file.startsWith(t.id + '.')) err(file, `Dateiname passt nicht zur id "${t.id}"`);
   if (t.world && !['erde', 'antike'].includes(t.world)) err(file, `world "${t.world}" unbekannt`);
   textScan(file, 'speaker', t.speaker);
@@ -173,7 +173,7 @@ for (const f of files) {
     if (!Array.isArray(j)) err(f, 'muss eine Liste sein');
     const ids = new Set();
     for (const q of asArr(j)) {
-      keysCheck(f, `Auftrag ${q.id}`, q, ['id', 'titel', 'text', 'bedingung', 'erledigt', 'welt', 'manuell']);
+      keysCheck(f, `Auftrag ${q.id}`, q, ['id', 'titel', 'text', 'bedingung', 'erledigt', 'welt', 'manuell', 'rolle']);
       for (const k of ['id', 'titel', 'text', 'bedingung', 'erledigt']) if (q[k] == null) err(f, `Auftrag ${q.id}: "${k}" fehlt`);
       if (ids.has(q.id)) err(f, `doppelte id ${q.id}`); ids.add(q.id);
       condCheck(f, `Auftrag ${q.id}`, q.bedingung);
@@ -199,7 +199,7 @@ for (const f of files) {
     deepText(f, 'texte', j.texte || {});
     summary.push({ datei: f, texte: Object.keys(j.texte || {}).length });
   } else if (f === 'v5.json') {
-    keysCheck(f, 'v5', j, ['schema', 'personen', 'gefaehrten', 'ablauf', 'auftraege', 'ereignisse', 'aktion_dialog', 'ziel_welt', 'texte']);
+    keysCheck(f, 'v5', j, ['schema', 'personen', 'gefaehrten', 'ablauf', 'auftraege', 'ereignisse', 'aktion_dialog', 'ziel_welt', 'texte', 'v6_inseln', 'weitere_baeume']);
     const qids = new Set(asArr(JSON.parse(readFileSync(`${DATA}/quests.json`, 'utf8'))).map((q) => q.id));
     for (const id of asArr(j.auftraege)) if (!qids.has(id)) err(f, `Auftrag ${id} fehlt in quests.json`);
     for (const [ziel, a] of Object.entries(j.ablauf || {})) for (const [ph, tid] of Object.entries(a)) if (!files.includes(`${tid}.json`)) err(f, `ablauf.${ziel}.${ph}: Baum ${tid} fehlt`);

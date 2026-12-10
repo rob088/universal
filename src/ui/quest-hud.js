@@ -20,6 +20,14 @@ export function questProgress(cond, s = {}) {
   if (c.visited != null) { const v = asArr(c.visited); if (!v.every((x) => /^v5_/.test(x))) parts.push(`Orte ${v.filter((x) => s.visited && s.visited[x]).length}/${v.length}`); }
   return parts.join(' · ');
 }
+/**
+ * V5: Ist ein Auftrag in der Auftragsliste sichtbar? manual: erst nach quest:update (Sitzung) oder visited.<id>_aktiv.
+ * Rollen-Aufträge (feld rolle): nur, wenn visited.v5_rolle_aktiv diese Rolle ist (pausierte Rollen sind ausgeblendet, Fortschritt bleibt).
+ */
+export function questSichtbar(q, s = {}, status = {}) {
+  if (q.rolle && !(s.visited && s.visited.v5_rolle_aktiv === q.rolle)) return false;
+  return !q.manuell || !!status[q.id] || !!(s.visited && s.visited[`${q.id}_aktiv`]);
+}
 export function questDone(q, s = {}) { return !!((s.done && s.done[q.id]) || checkCond(q.bedingung, s)); }
 
 /**
@@ -48,7 +56,7 @@ export function createQuestHud(o) {
   function refresh() {
     const s = (o.state && o.state()) || {};
     // V5: manuelle Aufträge bleiben nach dem Neuladen sichtbar, wenn der Spielstand visited.<id>_aktiv trägt (setzt der quest:update-Hörer)
-    const rows = o.quests.filter((q) => !q.manuell || status[q.id] || (s.visited && s.visited[`${q.id}_aktiv`])).map((q) => ({ q, done: status[q.id] === 'done' || questDone(q, s), prog: questProgress(q.bedingung, s) }));
+    const rows = o.quests.filter((q) => questSichtbar(q, s, status)).map((q) => ({ q, done: status[q.id] === 'done' || questDone(q, s), prog: questProgress(q.bedingung, s) }));
     const key = JSON.stringify(rows.map((r) => [r.q.id, r.done, r.prog]));
     if (key !== last) {
       last = key;

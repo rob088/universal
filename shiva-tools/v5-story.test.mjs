@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { checkCond } from '../src/dialog/dialog.js';
 import { getTree, V5, QUESTS, questsFor, v5StadtAuftraege } from '../src/dialogues/index.js';
-import { questDone, questProgress } from '../src/ui/quest-hud.js';
+import { questDone, questProgress, questSichtbar } from '../src/ui/quest-hud.js';
 const require = createRequire(import.meta.url);
 const BL = require('../tests/blocked-lists.js');
 const j = (...p) => p.join(''); // zusammengesetzt, damit die Liste sich nicht selbst meldet
@@ -18,7 +18,7 @@ const UEBERFAHRT = ['v5-kapitaen-erde', 'v5-ueberfahrt-antike', 'v5-ankunft-anti
 const qids = new Set(QUESTS.map((q) => q.id));
 const ZIELE = ['antike', 'erde'];
 
-check(treeIds.length === 10, `${treeIds.length} V5-Bäume gefunden: ${treeIds.join(', ')}`);
+check(treeIds.length === 13, `${treeIds.length} V5-Bäume gefunden: ${treeIds.join(', ')}`);
 for (const id of treeIds) check(!!getTree(id), `${id}: in index.js registriert`);
 // ablauf zeigt auf echte Bäume
 for (const z of ZIELE) for (const ph of ['hafen', 'reise', 'ankunft']) check(!!V5.baum(z, ph), `V5.baum('${z}','${ph}') -> ${V5.ablauf[z][ph]}`);
@@ -45,13 +45,13 @@ for (const id of treeIds) {
   check(!longN.length && !longO.length, `${id}: Knotentext ≤ 200, Antwort ≤ 45 Zeichen ${longN.join(',')}${longO.join(',')}`);
   // Alle Pfade enden (Schleifen je Knoten höchstens zweimal)
   let ends = 0, stuck = false; const seen = new Map();
-  const go = (nid, trail) => { const n = nodes[nid]; if (!n) { stuck = true; return; } if (n.route) { for (const r of n.route) go(r.goto, trail); return; } if ((trail.filter((x) => x === nid).length) > 1) return; for (const o of n.options) { if (o.close) ends++; else go(o.next, [...trail, nid]); } };
+  const go = (nid, trail) => { const n = nodes[nid]; if (!n) { stuck = true; return; } if (n.route) { if (trail.includes(nid)) return; for (const r of n.route) go(r.goto, [...trail, nid]); return; } if (trail.includes(nid)) return; if ((trail.filter((x) => x === nid).length) > 1) return; for (const o of n.options) { if (o.close) ends++; else go(o.next, [...trail, nid]); } };
   go(t.start, []);
   check(ends > 0 && !stuck, `${id}: ${ends} Pfade enden mit close`);
 }
 // Effekt-Vertrag
 const quest = effects.filter((x) => x.e.action === 'quest'), reise = effects.filter((x) => x.e.action === 'schiffReise');
-check(quest.length > 0 && quest.every((x) => (qids.has(x.e.id) || ['v5_geist_stoa', 'v5_geist_tempel'].includes(x.e.id)) && ['aktiv', 'done'].includes(x.e.status)), `quest-Effekte (${quest.length}): id in quests.json, status aktiv|done`);
+check(quest.length > 0 && quest.every((x) => (qids.has(x.e.id) || ['v5_geist_stoa', 'v5_geist_tempel'].includes(x.e.id)) && ['aktiv', 'done', 'pausiert'].includes(x.e.status)), `quest-Effekte (${quest.length}): id in quests.json, status aktiv|done`);
 check(reise.length === 3 && reise.every((x) => ZIELE.includes(x.e.ziel)), `schiffReise-Effekte (${reise.length}) mit ziel antike|erde`);
 check(reise.filter((x) => x.e.ziel === 'antike').every((x) => x.tree === 'v5-kapitaen-erde') && reise.filter((x) => x.e.ziel === 'erde').every((x) => x.tree === 'v5-kapitaen-antike'), 'Abfahrt zur Antike nur im Erde-Hafen, Heimfahrt nur im Antike-Hafen');
 check(!effects.some((x) => x.e.action === 'weltWandel'), 'V5 nutzt weltWandel nicht (Mission-Wahl bleibt getrennt)');
@@ -120,20 +120,39 @@ check(![...BL.blockedGames, ...BL.blockedBrands].some((n) => new RegExp(n.replac
 check(!FREMD.some((n) => new RegExp(n, 'i').test(raw)), 'keine weiteren Fremdtitel in den V5-Daten');
 check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kein €, kein Link, kein Firmenname');
 
-// Gefährten: je Spielfigur drei andere aus Doris, Robin Hood, Christine Fee, Siva
+// Gefährten: Pool Siva, Doris, Robin Hood, Christine Fee, Simon. Je Spielfigur drei andere (Ring-Regel)
 {
-  const FIGN = { doris: 'Doris', robinhood: 'Robin Hood', christine: 'Christine Fee', siva: 'Siva' };
-  const trio = (fig) => ['doris', 'robinhood', 'christine', 'siva'].filter((f) => f !== fig).slice(0, 3);
+  const FIGN = { doris: 'Doris', robinhood: 'Robin Hood', christine: 'Christine Fee', siva: 'Siva', simon: 'Simon' };
+  const POOL = ['doris', 'robinhood', 'christine', 'siva', 'simon'];
+  const trio = (fig) => { if (POOL.includes(fig)) { const i = POOL.indexOf(fig); return [1, 2, 3].map((k) => POOL[(i + k) % 5]); } return POOL.slice(0, 3); };
   const resolveRoute = (t, id, fig) => { let n = t.nodes[id], g = 0; while (n && n.route && g++ < 10) { const r = n.route.find((x) => !x.when || checkCond(x.when, { figure: fig, flags: {} })); id = r.goto; n = t.nodes[id]; } return id; };
+  const GEF = ['Siva', 'Doris', 'Robin Hood', 'Christine Fee', 'Simon'];
+  check(JSON.stringify([...V5.gefaehrten.pool].sort()) === JSON.stringify(['christine', 'doris', 'robinhood', 'simon', 'siva']), 'v5.json: Gefährten-Pool = Siva, Doris, Robin Hood, Christine Fee, Simon');
+  check(V5.personen.simon && V5.personen.simon.titel === 'Freund des Wassers', 'Simon ist als Person eingetragen: „Freund des Wassers“');
   for (const [tree, hub] of [['v5-ueberfahrt-antike', 'bord'], ['v5-ankunft-antike', 'verteilung'], ['v5-kapitaen-erde', 'crew'], ['v5-kapitaen-antike', 'crew'], ['v5-ankunft-erde', 'crew'], ['v5-ueberfahrt-erde', 'rueck_wahl']]) {
     const t = getTree(tree);
-    for (const fig of ['doris', 'robinhood', 'christine', 'siva', 'magiceric', undefined]) {
+    for (const fig of [...POOL, 'magiceric', undefined]) {
       const id = resolveRoute(t, hub, fig);
       const txt = JSON.stringify(t.nodes[id]);
       const soll = trio(fig === 'magiceric' ? undefined : fig).map((f) => FIGN[f]);
       const genannt = Object.values(FIGN).filter((nm) => new RegExp(nm).test(txt));
       const self = FIGN[fig];
       check(soll.every((nm) => genannt.includes(nm)) && (!self || !genannt.includes(self)), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Gefährten ${soll.join(', ')}`);
+    }
+  }
+  // Simon als Gefährte: an Bord, bei der Ankunft, auf der Rückfahrt eigene Zeilen
+  for (const [tree, node] of [['v5-ueberfahrt-antike', 'gef_simon'], ['v5-ankunft-antike', 'ank_simon'], ['v5-ueberfahrt-erde', 'rueck_simon'], ['v5-kapitaen-erde', 'simon_hafen']]) {
+    const n = getTree(tree).nodes[node];
+    check(n && n.speaker === 'Simon · Freund des Wassers', `${tree}/${node}: Simon spricht als „Simon · Freund des Wassers“`);
+  }
+  check(/Insel/.test(getTree('v5-kapitaen-erde').nodes.simon_hafen.text), 'Simon am Hafen: Hinweis auf weitere Inseln (V6)');
+  // Ross: Gefährte zeigt auf das weiße Pferd, Spielfigur ist nie der Sprecher
+  {
+    const t = getTree('v5-ross');
+    for (const fig of [...POOL, 'magiceric', undefined]) {
+      const id = resolveRoute(t, 'start', fig);
+      const sp = t.nodes[id].speaker || t.speaker;
+      check(sp !== FIGN[fig] && /das weiße Pferd/.test(t.nodes[id].text), `v5-ross: Spielfigur ${fig || 'keine'} -> Sprecher ${sp}, zeigt auf das weiße Pferd`);
     }
   }
 }
@@ -171,6 +190,68 @@ check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kei
   check(gabe && gabe.get && gabe.get.gold === 15, 'Geist am Tempel: oben gibt es 15 Gold (bestehende Aktion barter)');
   const unten = JSON.stringify([gt.nodes.erst, gt.nodes.wer, gt.nodes.bitte]);
   check(!/barter/.test(unten), 'Geist am Tempel: unten keine Goldgabe');
+}
+
+
+// Rollenwechsel: A -> B pausiert A (Fortschritt bleibt), aktiviert B; zurück zu A stellt A mit Fortschritt wieder her
+{
+  const R = ['schueler', 'haendler', 'waechter'];
+  const st = { visited: {}, trades: 0 };
+  // Nachbildung des quest:update-Hörers aus dem Patch
+  const upd = (u) => {
+    st.visited[u.status === 'done' ? u.id : `${u.id}_aktiv`] = true;
+    const m = /^v5_rolle_(schueler|haendler|waechter)$/.exec(u.id); if (m && u.status === 'aktiv') st.visited.v5_rolle_aktiv = m[1];
+  };
+  const Q = (id) => QUESTS.find((q) => q.id === id);
+  const sichtbar = (r) => questSichtbar(Q('v5_rolle_' + r), st);
+  const waehle = (r) => { for (const u of v5StadtAuftraege('rolle:gewaehlt', { rolle: r })) upd(u); };
+  // Dialog-Baum meldet dieselben Aufträge
+  const rt = getTree('v5-rolle-agora');
+  for (const r of R) {
+    const eff = asArr(rt.nodes['ok_' + r].enter).filter((e) => e && e.action === 'quest').map((e) => `${e.id}:${e.status}`).sort();
+    const soll = v5StadtAuftraege('rolle:gewaehlt', { rolle: r }).map((u) => `${u.id}:${u.status}`).sort();
+    check(JSON.stringify(eff) === JSON.stringify(soll), `v5-rolle-agora ok_${r}: gleiche Meldungen wie rolle:gewaehlt (${soll.join(', ')})`);
+  }
+  check(R.every((r) => !sichtbar(r)), 'Vor der Wahl: kein Rollen-Auftrag sichtbar');
+  // A = schueler
+  waehle('schueler');
+  check(sichtbar('schueler') && !sichtbar('haendler') && !sichtbar('waechter'), 'Wahl A (Schüler): nur A sichtbar');
+  st.visited.v5_sokrates = true; // Fortschritt von A
+  check(questDone(Q('v5_rolle_schueler'), st), 'A hat Fortschritt: Sokrates gesprochen -> A erledigt');
+  // A -> B (haendler)
+  waehle('haendler');
+  check(!sichtbar('schueler'), 'Wechsel A→B: A pausiert (nicht sichtbar)');
+  check(sichtbar('haendler'), 'Wechsel A→B: B aktiv');
+  check(!sichtbar('waechter'), 'Wechsel A→B: dritte Rolle bleibt unsichtbar');
+  check(st.visited.v5_sokrates === true && questDone(Q('v5_rolle_schueler'), st), 'Wechsel A→B: Fortschritt von A bleibt gespeichert');
+  check(st.visited.v5_rolle_aktiv === 'haendler', 'Wechsel A→B: visited.v5_rolle_aktiv = haendler');
+  // B -> A
+  waehle('schueler');
+  check(sichtbar('schueler') && !sichtbar('haendler'), 'Zurück zu A: A wieder sichtbar, B pausiert');
+  check(questDone(Q('v5_rolle_schueler'), st), 'Zurück zu A: A ist mit Fortschritt wieder da (erledigt)');
+  // Rolle im Baum: Start zeigt den Stand der aktuellen Rolle
+  const res = (id, fig) => { let n = rt.nodes[id], g = 0; while (n && n.route && g++ < 10) { const r = n.route.find((x) => !x.when || checkCond(x.when, { ...st, flags: {} })); id = r.goto; n = rt.nodes[id]; } return id; };
+  check(res('start') === 'stand_schueler', 'v5-rolle-agora: Start zeigt Stand der aktuellen Rolle (schueler)');
+  waehle('waechter');
+  check(res('start') === 'stand_waechter', 'v5-rolle-agora: nach Wechsel zeigt Start Stand waechter');
+  check(R.every((r) => Q('v5_rolle_' + r).rolle === r), 'quests.json: Rollen-Aufträge tragen feld rolle');
+}
+
+// Zusatzumfang: Ross, V6-Schätze, Inselziele gesperrt, Fahrt freiwillig
+{
+  const Q = (id) => QUESTS.find((q) => q.id === id);
+  check(!!getTree('v5-ross') && !!Q('v5_ross'), 'Ross: Baum v5-ross und Auftrag v5_ross vorhanden');
+  check(v5StadtAuftraege('ross:aufgesessen', {}).some((u) => u.id === 'v5_ross' && u.status === 'done'), 'ross:aufgesessen -> v5_ross erledigt');
+  for (const n of [1, 2]) {
+    check(!!getTree(`v5-schatz-insel_${n}`) && !!Q(`v6_schatz_insel_${n}`), `Schatz Insel ${n}: Baum v5-schatz-insel_${n} und Auftrag v6_schatz_insel_${n}`);
+    check(v5StadtAuftraege('schatz:gefunden', { insel: `insel_${n}`, id: 'truhe', menge: 5 }).some((u) => u.id === `v6_schatz_insel_${n}` && u.status === 'done'), `schatz:gefunden {insel:'insel_${n}'} -> v6_schatz_insel_${n} erledigt`);
+  }
+  check(v5StadtAuftraege('schatz:gefunden', { insel: 'insel_9' }).length === 0, 'schatz:gefunden unbekannte Insel -> nichts');
+  const inseln = JSON.parse(readFileSync(new URL('../vorschlaege/v6-reise-inseln.json', import.meta.url), 'utf8'));
+  check(inseln.aktiv === false && inseln.ziele.length === 2 && inseln.ziele.every((z) => z.aktiv === false && /^insel_[12]$/.test(z.id)), 'V6-Inselziele insel_1/insel_2 vorbereitet, gesperrt (aktiv: false)');
+  const alle = treeIds.map((id) => JSON.stringify(getTree(id))).join('');
+  check(!/insel_[12]/.test(alle.replace(/v5-schatz-insel_[12]|"v6_schatz_insel_[12]"/g, '')), 'In V5-Dialogen kein Insel-Ziel als Fahrtziel');
+  check(/nur, wenn du es willst|nur, wenn du willst|Du entscheidest/.test(JSON.stringify(getTree('v5-kapitaen-erde'))), 'Hafen: die Fahrt ist freiwillig');
 }
 
 console.log(`\n${ok} OK / ${fails.length} FEHL`);

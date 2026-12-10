@@ -92,7 +92,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Ich bin der Kapitän des Schiffs. Man sagt, du handelst fair und triffst, was du anlegst. Ich suche Leute für eine Fahrt.",
+      "text": "Ich bin der Kapitän des Schiffs. Man sagt, du handelst fair und triffst, was du anlegst. Das Schiff liegt bereit, aber wir legen nur ab, wenn du es willst.",
       "options": [
         {
           "text": "Wohin soll es gehen?",
@@ -109,7 +109,7 @@
       ]
     },
     "ziel": {
-      "text": "Über das Meer liegt eine alte Küste mit Tempeln und Säulen. Dazwischen liegt eine Nebelbank, die niemand kennt.",
+      "text": "Über das Meer liegt eine alte Küste mit Tempeln und Säulen. Dazwischen liegt eine Nebelbank, die niemand kennt. Heute fahren wir nur dorthin, und nur, wenn du willst.",
       "options": [
         {
           "text": "Was ist mit dem Nebel?",
@@ -152,7 +152,7 @@
       ]
     },
     "ablegen_frage": {
-      "text": "Dann Leinen los! Dein Vorrat reist mit: Gold, Holz und Felle. Die Fahrt ist kurz.",
+      "text": "Du entscheidest. Wenn du bereit bist: Leinen los! Dein Vorrat reist mit: Gold, Holz und Felle. Die Fahrt ist kurz.",
       "options": [
         {
           "text": "Leinen los!",
@@ -199,26 +199,38 @@
           "when": {
             "figure": "doris"
           },
-          "goto": "crew_liste_doris"
+          "goto": "crew__robinhood_christine_siva"
         },
         {
           "when": {
             "figure": "robinhood"
           },
-          "goto": "crew_liste_robinhood"
+          "goto": "crew__christine_siva_simon"
         },
         {
           "when": {
             "figure": "christine"
           },
-          "goto": "crew_liste_christine"
+          "goto": "crew__siva_simon_doris"
         },
         {
-          "goto": "crew_liste"
+          "when": {
+            "figure": "siva"
+          },
+          "goto": "crew__simon_doris_robinhood"
+        },
+        {
+          "when": {
+            "figure": "simon"
+          },
+          "goto": "crew__doris_robinhood_christine"
+        },
+        {
+          "goto": "crew__doris_robinhood_christine"
         }
       ]
     },
-    "crew_liste": {
+    "crew__doris_robinhood_christine": {
       "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Robin Hood hat den schärfsten Blick und Christine Fee kümmert sich um alle. Du triffst sie an Bord.",
       "options": [
         {
@@ -235,7 +247,7 @@
         }
       ]
     },
-    "crew_liste_doris": {
+    "crew__robinhood_christine_siva": {
       "text": "Drei fahren mit: Robin Hood hat den schärfsten Blick, Christine Fee kümmert sich um alle und Siva handelt und verhandelt. Du triffst sie an Bord.",
       "options": [
         {
@@ -252,12 +264,12 @@
         }
       ]
     },
-    "crew_liste_robinhood": {
-      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Christine Fee kümmert sich um alle und Siva handelt und verhandelt. Du triffst sie an Bord.",
+    "crew__christine_siva_simon": {
+      "text": "Drei fahren mit: Christine Fee kümmert sich um alle, Siva handelt und verhandelt und Simon kennt das Wasser und den Hafen. Du triffst sie an Bord.",
       "options": [
         {
-          "text": "Wohin geht es?",
-          "next": "ziel"
+          "text": "Simon am Wasser fragen",
+          "next": "simon_hafen"
         },
         {
           "text": "Ich bin bereit.",
@@ -269,12 +281,12 @@
         }
       ]
     },
-    "crew_liste_christine": {
-      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Robin Hood hat den schärfsten Blick und Siva handelt und verhandelt. Du triffst sie an Bord.",
+    "crew__siva_simon_doris": {
+      "text": "Drei fahren mit: Siva handelt und verhandelt, Simon kennt das Wasser und den Hafen und Doris achtet auf die Elemente und das Wetter. Du triffst sie an Bord.",
       "options": [
         {
-          "text": "Wohin geht es?",
-          "next": "ziel"
+          "text": "Simon am Wasser fragen",
+          "next": "simon_hafen"
         },
         {
           "text": "Ich bin bereit.",
@@ -283,6 +295,51 @@
         {
           "text": "Später.",
           "close": true
+        }
+      ]
+    },
+    "crew__simon_doris_robinhood": {
+      "text": "Drei fahren mit: Simon kennt das Wasser und den Hafen, Doris achtet auf die Elemente und das Wetter und Robin Hood hat den schärfsten Blick. Du triffst sie an Bord.",
+      "options": [
+        {
+          "text": "Simon am Wasser fragen",
+          "next": "simon_hafen"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "simon_hafen": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Ich kenne das Wasser hier. Hinter dem Nebel soll es noch weitere Inseln geben. Fischer haben von Truhen erzählt. Aber das Schiff fährt heute nur zur alten Küste.",
+      "options": [
+        {
+          "text": "Erzähl mir mehr.",
+          "next": "simon_inseln"
+        },
+        {
+          "text": "Zurück zum Kapitän.",
+          "next": "ziel"
+        }
+      ]
+    },
+    "simon_inseln": {
+      "speaker": "Simon · Freund des Wassers",
+      "text": "Mehr weiß ich nicht. Vielleicht finden wir sie später. Bis dahin achte ich auf die Strömung.",
+      "options": [
+        {
+          "text": "Zurück zum Kapitän.",
+          "next": "ziel"
+        },
+        {
+          "text": "Danke, Simon.",
+          "next": "ziel"
         }
       ]
     }
