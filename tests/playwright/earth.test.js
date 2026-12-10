@@ -29,7 +29,7 @@ const T = (ms) => new Promise((r) => setTimeout(r, ms));
   await T(1200);
   check(await G(p, () => document.getElementById('banner').textContent === 'Prototyp · interner Test'), 'Banner „Prototyp · interner Test“');
   check(await G(p, () => !!document.querySelector('meta[name=robots][content*=noindex]')), 'noindex im Kopf');
-  check(SINGLE || await G(p, () => !!document.querySelector('a[href="./feedback.html"]')), 'Feedback-Link');
+  check(await G(p, () => !document.querySelector('a[href*="feedback"]') && !document.getElementById('fbBtn')), 'Kein Feedback-Link/Knopf');
   check(await G(p, () => document.querySelectorAll('#cards .card').length === 3), 'Figurwahl: genau drei spielbare Figuren');
   const names = await G(p, () => [...document.querySelectorAll('#cards .card h3')].map((x) => x.textContent));
   check(names.join('|') === 'Robin Hood|Magic Eric|Holy C.', 'Figuren: ' + names.join(', '));

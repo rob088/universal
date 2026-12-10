@@ -24,7 +24,6 @@ h = open(os.path.join(R, 'index.html')).read()
 h = re.sub(r'<script type="importmap">.*?</script>\n', '', h)
 h = re.sub(r'<link rel="(manifest|apple-touch-icon|modulepreload)"[^>]*>\n', '', h)
 h = h.replace('<link rel="icon" type="image/png" href="./icons/icon-192.png">', '<link rel="icon" href="data:,">')
-h = h.replace('href="./feedback.html"', 'href="#" onclick="return false"')
 tag = '<script type="module" src="./main.js"></script>'
 assert tag in h
 h = h.replace(tag, '<script>' + b + '</script>')

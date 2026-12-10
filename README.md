@@ -16,7 +16,7 @@
 
 ```bash
 ./build.sh && ./scripts/check.sh
-rm -rf _site && mkdir -p _site && for f in index.html feedback.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done; for d in vendor icons models js; do [ -d "$d" ] && cp -r "$d" _site/; done
+rm -rf _site && mkdir -p _site && for f in index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done; for d in vendor icons models js; do [ -d "$d" ] && cp -r "$d" _site/; done
 ./run-tests.sh _site --skip-links vendor
 (cd _site && python3 -m http.server 8978 --bind 127.0.0.1) &  cd tests/playwright && npm i && URL=http://127.0.0.1:8978/index.html SHOTS=./shots/ node v2.test.js
 ```
@@ -30,7 +30,7 @@ Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird 
 ## Aufbau
 | Pfad | Inhalt |
 |---|---|
-| `index.html`, `feedback.html`, `og.png`, `manifest.webmanifest`, `sw.js`, `icons/` | Seite, Vorschaubild (WhatsApp), installierbare Web-App; Cache `universal-v2-3` |
+| `index.html`, `og.png`, `manifest.webmanifest`, `sw.js`, `icons/` | Seite, Vorschaubild (WhatsApp), installierbare Web-App; Cache `universal-v2-3` |
 | `main.js`, `js/` | **Gebaut** aus `src/` (`./build.sh`, esbuild). Jede Stufe ist ein eigenes Modul in `js/stages/` |
 | `src/` | Quellcode (Spiel, Welt, Figuren, Stufen) |
 | `ages.json`, `ages.schema.json` | Konfiguration: Figuren, Outfits, Stufen, Aufgaben. `features.raumschiff:false` schaltet das Raumschiff-Menü ab |
@@ -43,7 +43,7 @@ Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird 
 ## Prüfen
 ```bash
 ./scripts/check.sh
-mkdir -p _site && cp index.html feedback.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js _site/ && cp -r vendor icons models js _site/
+mkdir -p _site && cp index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js _site/ && cp -r vendor icons models js _site/
 ./run-tests.sh _site --skip-links vendor
 # Browser-Tests (lokal): python3 -m http.server --bind 127.0.0.1 <port>;  cd tests/playwright && npm i && BASE=http://127.0.0.1:<port>/ node earth.test.js
 ```
