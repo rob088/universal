@@ -1,9 +1,9 @@
-// Service Worker Universal (Erde): nur lokale Dateien, relative Pfade (läuft unter /<repo>/).
+// Service Worker Universal (V7 Comic): nur lokale Dateien, relative Pfade (läuft unter /<repo>/).
 // Bei jeder Änderung an den Dateien die Versionsnummer im Cache-Namen erhöhen.
-//  - vendor/, icons/, models/, og.png: Cache zuerst (ändern sich praktisch nie)
-//  - index.html, main.js, js/ und alles andere: Netz zuerst, Cache als Offline-Reserve
-const CACHE = 'universal-v6-1';
-const FILES = ['./', './index.html', './main.js', './js/welt-worker.js', './js/baendigen-worker.js', './js/physik-worker.js', './js/kombi-worker.js', './manifest.webmanifest', './vendor/three.module.min.js',
+//  - icons/, assets/ (Schrift), og.png: Cache zuerst (ändern sich praktisch nie)
+//  - index.html, main.js und alles andere: Netz zuerst, Cache als Offline-Reserve
+const CACHE = 'universal-v7-2';
+const FILES = ['./', './index.html', './main.js', './manifest.webmanifest', './assets/fonts/philosopher-400.woff2', './assets/fonts/philosopher-700.woff2',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  const stable = /\/(vendor|icons|models)\/|\/og\.png$/.test(url.pathname);
+  const stable = /\/(icons|assets)\/|\/og\.png$/.test(url.pathname);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });

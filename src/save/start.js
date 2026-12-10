@@ -24,14 +24,21 @@ export function uebernehme(store, stand) {
   return geaendert;
 }
 
-/** Der Knopf (nur wenn bereit). doc ist austauschbar für Tests. */
+/** Der Knopf (nur wenn bereit, oder in der lokalen Vorschau ?test&login-vorschau). doc ist austauschbar für Tests.
+ * V7: sitzt oben rechts neben „Welt“ und „Figur“ (.uvt-acts), damit er den Touch-Joystick unten links nie verdeckt. Schrift Philosopher (lokal). */
 export function knopf(doc, { eingeloggt, onAnmelden, onAbmelden }) {
-  const b = doc.createElement('button'); b.type = 'button'; b.id = 'v6-login'; b.className = 'v6-login';
+  const b = doc.createElement('button'); b.type = 'button'; b.id = 'v6-login'; b.className = 'v6-login v7-login';
   b.textContent = eingeloggt ? 'Abmelden' : 'Mit Google anmelden';
   b.addEventListener('click', () => (eingeloggt ? onAbmelden() : onAnmelden()));
-  b.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:20;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,167,90,.5);background:rgba(18,22,32,.78);color:#f3efe4;font:12px system-ui,sans-serif;cursor:pointer';
+  const leiste = typeof doc.querySelector === 'function' ? doc.querySelector('.uvt-acts') : null;
+  if (leiste) { leiste.appendChild(b); return b; }
+  // Ohne V7-Leiste: oben rechts (nie unten links, dort liegt der Joystick)
+  b.style.cssText = 'position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 76px);z-index:20;min-height:36px;padding:4px 12px;border-radius:10px;border:3px solid #1b1410;background:#fff8e8;color:#1b1410;font:800 13px "Philosopher",serif;cursor:pointer';
   doc.body.appendChild(b); return b;
 }
+
+/** Lokale Vorschau nur zum Prüfen der Lage: ?test&login-vorschau. Ohne echte Konfiguration; der Knopf tut nichts, keine Netzaufrufe. */
+export const vorschauGewuenscht = (loc) => { const q = (loc && loc.search) || ''; return /[?&]test(&|=|$)/.test(q) && /[?&]login-vorschau(&|=|$)/.test(q); };
 
 /**
  * Startet Anmeldung und Sync. Rückgabe { aktiv, ... }. Bei Platzhaltern sofort { aktiv:false } (nichts angefasst).
@@ -39,7 +46,11 @@ export function knopf(doc, { eingeloggt, onAnmelden, onAbmelden }) {
  */
 export function starteAnmeldung({ konfig = KONFIG, doc = globalThis.document, store = globalThis.localStorage, loc = globalThis.location, fetcher = globalThis.fetch, kit = null,
   neuLaden = () => loc.reload(), geraet = null, onKonflikt = konfliktDialog, verzoegerung = 4000 } = {}) {
-  if (!bereit(konfig)) return { aktiv: false };
+  if (!bereit(konfig)) {
+    if (!vorschauGewuenscht(loc)) return { aktiv: false };
+    const b = knopf(doc, { eingeloggt: false, onAnmelden: () => {}, onAbmelden: () => {} }); b.dataset && (b.dataset.vorschau = '1');
+    return { aktiv: false, vorschau: true, knopf: b };
+  }
   const sb = createSupabase(konfig, { store, loc, fetcher });
   const g = geraet || (globalThis.matchMedia && globalThis.matchMedia('(pointer:coarse)').matches ? 'handy' : 'pc');
   sb.rueckkehr(); // Token aus der Adresse nach „Mit Google anmelden“ übernehmen

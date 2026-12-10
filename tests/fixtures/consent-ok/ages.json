@@ -1114,7 +1114,7 @@
         {
           "id": "figur_1",
           "role": "heiler",
-          "displayName": "Khali",
+          "displayName": "{{SPERR_ECHT}}",
           "realPersonConsent": true,
           "style": "stilisiert"
         },

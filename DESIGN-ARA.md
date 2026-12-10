@@ -29,3 +29,21 @@ Erteilt durch Robin, 10.12.2026 10:20 (per Call):
 1. Eigenes kostenloses Supabase-Projekt für V6 in Frankfurt (eu-central-1). Nur Google-Anmeldung, Apple entfällt. Projekt-URL und öffentlicher Schlüssel kommen über Ara; im Repo stehen nur Platzhalter, keine Geheimnisse. Adapter bleibt aus, bis die Daten da sind.
 2. Google-OAuth-Client für die V6-Anmeldung.
 3. Vorschau-Repo für GitHub Pages mit noindex (`rob088/universal-v6-preview`, „Interne V6-Vorschau, nicht öffentlich verlinkt“). V5 (`rob088/universal`, main und Pages) bleibt unberührt, kein Merge.
+
+## V7 (Branch v7): Comic-2D
+
+Stand 10.12.2026. Robin: 3D zu aufwendig, stattdessen flacher Comic-Look mit vier Elementen, eigene Figuren aus Shivas Spec (Google-Doc, Entwurf, nur gelesen).
+
+| Entscheidung | Umsetzung in V7 |
+|---|---|
+| Flacher 2D-Comic-Look, eigener Stil aus allgemeinen Merkmalen | Canvas2D, Tusche-Konturen, Cel-Farben, Raster-Hintergründe, Panels, Sprechblasen, Lautwörter |
+| Sechs Startkarten: Doris, Robin Hood, Simon, Christine Fee, Magic Eric, Maya | Figurwahl mit Comic-Karten; Siva ist Begleiterin, keine Startkarte |
+| Elemente: Doris Erde+Wasser, Robin Hood Luft, Simon Luft+Feuer, alle anderen Erde Stufe 1, Maya alle vier | `src/v7/figuren.json`, Test `tests/v7/regeln.test.mjs` |
+| Maya immer mit Katze; Magic Eric und Christine Fee ein Paar; keine weiteren festen Bindungen | Katze folgt Maya; Christine folgt Magic Eric (oder dem Spieler, wenn er Magic Eric spielt) |
+| Kein PvP, keine Treffer auf Verbündete | nur Monster nehmen Schaden |
+| Welten Moderne und Antike, Reise mit dem Kapitän | zwei Kachelwelten, Reise über den vorhandenen Kapitän-Dialog |
+| Handy quer, Joystick und Element-Knöpfe | umgesetzt, Ziel 60 fps auf iPhone 13 |
+| Google-Login, Cloud-Spielstand, Sprechtaste bleiben wie sie sind | Module unverändert, aus bis eingerichtet |
+| Schrift „Philosopher“ (Robin, 10.12.2026) | lokal (`assets/fonts/`, SIL OFL), HUD, Sprechblasen und Menüs; Ersatz serif |
+
+Offene Punkte und fehlende Figurendetails: `docs/V7-COMIC.md`.

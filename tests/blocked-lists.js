@@ -9,7 +9,9 @@ const releasedNames = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Dori
 // Echte Personen: nur erlaubt, wenn ein Eintrag in ages.json (characters) mit passendem Namen realPersonConsent: true hat.
 const blockedRealNames = [j('Kha', 'li'), j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'),
   // V6 (Pitch V6, harte Regeln): frühere Arbeitsnamen bleiben gesperrt
-  j('Jo', 'rin'), j('Tes', 'sa'), j('Be', 'ro'), j('Mi', 'rel'), j('Salz', 'lerche'), j('Fa', 'ye')];
+  j('Jo', 'rin'), j('Tes', 'sa'), j('Be', 'ro'), j('Mi', 'rel'), j('Salz', 'lerche'), j('Fa', 'ye'),
+  // V7 (Robin, 10.12.2026): weitere gesperrte Namen; der Kapitän bleibt namenlos
+  j('Rag', 'nar'), j('Barba', 'rossa'), j('\u00c4g\u00e4is-', 'Kapit\u00e4n')];
 
 // Firmen-/Markennamen, die nicht öffentlich erscheinen sollen
 const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j('Universal ', 'Solutions')];
@@ -17,10 +19,18 @@ const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j(
 // Fremde Spiele/Hersteller (keine fremden Namen/Assets)
 const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Lower ', 'Decks'), j('Star ', 'Trek'), j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios'),
   j('Ava', 'tar'), j('Seven ', 'Havens'), j('Pa', 'vi'), j('Ni', 'sha'), j('Kor', 'ra'),
-  j('Odys', 'sey'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
+  j('Air', 'bender'), j('Odys', 'sey'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
+
+// V7: gesperrte Formulierungen (Beinamen/Titel, die an fremde Werke erinnern oder Robin gestrichen hat). Regex, ohne Groß-/Kleinschreibung.
+const blockedPhrases = [
+  { name: 'gesperrter Titel', re: new RegExp(j('(^|[^\\p{L}])Ava', 'tarin'), 'iu') },
+  { name: 'gesperrter Titel', re: new RegExp(j('Meister', '(in)?\\s+(aller|der)\\s+vier\\s+Elemente'), 'iu') },
+  { name: 'gesperrter Beiname', re: new RegExp(j('Freund\\s+des\\s+', 'Wassers'), 'iu') },
+  { name: 'gesperrte Formulierung', re: new RegExp(j('(^|[^\\p{L}])den\\s+', 'Dreien(?![\\p{L}])'), 'iu') },
+];
 
 // Gestrichene Wendungen (Robin, 10.12.2026): Simons Beiname und die Dreier-Gruppe dürfen nie zurückkommen
-const blockedPhrases = [j('Freund des ', 'Wassers'), j('den Dr', 'eien'), j('Wie geht es den Dr', 'eien')];
+const blockedWendungen = [j('Freund des ', 'Wassers'), j('den Dr', 'eien'), j('Wie geht es den Dr', 'eien')]; // V6 (Wortliste); V7-Regex oben in blockedPhrases
 
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];
@@ -67,4 +77,4 @@ const secretPatterns = [
   { name: 'API-Key/Token', re: /\b(api[_-]?key|secret|access[_-]?token)\b\s*[:=]\s*["'][0-9A-Za-z_\-]{12,}["']/i },
 ];
 
-module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };
+module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, blockedWendungen, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };

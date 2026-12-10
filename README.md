@@ -1,56 +1,55 @@
-# Universal · Offene Welt V2 (Prototyp, interner Test)
+# Universal · V7 Comic-Welt (Prototyp, interner Test)
 
-**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, Landeplatz mit Fluggerät (in V6 entfernt): nach 3 Fellen, 1 Handel und 5 Holz einsteigen, frei über die Erde fliegen, „Nach Antike fliegen“ (Antike kommt bald). Figuren: Robin Hood, Magic Eric, Christine Fee (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
+**V7 (10.12.2026, Branch `v7`):** flacher 2D-Comic-Look statt 3D. Kräftige Tusche-Konturen, flache Cel-Farben, Comic-Panels,
+Sprechblasen und Lautwörter. Zwei Welten (Moderne, Antike), sechs Startkarten, vier Elemente (Erde, Wasser, Feuer, Luft).
+Alle Figuren, Gebäude und Effekte sind im Code gezeichnet (Canvas2D), keine fremden Grafiken, keine KI-Figuren.
+Schrift: „Philosopher“ (SIL OFL 1.1), lokal in `assets/fonts/`, ohne externe Anfrage. noindex, keine Preise, keine Zahlung, keine externen Links.
 
-## V2 kurz
-| Pfad | Inhalt |
-|---|---|
-| `src/main.js` | Einstieg V2: Figurwahl, Figur/Händler (chars.js), Spiel (`src/tech/game.js`) |
-| `src/tech/` | Technik-Modul (Prime): `index.js` (createGameKit), `terrain.js`, `camera.js`, `input.js`, `player.js`, `map.js`, `interact.js`, `bow.js`, `perf.js`, `env.js`, `ui.js`, `icons.js`, `game.js` |
-| `main.js` | **gebaut** mit `./build.sh` (esbuild, ein Bundle, Three.js extern) |
-| `tests/playwright/v2.test.js` | Browser-Tests V2 (Desktop 1280×800 + iPhone 13) |
+## Spielen
+Start: **Welt wählen** (Moderne oder Antike) → **Figur wählen** (Doris, Robin Hood, Simon, Christine Fee, Magic Eric, Maya) → Welt.
 
-**Steuerung.** Handy (Standard „Tippen & Halten“): Tippen auf den Boden = hinlaufen, Tippen auf Händler/Baum/Tier = hinlaufen und interagieren, Finger halten = Figur folgt dem Finger, loslassen = Stopp; Kamera: zwei Finger ziehen oder am Bildrand ziehen, zwei Finger spreizen = Zoom. Joystick optional (Karte → „Steuerung am Handy“, oder `?joy=1`). Knöpfe rechts: Bogen, Karte, Interagieren. Desktop: WASD/Pfeile, Shift rennen, Klick = hinlaufen, Maus ziehen = Kamera (Doppelklick fängt die Maus, Esc löst), E interagieren, M Karte, F Bogen.
-**Karte.** Minikarte oben rechts (dreht mit), Vollbild mit M/„Karte“ oder Tipp auf die Minikarte. Symbole antippen = Wegpunkt (Lichtsäule in der Welt + Entfernung unter der Minikarte); freie Stelle antippen = eigene Markierung.
-**Leistung.** DPR max. 2 (Desktop) / 1,5 (Touch); `?lite=1` erzwingt, `?lite=0` verbietet den Leichtmodus; Auto-Leicht nach Messung von Bild 30–90 (> 40 ms/Bild). Leichtmodus: DPR 1, keine Schatten, kürzerer Nebel, weniger Bäume/Segmente. Test-Hooks `window.__uvt`, `window.__ugame` nur mit `?test`.
+| | Desktop | Handy (quer) |
+|---|---|---|
+| Laufen | WASD oder Pfeiltasten | linke Bildhälfte ziehen (Joystick) |
+| Element wirken | Taste 1 Erde · 2 Wasser · 3 Feuer · 4 Luft (nur eigene Elemente) | runde Element-Knöpfe rechts unten |
+| Reden | E oder Enter, Antworten mit 1–9 | Knopf „Reden“, Antwort antippen |
+| Menü | Knöpfe „Welt“ und „Figur“ oben rechts | dieselben Knöpfe |
 
-```bash
-./build.sh && ./scripts/check.sh
-rm -rf _site && mkdir -p _site && for f in index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done; for d in vendor icons models js; do [ -d "$d" ] && cp -r "$d" _site/; done
-./run-tests.sh _site --skip-links vendor
-(cd _site && python3 -m http.server 8978 --bind 127.0.0.1) &  cd tests/playwright && npm i && URL=http://127.0.0.1:8978/index.html SHOTS=./shots/ node v2.test.js
-```
+| Element | Fähigkeit | Wirkung in der Welt | Abklingzeit |
+|---|---|---|---|
+| Erde | Erdwand | Felswand vor der Figur, bricht Felsen | 1,2 s |
+| Wasser | Wasserstrahl | Welle, löscht Feuer | 0,9 s |
+| Feuer | Feuerstoß | Flammenkegel, brennt Dornen weg, zündet Feuerschalen | 0,8 s |
+| Luft | Windstoß | Böe, verweht Laub, schiebt Monster | 0,7 s |
 
----
-## Früherer Stand (V1 Erde, Planet) – nur zur Einordnung
-
-Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic Eric oder Christine Fee) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Station (in V6 entfernt) und nach Zukunftsgebiet (in V6 entfernt). Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
-Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird gesendet, Spielstand nur im eigenen Browser.
+Nur Monster nehmen Schaden (kein PvP, keine Treffer auf Verbündete). Monster kommen nach 30 s wieder.
+Gespräche nutzen die vorhandenen Dialog-Bäume (`src/dialogues/data/`); der Kapitän bringt die Figur per Schiff zwischen Moderne und Antike.
+Andere Figuren zeigen nur eine kurze Namens-Blase (Name · Rolle · Elemente), keine neuen Story-Texte.
 
 ## Aufbau
 | Pfad | Inhalt |
 |---|---|
-| `index.html`, `og.png`, `manifest.webmanifest`, `sw.js`, `icons/` | Seite, Vorschaubild (WhatsApp), installierbare Web-App; Cache `universal-v2-3` |
-| `main.js`, `js/` | **Gebaut** aus `src/` (`./build.sh`, esbuild). Jede Stufe ist ein eigenes Modul in `js/stages/` |
-| `src/` | Quellcode (Spiel, Welt, Figuren, Stufen) |
-| `ages.json`, `ages.schema.json` | Konfiguration: Figuren, Outfits, Stufen, Aufgaben. `features.fluggeraet:false` schaltet das Fluggerät (in V6 entfernt)-Menü ab |
-| `models/` | Figuren und Animationen (KayKit, CC0), Umfärbungen |
-| `vendor/three.module.min.js` | Three.js 0.160.0, minifiziert |
-| `legacy/fluggeraet-v2/` | alter Stand mit Fluggerät (in V6 entfernt) und Zeitaltern (abgeschaltet, nicht Teil der Seite) |
-| `scripts/check.sh`, `tools/`, `tests/`, `run-tests.sh` | Prüfpaket (Toolbot-Validator, Site-Checks); `tests/playwright/` Browser-Tests (nur lokal) |
-| `.github/workflows/ci.yml` | Prüfungen, ein Pages-Upload, `concurrency`, Deploy bei Push auf `main` |
+| `src/main.js` | Einstieg, startet `src/v7/app.js` |
+| `src/v7/app.js` | Startbildschirme, HUD, Touch, Spielschleife, Spielstand (lokal), Test-Hooks (`?test`) |
+| `src/v7/spiel.js` | Welt laden, Bewegung, Kollision, Elemente wirken, Monster, Begleiter, Zeichnen |
+| `src/v7/regeln.js` + `figuren.json` | Regeln ohne DOM: Elemente je Figur, Tasten, Abklingzeiten, Treffer, Wirkungen |
+| `src/v7/zeichnen.js` | Figuren in Tusche-Optik (Stehen, 4 Laufbilder, Wirk-Pose; vorn/hinten), Katze, Wolf, Monster |
+| `src/v7/welt.js`, `kulisse.js` | Kachelwelten 72×54 (Moderne, Antike), Gelände-Blöcke im Cache, Objekte |
+| `src/v7/effekte.js` | Erdwand, Welle, Feuerstoß, Böe, Partikel, Lautwörter |
+| `src/v7/eingabe.js`, `dialog.js`, `stil.css` | Tastatur/Joystick, Sprechblasen, Comic-Oberfläche |
+| `src/save/`, `src/net/voice/` | Spielstand (Cloud-Login aus, bis eingerichtet), Sprechtaste (aus, bis eingerichtet) – unverändert |
+| `assets/fonts/` | Philosopher Regular/Bold (woff2) und `OFL.txt` |
+| `main.js` | **gebaut** mit `./build.sh` (esbuild, ein Bündel, keine Fremdbibliothek) |
+| `tests/v7/` | Node-Tests (Regeln, Dialog, Inhalt, Schrift, repo-weite Sperrsuche) und Browser-Test mit Bildschirmfotos |
 
-## Prüfen
+URL-Parameter: `?welt=moderne|antike&figur=doris|robinhood|simon|christine|magiceric|maya` springt direkt ins Spiel; `?test` schaltet `window.__v7` frei.
+
 ```bash
-./scripts/check.sh
-mkdir -p _site && cp index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js _site/ && cp -r vendor icons models js _site/
+ESBUILD=npx\ -y\ esbuild@0.20.2 ./build.sh && ./scripts/check.sh
+rm -rf _site && mkdir -p _site && for f in index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done; for d in vendor icons models js assets; do [ -d "$d" ] && cp -r "$d" _site/; done
 ./run-tests.sh _site --skip-links vendor
-# Browser-Tests (lokal): python3 -m http.server --bind 127.0.0.1 <port>;  cd tests/playwright && npm i && BASE=http://127.0.0.1:<port>/ node earth.test.js
+# Browser-Test (lokal, braucht Chrome und playwright-core):
+(cd _site && python3 -m http.server 8979 --bind 127.0.0.1) & cd tests/playwright && npm i && URL=http://127.0.0.1:8979/ SHOTS=./shots/ node ../v7/browser.test.cjs
 ```
-Test-Hook nur mit `?test=1`. `?lite=1` erzwingt den Leichtmodus (Schwache Handys: keine Schatten/Kanten, weniger Deko).
 
-## Steuerung
-Desktop: WASD/Pfeile gehen, Shift rennen, Leertaste springen, E handeln, Maus ziehen oder Q/R Kamera. Handy: Joystick, Symbol-Knöpfe für Springen und Handeln, einklappbare Aufgabenliste.
-
-## Regeln
-Keine Preise, keine Zahlungs- oder Meeting-Links, keine echten Personennamen, keine fremden Spiele/Assets. Quellen: `CREDITS.md`. Ara-Bezug: `DESIGN-ARA.md`.
+Frühere Stände (V1 bis V6, 3D) liegen auf den Branches `main` und `v6`; Übergabe und offene Punkte zu V7 in `docs/V7-COMIC.md`.
