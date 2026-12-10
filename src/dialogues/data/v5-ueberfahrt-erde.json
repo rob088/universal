@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "v5-ueberfahrt-erde",
-  "speaker": "Kapitän Jorin",
+  "speaker": "Kapitän",
   "start": "ablegen",
   "nodes": {
     "ablegen": {
@@ -9,62 +9,7 @@
       "options": [
         {
           "text": "Wie war es für euch?",
-          "next": "tessa"
-        },
-        {
-          "text": "Zum Nebel.",
-          "next": "nebel"
-        }
-      ]
-    },
-    "tessa": {
-      "speaker": "Tessa · Navigatorin",
-      "text": "Ich habe die Sterne gesehen, wie sie früher standen. Ich schreibe alles auf.",
-      "options": [
-        {
-          "text": "Und Bero?",
-          "next": "bero"
-        },
-        {
-          "text": "Zum Nebel.",
-          "next": "nebel"
-        }
-      ]
-    },
-    "bero": {
-      "speaker": "Bero · Zimmermann",
-      "text": "Das Holz dort ist gut, unseres ist besser. Heimat riecht nach Harz.",
-      "options": [
-        {
-          "text": "Und Mirel?",
-          "next": "mirel"
-        },
-        {
-          "text": "Zum Nebel.",
-          "next": "nebel"
-        }
-      ]
-    },
-    "mirel": {
-      "speaker": "Mirel · Kräuterkundige",
-      "text": "Salbe gerührt, Geschichten gesammelt. Das reicht für den ganzen Winter.",
-      "options": [
-        {
-          "text": "Und Jorin?",
-          "next": "jorin"
-        },
-        {
-          "text": "Zum Nebel.",
-          "next": "nebel"
-        }
-      ]
-    },
-    "jorin": {
-      "text": "Ich war der Neue. Jetzt kennt mich das Meer.",
-      "options": [
-        {
-          "text": "Gut so.",
-          "next": "nebel"
+          "next": "rueck_wahl"
         },
         {
           "text": "Zum Nebel.",
@@ -94,8 +39,157 @@
           "close": true
         },
         {
-          "text": "Danke, Jorin.",
+          "text": "Danke, Kapitän.",
           "close": true
+        }
+      ]
+    },
+    "rueck_wahl": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "rueck_liste_doris"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "rueck_liste_robinhood"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "rueck_liste_christine"
+        },
+        {
+          "goto": "rueck_liste"
+        }
+      ]
+    },
+    "rueck_liste": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "rueck_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "rueck_christine"
+        }
+      ]
+    },
+    "rueck_liste_doris": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Robin Hood fragen",
+          "next": "rueck_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "rueck_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
+        }
+      ]
+    },
+    "rueck_liste_robinhood": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "rueck_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
+        }
+      ]
+    },
+    "rueck_liste_christine": {
+      "text": "Alle sind an Bord und erzählen. Wen fragst du?",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "rueck_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "rueck_robinhood"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "rueck_siva"
+        }
+      ]
+    },
+    "rueck_doris": {
+      "speaker": "Doris · Späherin",
+      "text": "Ich habe die Zeichen an den Säulen gelesen. Sie erzählen von Wind und Wasser.",
+      "options": [
+        {
+          "text": "Und die anderen?",
+          "next": "rueck_wahl"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "rueck_robinhood": {
+      "speaker": "Robin Hood · Jäger",
+      "text": "Der Olivenhain war ruhig. Ich habe gut ausgeruht.",
+      "options": [
+        {
+          "text": "Und die anderen?",
+          "next": "rueck_wahl"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "rueck_christine": {
+      "speaker": "Christine Fee · Heilerin",
+      "text": "Ich habe Oliven gepflückt und ein Öl daraus gemacht.",
+      "options": [
+        {
+          "text": "Und die anderen?",
+          "next": "rueck_wahl"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
+        }
+      ]
+    },
+    "rueck_siva": {
+      "speaker": "Siva · Händlerin",
+      "text": "Der Handel am Markt der Agora hat sich gelohnt.",
+      "options": [
+        {
+          "text": "Und die anderen?",
+          "next": "rueck_wahl"
+        },
+        {
+          "text": "Zum Nebel.",
+          "next": "nebel"
         }
       ]
     }

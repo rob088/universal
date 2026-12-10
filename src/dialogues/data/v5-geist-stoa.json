@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "v5-geist-stoa",
+  "speaker": "Geist an der Stoa",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "visited": "v5_geist_stoa"
+          },
+          "goto": "wieder"
+        },
+        {
+          "goto": "erst"
+        }
+      ]
+    },
+    "erst": {
+      "text": "Still, Wanderer. Ich bin der Geist an der Stoa. Hier saßen einst die Denker im Schatten der Säulen.",
+      "options": [
+        {
+          "text": "Was willst du?",
+          "next": "bitte"
+        },
+        {
+          "text": "Wer bist du?",
+          "next": "wer"
+        },
+        {
+          "text": "Ich gehe.",
+          "close": true
+        }
+      ],
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_geist_stoa",
+          "status": "done"
+        }
+      ]
+    },
+    "wer": {
+      "text": "Nur ein Schatten aus alter Zeit. Ich höre den Fragen der Menschen zu.",
+      "options": [
+        {
+          "text": "Was willst du?",
+          "next": "bitte"
+        },
+        {
+          "text": "Ich gehe.",
+          "close": true
+        }
+      ]
+    },
+    "bitte": {
+      "text": "Such den anderen Geist. Er wartet oben auf dem Hephaistos-Tempel. Sprich mit uns beiden, dann findest du Ruhe.",
+      "options": [
+        {
+          "text": "Ich suche ihn.",
+          "close": true,
+          "effects": [
+            {
+              "action": "quest",
+              "id": "v5_geister",
+              "status": "aktiv"
+            }
+          ]
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "wieder": {
+      "text": "Du hast mit mir gesprochen. Warst du schon oben beim Tempel?",
+      "options": [
+        {
+          "text": "Ja, ich war oben.",
+          "close": true
+        },
+        {
+          "text": "Noch nicht.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

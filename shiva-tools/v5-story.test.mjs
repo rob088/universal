@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { checkCond } from '../src/dialog/dialog.js';
-import { getTree, V5, QUESTS, questsFor } from '../src/dialogues/index.js';
+import { getTree, V5, QUESTS, questsFor, v5StadtAuftraege } from '../src/dialogues/index.js';
 import { questDone, questProgress } from '../src/ui/quest-hud.js';
 const require = createRequire(import.meta.url);
 const BL = require('../tests/blocked-lists.js');
@@ -14,10 +14,11 @@ const check = (c, m) => { console.log((c ? 'OK    ' : 'FEHL  ') + m); c ? ok++ :
 const asArr = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 const DATA = new URL('../src/dialogues/data/', import.meta.url).pathname;
 const treeIds = readdirSync(DATA).filter((f) => /^v5-.+\.json$/.test(f) && f !== 'v5.json').map((f) => f.replace('.json', ''));
+const UEBERFAHRT = ['v5-kapitaen-erde', 'v5-ueberfahrt-antike', 'v5-ankunft-antike', 'v5-kapitaen-antike', 'v5-ueberfahrt-erde', 'v5-ankunft-erde'];
 const qids = new Set(QUESTS.map((q) => q.id));
 const ZIELE = ['antike', 'erde'];
 
-check(treeIds.length === 6, `6 V5-Bäume gefunden: ${treeIds.join(', ')}`);
+check(treeIds.length === 10, `${treeIds.length} V5-Bäume gefunden: ${treeIds.join(', ')}`);
 for (const id of treeIds) check(!!getTree(id), `${id}: in index.js registriert`);
 // ablauf zeigt auf echte Bäume
 for (const z of ZIELE) for (const ph of ['hafen', 'reise', 'ankunft']) check(!!V5.baum(z, ph), `V5.baum('${z}','${ph}') -> ${V5.ablauf[z][ph]}`);
@@ -50,11 +51,11 @@ for (const id of treeIds) {
 }
 // Effekt-Vertrag
 const quest = effects.filter((x) => x.e.action === 'quest'), reise = effects.filter((x) => x.e.action === 'schiffReise');
-check(quest.length > 0 && quest.every((x) => qids.has(x.e.id) && ['aktiv', 'done'].includes(x.e.status)), `quest-Effekte (${quest.length}): id in quests.json, status aktiv|done`);
+check(quest.length > 0 && quest.every((x) => (qids.has(x.e.id) || ['v5_geist_stoa', 'v5_geist_tempel'].includes(x.e.id)) && ['aktiv', 'done'].includes(x.e.status)), `quest-Effekte (${quest.length}): id in quests.json, status aktiv|done`);
 check(reise.length === 3 && reise.every((x) => ZIELE.includes(x.e.ziel)), `schiffReise-Effekte (${reise.length}) mit ziel antike|erde`);
 check(reise.filter((x) => x.e.ziel === 'antike').every((x) => x.tree === 'v5-kapitaen-erde') && reise.filter((x) => x.e.ziel === 'erde').every((x) => x.tree === 'v5-kapitaen-antike'), 'Abfahrt zur Antike nur im Erde-Hafen, Heimfahrt nur im Antike-Hafen');
 check(!effects.some((x) => x.e.action === 'weltWandel'), 'V5 nutzt weltWandel nicht (Mission-Wahl bleibt getrennt)');
-check(effects.every((x) => !x.e.action || ['quest', 'schiffReise'].includes(x.e.action)), 'nur Aktionen quest + schiffReise');
+check(effects.every((x) => !x.e.action || ['quest', 'schiffReise', 'barter'].includes(x.e.action)), 'nur Aktionen quest + schiffReise + barter (Goldgabe)');
 
 // Spielstand-Simulation (nur bestehende Felder: visited, trades, total, Dialog-Flags).
 // V5-Stand kommt über quest:update (Hörer schreibt visited.<id> bzw. visited.<id>_aktiv). Der Test bildet das nach.
@@ -106,23 +107,70 @@ check(route({ trades: 1, total: { fell: 0 } }, {}) === 'noch_nicht', 'Erde-Hafen
   check(![...reach].some((id) => asArr(t.nodes[id].options).some((o) => asArr(o.effects).some((e) => e.action === 'schiffReise'))), 'Vor der Mission führt kein Pfad zur Abfahrt');
 }
 // Namen / Sperrlisten
-const raw = [...treeIds, 'v5', 'quests'].map((f) => readFileSync(`${DATA}${f}.json`, 'utf8')).join('\n');
-const names = ['Jorin', 'Tessa', 'Bero', 'Mirel'];
-check(names.every((n) => !BL.releasedNames.includes(n) && !BL.blockedRealNames.some((b) => new RegExp(`\\b${b}\\b`, 'i').test(n))), 'Figurennamen weder freigegebene noch gesperrte Namen');
-check(!/Siva|Simon|Robin|Doris|Eric|Christine/i.test(raw), 'keine Namen Siva/Simon/Robin/Doris/Eric/Christine');
+const allV5 = readdirSync(DATA).filter((f) => /^v5.*\.json$/.test(f)).map((f) => f.replace(/.json$/, ''));
+const raw = allV5.map((f) => readFileSync(`${DATA}${f}.json`, 'utf8')).join('\n');
+const ALTE_NAMEN = [j('Jo', 'rin'), j('Tes', 'sa'), j('Be', 'ro'), j('Mi', 'rel'), j('Salz', 'lerche')];
+check(!ALTE_NAMEN.some((n) => new RegExp(`\\b${n}\\b`, 'i').test(raw)), 'die fünf nicht freigegebenen Namen kommen in den V5-Daten nicht vor');
+check(!/magic\s*eric/i.test(raw), 'kein Magic Eric in der neuen V5-Geschichte');
+check(!new RegExp(j('Fa', 'ye'), 'i').test(raw), 'Schreibweise „Fee“ stimmt');
+const ERIC = j('Er', 'ic');
+check(!new RegExp(ERIC, 'i').test(raw), 'kein Eric in den V5-Daten');
+check([...BL.releasedNames].length >= 5, 'Sperrliste der Basis geladen');
 check(![...BL.blockedGames, ...BL.blockedBrands].some((n) => new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(raw)), 'keine Spiele-/Markennamen (Sperrliste)');
 check(!FREMD.some((n) => new RegExp(n, 'i').test(raw)), 'keine weiteren Fremdtitel in den V5-Daten');
 check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kein €, kein Link, kein Firmenname');
 
-// Vertrag im Einbau-Vorschlag (main.js-Patch): reise:start gesendet, reise:ankunft gehört, kein welt:wandel im V5-Teil
+// Gefährten: je Spielfigur drei andere aus Doris, Robin Hood, Christine Fee, Siva
 {
-  const patch = readFileSync(new URL('../vorschlaege/v5-story-main.js.patch', import.meta.url), 'utf8');
-  const added = patch.split('\n').filter((l) => l.startsWith('+')).join('\n');
-  check(/emit\('reise:start'/.test(added), 'Patch: Hook schiffReise sendet reise:start');
-  check(/on\('reise:ankunft'/.test(added) && /V5\.ankunft\(p\)/.test(added), 'Patch: Hörer auf reise:ankunft öffnet Ankunftsbaum');
-  const alt = j('schiff', ':reise');
-  check(!added.includes(alt), 'Patch: alter Ereignisname kommt nicht vor');
-  check(!/emit\('welt:(wandel|gewandelt)'/.test(added), 'Patch: V5 sendet kein welt:wandel');
+  const FIGN = { doris: 'Doris', robinhood: 'Robin Hood', christine: 'Christine Fee', siva: 'Siva' };
+  const trio = (fig) => ['doris', 'robinhood', 'christine', 'siva'].filter((f) => f !== fig).slice(0, 3);
+  const resolveRoute = (t, id, fig) => { let n = t.nodes[id], g = 0; while (n && n.route && g++ < 10) { const r = n.route.find((x) => !x.when || checkCond(x.when, { figure: fig, flags: {} })); id = r.goto; n = t.nodes[id]; } return id; };
+  for (const [tree, hub] of [['v5-ueberfahrt-antike', 'bord'], ['v5-ankunft-antike', 'verteilung'], ['v5-kapitaen-erde', 'crew'], ['v5-kapitaen-antike', 'crew'], ['v5-ankunft-erde', 'crew'], ['v5-ueberfahrt-erde', 'rueck_wahl']]) {
+    const t = getTree(tree);
+    for (const fig of ['doris', 'robinhood', 'christine', 'siva', 'magiceric', undefined]) {
+      const id = resolveRoute(t, hub, fig);
+      const txt = JSON.stringify(t.nodes[id]);
+      const soll = trio(fig === 'magiceric' ? undefined : fig).map((f) => FIGN[f]);
+      const genannt = Object.values(FIGN).filter((nm) => new RegExp(nm).test(txt));
+      const self = FIGN[fig];
+      check(soll.every((nm) => genannt.includes(nm)) && (!self || !genannt.includes(self)), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Gefährten ${soll.join(', ')}`);
+    }
+  }
+}
+
+// Agora: Sokrates, Geister, Rolle, Gold
+{
+  for (const id of ['v5-sokrates', 'v5-geist-tempel', 'v5-geist-stoa', 'v5-rolle-agora']) check(!!getTree(id), `${id}: registriert`);
+  const Q = (id) => QUESTS.find((q) => q.id === id);
+  for (const id of ['v5_sokrates', 'v5_geister', 'v5_tempel', 'v5_gold', 'v5_rolle', 'v5_rolle_schueler', 'v5_rolle_haendler', 'v5_rolle_waechter']) check(!!Q(id) && Q(id).welt === 'antike', `Auftrag ${id} in quests.json (antike)`);
+  check(v5StadtAuftraege('tempel:oben', { ort: 'hephaistos' }).some((u) => u.id === 'v5_tempel' && u.status === 'done'), "tempel:oben {ort:'hephaistos'} -> v5_tempel erledigt");
+  check(v5StadtAuftraege('tempel:oben', { ort: 'anders' }).length === 0, 'tempel:oben mit anderem Ort -> nichts');
+  const g1 = v5StadtAuftraege('geist:begegnet', { id: 'geist_stoa' }), g2 = v5StadtAuftraege('geist:begegnet', { id: 'geist_tempel' });
+  check(g1[0].id === 'v5_geist_stoa' && g2[0].id === 'v5_geist_tempel', 'geist:begegnet {id} -> visited.v5_geist_stoa / v5_geist_tempel');
+  check(v5StadtAuftraege('geist:begegnet', { id: 'x' }).length === 0, 'geist:begegnet unbekannte id -> nichts');
+  const st = { visited: {} };
+  st.visited.v5_geist_stoa = true;
+  check(!questDone(Q('v5_geister'), st), 'v5_geister: ein Geist reicht nicht');
+  st.visited.v5_geist_tempel = true;
+  check(questDone(Q('v5_geister'), st), 'v5_geister: beide Geister -> erledigt');
+  for (const r of ['schueler', 'haendler', 'waechter']) {
+    const u = v5StadtAuftraege('rolle:gewaehlt', { rolle: r });
+    check(u.some((x) => x.id === 'v5_rolle' && x.status === 'done') && u.some((x) => x.id === 'v5_rolle_' + r && x.status === 'aktiv'), `rolle:gewaehlt {rolle:'${r}'} -> v5_rolle erledigt, v5_rolle_${r} aktiv`);
+  }
+  check(v5StadtAuftraege('rolle:gewaehlt', { rolle: 'x' }).length === 0, 'rolle:gewaehlt unbekannte Rolle -> nichts');
+  check(!questDone(Q('v5_gold'), { res: { gold: 19 } }) && questDone(Q('v5_gold'), { res: { gold: 20 } }) && questDone(Q('v5_gold'), { res: { muenzen: 20 } }), 'v5_gold: 20 Gold (Erde: res.gold, alte Antike-Welt: res.muenzen)');
+  // Rolle im Dialog: ok_<rolle> setzt visited über quest-Aktion
+  const rt = getTree('v5-rolle-agora');
+  for (const r of ['schueler', 'haendler', 'waechter']) {
+    const eff = asArr(rt.nodes['ok_' + r].enter).filter((e) => e && e.action === 'quest');
+    check(eff.some((e) => e.id === 'v5_rolle' && e.status === 'done') && eff.some((e) => e.id === 'v5_rolle_' + r && e.status === 'aktiv'), `v5-rolle-agora: Wahl ${r} meldet v5_rolle + v5_rolle_${r}`);
+  }
+  // Gabe am Tempel: barter mit Gold, nur oben
+  const gt = getTree('v5-geist-tempel');
+  const gabe = asArr(gt.nodes.oben_da.once).find((e) => e.action === 'barter');
+  check(gabe && gabe.get && gabe.get.gold === 15, 'Geist am Tempel: oben gibt es 15 Gold (bestehende Aktion barter)');
+  const unten = JSON.stringify([gt.nodes.erst, gt.nodes.wer, gt.nodes.bitte]);
+  check(!/barter/.test(unten), 'Geist am Tempel: unten keine Goldgabe');
 }
 
 console.log(`\n${ok} OK / ${fails.length} FEHL`);

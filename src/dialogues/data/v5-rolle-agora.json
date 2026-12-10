@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "id": "v5-rolle-agora",
+  "speaker": "Stimme der Agora",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "visited": "v5_rolle_schueler"
+          },
+          "goto": "stand_schueler"
+        },
+        {
+          "when": {
+            "visited": "v5_rolle_haendler"
+          },
+          "goto": "stand_haendler"
+        },
+        {
+          "when": {
+            "visited": "v5_rolle_waechter"
+          },
+          "goto": "stand_waechter"
+        },
+        {
+          "goto": "wahl"
+        }
+      ]
+    },
+    "wahl": {
+      "text": "Willkommen an der Agora. Jeder hier hat eine Rolle. Welche willst du übernehmen?",
+      "options": [
+        {
+          "text": "Schüler des Sokrates.",
+          "next": "info_schueler"
+        },
+        {
+          "text": "Händler.",
+          "next": "info_haendler"
+        },
+        {
+          "text": "Tempelwächter.",
+          "next": "info_waechter"
+        }
+      ]
+    },
+    "info_schueler": {
+      "text": "Als Schüler des Sokrates lernst du durch Fragen. Sprich mit Sokrates an der Agora und denk mit ihm nach.",
+      "options": [
+        {
+          "text": "Das bin ich.",
+          "next": "ok_schueler"
+        },
+        {
+          "text": "Zurück zur Wahl.",
+          "next": "wahl"
+        }
+      ]
+    },
+    "info_haendler": {
+      "text": "Als Händler sorgst du für Waren und Gold. Handle am Markt der Agora.",
+      "options": [
+        {
+          "text": "Das bin ich.",
+          "next": "ok_haendler"
+        },
+        {
+          "text": "Zurück zur Wahl.",
+          "next": "wahl"
+        }
+      ]
+    },
+    "info_waechter": {
+      "text": "Als Tempelwächter hütest du den Hephaistos-Tempel. Steig die Stufen hinauf und sprich mit dem Geist oben.",
+      "options": [
+        {
+          "text": "Das bin ich.",
+          "next": "ok_waechter"
+        },
+        {
+          "text": "Zurück zur Wahl.",
+          "next": "wahl"
+        }
+      ]
+    },
+    "ok_schueler": {
+      "enter": [
+        {
+          "flag": "rolle_schueler"
+        },
+        {
+          "clearFlag": "rolle_haendler"
+        },
+        {
+          "clearFlag": "rolle_waechter"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rolle",
+          "status": "done"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rolle_schueler",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Gut. Du bist jetzt Schüler des Sokrates. Deine Aufgabe steht in der Auftragsliste.",
+      "options": [
+        {
+          "text": "Ich fange an.",
+          "close": true
+        },
+        {
+          "text": "Danke.",
+          "close": true
+        }
+      ]
+    },
+    "stand_schueler": {
+      "text": "Du bist Schüler des Sokrates. Deine Aufgabe steht in der Auftragsliste. Willst du deine Rolle wechseln?",
+      "options": [
+        {
+          "text": "Rolle wechseln.",
+          "next": "wahl"
+        },
+        {
+          "text": "Nein, alles gut.",
+          "close": true
+        }
+      ]
+    },
+    "ok_haendler": {
+      "enter": [
+        {
+          "flag": "rolle_haendler"
+        },
+        {
+          "clearFlag": "rolle_schueler"
+        },
+        {
+          "clearFlag": "rolle_waechter"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rolle",
+          "status": "done"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rolle_haendler",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Gut. Du bist jetzt Händler. Deine Aufgabe steht in der Auftragsliste.",
+      "options": [
+        {
+          "text": "Ich fange an.",
+          "close": true
+        },
+        {
+          "text": "Danke.",
+          "close": true
+        }
+      ]
+    },
+    "stand_haendler": {
+      "text": "Du bist Händler. Deine Aufgabe steht in der Auftragsliste. Willst du deine Rolle wechseln?",
+      "options": [
+        {
+          "text": "Rolle wechseln.",
+          "next": "wahl"
+        },
+        {
+          "text": "Nein, alles gut.",
+          "close": true
+        }
+      ]
+    },
+    "ok_waechter": {
+      "enter": [
+        {
+          "flag": "rolle_waechter"
+        },
+        {
+          "clearFlag": "rolle_schueler"
+        },
+        {
+          "clearFlag": "rolle_haendler"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rolle",
+          "status": "done"
+        },
+        {
+          "action": "quest",
+          "id": "v5_rolle_waechter",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Gut. Du bist jetzt Tempelwächter. Deine Aufgabe steht in der Auftragsliste.",
+      "options": [
+        {
+          "text": "Ich fange an.",
+          "close": true
+        },
+        {
+          "text": "Danke.",
+          "close": true
+        }
+      ]
+    },
+    "stand_waechter": {
+      "text": "Du bist Tempelwächter. Deine Aufgabe steht in der Auftragsliste. Willst du deine Rolle wechseln?",
+      "options": [
+        {
+          "text": "Rolle wechseln.",
+          "next": "wahl"
+        },
+        {
+          "text": "Nein, alles gut.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "id": "v5-sokrates",
+  "speaker": "Sokrates",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "visited": "v5_sokrates"
+          },
+          "goto": "fertig"
+        },
+        {
+          "when": {
+            "flag": "kenntSokrates"
+          },
+          "goto": "wieder"
+        },
+        {
+          "goto": "erst"
+        }
+      ]
+    },
+    "erst": {
+      "once": [
+        {
+          "flag": "kenntSokrates"
+        },
+        {
+          "action": "quest",
+          "id": "v5_sokrates",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Sei gegrüßt, Fremder. Ich bin Sokrates. Ich weiß nur, dass ich nichts weiß. Und du? Was ist ein gutes Leben?",
+      "options": [
+        {
+          "text": "Reich sein.",
+          "next": "reich"
+        },
+        {
+          "text": "Klug sein.",
+          "next": "klug"
+        },
+        {
+          "text": "Ich weiß es nicht.",
+          "next": "nichtwissen"
+        }
+      ]
+    },
+    "reich": {
+      "text": "Und wenn du reich bist, aber ungerecht? Wärst du dann glücklich?",
+      "options": [
+        {
+          "text": "Nein, wohl nicht.",
+          "next": "gerecht"
+        },
+        {
+          "text": "Doch, Gold macht froh.",
+          "next": "gold"
+        }
+      ]
+    },
+    "gold": {
+      "text": "Gold kann man verlieren. Was bleibt dir dann? Denk darüber nach, und frag dich selbst.",
+      "options": [
+        {
+          "text": "Ich denke nach.",
+          "next": "gerecht"
+        },
+        {
+          "text": "Ich frage später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "klug": {
+      "text": "Klug, sagst du. Wer ist klüger: wer alles zu wissen glaubt, oder wer seine Lücken kennt?",
+      "options": [
+        {
+          "text": "Wer seine Lücken kennt.",
+          "next": "nichtwissen"
+        },
+        {
+          "text": "Wer alles weiß.",
+          "next": "gold"
+        }
+      ]
+    },
+    "nichtwissen": {
+      "text": "Gut. Wer merkt, dass er nicht weiß, fängt an zu suchen. Das ist der Anfang der Weisheit.",
+      "options": [
+        {
+          "text": "Was soll ich tun?",
+          "next": "auftrag"
+        },
+        {
+          "text": "Ich gehe weiter.",
+          "next": "ende"
+        }
+      ]
+    },
+    "gerecht": {
+      "text": "Also kommt es auf das Gerechte an, nicht auf den Besitz. Was ist gerecht?",
+      "options": [
+        {
+          "text": "Anderen helfen.",
+          "next": "auftrag"
+        },
+        {
+          "text": "Was soll ich tun?",
+          "next": "auftrag"
+        }
+      ]
+    },
+    "auftrag": {
+      "text": "Dann prüfe es selbst. Sprich mit den Geistern an der Stoa und am Tempel. Und steig die Stufen des Hephaistos-Tempels hinauf.",
+      "options": [
+        {
+          "text": "Das mache ich.",
+          "next": "ende",
+          "effects": [
+            {
+              "action": "quest",
+              "id": "v5_geister",
+              "status": "aktiv"
+            },
+            {
+              "action": "quest",
+              "id": "v5_tempel",
+              "status": "aktiv"
+            }
+          ]
+        },
+        {
+          "text": "Später.",
+          "next": "ende"
+        }
+      ],
+      "once": [
+        {
+          "flag": "v5_sokrates"
+        },
+        {
+          "action": "quest",
+          "id": "v5_sokrates",
+          "status": "done"
+        }
+      ]
+    },
+    "wieder": {
+      "text": "Da bist du wieder. Hast du schon über das gute Leben nachgedacht?",
+      "options": [
+        {
+          "text": "Was soll ich tun?",
+          "next": "auftrag"
+        },
+        {
+          "text": "Was ist gerecht?",
+          "next": "gerecht"
+        },
+        {
+          "text": "Ich gehe weiter.",
+          "next": "ende"
+        }
+      ]
+    },
+    "fertig": {
+      "text": "Du hast gefragt und gesucht. Sag mir: Was hast du gelernt?",
+      "options": [
+        {
+          "text": "Dass ich wenig weiß.",
+          "next": "gelernt"
+        },
+        {
+          "text": "Ich weiß es noch nicht.",
+          "next": "ende"
+        }
+      ]
+    },
+    "gelernt": {
+      "text": "Dann bist du schon ein Stück weiter als viele. Komm wieder, wenn du neue Fragen hast.",
+      "options": [
+        {
+          "text": "Bis bald.",
+          "close": true
+        },
+        {
+          "text": "Danke, Sokrates.",
+          "close": true
+        }
+      ]
+    },
+    "ende": {
+      "text": "Geh nur. Und denk nach, während du gehst.",
+      "options": [
+        {
+          "text": "Bis bald.",
+          "close": true
+        },
+        {
+          "text": "Danke.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

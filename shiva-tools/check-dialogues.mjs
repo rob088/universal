@@ -199,7 +199,7 @@ for (const f of files) {
     deepText(f, 'texte', j.texte || {});
     summary.push({ datei: f, texte: Object.keys(j.texte || {}).length });
   } else if (f === 'v5.json') {
-    keysCheck(f, 'v5', j, ['schema', 'schiff', 'personen', 'ablauf', 'auftraege', 'ereignisse', 'aktion_dialog', 'ziel_welt', 'texte']);
+    keysCheck(f, 'v5', j, ['schema', 'personen', 'gefaehrten', 'ablauf', 'auftraege', 'ereignisse', 'aktion_dialog', 'ziel_welt', 'texte']);
     const qids = new Set(asArr(JSON.parse(readFileSync(`${DATA}/quests.json`, 'utf8'))).map((q) => q.id));
     for (const id of asArr(j.auftraege)) if (!qids.has(id)) err(f, `Auftrag ${id} fehlt in quests.json`);
     for (const [ziel, a] of Object.entries(j.ablauf || {})) for (const [ph, tid] of Object.entries(a)) if (!files.includes(`${tid}.json`)) err(f, `ablauf.${ziel}.${ph}: Baum ${tid} fehlt`);

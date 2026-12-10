@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "v5-geist-tempel",
+  "speaker": "Geist am Tempel",
+  "world": "antike",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "route": [
+        {
+          "when": {
+            "flag": "v5_tempel_gabe"
+          },
+          "goto": "gabe_da"
+        },
+        {
+          "when": {
+            "visited": "v5_tempel"
+          },
+          "goto": "oben_da"
+        },
+        {
+          "goto": "erst"
+        }
+      ]
+    },
+    "erst": {
+      "text": "Ich bin der Geist am Tempel. Ich wache oben auf den Stufen. Wer hier steht, sieht die ganze Agora.",
+      "options": [
+        {
+          "text": "Wer bist du?",
+          "next": "wer"
+        },
+        {
+          "text": "Was willst du?",
+          "next": "bitte"
+        },
+        {
+          "text": "Ich gehe.",
+          "close": true
+        }
+      ],
+      "once": [
+        {
+          "action": "quest",
+          "id": "v5_geist_tempel",
+          "status": "done"
+        }
+      ]
+    },
+    "wer": {
+      "text": "Ein alter Wächter dieses Tempels. Ich bin geblieben, als die Menschen gingen.",
+      "options": [
+        {
+          "text": "Was willst du?",
+          "next": "bitte"
+        },
+        {
+          "text": "Ich gehe.",
+          "close": true
+        }
+      ]
+    },
+    "bitte": {
+      "text": "Oben auf den Stufen liegt eine Gabe für dich. Steig ganz hinauf, dann sehen wir uns dort.",
+      "options": [
+        {
+          "text": "Ich steige hinauf.",
+          "close": true,
+          "effects": [
+            {
+              "action": "quest",
+              "id": "v5_tempel",
+              "status": "aktiv"
+            }
+          ]
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "oben_da": {
+      "text": "Du stehst oben auf dem Tempel. Der Blick über die Agora ist weit. Hier liegt eine Gabe: 15 Gold. Nimm sie und denk an die alten Wächter.",
+      "options": [
+        {
+          "text": "Danke, Geist.",
+          "close": true
+        },
+        {
+          "text": "Ich sehe mich um.",
+          "close": true
+        }
+      ],
+      "once": [
+        {
+          "flag": "v5_tempel_gabe"
+        },
+        {
+          "action": "barter",
+          "get": {
+            "gold": 15
+          }
+        }
+      ]
+    },
+    "gabe_da": {
+      "text": "Du warst schon oben und hast die Gabe gefunden. Der Blick über die Agora bleibt schön.",
+      "options": [
+        {
+          "text": "Danke, Geist.",
+          "close": true
+        },
+        {
+          "text": "Ich sehe mich um.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

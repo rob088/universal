@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "id": "v5-ueberfahrt-antike",
-  "speaker": "Kapitän Jorin",
+  "speaker": "Kapitän",
   "start": "ablegen",
   "nodes": {
     "ablegen": {
-      "text": "Leinen los! Die Salzlerche gleitet aus der Bucht. Hinter uns wird das Dorf klein.",
+      "text": "Leinen los! Das Schiff gleitet aus der Bucht. Hinter uns wird das Dorf klein.",
       "options": [
         {
           "text": "Wer ist alles an Bord?",
@@ -31,107 +31,6 @@
         }
       ]
     },
-    "bord": {
-      "text": "Tessa am Ruder, Bero am Segel, Mirel bei den Körben. Sprich mit wem du magst.",
-      "options": [
-        {
-          "text": "Tessa fragen",
-          "next": "tessa"
-        },
-        {
-          "text": "Bero fragen",
-          "next": "bero"
-        },
-        {
-          "text": "Mirel fragen",
-          "next": "mirel"
-        }
-      ]
-    },
-    "tessa": {
-      "speaker": "Tessa · Navigatorin",
-      "text": "Ich lese die Sterne, am Tag die Wellen. Im Nebel hilft nur Gefühl, und das habe ich.",
-      "options": [
-        {
-          "text": "Was suchst du dort?",
-          "next": "tessa_wunsch"
-        },
-        {
-          "text": "Danke.",
-          "next": "bord2"
-        }
-      ]
-    },
-    "tessa_wunsch": {
-      "speaker": "Tessa · Navigatorin",
-      "text": "Alte Seekarten, am Forum. Vielleicht tauschst du dort für mich mit. Ein Handel genügt.",
-      "options": [
-        {
-          "text": "Ich sehe, was sich machen lässt.",
-          "next": "bord2"
-        },
-        {
-          "text": "Später mehr.",
-          "next": "bord2"
-        }
-      ]
-    },
-    "bero": {
-      "speaker": "Bero · Zimmermann",
-      "text": "Dreißig Jahre Holz, nie Salz gerochen. Jetzt hält mein Mast ein ganzes Schiff.",
-      "options": [
-        {
-          "text": "Was suchst du dort?",
-          "next": "bero_wunsch"
-        },
-        {
-          "text": "Danke.",
-          "next": "bord2"
-        }
-      ]
-    },
-    "bero_wunsch": {
-      "speaker": "Bero · Zimmermann",
-      "text": "Gutes Holz für einen neuen Mast. Wenn drüben Bäume stehen, sag Bescheid.",
-      "options": [
-        {
-          "text": "Mache ich.",
-          "next": "bord2"
-        },
-        {
-          "text": "Später mehr.",
-          "next": "bord2"
-        }
-      ]
-    },
-    "mirel": {
-      "speaker": "Mirel · Kräuterkundige",
-      "text": "Ich habe Salbe, Tee und Geschichten für jede Lage. Seekrank wird hier keiner.",
-      "options": [
-        {
-          "text": "Was suchst du dort?",
-          "next": "mirel_wunsch"
-        },
-        {
-          "text": "Danke.",
-          "next": "bord2"
-        }
-      ]
-    },
-    "mirel_wunsch": {
-      "speaker": "Mirel · Kräuterkundige",
-      "text": "Frische Oliven, fünf Stück. Daraus mache ich ein Öl, das Wunden heilt.",
-      "options": [
-        {
-          "text": "Ich pflücke dir welche.",
-          "next": "bord2"
-        },
-        {
-          "text": "Später mehr.",
-          "next": "bord2"
-        }
-      ]
-    },
     "bord2": {
       "text": "Nebel voraus! Die Segel sind gerefft. Willst du noch jemanden sprechen?",
       "options": [
@@ -142,20 +41,6 @@
         {
           "text": "Durch den Nebel!",
           "next": "nebel_vor"
-        }
-      ]
-    },
-    "nebel_vor": {
-      "speaker": "Tessa · Navigatorin",
-      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein.",
-      "options": [
-        {
-          "text": "Festhalten!",
-          "next": "wandel"
-        },
-        {
-          "text": "Kann man umkehren?",
-          "next": "kein_zurueck"
         }
       ]
     },
@@ -207,8 +92,254 @@
           "close": true
         },
         {
-          "text": "Danke, Jorin.",
+          "text": "Danke, Kapitän.",
           "close": true
+        }
+      ]
+    },
+    "bord": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "bord_liste_doris"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "bord_liste_robinhood"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "bord_liste_christine"
+        },
+        {
+          "goto": "bord_liste"
+        }
+      ]
+    },
+    "bord_liste": {
+      "text": "Doris, Robin Hood und Christine Fee sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "gef_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "gef_christine"
+        }
+      ]
+    },
+    "bord_liste_doris": {
+      "text": "Robin Hood, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Robin Hood fragen",
+          "next": "gef_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "gef_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
+        }
+      ]
+    },
+    "bord_liste_robinhood": {
+      "text": "Doris, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "gef_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
+        }
+      ]
+    },
+    "bord_liste_christine": {
+      "text": "Doris, Robin Hood und Siva sind an Bord. Sprich mit wem du magst.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "gef_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "gef_robinhood"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "gef_siva"
+        }
+      ]
+    },
+    "gef_doris": {
+      "speaker": "Doris · Späherin",
+      "text": "Ich spüre den Wind und das Wasser, lange bevor man sie sieht. Das hilft uns im Nebel.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "wunsch_doris"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "wunsch_doris": {
+      "speaker": "Doris · Späherin",
+      "text": "In der Stadt möchte ich die alten Zeichen an den Säulen lesen.",
+      "options": [
+        {
+          "text": "Ich sehe, was sich machen lässt.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "gef_robinhood": {
+      "speaker": "Robin Hood · Jäger",
+      "text": "Ich sehe die Küste, bevor ihr sie seht. Meine Augen sind gut.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "wunsch_robinhood"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "wunsch_robinhood": {
+      "speaker": "Robin Hood · Jäger",
+      "text": "Drüben suche ich einen ruhigen Olivenhain zum Ausruhen.",
+      "options": [
+        {
+          "text": "Ich sehe, was sich machen lässt.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "gef_christine": {
+      "speaker": "Christine Fee · Heilerin",
+      "text": "Keine Sorge, bei mir wird niemand seekrank. Ich habe Tee und Licht dabei.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "wunsch_christine"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "wunsch_christine": {
+      "speaker": "Christine Fee · Heilerin",
+      "text": "Ich möchte frische Oliven pflücken, fünf Stück.",
+      "options": [
+        {
+          "text": "Ich sehe, was sich machen lässt.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "gef_siva": {
+      "speaker": "Siva · Händlerin",
+      "text": "Ich handle mit allem, was an Bord ist. Auch mit guten Worten.",
+      "options": [
+        {
+          "text": "Was suchst du dort?",
+          "next": "wunsch_siva"
+        },
+        {
+          "text": "Danke.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "wunsch_siva": {
+      "speaker": "Siva · Händlerin",
+      "text": "Am Markt der Agora will ich einen guten Handel machen.",
+      "options": [
+        {
+          "text": "Ich sehe, was sich machen lässt.",
+          "next": "bord2"
+        },
+        {
+          "text": "Später mehr.",
+          "next": "bord2"
+        }
+      ]
+    },
+    "nebel_vor": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "nebel_vor_rh"
+        },
+        {
+          "goto": "nebel_vor_doris"
+        }
+      ]
+    },
+    "nebel_vor_doris": {
+      "speaker": "Doris · Späherin",
+      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein.",
+      "options": [
+        {
+          "text": "Festhalten!",
+          "next": "wandel"
+        },
+        {
+          "text": "Kann man umkehren?",
+          "next": "kein_zurueck"
+        }
+      ]
+    },
+    "nebel_vor_rh": {
+      "speaker": "Robin Hood · Jäger",
+      "text": "Der Nebel schluckt jeden Ton. Haltet euch fest, wir fahren hinein.",
+      "options": [
+        {
+          "text": "Festhalten!",
+          "next": "wandel"
+        },
+        {
+          "text": "Kann man umkehren?",
+          "next": "kein_zurueck"
         }
       ]
     }

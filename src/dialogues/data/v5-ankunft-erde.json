@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "v5-ankunft-erde",
-  "speaker": "Kapitän Jorin",
+  "speaker": "Kapitän",
   "world": "erde",
   "start": "an_land",
   "nodes": {
@@ -18,21 +18,8 @@
         }
       ]
     },
-    "abschied": {
-      "text": "Tessa, Bero und Mirel winken dir zu. Du hast den Wandel durchfahren, das kann nicht jeder.",
-      "options": [
-        {
-          "text": "Bis bald!",
-          "close": true
-        },
-        {
-          "text": "Fahren wir wieder?",
-          "next": "wieder"
-        }
-      ]
-    },
     "wieder": {
-      "text": "Jederzeit. Die Salzlerche liegt am Anleger. Sprich mich dort an.",
+      "text": "Jederzeit. Das Schiff liegt am Anleger. Sprich mich dort an.",
       "options": [
         {
           "text": "Bis bald.",
@@ -44,8 +31,149 @@
         }
       ]
     },
+    "abschied": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "abschied_liste_doris"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "abschied_liste_robinhood"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "abschied_liste_christine"
+        },
+        {
+          "goto": "abschied_liste"
+        }
+      ]
+    },
+    "abschied_liste": {
+      "text": "Doris, Robin Hood und Christine Fee winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "options": [
+        {
+          "text": "Bis bald!",
+          "close": true
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
+    "abschied_liste_doris": {
+      "text": "Robin Hood, Christine Fee und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "options": [
+        {
+          "text": "Bis bald!",
+          "close": true
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
+    "abschied_liste_robinhood": {
+      "text": "Doris, Christine Fee und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "options": [
+        {
+          "text": "Bis bald!",
+          "close": true
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
+    "abschied_liste_christine": {
+      "text": "Doris, Robin Hood und Siva winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "options": [
+        {
+          "text": "Bis bald!",
+          "close": true
+        },
+        {
+          "text": "Fahren wir wieder?",
+          "next": "wieder"
+        }
+      ]
+    },
     "crew": {
-      "text": "Tessa, Bero und Mirel fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "crew_liste_doris"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "crew_liste_robinhood"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "crew_liste_christine"
+        },
+        {
+          "goto": "crew_liste"
+        }
+      ]
+    },
+    "crew_liste": {
+      "text": "Doris, Robin Hood und Christine Fee fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+      "options": [
+        {
+          "text": "Gut.",
+          "close": true
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "crew_liste_doris": {
+      "text": "Robin Hood, Christine Fee und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+      "options": [
+        {
+          "text": "Gut.",
+          "close": true
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "crew_liste_robinhood": {
+      "text": "Doris, Christine Fee und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
+      "options": [
+        {
+          "text": "Gut.",
+          "close": true
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "crew_liste_christine": {
+      "text": "Doris, Robin Hood und Siva fahren gern wieder mit. Sie bleiben im Dorf, bis wir ablegen.",
       "options": [
         {
           "text": "Gut.",

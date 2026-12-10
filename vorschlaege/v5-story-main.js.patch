@@ -1,25 +1,27 @@
---- a/src/main.js	2026-12-10 07:00:26.031733195 +0100
-+++ b/src/main.js	2026-12-10 07:00:55.435545698 +0100
+--- a/src/main.js	2026-12-10 07:10:25.383950580 +0100
++++ b/src/main.js	2026-12-10 07:10:39.363902441 +0100
 @@ -31,7 +31,7 @@
  import { createWeapons } from './v4/weapons.js';
  import { createMission } from './v4/mission.js';
  import { createWandel } from './v4/wandel.js';
 -import { getTree, wireBewohner } from './dialogues/index.js';
-+import { getTree, wireBewohner, V5 } from './dialogues/index.js';
++import { getTree, wireBewohner, V5, v5StadtAuftraege } from './dialogues/index.js';
  import { applyAntikeWandel } from './world/antike-wandel.js';
  import { createAntikePlaces } from './world/antike-places.js';
  import { createAntikeNpcs } from './world/antike-npcs.js';
-@@ -176,6 +176,9 @@
+@@ -176,6 +176,11 @@
      hooks: {
        trade: () => { if (tctx) tctx.openMarket(); },
        hint: (e) => kit.toast(e.text, 3000),
 +      // V5: Kapitän legt im Ankunftshafen der alten Antike-Welt ab -> reise:start { nach:'erde', ... }
 +      schiffReise: (e) => { const p = V5.reiseStart(e); if (p) kit.events.emit('reise:start', p); },
 +      quest: (e) => kit.events.emit('quest:update', { id: e.id, status: e.status }),
++      // V5: Gabe des Geistes am Tempel (barter get gold) – bestehende Aktion, Gold im Spielstand der aktiven Welt
++      barter: (e) => { const st = game.state(); for (const [k, n] of Object.entries(e.give || {})) st.res[k] = Math.max(0, (st.res[k] || 0) - n); for (const [k, n] of Object.entries(e.get || {})) st.res[k] = (st.res[k] || 0) + n; game.give(0, 0); kit.events.emit('res:change', {}); },
      },
      onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); },
      onClose: () => { kit.input.enabled = game.market.el.hidden; kit.events.emit('dialog:close', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, reason: 'option' }); },
-@@ -226,6 +229,8 @@
+@@ -226,6 +231,8 @@
        ...ordenHooks,
        // V4: Wahl im Händler-Baum (feste Pfade): Antike = Weltwandel (Ereignis welt:wandel), Erde = Orden-Auftrag aktiv + Marker
        weltWandel: () => { if (v4mission) v4mission.choose('antike'); },
@@ -28,7 +30,7 @@
        quest: (e) => { if (v4mission && e.id === 'v4_orden' && e.status === 'aktiv') v4mission.choose('erde'); else kit.events.emit('quest:update', { id: e.id, status: e.status }); },
      },
      onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); if (dialog.tree && dialog.tree.id === 'v4-mission-erde') kit.events.emit('handel:start', {}); },
-@@ -295,6 +300,20 @@
+@@ -295,6 +302,22 @@
  const v4hud = mountHud(kit, { world: WORLD === 'erde' && game.state().m && game.state().m.choice === 'antike' ? 'antike' : WORLD, chakras, figure: chakraFigure, state: v4dialogState, quests: v4Quests });
  { const m = game.state().m; if (m.choice === 'erde') v4hud.questHud && v4hud.questHud.setStatus('v4_orden', game.state().visited.orden ? 'done' : 'aktiv'); if (m.choice === 'antike') v4hud.refresh(); }
  kit.events.on('ordenFound', () => kit.events.emit('quest:update', { id: 'v4_orden', status: 'done' }));
@@ -44,18 +46,20 @@
 +});
 +// V5 · Ankunftsbaum in der Antike fertig gesprochen (oder mit Esc beendet) -> v5_ankunft erledigt
 +kit.events.on('dialog:close', (p = {}) => { if (p && p.treeId === V5.ablauf.antike.ankunft) kit.events.emit('quest:update', { id: 'v5_ankunft', status: 'done' }); });
-+// V5 · Kapitän Jorin ansprechbar (Figur/Modell baut Toolbot): Erde = V5.baum('antike','hafen'), alte Antike-Welt = V5.baum('erde','hafen')
-+// kit.interact.register({ id: 'kapitaen-jorin', type: 'npc', x: HAFEN.anleger.x, z: HAFEN.anleger.z, radius: 3, label: () => 'Mit Kapitän Jorin sprechen', enabled: () => !dialog.isOpen, onInteract: () => { const t = V5.baum(WORLD === 'antike' ? 'erde' : 'antike', 'hafen'); dialog.close(); dialog.setTree(t); dialog.open(); } });
++// V5 · Alte Antike-Welt (Agora): Ereignisse der Mechanik (Toolbot) -> Aufträge. Zuordnung in v5StadtAuftraege (src/dialogues/index.js)
++for (const ev of ['tempel:oben', 'geist:begegnet', 'rolle:gewaehlt']) kit.events.on(ev, (p = {}) => { for (const u of v5StadtAuftraege(ev, p)) kit.events.emit('quest:update', u); });
++// V5 · Kapitän ansprechbar (Figur/Modell baut Toolbot): Erde = V5.baum('antike','hafen'), alte Antike-Welt = V5.baum('erde','hafen')
++// kit.interact.register({ id: 'kapitaen', type: 'npc', x: HAFEN.anleger.x, z: HAFEN.anleger.z, radius: 3, label: () => 'Mit dem Kapitän sprechen', enabled: () => !dialog.isOpen, onInteract: () => { const t = V5.baum(WORLD === 'antike' ? 'erde' : 'antike', 'hafen'); dialog.close(); dialog.setTree(t); dialog.open(); } });
  if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4mission, wandel: v4wandel, game };
  
  // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
---- a/src/v4/mission-texts.js	2026-12-10 07:00:26.031733195 +0100
-+++ b/src/v4/mission-texts.js	2026-12-10 07:00:26.035733170 +0100
+--- a/src/v4/mission-texts.js	2026-12-10 07:10:25.387950556 +0100
++++ b/src/v4/mission-texts.js	2026-12-10 07:10:39.363902441 +0100
 @@ -17,5 +17,6 @@
  // darum zählt in der Antike nur das Sammeln der Oliven (wird ersetzt, sobald das Umgebungspaket Bruch und Forum liefert).
  import { questsFor } from '../dialogues/index.js';
  export const v4Quests = (welt) => welt === 'antike'
 -  ? [{ id: 'sammeln', titel: 'Oliven sammeln', text: 'Pflücke 5 Oliven von den Olivenbäumen.', bedingung: { total: { oliven: 5 } }, erledigt: 'Oliven gesammelt', welt: 'antike' }]
-+  // V5: dazu die Aufträge der Überfahrt (v5_*): Erde zeigt v5_ueberfahrt, alte Antike-Welt v5_ankunft + v5_rueckkehr
++  // V5: dazu die V5-Aufträge (Überfahrt + Agora): Erde zeigt v5_ueberfahrt, alte Antike-Welt v5_ankunft, v5_rueckkehr und die Agora-Aufträge
 +  ? [{ id: 'sammeln', titel: 'Oliven sammeln', text: 'Pflücke 5 Oliven von den Olivenbäumen.', bedingung: { total: { oliven: 5 } }, erledigt: 'Oliven gesammelt', welt: 'antike' }, ...questsFor('antike').filter((q) => /^v5_/.test(q.id))]
    : questsFor(welt);

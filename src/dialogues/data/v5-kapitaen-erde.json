@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "v5-kapitaen-erde",
-  "speaker": "Kapitän Jorin",
+  "speaker": "Kapitän",
   "world": "erde",
   "start": "start",
   "nodes": {
@@ -43,7 +43,7 @@
           "flag": "kennt"
         }
       ],
-      "text": "Ich bin Jorin, neu am Hafen. Die Salzlerche ist klar, doch ich nehme nur Leute mit, die das Dorf kennen. Handle einmal und erlege ein Tier.",
+      "text": "Ich bin der Kapitän, neu am Hafen. Das Schiff ist klar, doch ich nehme nur Leute mit, die das Dorf kennen. Handle einmal und erlege ein Tier.",
       "options": [
         {
           "text": "Was liegt hinter dem Meer?",
@@ -92,7 +92,7 @@
           "status": "aktiv"
         }
       ],
-      "text": "Ich bin Jorin, seit gestern Kapitän der Salzlerche. Man sagt, du handelst fair und triffst, was du anlegst. Ich suche Leute für eine Fahrt.",
+      "text": "Ich bin der Kapitän des Schiffs. Man sagt, du handelst fair und triffst, was du anlegst. Ich suche Leute für eine Fahrt.",
       "options": [
         {
           "text": "Wohin soll es gehen?",
@@ -151,23 +151,6 @@
         }
       ]
     },
-    "crew": {
-      "text": "Drei fahren mit: Tessa liest die Sterne, Bero baut und flickt, Mirel kennt Kräuter. Du triffst sie an Bord.",
-      "options": [
-        {
-          "text": "Wohin geht es?",
-          "next": "ziel"
-        },
-        {
-          "text": "Ich bin bereit.",
-          "next": "ablegen_frage"
-        },
-        {
-          "text": "Später.",
-          "close": true
-        }
-      ]
-    },
     "ablegen_frage": {
       "text": "Dann Leinen los! Dein Vorrat reist mit: Gold, Holz und Felle. Die Fahrt ist kurz.",
       "options": [
@@ -188,7 +171,7 @@
       ]
     },
     "wieder": {
-      "text": "Da bist du. Die Salzlerche ist klar, die Drei warten an Bord. Fahren wir zur alten Küste?",
+      "text": "Da bist du. Das Schiff ist klar, die Gefährten warten an Bord. Fahren wir zur alten Küste?",
       "options": [
         {
           "text": "Leinen los!",
@@ -206,6 +189,99 @@
         },
         {
           "text": "Noch nicht.",
+          "close": true
+        }
+      ]
+    },
+    "crew": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "crew_liste_doris"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "crew_liste_robinhood"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "crew_liste_christine"
+        },
+        {
+          "goto": "crew_liste"
+        }
+      ]
+    },
+    "crew_liste": {
+      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Robin Hood hat den schärfsten Blick und Christine Fee kümmert sich um alle. Du triffst sie an Bord.",
+      "options": [
+        {
+          "text": "Wohin geht es?",
+          "next": "ziel"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "crew_liste_doris": {
+      "text": "Drei fahren mit: Robin Hood hat den schärfsten Blick, Christine Fee kümmert sich um alle und Siva handelt und verhandelt. Du triffst sie an Bord.",
+      "options": [
+        {
+          "text": "Wohin geht es?",
+          "next": "ziel"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "crew_liste_robinhood": {
+      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Christine Fee kümmert sich um alle und Siva handelt und verhandelt. Du triffst sie an Bord.",
+      "options": [
+        {
+          "text": "Wohin geht es?",
+          "next": "ziel"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Später.",
+          "close": true
+        }
+      ]
+    },
+    "crew_liste_christine": {
+      "text": "Drei fahren mit: Doris achtet auf die Elemente und das Wetter, Robin Hood hat den schärfsten Blick und Siva handelt und verhandelt. Du triffst sie an Bord.",
+      "options": [
+        {
+          "text": "Wohin geht es?",
+          "next": "ziel"
+        },
+        {
+          "text": "Ich bin bereit.",
+          "next": "ablegen_frage"
+        },
+        {
+          "text": "Später.",
           "close": true
         }
       ]

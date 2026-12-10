@@ -20,6 +20,10 @@ import v5AnkunftAntike from './data/v5-ankunft-antike.json' with { type: 'json' 
 import v5KapitaenAntike from './data/v5-kapitaen-antike.json' with { type: 'json' };
 import v5UeberfahrtErde from './data/v5-ueberfahrt-erde.json' with { type: 'json' };
 import v5AnkunftErde from './data/v5-ankunft-erde.json' with { type: 'json' };
+import v5Sokrates from './data/v5-sokrates.json' with { type: 'json' };
+import v5GeistTempel from './data/v5-geist-tempel.json' with { type: 'json' };
+import v5GeistStoa from './data/v5-geist-stoa.json' with { type: 'json' };
+import v5RolleAgora from './data/v5-rolle-agora.json' with { type: 'json' };
 
 /** Alle Bäume nach Baum-ID (= Schlüssel im Speicher 'universal-dialog', nie ändern). */
 export const TREES = Object.freeze({
@@ -36,12 +40,16 @@ export const TREES = Object.freeze({
   [v5KapitaenAntike.id]: v5KapitaenAntike,
   [v5UeberfahrtErde.id]: v5UeberfahrtErde,
   [v5AnkunftErde.id]: v5AnkunftErde,
+  [v5Sokrates.id]: v5Sokrates,
+  [v5GeistTempel.id]: v5GeistTempel,
+  [v5GeistStoa.id]: v5GeistStoa,
+  [v5RolleAgora.id]: v5RolleAgora,
 });
 /** V4: Startwerte, erste Mission, Wahl Erde/Antike, Übergangs- und Marker-Texte. Start-Holz 500 = Platzhalter (OFFEN.md). */
 export const V4 = v4;
 export const getTree = (id) => TREES[id] || null;
 /**
- * V5: Geschichte der Überfahrt (Kapitän Jorin, Tessa, Bero, Mirel). Reine Daten.
+ * V5: Geschichte der Überfahrt (Kapitän als Rolle, Gefährten Doris, Robin Hood, Christine Fee, Siva). Reine Daten.
  * V5.baum(ziel, phase): ziel 'antike' | 'erde' = wohin die Fahrt geht; phase 'hafen' (Kapitän am Abfahrts-Anleger) | 'reise' (an Bord) | 'ankunft' (nach der Landung).
  */
 const v5nach = (x) => (x === 'erde' ? 'erde' : x === 'antike' ? 'antike' : null);
@@ -64,6 +72,22 @@ export const V5 = Object.freeze({
     return { welt, baum: getTree(v5.ablauf[welt].ankunft), auftraege };
   },
 });
+/**
+ * V5 · Alte Antike-Welt (Agora): Aufträge aus Ereignissen der Mechanik (Toolbot). Reine Zuordnung, sendet nichts.
+ * tempel:oben {ort:'hephaistos'} -> v5_tempel erledigt
+ * geist:begegnet {id:'geist_tempel'|'geist_stoa'} -> visited.v5_geist_tempel / visited.v5_geist_stoa (beide -> v5_geister erledigt)
+ * gold:gesammelt {menge, quelle} -> Bestand ändert die Mechanik; Auftrag v5_gold prüft res.gold bzw. res.muenzen
+ * rolle:gewaehlt {rolle:'schueler'|'haendler'|'waechter'} -> v5_rolle erledigt, v5_rolle_<rolle> aktiv
+ */
+export const V5_STADT_BAEUME = Object.freeze({ sokrates: 'v5-sokrates', geist_tempel: 'v5-geist-tempel', geist_stoa: 'v5-geist-stoa', rolle: 'v5-rolle-agora' });
+export const V5_ROLLEN = Object.freeze(['schueler', 'haendler', 'waechter']);
+export function v5StadtAuftraege(event, p = {}) {
+  const done = (id) => ({ id, status: 'done' });
+  if (event === 'tempel:oben') return p.ort && p.ort !== 'hephaistos' ? [] : [done('v5_tempel')];
+  if (event === 'geist:begegnet') return ['geist_tempel', 'geist_stoa'].includes(p.id) ? [done('v5_' + p.id)] : [];
+  if (event === 'rolle:gewaehlt') return V5_ROLLEN.includes(p.rolle) ? [done('v5_rolle'), { id: 'v5_rolle_' + p.rolle, status: 'aktiv' }] : [];
+  return [];
+}
 export { quests as QUESTS, shrines as SHRINES, orte as ORTE };
 /** Texte der Figurwahl (nur Daten; die Oberfläche baut Ara, AP3.2). Speicher bleibt 'universal-character-1'. */
 export const CHARACTER_SELECT = characterSelect;

@@ -1,34 +1,39 @@
 {
   "schema": 1,
-  "schiff": "Salzlerche",
   "personen": {
-    "jorin": {
-      "name": "Jorin",
-      "titel": "Kapitän",
-      "speaker": "Kapitän Jorin",
-      "rolle": "Neuer Kapitän der Salzlerche; steht an den Anlegern beider Welten.",
+    "kapitaen": {
+      "name": "Kapitän",
+      "titel": "unbenannte Rolle",
+      "speaker": "Kapitän",
+      "rolle": "Führt das Schiff (ohne Namen); steht an den Anlegern beider Welten.",
       "ort": {
         "erde": "Hafen am Dorf",
         "antike": "Hafen beim Landeplatz"
       }
     },
-    "tessa": {
-      "name": "Tessa",
-      "titel": "Navigatorin",
-      "speaker": "Tessa · Navigatorin",
-      "rolle": "Liest Sterne und Wellen; schickt dich in der Antike zum Forum (Auftrag markt)."
+    "doris": {
+      "name": "Doris",
+      "titel": "Späherin",
+      "speaker": "Doris · Späherin",
+      "rolle": "Gefährtin; achtet auf Wind und Wasser, liest Zeichen an den Säulen."
     },
-    "bero": {
-      "name": "Bero",
-      "titel": "Zimmermann",
-      "speaker": "Bero · Zimmermann",
-      "rolle": "Baut und flickt das Schiff; sucht Holz für einen Mast."
+    "robinhood": {
+      "name": "Robin Hood",
+      "titel": "Jäger",
+      "speaker": "Robin Hood · Jäger",
+      "rolle": "Gefährte; scharfer Blick, sucht Ruhe im Olivenhain."
     },
-    "mirel": {
-      "name": "Mirel",
-      "titel": "Kräuterkundige",
-      "speaker": "Mirel · Kräuterkundige",
-      "rolle": "Heilt und kocht; wünscht sich 5 Oliven (Auftrag sammeln)."
+    "christine": {
+      "name": "Christine Fee",
+      "titel": "Heilerin",
+      "speaker": "Christine Fee · Heilerin",
+      "rolle": "Gefährtin; pflückt Oliven (Auftrag sammeln)."
+    },
+    "siva": {
+      "name": "Siva",
+      "titel": "Händlerin",
+      "speaker": "Siva · Händlerin",
+      "rolle": "Gefährtin; handelt am Markt der Agora."
     }
   },
   "ablauf": {
@@ -54,21 +59,25 @@
     "quest": "quest:update"
   },
   "texte": {
-    "interagieren_erde": "Mit Kapitän Jorin sprechen",
-    "interagieren_antike": "Mit Kapitän Jorin sprechen",
+    "interagieren_erde": "Mit dem Kapitän sprechen",
+    "interagieren_antike": "Mit dem Kapitän sprechen",
     "hafen_marker_erde": "Hafen am Dorf",
     "hafen_marker_antike": "Hafen beim Landeplatz",
     "reise_titel_antike": "Die Überfahrt",
-    "reise_text_antike": "Die Salzlerche fährt in den Nebel. Die Zeit dreht sich zurück.",
+    "reise_text_antike": "Das Schiff fährt in den Nebel. Die Zeit dreht sich zurück.",
     "reise_titel_erde": "Die Heimfahrt",
-    "reise_text_erde": "Die Salzlerche fährt zurück in den Nebel. Das Dorf ist nicht mehr weit.",
-    "ankunft_antike": "Angekommen in der Antike. Sprich mit Jorin am Anleger.",
-    "ankunft_erde": "Wieder zu Hause. Die Salzlerche wartet am Hafen.",
-    "hinweis_noch_nicht": "Handle einmal und erlege ein Tier, dann nimmt dich Jorin mit."
+    "reise_text_erde": "Das Schiff fährt zurück in den Nebel. Das Dorf ist nicht mehr weit.",
+    "ankunft_antike": "Angekommen in der Antike. Sprich mit dem Kapitän am Anleger.",
+    "ankunft_erde": "Wieder zu Hause. Das Schiff wartet am Hafen.",
+    "hinweis_noch_nicht": "Handle einmal und erlege ein Tier, dann nimmt dich der Kapitän mit."
   },
   "aktion_dialog": "schiffReise",
   "ziel_welt": {
     "antike": "alte Antike-Welt (eigene Welt, ?welt=antike)",
     "erde": "Erde"
+  },
+  "gefaehrten": {
+    "regel": "Drei Gefährten fahren mit: alle Figuren aus [doris, robinhood, christine, siva] außer der gewählten Spielfigur. Ist die Spielfigur keine dieser vier (oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
+    "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)"
   }
 }

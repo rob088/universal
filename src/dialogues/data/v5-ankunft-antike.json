@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "v5-ankunft-antike",
-  "speaker": "Kapitän Jorin",
+  "speaker": "Kapitän",
   "world": "antike",
   "start": "an_land",
   "nodes": {
@@ -31,67 +31,8 @@
         }
       ]
     },
-    "verteilung": {
-      "text": "Tessa zieht zum Forum, Bero zu den Bäumen, Mirel in den Olivenhain. Frag sie, was sie vorhaben.",
-      "options": [
-        {
-          "text": "Tessa fragen",
-          "next": "tessa_an"
-        },
-        {
-          "text": "Bero fragen",
-          "next": "bero_an"
-        },
-        {
-          "text": "Mirel fragen",
-          "next": "mirel_an"
-        }
-      ]
-    },
-    "tessa_an": {
-      "speaker": "Tessa · Navigatorin",
-      "text": "Dort im Norden liegt der Marktplatz, das Forum. Handle einmal am Stand mit, das bringt Glück.",
-      "options": [
-        {
-          "text": "Noch jemand?",
-          "next": "verteilung"
-        },
-        {
-          "text": "Bis später.",
-          "next": "ende"
-        }
-      ]
-    },
-    "bero_an": {
-      "speaker": "Bero · Zimmermann",
-      "text": "Die Stämme hier sind trocken und fest. Ich suche am Hain nach einem Mast. Brauchst du Holz, frag mich.",
-      "options": [
-        {
-          "text": "Noch jemand?",
-          "next": "verteilung"
-        },
-        {
-          "text": "Bis später.",
-          "next": "ende"
-        }
-      ]
-    },
-    "mirel_an": {
-      "speaker": "Mirel · Kräuterkundige",
-      "text": "Die Oliven sind reif. Pflück fünf Stück, dann koche ich dir etwas Gutes.",
-      "options": [
-        {
-          "text": "Noch jemand?",
-          "next": "verteilung"
-        },
-        {
-          "text": "Bis später.",
-          "next": "ende"
-        }
-      ]
-    },
     "ende": {
-      "text": "Gut. Ich warte am Anleger. Sprich mich an, wenn du heim willst. Die Salzlerche kennt den Weg.",
+      "text": "Gut. Ich warte am Anleger. Sprich mich an, wenn du heim willst. Das Schiff kennt den Weg.",
       "options": [
         {
           "text": "Bis später.",
@@ -100,6 +41,155 @@
         {
           "text": "Los geht's.",
           "close": true
+        }
+      ]
+    },
+    "verteilung": {
+      "route": [
+        {
+          "when": {
+            "figure": "doris"
+          },
+          "goto": "verteilung_liste_doris"
+        },
+        {
+          "when": {
+            "figure": "robinhood"
+          },
+          "goto": "verteilung_liste_robinhood"
+        },
+        {
+          "when": {
+            "figure": "christine"
+          },
+          "goto": "verteilung_liste_christine"
+        },
+        {
+          "goto": "verteilung_liste"
+        }
+      ]
+    },
+    "verteilung_liste": {
+      "text": "Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Christine Fee geht in den Olivenhain. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "ank_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "ank_christine"
+        }
+      ]
+    },
+    "verteilung_liste_doris": {
+      "text": "Robin Hood schaut sich am Hain um. Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Robin Hood fragen",
+          "next": "ank_robinhood"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "ank_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
+        }
+      ]
+    },
+    "verteilung_liste_robinhood": {
+      "text": "Doris geht zu den Säulen am Rand der Agora. Christine Fee geht in den Olivenhain. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        },
+        {
+          "text": "Christine Fee fragen",
+          "next": "ank_christine"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
+        }
+      ]
+    },
+    "verteilung_liste_christine": {
+      "text": "Doris geht zu den Säulen am Rand der Agora. Robin Hood schaut sich am Hain um. Siva geht zum Markt der Agora. Frag sie, was sie vorhaben.",
+      "options": [
+        {
+          "text": "Doris fragen",
+          "next": "ank_doris"
+        },
+        {
+          "text": "Robin Hood fragen",
+          "next": "ank_robinhood"
+        },
+        {
+          "text": "Siva fragen",
+          "next": "ank_siva"
+        }
+      ]
+    },
+    "ank_doris": {
+      "speaker": "Doris · Späherin",
+      "text": "An den Säulen sind alte Zeichen. Ich lese sie für uns.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "ank_robinhood": {
+      "speaker": "Robin Hood · Jäger",
+      "text": "Der Olivenhain liegt ruhig da. Ich sehe mich dort um.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "ank_christine": {
+      "speaker": "Christine Fee · Heilerin",
+      "text": "Die Oliven sind reif. Pflück fünf Stück, dann mache ich ein Öl.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
+        }
+      ]
+    },
+    "ank_siva": {
+      "speaker": "Siva · Händlerin",
+      "text": "Am Markt der Agora gibt es viel zu handeln. Komm mit, wenn du magst.",
+      "options": [
+        {
+          "text": "Noch jemand?",
+          "next": "verteilung"
+        },
+        {
+          "text": "Bis später.",
+          "next": "ende"
         }
       ]
     }

@@ -58,7 +58,7 @@
   {
     "id": "v5_ueberfahrt",
     "titel": "Über das Meer",
-    "text": "Sprich am Hafen mit Kapitän Jorin und fahre mit der Salzlerche los.",
+    "text": "Sprich am Hafen mit dem Kapitän und fahre mit dem Schiff los.",
     "bedingung": {
       "visited": "v5_ueberfahrt"
     },
@@ -69,7 +69,7 @@
   {
     "id": "v5_ankunft",
     "titel": "Ankunft in der Antike",
-    "text": "Sprich am Anleger mit Jorin, Tessa, Bero und Mirel.",
+    "text": "Sprich am Anleger mit dem Kapitän und den Gefährten.",
     "bedingung": {
       "visited": "v5_ankunft"
     },
@@ -79,11 +79,114 @@
   {
     "id": "v5_rueckkehr",
     "titel": "Zurück zur Erde",
-    "text": "Sprich am Anleger mit Jorin, wenn du heimfahren willst.",
+    "text": "Sprich am Anleger mit dem Kapitän, wenn du heimfahren willst.",
     "bedingung": {
       "visited": "v5_rueckkehr"
     },
     "erledigt": "Heimgekehrt",
+    "welt": "antike",
+    "manuell": true
+  },
+  {
+    "id": "v5_sokrates",
+    "titel": "Mit Sokrates sprechen",
+    "text": "Sprich an der Agora mit Sokrates und denk mit ihm nach.",
+    "bedingung": {
+      "visited": "v5_sokrates"
+    },
+    "erledigt": "Mit Sokrates gesprochen",
+    "welt": "antike",
+    "manuell": true
+  },
+  {
+    "id": "v5_geister",
+    "titel": "Die Geister der Agora",
+    "text": "Sprich mit dem Geist an der Stoa und dem Geist am Tempel.",
+    "bedingung": {
+      "visited": [
+        "v5_geist_stoa",
+        "v5_geist_tempel"
+      ]
+    },
+    "erledigt": "Beide Geister getroffen",
+    "welt": "antike",
+    "manuell": true
+  },
+  {
+    "id": "v5_tempel",
+    "titel": "Oben am Hephaistos-Tempel",
+    "text": "Steig die Stufen des Hephaistos-Tempels ganz hinauf.",
+    "bedingung": {
+      "visited": "v5_tempel"
+    },
+    "erledigt": "Oben am Tempel",
+    "welt": "antike",
+    "manuell": true
+  },
+  {
+    "id": "v5_gold",
+    "titel": "Gold der Agora",
+    "text": "Hab 20 Gold bei dir. Handle am Markt oder finde die Gabe am Tempel.",
+    "bedingung": {
+      "any": [
+        {
+          "res": {
+            "gold": 20
+          }
+        },
+        {
+          "res": {
+            "muenzen": 20
+          }
+        }
+      ]
+    },
+    "erledigt": "20 Gold beisammen",
+    "welt": "antike"
+  },
+  {
+    "id": "v5_rolle",
+    "titel": "Deine Rolle in der Stadt",
+    "text": "Wähle an der Agora deine Rolle: Schüler des Sokrates, Händler oder Tempelwächter.",
+    "bedingung": {
+      "visited": "v5_rolle"
+    },
+    "erledigt": "Rolle gewählt",
+    "welt": "antike"
+  },
+  {
+    "id": "v5_rolle_schueler",
+    "titel": "Schüler des Sokrates",
+    "text": "Sprich mit Sokrates und beantworte seine Fragen.",
+    "bedingung": {
+      "visited": "v5_sokrates"
+    },
+    "erledigt": "Schüler des Sokrates",
+    "welt": "antike",
+    "manuell": true
+  },
+  {
+    "id": "v5_rolle_haendler",
+    "titel": "Händler an der Agora",
+    "text": "Handle einmal am Markt der Agora.",
+    "bedingung": {
+      "trades": 1
+    },
+    "erledigt": "Handel an der Agora",
+    "welt": "antike",
+    "manuell": true
+  },
+  {
+    "id": "v5_rolle_waechter",
+    "titel": "Tempelwächter",
+    "text": "Steig die Stufen des Hephaistos-Tempels hinauf und sprich mit dem Geist oben.",
+    "bedingung": {
+      "visited": [
+        "v5_tempel",
+        "v5_geist_tempel"
+      ]
+    },
+    "erledigt": "Tempel bewacht",
     "welt": "antike",
     "manuell": true
   }
