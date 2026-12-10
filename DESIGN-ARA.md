@@ -1,7 +1,7 @@
 # DESIGN-ARA: was aus Aras Vision in der Erde steckt
 
 Quelle: Chat mit Ara (Ara · OS), 9.12.2026, ca. 19:08 und 21:08 Uhr (Zeitalter-System, Architektur). Nichts davon ist von Robin als endgültig abgenommen.
-Genutzt wird nur, was zur Erde passt. Alles andere (Login, Supabase, Fluggerät (in V6 entfernt)-Menü, weitere Zeitalter) ist abgeschaltet oder offen.
+Genutzt wird nur, was zur Erde passt. Alles andere (Login, Supabase, Fluggerät-Menü (in V6 entfernt), weitere Zeitalter) ist abgeschaltet oder offen.
 
 | Punkt aus Aras Vision | Stand in der Erde |
 |---|---|
@@ -20,4 +20,12 @@ Genutzt wird nur, was zur Erde passt. Alles andere (Login, Supabase, Fluggerät 
 - „Rein statisch“ (19:08) gegenüber Login mit Google/Apple über Supabase (19:09): Login ist in der Erde nicht enthalten, Spielstand liegt nur lokal im Browser.
 - Hosting auf GitHub Pages ist für Vorschau und Showcase gedacht; die echte Firmenseite: offen, mit Robin klären.
 - Namen der Figuren: Rollen „Robin Hood“, „Magic Eric“, „Christine Fee“ sind Spielfiguren; die Figurennamen sind von Robin freigegeben. Weitere Figuren (Kriegerin, Hippie, Coachin, Schamane, Mann im Anzug) sind nur als „Bald“ gelistet.
-- Das Fluggerät (in V6 entfernt)-Menü und die anderen Zeitalter sind abgeschaltet (`features` in `ages.json`), der Code liegt unter `legacy/fluggeraet-v2/`.
+- Das Fluggerät-Menü (in V6 entfernt) und die anderen Zeitalter sind abgeschaltet (`features` in `ages.json`), der Code liegt unter `legacy/fluggeraet-v2/`.
+
+## Freigaben V6 (Branch v6)
+
+Erteilt durch Robin, 10.12.2026 10:20 (per Call):
+
+1. Eigenes kostenloses Supabase-Projekt für V6 in Frankfurt (eu-central-1). Nur Google-Anmeldung, Apple entfällt. Projekt-URL und öffentlicher Schlüssel kommen über Ara; im Repo stehen nur Platzhalter, keine Geheimnisse. Adapter bleibt aus, bis die Daten da sind.
+2. Google-OAuth-Client für die V6-Anmeldung.
+3. Vorschau-Repo für GitHub Pages mit noindex (`rob088/universal-v6-preview`, „Interne V6-Vorschau, nicht öffentlich verlinkt“). V5 (`rob088/universal`, main und Pages) bleibt unberührt, kein Merge.
