@@ -26,5 +26,6 @@ export const ERDE_SCHRITTE = [
   { id: 'v5_pfeil', titel: 'Trainingspfeil schießen', text: 'Schieße einen Pfeil zum Training. Ein Treffer ist nicht nötig.', bedingung: { path: { 'm.hit': 1 } }, erledigt: 'Trainingspfeil geschossen', welt: 'erde' },
 ];
 export const v4Quests = (welt) => welt === 'antike'
-  ? [{ id: 'sammeln', titel: 'Oliven sammeln', text: 'Pflücke 5 Oliven von den Olivenbäumen.', bedingung: { total: { oliven: 5 } }, erledigt: 'Oliven gesammelt', welt: 'antike' }]
+  // V5: dazu die Aufträge der Überfahrt und der Agora (v5_*, welt antike)
+  ? [{ id: 'sammeln', titel: 'Oliven sammeln', text: 'Pflücke 5 Oliven von den Olivenbäumen.', bedingung: { total: { oliven: 5 } }, erledigt: 'Oliven gesammelt', welt: 'antike' }, ...questsFor('antike').filter((q) => /^v5_/.test(q.id))]
   : [...ERDE_SCHRITTE, ...questsFor(welt).filter((q) => q.id !== 'v4_handel' && q.id !== 'v4_jagd')];

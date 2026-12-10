@@ -31,7 +31,7 @@ import { applyHudStyle } from './v4/hud.js';
 import { createWeapons } from './v4/weapons.js';
 import { createMission } from './v4/mission.js';
 import { createWandel } from './v4/wandel.js';
-import { getTree, wireBewohner } from './dialogues/index.js';
+import { getTree, wireBewohner, V5, v5StadtAuftraege } from './dialogues/index.js';
 import { applyAntikeWandel, istLand } from './world/antike-wandel.js';
 // V5: weißes Ross auf der Erde, nahe dem Start (Aufsitzen/Absteigen mit E)
 import { createRoss } from './v4/ross.js';
@@ -230,6 +230,8 @@ if (WORLD === 'erde') {
       ...ordenHooks,
       // V4: Wahl im Händler-Baum (feste Pfade): Antike = Weltwandel (Ereignis welt:wandel), Erde = Orden-Auftrag aktiv + Marker
       weltWandel: () => { if (v4mission) v4mission.choose('antike'); },
+      // V5: Kapitän legt ab -> reise:start { nach, von, quelle:'dialog' } (Mechanik: src/world/welten-v5.js)
+      schiffReise: (e) => { const p = V5.reiseStart(e); if (p) kit.events.emit('reise:start', p); },
       quest: (e) => { if (v4mission && e.id === 'v4_orden' && e.status === 'aktiv') v4mission.choose('erde'); else kit.events.emit('quest:update', { id: e.id, status: e.status }); },
     },
     onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); if (dialog.tree && dialog.tree.id === 'v4-mission-erde') kit.events.emit('handel:start', {}); },
@@ -293,9 +295,33 @@ if (tbWandel) {
   spawnDeer();
 }
 // V5 (Toolbot): Reise Erde <-> alte Antike-Welt per Galeere ohne Neuladen. Start: kit.events 'reise:start' { nach }, Ankunft: 'reise:ankunft' { welt }
-const v5welten = WORLD === 'erde' ? createWeltenV5(kit, { game, figure: chakraFigure, companions: v4comp, ross: () => v5ross, setLook, wireBewohner, busy: () => !!(dialog && dialog.isOpen), lookPreset: () => (v4wandel.active || (tbWandel && tbWandel.aktiv) ? 'antike' : 'nordisch') }) : null;
+// V5 · Geschichte (Shiva, src/dialogues): Gespräche laufen im Dialog der Welt, in der man gerade ist (Erde: `dialog`, alte Antike-Welt: der Dialog der Welten-Mechanik)
+let v5welten = null;
+const storyDialog = () => (kit.welt === 'antike' && v5welten && v5welten.antike && v5welten.antike.dialog) || dialog;
+function openStory(tree) { const d = storyDialog(); if (!tree || !d) return false; if (d.isOpen) d.close(); d.setTree(tree); d.open(); return true; }
+v5welten = WORLD === 'erde' ? createWeltenV5(kit, { game, figure: chakraFigure, companions: v4comp, ross: () => v5ross, setLook, wireBewohner, busy: () => !!(dialog && dialog.isOpen),
+  // Kapitän am Anleger: Gespräch (Hafen-Baum der Welt, in der man steht); die Fahrt startet erst über die Dialog-Aktion schiffReise
+  onKapitaen: (nach) => openStory(V5.baum(nach, 'hafen')), lookPreset: () => (v4wandel.active || (tbWandel && tbWandel.aktiv) ? 'antike' : 'nordisch') }) : null;
 if (v5welten) window.travelToAntike = () => v5welten.reise('antike');
 if (params.has('test')) window.__uv5 = v5welten;
+// V5 · Geschichte der Überfahrt: Stand im bestehenden Spielstand (visited), keine neuen Schlüssel. Aktiv: visited.<id>_aktiv, erledigt: visited.<id>
+kit.events.on('quest:update', (p) => { if (!p || !/^v[56]_/.test(p.id || '')) return; const s = game.state(); s.visited[p.status === 'done' ? p.id : `${p.id}_aktiv`] = true;
+  // Rollenwechsel: die aktuelle Rolle steht in visited.v5_rolle_aktiv ('pausiert' ändert nur die Anzeige)
+  const rm = /^v5_rolle_(schueler|haendler|waechter)$/.exec(p.id); if (rm && p.status === 'aktiv') s.visited.v5_rolle_aktiv = rm[1];
+  game.give(0, 0); });
+// Start der Fahrt: an Bord den Reise-Baum zeigen (Baum der Welt, in der man gerade ist)
+kit.events.on('reise:start', (p = {}) => { const t = V5.baum(p.nach, 'reise'); if (t) setTimeout(() => { const d = storyDialog(); if (d && !d.isOpen) openStory(t); }, 0); });
+// Ankunft ({ welt }): Reise-Gespräch schließen, Aufträge melden, Ankunftsbaum der Zielwelt zeigen
+kit.events.on('reise:ankunft', (p = {}) => {
+  const a = V5.ankunft(p); if (!a) return;
+  if (dialog && dialog.isOpen) dialog.close(); if (v5welten && v5welten.antike && v5welten.antike.dialog && v5welten.antike.dialog.isOpen) v5welten.antike.dialog.close();
+  for (const q of a.auftraege) kit.events.emit('quest:update', q);
+  openStory(a.baum);
+});
+// Ankunftsbaum der alten Antike-Welt zu Ende gesprochen (oder mit Esc beendet): v5_ankunft erledigt
+kit.events.on('dialog:close', (p = {}) => { if (p && p.treeId === V5.ablauf.antike.ankunft) kit.events.emit('quest:update', { id: 'v5_ankunft', status: 'done' }); });
+// Agora (Toolbot-Ereignisse) -> Aufträge; Zuordnung in v5StadtAuftraege (src/dialogues/index.js). rolle:gewaehlt kommt aus der Dialog-Aktion (welten-v5.js)
+for (const ev of ['tempel:oben', 'geist:begegnet', 'rolle:gewaehlt', 'ross:aufgesessen', 'schatz:gefunden']) kit.events.on(ev, (p = {}) => { for (const u of v5StadtAuftraege(ev, p)) kit.events.emit('quest:update', u); });
 v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen),
   // Wahl auch im Händler-Baum merken: so zeigt er nach der Wahl über den Bildschirm den Nach-Wahl-Zweig
   onChoice: (c) => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen'); dialog.setFlag(c === 'erde' ? 'wahlErde' : 'wahlAntike'); } } });
