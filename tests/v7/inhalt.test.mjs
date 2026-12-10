@@ -70,6 +70,19 @@ test('CI-Dateiliste: alle Pflichtdateien vorhanden', () => {
   for (const m of sw.matchAll(/'\.\/([^']+)'/g)) assert.ok(fs.existsSync(path.join(root, m[1])), 'sw.js-Datei ' + m[1]);
 });
 
+test('Unterpfad /universal/v7/: eigener Cache-Name, räumt nur eigene V7-Caches auf, nur relative Pfade', () => {
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /const CACHE = 'universal-v7-\d+';/);
+  assert.match(sw, /k\.startsWith\(PREFIX\) && k !== CACHE/, 'löscht nie fremde Caches (V6 im Wurzelpfad)');
+  assert.match(sw, /const PREFIX = 'universal-v7-';/);
+  const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(man.start_url, './'); assert.equal(man.scope, './'); assert.equal(man.id, './');
+  const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const m of h.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(m[1].startsWith('./'), 'relativ: ' + m[1]);
+  const js = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+  assert.ok(!/register\(["']\//.test(js) && /register\(["']\.\/sw\.js/.test(js), 'Service Worker relativ registriert');
+});
+
 test('Schrift Philosopher lokal (SIL OFL), keine externe Anfrage', () => {
   for (const f of ['assets/fonts/philosopher-400.woff2', 'assets/fonts/philosopher-700.woff2', 'assets/fonts/OFL.txt']) assert.ok(fs.existsSync(path.join(root, f)), f);
   assert.match(fs.readFileSync(path.join(root, 'assets/fonts/OFL.txt'), 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/);

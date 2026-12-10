@@ -58,8 +58,10 @@ export function zeichneFigur(ctx, L, pose = {}) {
   ctx.save(); ctx.scale(g, g);
   if (L.geist) ctx.globalAlpha = 0.82;
   // Lauf-Zyklus: 0 = linkes Bein vor, 1 = Mitte (hoch), 2 = rechtes Bein vor, 3 = Mitte (hoch)
-  const hub = laeuft && (b === 1 || b === 3) ? -1.6 : 0;
-  const schritt = laeuft ? (b === 0 ? 1 : b === 2 ? -1 : 0) : 0;
+  // Weicher Lauf (V7-Ausbau): Phase über n Bilder (Standard 4, im Spiel 8); Bild 0 = linkes Bein vor
+  const ph = (b / (pose.n || 4)) * Math.PI * 2;
+  const hub = laeuft ? -1.8 * Math.abs(Math.sin(ph)) : 0;
+  const schritt = laeuft ? Math.cos(ph) : 0;
   const armL = wirkt ? 'hoch' : laeuft ? -schritt : 0, armR = wirkt ? 'hoch' : laeuft ? schritt : 0;
   const unterFarbe = L.unterFarbe, oben = L.oberteil;
   ctx.translate(0, hub);
@@ -192,10 +194,10 @@ export function bilderFuer(art, skala) {
   };
   if (art === 'katze' || art === 'wolf') {
     const f = art === 'katze' ? zeichneKatze : zeichneWolf;
-    const l = [mk((x) => f(x, 0, false)), ...[0, 1, 2, 3].map((i) => mk((x) => f(x, i, true)))]; l.push(l[0]);
+    const w4 = [0, 1, 2, 3].map((i) => mk((x) => f(x, i, true))); const l = [mk((x) => f(x, 0, false)), ...w4, ...w4]; l.push(l[0]);
     return { vorn: l, hinten: l };
   }
   const L = LOOKS[art];
-  const satz = (hinten) => [mk((x) => zeichneFigur(x, L, { hinten })), ...[0, 1, 2, 3].map((i) => mk((x) => zeichneFigur(x, L, { bild: i, laeuft: true, hinten }))), mk((x) => zeichneFigur(x, L, { wirkt: true, hinten }))];
+  const satz = (hinten) => [mk((x) => zeichneFigur(x, L, { hinten })), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => mk((x) => zeichneFigur(x, L, { bild: i, n: 8, laeuft: true, hinten }))), mk((x) => zeichneFigur(x, L, { wirkt: true, hinten }))];
   return { vorn: satz(false), hinten: satz(true) };
 }

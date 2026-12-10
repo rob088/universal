@@ -31,6 +31,10 @@ export function createEffekte() {
         teile.push({ art, x, y, z: 4 + Math.random() * 10, vx: Math.cos(a) * v * 0.6 + dx * T * 4, vy: Math.sin(a) * v * 0.35 + dy * T * 4, vz: 60 + Math.random() * 90, t: 0, dauer: 0.7 + Math.random() * 0.6, r: Math.random() * 6 });
       }
     },
+    /** Treffer-Ring (V7-Ausbau: kräftigere Wirkung). */
+    ring(x, y, farbe = '#fff3a0', gross = 1) { liste.push({ typ: 'ring', x, y, farbe, gross, t: 0, dauer: 0.38 }); },
+    /** Kleine Staubwolke an den Füßen beim Laufen. */
+    staub(x, y) { teile.push({ art: 'staub', x: x + (Math.random() - 0.5) * 8, y, z: 2, vx: (Math.random() - 0.5) * 20, vy: -4, vz: 20, t: 0, dauer: 0.45, r: 0 }); },
     spur(art, x, y) { boden.push({ art, x, y, t: 0, dauer: art === 'asche' ? 25 : 12 }); },
     update(dt) {
       for (const e of liste) { e.t += dt; if (e.typ === 'wasser' && !e.aus) { const s = 12 * T * dt; e.weg = Math.min(e.weite, e.weg + s); e.x = e.x0 + e.dx * e.weg; e.y = e.y0 + e.dy * e.weg; } }
@@ -47,7 +51,7 @@ export function createEffekte() {
       for (const e of liste) if (e.typ === 'wasser') welle(c, e);
     },
     zeichneOben(c) {
-      for (const e of liste) { if (e.typ === 'feuer') feuer(c, e); else if (e.typ === 'luft') luft(c, e); }
+      for (const e of liste) { if (e.typ === 'feuer') feuer(c, e); else if (e.typ === 'luft') luft(c, e); else if (e.typ === 'ring') ring(c, e); }
       for (const p of teile) teil(c, p);
       for (const w of worte) wort(c, w);
     },
@@ -101,6 +105,14 @@ function luft(c, e) {
   for (const s of [0.45, 0.8]) { c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.arc(R * s, 0, 9 + 4 * s, p * 9, p * 9 + 4.2); c.stroke(); c.strokeStyle = FIG.elemente.luft.hell; c.lineWidth = 2.2; c.stroke(); }
   c.restore();
 }
+function ring(c, e) {
+  const p = e.t / e.dauer; const r = (10 + p * 34) * e.gross;
+  c.save(); c.globalAlpha = 1 - p; c.translate(e.x, e.y - 12);
+  c.lineWidth = 6 * (1 - p) + 1; c.strokeStyle = INK; c.beginPath(); c.ellipse(0, 0, r, r * 0.6, 0, 0, 7); c.stroke();
+  c.lineWidth = 3 * (1 - p) + 0.5; c.strokeStyle = e.farbe; c.stroke();
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.5); c.lineTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 0.75); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke(); }
+  c.restore();
+}
 function teil(c, p) {
   const a = 1 - p.t / p.dauer; c.save(); c.globalAlpha = Math.min(1, a * 1.5); c.translate(p.x, p.y - p.z); c.rotate(p.r + p.t * 8);
   if (p.art === 'stein') pf(c, '#9a9aa2', (k) => { k.moveTo(-4, -3); k.lineTo(4, -4); k.lineTo(5, 3); k.lineTo(-3, 4); k.closePath(); }, 1.4);
@@ -108,6 +120,7 @@ function teil(c, p) {
   else if (p.art === 'rauch') { c.globalAlpha *= 0.6; pf(c, '#d8d8dc', (k) => k.arc(0, 0, 6 + p.t * 14, 0, 7), 1.4); }
   else if (p.art === 'funke') pf(c, '#ffd25a', (k) => k.arc(0, 0, 2.4, 0, 7), 1);
   else if (p.art === 'tropfen') pf(c, '#9fd8ff', (k) => k.arc(0, 0, 2.6, 0, 7), 1);
+  else if (p.art === 'staub') { c.globalAlpha *= 0.55; pf(c, '#efe6d2', (k) => k.arc(0, 0, 3 + p.t * 10, 0, 7), 1); }
   else if (p.art === 'stern') pf(c, '#fff3a0', (k) => { for (let i = 0; i < 8; i++) { const r = i % 2 ? 2 : 5; const w = (i * Math.PI) / 4; k.lineTo(Math.cos(w) * r, Math.sin(w) * r); } k.closePath(); }, 1.2);
   c.restore();
 }

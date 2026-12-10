@@ -4,6 +4,8 @@ import css from './stil.css';
 import { createSpiel } from './spiel.js';
 import { createEingabe } from './eingabe.js';
 import { createSprechblase } from './dialog.js';
+import { createChatFenster } from './chat-ui.js';
+import { kartenGrund, zeichneKarte } from './karte.js';
 import { FIG, STARTKARTEN, elementeVon, nameVon, rolleVon } from './regeln.js';
 import { bilderFuer, zeichneKatze } from './zeichnen.js';
 import { baueWelt, T } from './welt.js';
@@ -37,7 +39,8 @@ export function starteV7() {
   // Welt und Figur zusätzlich in die bisherigen Speicherstellen schreiben, die der Cloud-Abgleich (src/save/start.js) kennt
   const merke = (welt, figur) => { try { localStorage.setItem(SCHLUESSEL.welt, welt === 'moderne' ? 'erde' : welt); localStorage.setItem(SCHLUESSEL.figur, figur); } catch (_) { /* gesperrt */ } events.emit('welt:wandel', { welt }); };
 
-  const spiel = createSpiel(canvas);
+  const sicher = (() => { try { const k = '__v7probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (_) { return null; } })();
+  const spiel = createSpiel(canvas, { speicher: sicher });
   const ein = createEingabe(window);
   const flaeche = h('div', 'v7-flaeche'); root.appendChild(flaeche); ein.flaeche(flaeche);
   root.appendChild(h('div', 'v7-rahmen'));
@@ -54,6 +57,10 @@ export function starteV7() {
   const reden = h('button', 'v7-knopf v7-reden', 'Reden'); reden.type = 'button'; reden.hidden = true; hud.appendChild(reden);
   if (geraet === 'handy') document.body.classList.add('v7-touch');
   const hilfe = h('div', 'v7-hilfe', geraet === 'handy' ? 'Links ziehen: laufen · Knöpfe: Element und Reden' : 'WASD/Pfeile: laufen · 1–4: Element · E: reden'); hud.appendChild(hilfe);
+  // Erkunden: Mini-Karte, Zähler, Gruppe, Hinweis bei Entdeckungen (V7-Ausbau)
+  const mini = h('button', 'v7-mini', '<canvas></canvas><span class="v7-zaehler"></span>'); mini.type = 'button'; mini.setAttribute('aria-label', 'Karte öffnen (M)'); hud.appendChild(mini);
+  const gruppeEl = h('div', 'v7-gruppe'); hud.appendChild(gruppeEl);
+  const toast = h('div', 'v7-toast'); toast.hidden = true; hud.appendChild(toast);
   const stick = h('div', 'v7-stick', '<div class="v7-stick-knopf"></div>'); hud.appendChild(stick); ein.stickEinbauen(stick);
   const elKnoepfe = {};
   function hudFuerFigur(f) {
@@ -64,12 +71,49 @@ export function starteV7() {
     for (const e of elementeVon(f)) {
       const k = h('button', 'v7-el', `${ICON[e]}<span class="v7-taste">${FIG.elemente[e].taste}</span><span class="v7-ab"></span>`); k.type = 'button';
       k.style.setProperty('--f', FIG.elemente[e].farbe); k.dataset.element = e; k.setAttribute('aria-label', `${FIG.elemente[e].faehigkeitName} (${FIG.elemente[e].name}, Taste ${FIG.elemente[e].taste})`);
-      k.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); spiel.wirke(e); });
+      k.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); const r = spiel.wirke(e); if (r && r.ok && ev.pointerType !== 'mouse' && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) { /* */ } } k.classList.remove('druck'); void k.offsetWidth; k.classList.add('druck'); });
       elBox.appendChild(k); elKnoepfe[e] = k;
     }
     elBox.style.gridTemplateColumns = `repeat(${Math.min(2, elementeVon(f).length)}, auto)`;
   }
   spiel.onAbgelehnt = (e, grund) => { const k = elKnoepfe[e]; if (k && grund !== 'abklingen') { k.classList.remove('nein'); void k.offsetWidth; k.classList.add('nein'); } };
+
+  // ---------- Karte ----------
+  const gross = h('div', 'v7-karte-gross v7-raster', '<div class="v7-karte-rahmen"><h2 class="v7-held">Karte</h2><span class="v7-karte-zahl"></span><button type="button" class="v7-knopf v7-karte-x" aria-label="Karte schließen">✕</button><canvas></canvas></div>');
+  gross.hidden = true; gross.style.setProperty('--c', '#ffcf3f'); root.appendChild(gross);
+  let grund = null, grundWelt = null;
+  const holeGrund = () => { if (spiel.welt && grundWelt !== spiel.welt) { grund = kartenGrund(spiel.welt); grundWelt = spiel.welt; } return grund; };
+  const figurPunkte = () => spiel.figurenNpc.map((f) => ({ x: f.x, y: f.y, gruppe: spiel.gruppe.hat(f.art) }));
+  function zeichneMini() {
+    if (!spiel.welt) return; const cv = mini.querySelector('canvas'); const r = cv.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1);
+    const W = Math.round(r.width * d), H = Math.round(r.height * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const x = cv.getContext('2d'); const s = Math.min(W / spiel.welt.w, H / spiel.welt.h);
+    x.fillStyle = '#2f86c8'; x.fillRect(0, 0, W, H);
+    zeichneKarte(x, { grund: holeGrund(), welt: spiel.welt, s, ox: (W - spiel.welt.w * s) / 2, oy: (H - spiel.welt.h * s) / 2, spieler: spiel.spieler, figuren: figurPunkte(), ent: spiel.ent, dpr: d, sicht: spiel.sicht() });
+  }
+  function zaehlerText() { const z = spiel.ent.zaehler(); return `Orte ${z.orte}/${z.orteGesamt} · Funde ${z.funde}/${z.fundeGesamt}`; }
+  function zeigeZaehler() { mini.querySelector('.v7-zaehler').textContent = zaehlerText(); gross.querySelector('.v7-karte-zahl').textContent = zaehlerText(); }
+  function karteAuf() {
+    if (!spiel.welt) return; chatF.zu(); blase.zu(); gross.hidden = false; spiel.pausiert = true; ein.loslassen(); ein.an = false; zeigeZaehler();
+    requestAnimationFrame(() => {
+      const cv = gross.querySelector('canvas'); const r = cv.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+      const x = cv.getContext('2d'); const s = Math.min(cv.width / spiel.welt.w, cv.height / spiel.welt.h); x.fillStyle = '#2f86c8'; x.fillRect(0, 0, cv.width, cv.height);
+      zeichneKarte(x, { grund: holeGrund(), welt: spiel.welt, s, ox: (cv.width - spiel.welt.w * s) / 2, oy: (cv.height - spiel.welt.h * s) / 2, spieler: spiel.spieler, figuren: figurPunkte(), ent: spiel.ent, dpr: d, voll: true });
+    });
+  }
+  function karteZu() { if (gross.hidden) return; gross.hidden = true; spiel.pausiert = false; ein.an = true; }
+  mini.addEventListener('click', (e) => { e.stopPropagation(); karteAuf(); });
+  mini.addEventListener('pointerdown', (e) => e.stopPropagation());
+  gross.querySelector('.v7-karte-x').addEventListener('click', (e) => { e.stopPropagation(); karteZu(); });
+  gross.addEventListener('click', (e) => { if (e.target === gross) karteZu(); });
+  let toastT = null;
+  function melde(text) { toast.textContent = text; toast.hidden = false; toast.classList.remove('neu'); void toast.offsetWidth; toast.classList.add('neu'); clearTimeout(toastT); toastT = setTimeout(() => { toast.hidden = true; }, 2600); }
+  spiel.onEntdeckt = (n) => { melde(n.typ === 'ort' ? `Entdeckt: ${n.name}` : `Gefunden: ${n.name}`); zeigeZaehler(); };
+  spiel.onGruppe = (liste) => {
+    gruppeEl.textContent = '';
+    for (const a of liste) { const c = h('span', 'v7-gruppe-chip'); c.textContent = nameVon(a); gruppeEl.appendChild(c); }
+    gruppeEl.hidden = !liste.length;
+  };
 
   // ---------- Sprechblasen ----------
   const blase = createSprechblase(root, {
@@ -78,19 +122,28 @@ export function starteV7() {
     hooks: { schiffReise: (e) => reise(e.ziel === 'erde' ? 'moderne' : 'antike') },
     onZu: () => { spiel.pausiert = false; ein.an = true; },
   });
+  const chatF = createChatFenster(root, {
+    spiel,
+    onAuf: () => { blase.zu(); ein.loslassen(); ein.an = false; spiel.hinweisAus = true; },
+    onZu: () => { spiel.hinweisAus = false; if (gross.hidden) ein.an = true; },
+    onDialog: (art) => { if (art === 'magiceric') { const e = spiel.figurEnt(art); spiel.pausiert = true; ein.loslassen(); ein.an = false; blase.open('eric-huette', () => spiel.kopf(e)); } },
+  });
   function sprich() {
+    if (chatF.offen) { chatF.zu(); return; }
     if (blase.offen) { blase.zu(); return; }
     const g = spiel.gespraech(); if (!g) return;
+    if (g.chat) { chatF.auf(g.chat); return; }
     if (g.baum) { spiel.pausiert = true; ein.loslassen(); ein.an = false; blase.open(g.baum, () => spiel.kopf(g.ent)); }
     else blase.kurz(g.kurz.name, g.kurz.zeile, () => spiel.kopf(g.ent));
   }
   reden.addEventListener('click', (e) => { e.stopPropagation(); sprich(); });
   ein.onReden = sprich; ein.onElement = (e) => spiel.wirke(e);
   ein.onZahl = (z) => blase.zahl(z);
-  ein.onEsc = () => { if (blase.offen) blase.zu(); };
+  ein.onEsc = () => { if (!gross.hidden) karteZu(); else if (chatF.offen) chatF.zu(); else if (blase.offen) blase.zu(); };
+  ein.onKarte = () => { if (gross.hidden) karteAuf(); else karteZu(); };
   function reise(ziel) {
     wechsel.classList.add('zu');
-    setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
+    chatF.zu(); setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); zeigeZaehler(); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
   }
 
   // ---------- Sprechtaste (aus, bis voice.json eingeschaltet ist) ----------
@@ -144,13 +197,13 @@ export function starteV7() {
   function starten() {
     if (!gewWelt || !gewFigur) return;
     fWahl.hidden = true; wWahl.hidden = true; hud.hidden = false;
-    spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur);
+    chatF.zu(); karteZu(); spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur); zeigeZaehler();
     merke(gewWelt, gewFigur);
     stand.aendern({ welt: gewWelt, figur: gewFigur, elemente: Object.fromEntries(elementeVon(gewFigur).map((e) => [e, 1])) });
     spiel.pausiert = false; ein.an = true; setTimeout(() => hilfe.classList.add('weg'), 9000);
   }
-  kWelt.addEventListener('click', () => { blase.zu(); hud.hidden = true; spiel.pausiert = true; wWahl.hidden = false; requestAnimationFrame(() => wWahl.querySelectorAll('canvas').forEach((c) => weltVorschau(c, c.parentElement.dataset.welt))); });
-  kFigur.addEventListener('click', () => { blase.zu(); hud.hidden = true; spiel.pausiert = true; gewWelt = spiel.welt ? spiel.welt.id : gewWelt; zeigeFiguren(); });
+  kWelt.addEventListener('click', () => { blase.zu(); chatF.zu(); karteZu(); hud.hidden = true; spiel.pausiert = true; wWahl.hidden = false; requestAnimationFrame(() => wWahl.querySelectorAll('canvas').forEach((c) => weltVorschau(c, c.parentElement.dataset.welt))); });
+  kFigur.addEventListener('click', () => { blase.zu(); chatF.zu(); karteZu(); hud.hidden = true; spiel.pausiert = true; gewWelt = spiel.welt ? spiel.welt.id : gewWelt; zeigeFiguren(); });
 
   // ---------- Größe, Schleife ----------
   function groesse() { spiel.groesse(); }
@@ -161,7 +214,8 @@ export function starteV7() {
     const dt = Math.min(0.05, (t - letzt) / 1000); letzt = t; n++; acc += dt; if (acc >= 1) { spiel.setFps(Math.round(n / acc)); n = 0; acc = 0; }
     if (!hud.hidden || spiel.welt) {
       spiel.update(dt, ein.richtung()); spiel.zeichne(); blase.update(dt, innerWidth, innerHeight);
-      reden.hidden = !spiel.naechster || blase.offen || hud.hidden;
+      reden.hidden = !spiel.naechster || blase.offen || chatF.offen || hud.hidden;
+      if (n % 4 === 0 && !hud.hidden) zeichneMini();
       for (const [e, k] of Object.entries(elKnoepfe)) k.querySelector('.v7-ab').style.setProperty('--a', spiel.ab.anteil(e, spiel.zeit).toFixed(3));
       posT += dt; if (posT > 5 && spiel.welt) { posT = 0; stand.aendern({ position: { x: Math.round(spiel.spieler.x), y: Math.round(spiel.spieler.y) } }); }
     }
@@ -182,7 +236,11 @@ export function starteV7() {
         objekte: spiel.welt ? spiel.welt.obj.map((o) => ({ id: o.id, art: o.art, zustand: o.zustand, x: o.x / T, y: o.y / T })) : [],
         monster: spiel.monster.map((m) => ({ id: m.id, leben: m.leben, tot: m.tot, x: m.x / T, y: m.y / T })),
         figuren: spiel.figurenNpc.map((f) => ({ art: f.art, x: f.x / T, y: f.y / T, fuehrer: f.fuehrer })),
-        elementKnoepfe: Object.keys(elKnoepfe), blase: blase.offen, messung: spiel.messung() }),
+        elementKnoepfe: Object.keys(elKnoepfe), blase: blase.offen, messung: spiel.messung(),
+        welt_groesse: spiel.welt ? { w: spiel.welt.w, h: spiel.welt.h } : null, zaehler: spiel.ent.zaehler(), gruppe: spiel.gruppe.liste,
+        chat: { offen: chatF.offen, partner: chatF.partner, verlauf: chatF.chat.verlauf.slice() }, blasen: [...spiel.blasen.entries()].map(([w, b]) => ({ wer: w, text: b.text, emote: b.emote })), karte: !gross.hidden }),
+      chatAuf: (art) => chatF.auf(art), chatZu: () => chatF.zu(), phrase: (id) => chatF.phrase(id), emote: (id) => chatF.emote(id), frei: (t) => chatF.frei(t),
+      karteAuf, karteZu, entdeckenZuruecksetzen: () => { spiel.ent.zuruecksetzen(); zeigeZaehler(); },
       teleport(tx, ty, fx = 0, fy = 1) { spiel.spieler.x = tx * T; spiel.spieler.y = ty * T; spiel.spieler.fx = fx; spiel.spieler.fy = fy; },
       wirke: (e) => spiel.wirke(e), sprich, waehle: (i) => blase.waehle(i), starten: (w, f) => { gewWelt = w; gewFigur = f; starten(); },
     };

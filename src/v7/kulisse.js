@@ -5,11 +5,13 @@ import { INK } from './zeichnen.js';
 
 const FARBEN = {
   moderne: { [KACHEL.gras]: ['#8fd062', '#74b84c'], [KACHEL.wald]: ['#5f9e48', '#4d863a'], [KACHEL.moos]: ['#cdeb94', '#b2d878'], [KACHEL.weg]: ['#9ea0aa', '#888a94'],
-    [KACHEL.platz]: ['#e6dac4', '#cfc1a8'], [KACHEL.wasser]: ['#3b9be2', '#2f86c8'], [KACHEL.sand]: ['#f2dea2', '#dcc483'], [KACHEL.steg]: ['#b97c4a', '#8f5a30'] },
+    [KACHEL.platz]: ['#e6dac4', '#cfc1a8'], [KACHEL.wasser]: ['#3b9be2', '#2f86c8'], [KACHEL.sand]: ['#f2dea2', '#dcc483'], [KACHEL.steg]: ['#b97c4a', '#8f5a30'],
+    [KACHEL.feld]: ['#ecd46a', '#c9ab45'], [KACHEL.huegel]: ['#7cc456', '#5e9e40'] },
   antike: { [KACHEL.trocken]: ['#d9c77e', '#c2ad62'], [KACHEL.sand]: ['#f4e2aa', '#dfc98a'], [KACHEL.wasser]: ['#2f9fd4', '#2286ba'], [KACHEL.weg]: ['#d8cdb4', '#bfb196'],
-    [KACHEL.marmor]: ['#f5f1e7', '#ddd6c6'], [KACHEL.klippe]: ['#b39468', '#8f744e'], [KACHEL.treppe]: ['#ece4d2', '#cfc4ae'], [KACHEL.steg]: ['#b97c4a', '#8f5a30'] },
+    [KACHEL.marmor]: ['#f5f1e7', '#ddd6c6'], [KACHEL.klippe]: ['#b39468', '#8f744e'], [KACHEL.treppe]: ['#ece4d2', '#cfc4ae'], [KACHEL.steg]: ['#b97c4a', '#8f5a30'],
+    [KACHEL.feld]: ['#c99a66', '#a87a4a'], [KACHEL.huegel]: ['#cdb874', '#ae9a58'] },
 };
-const gruppe = (k) => (k === KACHEL.wasser ? 'w' : k === KACHEL.klippe ? 'k' : [KACHEL.weg, KACHEL.platz, KACHEL.marmor, KACHEL.steg, KACHEL.treppe, KACHEL.moos].includes(k) ? 'p' + k : 'n');
+const gruppe = (k) => (k === KACHEL.wasser ? 'w' : k === KACHEL.klippe ? 'k' : [KACHEL.weg, KACHEL.platz, KACHEL.marmor, KACHEL.steg, KACHEL.treppe, KACHEL.moos, KACHEL.feld].includes(k) ? 'p' + k : 'n');
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
 
 function kachel(c, welt, k, x, y, s) {
@@ -34,6 +36,8 @@ function kachel(c, welt, k, x, y, s) {
     case KACHEL.wasser: raster(c, px, py, 'rgba(10,40,90,.14)'); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.6; if (h % 2) { const wx = px + 6 + r(1) * 14, wy = py + 10 + r(2) * 14; c.beginPath(); c.moveTo(wx, wy); c.quadraticCurveTo(wx + 4, wy - 4, wx + 8, wy); c.quadraticCurveTo(wx + 12, wy + 4, wx + 16, wy); c.stroke(); } break;
     case KACHEL.klippe: c.fillStyle = d; c.fillRect(px, py + 18, T + 0.6, 14); c.strokeStyle = INK; c.lineWidth = 1.4; c.beginPath(); c.moveTo(px + 6 + r(1) * 8, py + 4); c.lineTo(px + 10 + r(2) * 6, py + 16); c.lineTo(px + 6 + r(3) * 10, py + 28); c.stroke(); break;
     case KACHEL.steg: c.strokeStyle = INK; c.lineWidth = 1.2; c.globalAlpha = 0.6; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(px, py + i * 8); c.lineTo(px + T, py + i * 8); c.stroke(); } c.globalAlpha = 1; break;
+    case KACHEL.feld: c.lineWidth = 2; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(px, py + 4 + i * 8); c.lineTo(px + T, py + 4 + i * 8); c.stroke(); } break; // Furchen
+    case KACHEL.huegel: for (let i = 0; i < 2; i++) { const gx = px + 6 + r(i) * 20, gy = py + 10 + r(i + 2) * 16; c.beginPath(); c.moveTo(gx - 4, gy); c.quadraticCurveTo(gx, gy - 4, gx + 4, gy); c.stroke(); } break;
     case KACHEL.treppe: c.strokeStyle = INK; c.lineWidth = 1.4; c.globalAlpha = 0.7; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(px, py + i * 8); c.lineTo(px + T, py + i * 8); c.stroke(); } c.globalAlpha = 1; break;
   }
 }
@@ -111,6 +115,11 @@ function rahmen(o) {
     case 'eiche': return [84, 100, 42, 92];
     case 'saeule': return [30, 92, 15, 86];
     case 'laterne': return [26, 70, 13, 64];
+    case 'leuchtturm': return [w + 40, 190, w / 2 + 20, 176];
+    case 'muehle': return [w + 70, 170, w / 2 + 35, 150];
+    case 'theater': return [w + 24, h + 70, w / 2 + 12, h + 60];
+    case 'quelle': return [w + 24, 70, w / 2 + 12, 54];
+    case 'rebe': return [40, 44, 20, 38];
     default: return [72, 84, 36, 74];
   }
 }
@@ -164,6 +173,33 @@ function zeichneObjekt(c, o, welt) {
     case 'dornen': schatten(c, 14); pf(c, '#4a6a3a', (k) => { for (let i = 0; i < 14; i++) { const a = Math.PI + (i / 13) * Math.PI; const r2 = i % 2 ? 11 : 17; k.lineTo(Math.cos(a) * r2 * 1.1, -8 + Math.sin(a) * r2); } k.closePath(); }); pf(c, '#a03a5a', (k) => { k.arc(-5, -14, 2, 0, 7); }, 1); pf(c, '#a03a5a', (k) => { k.arc(6, -10, 2, 0, 7); }, 1); break;
     case 'laub': for (const [x, y, f] of [[-8, -3, '#e0862e'], [6, -4, '#d8602a'], [0, -8, '#f0b03a'], [-3, -1, '#c8502a'], [9, 0, '#e0a03a'], [-10, 1, '#f0b03a']]) pf(c, f, (k) => k.ellipse(x, y, 6, 3.6, x * 0.1, 0, 7), 1.4); break;
     case 'schale': schatten(c, 9); pf(c, '#6a5a4a', (k) => { k.moveTo(-6, 0); k.lineTo(0, -16); k.lineTo(6, 0); }, 2); pf(c, '#9a7a4a', (k) => { k.moveTo(-11, -18); k.quadraticCurveTo(0, -8, 11, -18); k.closePath(); }); break;
+    case 'leuchtturm': {
+      schatten(c, w / 2 + 6, 10);
+      pf(c, '#f6f2ea', (k) => { k.moveTo(-w / 2 + 4, 0); k.lineTo(-w / 2 + 14, -128); k.lineTo(w / 2 - 14, -128); k.lineTo(w / 2 - 4, 0); k.closePath(); });
+      for (const [y0, y1] of [[-24, -44], [-70, -90]]) { const b = (y) => (w / 2 - 4) - ((-y) / 128) * 10; pf(c, '#e8432e', (k) => { k.moveTo(-b(y0), y0); k.lineTo(-b(y1), y1); k.lineTo(b(y1), y1); k.lineTo(b(y0), y0); k.closePath(); }); }
+      pf(c, '#3a3a44', (k) => rr(k, -w / 2 + 10, -136, w - 20, 8, 2)); pf(c, '#ffe27a', (k) => rr(k, -w / 2 + 16, -158, w - 32, 22, 3)); pf(c, '#e8432e', (k) => { k.moveTo(-w / 2 + 12, -158); k.lineTo(0, -174); k.lineTo(w / 2 - 12, -158); k.closePath(); });
+      pf(c, '#7a4a2a', (k) => rr(k, -7, -22, 14, 22, 3));
+      break;
+    }
+    case 'muehle': {
+      schatten(c, w / 2 + 6, 10);
+      pf(c, '#f2e2c4', (k) => { k.moveTo(-w / 2 + 2, 0); k.lineTo(-w / 2 + 14, -86); k.lineTo(w / 2 - 14, -86); k.lineTo(w / 2 - 2, 0); k.closePath(); });
+      pf(c, '#8a4a2a', (k) => { k.moveTo(-w / 2 + 8, -84); k.quadraticCurveTo(0, -122, w / 2 - 8, -84); k.closePath(); });
+      pf(c, '#7a4a2a', (k) => rr(k, -9, -28, 18, 28, 3)); pf(c, '#9fd8ff', (k) => rr(k, -7, -62, 14, 14, 2));
+      break; // Flügel drehen sich (dynamisch in spiel.js)
+    }
+    case 'fernrohr': schatten(c, 8); pf(c, '#3a3a44', (k) => { k.moveTo(-8, 0); k.lineTo(0, -26); k.lineTo(8, 0); k.moveTo(0, -26); k.lineTo(0, 0); }, 2.4); pf(c, '#c8a040', (k) => rr(k, -14, -36, 26, 9, 3)); break;
+    case 'theater': {
+      c.fillStyle = 'rgba(20,30,20,.22)'; c.beginPath(); c.ellipse(0, 0, w / 2 + 8, 16, 0, 0, 7); c.fill();
+      // Sitzreihen als Halbringe (von außen nach innen), Bühne vorn
+      const reihen = 6; for (let i = 0; i < reihen; i++) { const rx = w / 2 - i * 18, ry = h * 0.95 - i * 22; if (rx < 40 || ry < 20) break; pf(c, i % 2 ? '#cfc2a4' : '#e3d8bf', (k) => { k.ellipse(0, -12, rx, ry, 0, Math.PI, 0); k.closePath(); }, 2); }
+      pf(c, '#b8a888', (k) => { k.moveTo(0, -12 - h * 0.95); k.lineTo(0, -16); }, 0); c.save(); c.globalAlpha = 0.5; pf(c, null, (k) => { for (const a of [-0.6, 0, 0.6]) { k.moveTo(Math.sin(a) * 40, -12 - Math.cos(a) * 40 * 0.9); k.lineTo(Math.sin(a) * (w / 2), -12 - Math.cos(a) * h * 0.95); } }, 2); c.restore();
+      pf(c, '#efe6d0', (k) => k.ellipse(0, -10, 44, 16, 0, 0, 7)); pf(c, '#d8cdb4', (k) => rr(k, -w / 2 + 6, -10, w - 12, 10, 2));
+      break;
+    }
+    case 'quelle': schatten(c, w / 2 + 6, 10); pf(c, '#d8cdb4', (k) => k.ellipse(0, -10, w / 2 + 6, 15, 0, 0, 7)); pf(c, '#2f9fd4', (k) => k.ellipse(0, -12, w / 2 - 2, 9, 0, 0, 7)); pf(c, '#ece6d6', (k) => rr(k, -7, -40, 14, 28, 2)); pf(c, '#9fd8ff', (k) => { k.moveTo(-2, -40); k.quadraticCurveTo(-12, -30, -10, -14); k.lineTo(-7, -14); k.quadraticCurveTo(-8, -28, 2, -36); k.closePath(); }, 1.2); break;
+    case 'ruine': { const hh = 18 + (o.v || 0) * 10; schatten(c, 11); pf(c, '#ece6d6', (k) => rr(k, -10, -8, 20, 8, 2)); pf(c, '#fbf8f0', (k) => { k.moveTo(-6, -8); k.lineTo(-6, -hh); k.lineTo(-1, -hh - 5); k.lineTo(2, -hh + 1); k.lineTo(6, -hh - 3); k.lineTo(6, -8); k.closePath(); }); break; }
+    case 'rebe': pf(c, '#6a4a2a', (k) => { k.moveTo(-14, 0); k.lineTo(-14, -18); k.moveTo(14, 0); k.lineTo(14, -18); k.moveTo(-16, -16); k.lineTo(16, -16); }, 2); krone(c, -6, -18, 8, '#6aa04a', '#4f8436'); krone(c, 7, -18, 8, '#74aa50', '#56903c'); pf(c, '#7a3a8a', (k) => { k.arc(-3, -11, 2.2, 0, 7); k.arc(3, -12, 2.2, 0, 7); }, 1); break;
     case 'feuer': pf(c, '#5a3a2a', (k) => { k.moveTo(-10, -2); k.lineTo(10, -6); k.moveTo(-10, -6); k.lineTo(10, -2); }, 3); break; // Holz; Flammen dynamisch
   }
 }
