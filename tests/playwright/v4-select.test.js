@@ -40,10 +40,10 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
   check(await foc('robinhood'), 'Pfeil rechts: Fokus auf Robin Hood (Start bei Doris)');
   await p.keyboard.press('ArrowRight'); await T(150);
   check(await foc('magiceric'), 'Pfeil rechts: Fokus auf Magic Eric');
-  for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowRight'); await T(100); }
+  for (let i = 0; i < 4; i++) { await p.keyboard.press('ArrowRight'); await T(100); }
   check(await foc('doris'), 'Pfeile laufen im Kreis (wieder Doris)');
-  for (let i = 0; i < 2; i++) { await p.keyboard.press('ArrowLeft'); await T(100); }
-  check(await foc('christine'), 'Pfeil links ×2: Christine Fee');
+  for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowLeft'); await T(100); }
+  check(await foc('christine'), 'Pfeil links ×3: Christine Fee (sechs Karten)');
   await p.keyboard.press('Enter'); await T(500);
   check(await p.evaluate(() => document.getElementById('select').hidden && window.__uvt.input.enabled), 'Enter wählt, Auswahl schließt, Steuerung frei');
   check((await LS(p, 'universal-character-1')) === 'christine' && (await LS(p, 'universal-v2-figur')) === null, 'Gespeichert: universal-character-1 = christine, „holyc“ wird nirgends geschrieben');
