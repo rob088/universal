@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export class InteractionSystem {
   /** @param {{prompt:HTMLElement, button?:HTMLElement, touch?:boolean}} o */
   constructor(o) {
-    this.o = o; this.items = new Map(); this.current = null; this.handlers = {}; this.n = 0;
+    this.o = o; this.suspended = false; this.items = new Map(); this.current = null; this.handlers = {}; this.n = 0;
   }
   on(n, f) { (this.handlers[n] ||= []).push(f); }
   emit(n, ...a) { for (const f of this.handlers[n] || []) f(...a); }
@@ -23,7 +23,7 @@ export class InteractionSystem {
   /** Nächstes Objekt in Reichweite suchen und Hinweis zeigen. */
   update(playerPos) {
     let best = null, bd = Infinity; const v = new THREE.Vector3();
-    for (const it of this.items.values()) {
+    for (const it of this.suspended ? [] : this.items.values()) {
       if (!it.enabled()) continue; this.pos(it, v);
       const d = Math.hypot(v.x - playerPos.x, v.z - playerPos.z);
       if (d < it.radius && d < bd) { bd = d; best = it; }

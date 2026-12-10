@@ -13,7 +13,7 @@ export const ICONS = {
   spieler: 'M12 2l7 19-7-4-7 4z',
 };
 export const COLORS = { haendler: '#e8c25a', holz: '#8fcf6a', jagd: '#e08a5a', auftrag: '#ffd84d', station: '#7fc4ff', zukunft: '#c79bff', aussicht: '#ffffff', gottheit: '#f0c8ff', wegpunkt: '#ffd24a' };
-export const TYPE_LABEL = { haendler: 'Händler', holz: 'Holz', jagd: 'Jagd', auftrag: 'Aufträge', station: 'Raumstation', zukunft: 'Zukunft 1', aussicht: 'Aussichtspunkt', gottheit: 'Gottheiten' };
+export const TYPE_LABEL = { haendler: 'Händler', holz: 'Holz', jagd: 'Jagd', auftrag: 'Aufträge', station: 'Raumschiff', zukunft: 'Zukunft 1', aussicht: 'Aussichtspunkt', gottheit: 'Gottheiten' };
 export function svg(type, cls = '') {
   const d = ICONS[type] || ICONS.auftrag;
   return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;

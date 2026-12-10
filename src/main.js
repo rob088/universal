@@ -1,4 +1,4 @@
-// Universal V2 · Offene Welt (kein Planet mehr): Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumstation -> Zukunft 1.
+// Universal V2 · Offene Welt (kein Planet mehr): Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumschiff (frei fliegen) -> Antike.
 // Technik: src/tech/ (Kamera, Steuerung, Karte, Interaktion, Leistung). Figuren: src/js/chars.js (CC0, siehe THIRD-PARTY.txt).
 import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';

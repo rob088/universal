@@ -1,9 +1,11 @@
-// Spielinhalt V2 (offene Karte): Händler mit Ausrüstung, Holz sammeln, Bogenjagd, Aufträge, Aussichtspunkt,
-// gesperrte Raumstation -> danach Gebiet „Zukunft 1“. Nur Spielressourcen (Holz, Felle, Federn, Gold-Münzen), kein echtes Geld.
+// Spielinhalt V3 (offene Karte): Händler mit Ausrüstung, Holz sammeln, Bogenjagd, Aufträge, Aussichtspunkt,
+// Raumschiff (gesperrt, bis 3 Felle + 1 Handel + 5 Holz) -> frei über die Erde fliegen -> „Nach Antike fliegen“ (src/tech/ship.js).
+// Nur Spielressourcen (Holz, Felle, Federn, Gold-Münzen), kein echtes Geld.
 import * as THREE from 'three';
 import { AnimalSystem } from './animals.js';
 import { createShop, previewAxe, previewBow, previewCloak, RES_ICON } from './shop.js';
 import { loadModel } from './assets.js';
+import { createShip } from './ship.js';
 
 const SAVE = 'universal-v2-save-2';
 const CSS = `
@@ -38,12 +40,12 @@ const QUESTS = [
   { id: 'fell', text: (s) => `Felle jagen ${prog(s).fell}/${LAUNCH_NEED.fell}`, ok: (s) => prog(s).fell >= LAUNCH_NEED.fell },
   { id: 'handel', text: (s) => `Beim Händler handeln ${prog(s).trade}/${LAUNCH_NEED.trade}`, ok: (s) => prog(s).trade >= LAUNCH_NEED.trade },
   { id: 'blick', text: () => 'Besuche den Aussichtspunkt', ok: (s) => s.visited.blick },
-  { id: 'station', text: () => 'Starte das Raumschiff', ok: (s) => s.visited.station },
+  { id: 'station', text: () => 'Fliege mit dem Raumschiff', ok: (s) => s.visited.station },
 ];
 
 /**
  * @param {ReturnType<import('./index.js').createGameKit>} kit
- * @param {{npc?:(kind:string)=>{group:THREE.Object3D, update?:Function, play?:Function}, onUpgrade?:(id:string)=>void, onUnlock?:(id:string)=>void}} o
+ * @param {{playFlightAnimation?:(done:()=>void)=>void, npc?:(kind:string)=>{group:THREE.Object3D, update?:Function, play?:Function}, onUpgrade?:(id:string)=>void, onUnlock?:(id:string)=>void}} o
  */
 export function startGame(kit, o = {}) {
   const { terrain, map, interact, bow, hud, controller, player } = kit; const Z = terrain.zones, H = terrain.getHeightAt;
@@ -52,7 +54,7 @@ export function startGame(kit, o = {}) {
   function load() { try { const v = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (v && v.v === 1) return v; } catch (_) { /* neu */ } return { v: 1, res: { holz: 100, gold: 100, fell: 0, federn: 0 }, total: { holz: 0, fell: 0, federn: 0 }, upg: [], visited: {}, unlocked: {} }; }
   function save() { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (_) { /* privat */ } }
 
-  // ---------- Kulisse: Dorf, Händlerstand, Auftragstafel, Raumstation, Zukunft 1 ----------
+  // ---------- Kulisse: Dorf, Händlerstand, Auftragstafel, Landeplatz ----------
   const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
   const scene = kit.scene, add = (m, x, z, y = 0, ry = 0) => { m.position.set(x, H(x, z) + y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
   const V = Z.village;
@@ -84,17 +86,14 @@ export function startGame(kit, o = {}) {
   const VP = Z.viewpoint; for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 0), lam('#8a8680')); add(r, VP.x + Math.cos(a) * 4, VP.z + Math.sin(a) * 4, 0.2); }
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), lam('#5a4128')); add(mast, VP.x, VP.z, 2);
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshLambertMaterial({ color: '#c9a75a', side: THREE.DoubleSide })); add(flag, VP.x + 0.7, VP.z, 3.5);
-  // Raumstation: Startturm mit Kuppel, gesperrt = rotes Kraftfeld
+  // Landeplatz mit Raumschiff (Schiff selbst: ship.js). Gesperrt = rotes Kraftfeld um das Schiff
   const ST = Z.station, station = new THREE.Group();
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.5, 0.6, 28), lam('#9aa0a8')); pad.position.y = 0.3;
-  const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.2, 16, 12), new THREE.MeshStandardMaterial({ color: '#dfe4ea', metalness: 0.6, roughness: 0.35 })); tower.position.y = 8.6;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(3, 18, 10, 0, 6.283, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7fc4ff', metalness: 0.3, roughness: 0.15, emissive: '#1a3a5a' })); dome.position.y = 16.6;
-  const field = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 7, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#ff5050', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })); field.position.y = 3.5;
-  station.add(pad, tower, dome, field); add(station, ST.x, ST.z, 0);
-  // Zukunft 1: leuchtende Kristalle, erst sichtbar nach Freischaltung
-  const F1 = Z.future1, future = new THREE.Group(); future.visible = false;
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283, r = 8 + (i % 3) * 7; const c = new THREE.Mesh(new THREE.OctahedronGeometry(1.2 + (i % 3), 0), new THREE.MeshStandardMaterial({ color: '#c79bff', emissive: '#6a3cff', emissiveIntensity: 0.9, roughness: 0.2 })); c.scale.y = 2.2; c.position.set(F1.x + Math.cos(a) * r, H(F1.x + Math.cos(a) * r, F1.z + Math.sin(a) * r) + 2, F1.z + Math.sin(a) * r); future.add(c); }
-  scene.add(future);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(7.6, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9a24e' })); ring.position.y = 0.66;
+  const field = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 6, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#ff5050', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })); field.position.y = 3;
+  station.add(pad, ring, field); add(station, ST.x, ST.z, 0);
+  // Gebiet „Zukunft 1“ (lila Planet): geparkt, bleibt verborgen und gesperrt
+  const F1 = Z.future1;
 
   // ---------- Figuren ----------
   const npcs = [];
@@ -108,8 +107,6 @@ export function startGame(kit, o = {}) {
   map.addMarker({ id: 'holz', type: 'holz', label: 'Holz (Wald)', x: Z.forest.x, z: Z.forest.z });
   map.addMarker({ id: 'jagd', type: 'jagd', label: 'Jagdgebiet', x: Z.hunting.x, z: Z.hunting.z });
   map.addMarker({ id: 'aussicht', type: 'aussicht', label: 'Aussichtspunkt', x: VP.x, z: VP.z });
-  map.addMarker({ id: 'raumstation', type: 'station', label: 'Raumstation', x: ST.x, z: ST.z, locked: true });
-  map.addMarker({ id: 'zukunft1', type: 'zukunft', label: 'Zukunft 1', x: F1.x, z: F1.z, hidden: true });
   map.addArea({ id: 'zukunft1', label: 'Zukunft 1', x: F1.x, z: F1.z, r: F1.r * 1.25, hidden: true });
   controller.block('zukunft1', F1.x, F1.z, F1.r * 1.3);
   controller.onBlocked = (b) => { if (b.id === 'zukunft1') blockedMsg(); };
@@ -156,23 +153,15 @@ export function startGame(kit, o = {}) {
   } });
   kit.animals = animals;
 
-  // ---------- Raumstation / Zukunft 1 ----------
-  let launching = false;
-  interact.register({ id: 'raumstation', type: 'station', x: ST.x, z: ST.z, radius: 9, label: () => (s.unlocked.station ? 'Raumstation betreten' : 'Raumstation (gesperrt)'),
-    onInteract: () => {
-      if (!s.unlocked.station) { hud.toast(map.lockedHint, 3000); return; }
-      if (launching) return; launching = true;
-      playLaunchCutscene(() => { launching = false; if (!s.visited.station) { s.visited.station = true; save(); }
-        unlockFuture(); hud.toast('Zukunft 1 ist jetzt auf der Karte freigeschaltet!', 3500); refresh(); });
-    } });
-  function checkUnlock() { if (!s.unlocked.station && launchReady(s)) { s.unlocked.station = true; save(); applyUnlocks(); hud.toast('Das Raumschiff ist startklar!', 3500); o.onUnlock && o.onUnlock('raumstation'); } refresh(); }
-  // Start-Zwischensequenz: Einsprungpunkt für die spätere Comic-Sequenz (Inhalt folgt). Jetzt: kurzes Ein- und Ausblenden.
-  function playLaunchCutscene(done) { const f = (o.playLaunchCutscene || kit.playLaunchCutscene || defaultLaunchFade); f(done); }
-  kit.playLaunchCutscene = kit.playLaunchCutscene || null;
-  function unlockFuture() { if (!s.unlocked.future) { s.unlocked.future = true; save(); o.onUnlock && o.onUnlock('zukunft1'); } applyUnlocks(); }
+  // ---------- Raumschiff ----------
+  // Einsteigen (nach Freischaltung), frei über die Erde fliegen, landen, „Nach Antike fliegen“ -> window.travelToAntike() (ship.js).
+  // Kein Start ins All. Die Flug-Animation lässt sich ersetzen: kit.playFlightAnimation = (done) => {...} oder startGame(kit, { playFlightAnimation }).
+  const ship = createShip(kit, { x: ST.x, z: ST.z, yaw: 0.6, isUnlocked: () => !!s.unlocked.station, lockedHint: map.lockedHint,
+    getFlyAnimation: () => o.playFlightAnimation || kit.playFlightAnimation || null,
+    onBoard: () => { if (!s.visited.station) { s.visited.station = true; save(); refresh(); } } });
+  function checkUnlock() { if (!s.unlocked.station && launchReady(s)) { s.unlocked.station = true; save(); applyUnlocks(); hud.toast('Das Raumschiff ist startklar!', 3500); o.onUnlock && o.onUnlock('raumschiff'); } refresh(); }
   function applyUnlocks() {
-    if (s.unlocked.station) { map.unlockMarker('raumstation'); field.visible = false; }
-    if (s.unlocked.future) { map.unlockMarker('zukunft1'); controller.unblock('zukunft1'); future.visible = true; }
+    if (s.unlocked.station) { map.unlockMarker('raumschiff'); field.visible = false; }
   }
   applyUnlocks();
 
@@ -191,13 +180,12 @@ export function startGame(kit, o = {}) {
     animals.update(dt);
     fire.userData.update(dt); fireLight.intensity = 2.6 + Math.sin(performance.now() / 70) * 0.5;
     for (const n of npcs) n.update && n.update(dt, 0);
-    if (future.visible) future.children.forEach((c, i) => { c.rotation.y += dt * (0.3 + i * 0.05); });
   });
 
-  // Bereiche, die frei bleiben (für Zusatzfiguren): Start, Händler, Tafel, Feuer, Aussichtspunkt, Raumstation
+  // Bereiche, die frei bleiben (für Zusatzfiguren): Start, Händler, Tafel, Feuer, Aussichtspunkt, Landeplatz
   const keepOut = [{ x: kit.player.position.x, z: kit.player.position.z, r: 7 }, { x: T0.x, z: T0.z + 1, r: 7 }, { x: B0.x, z: B0.z, r: 5 }, { x: V.x, z: V.z + 3, r: 5 },
     { x: VP.x, z: VP.z, r: 7.5 }, { x: ST.x, z: ST.z, r: 12 }];
-  const api = { keepOut, launchReady: () => launchReady(s), progress: () => prog(s), checkUnlock, playLaunchCutscene, state: () => s, refresh, openShop, closeShop, shop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
+  const api = { keepOut, launchReady: () => launchReady(s), progress: () => prog(s), checkUnlock, ship, state: () => s, refresh, openShop, closeShop, shop, animals, trader, reset() { localStorage.removeItem(SAVE); location.reload(); },
     give(h, f, g = 0, fe = 0) { s.res.holz += h; s.res.fell += f; s.res.gold += g; s.res.federn += fe; save(); refresh(); }, upgrades: UPG, quests: QUESTS };
   if (kit.input && new URLSearchParams(location.search).has('test')) window.__ugame = api;
   return api;
@@ -233,11 +221,4 @@ function makeFlames() {
     pg.attributes.position.needsUpdate = true;
   };
   return g;
-}
-
-/** Standard-Übergang beim Raumschiffstart: kurz abblenden, Ziel setzen, wieder aufblenden. */
-function defaultLaunchFade(done) {
-  const el = document.createElement('div'); el.className = 'ug-fade'; el.style.cssText = 'position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity .6s;pointer-events:auto';
-  document.body.appendChild(el); requestAnimationFrame(() => { el.style.opacity = '1'; });
-  setTimeout(() => { done(); el.style.opacity = '0'; setTimeout(() => el.remove(), 700); }, 700);
 }

@@ -7,17 +7,17 @@ import { mergeGeometries } from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import { configureDeities, DEITIES, getDeity, createDeity } from '../js/deities.js';
 
 // Wunschorte (Meter, Welt-Mitte 0,0). Pro Ort ein Kartenmarker. Die Figuren stehen im Kreis und blicken zur Mitte (c).
-// Dorf: um das Lagerfeuer, aber abseits von Start, Händler, Tafel und Häusern. Aussichtspunkt / Raumstation: im Abstand von der Anlage.
+// Dorf: um das Lagerfeuer, aber abseits von Start, Händler, Tafel und Häusern. Aussichtspunkt / Landeplatz: im Abstand von der Anlage.
 // Waldrand und Ostwiese: baumfreie Stellen (werden automatisch gesucht).
 function sites(Z) {
   const V = Z.village, VP = Z.viewpoint, ST = Z.station, F = Z.forest;
-  const toV = Math.atan2(V.x - ST.x, V.z - ST.z); // von der Raumstation Richtung Dorf
+  const toV = Math.atan2(V.x - ST.x, V.z - ST.z); // vom Landeplatz Richtung Dorf
   const ring = (c, r, a0, n, k) => Array.from({ length: n }, (_, i) => { const a = a0 + (i / n) * k; return { x: c.x + Math.sin(a) * r, z: c.z + Math.cos(a) * r }; });
   return [
     { id: 'dorf', label: 'Gottheiten (Dorf)', c: { x: V.x, z: V.z - 2 }, ids: ['ratnasambhava', 'amoghasiddhi', 'jambhala', 'vasudhara'],
       spots: [{ x: V.x - 8, z: V.z - 12 }, { x: V.x + 9, z: V.z - 13 }, { x: V.x - 20, z: V.z + 4 }, { x: V.x + 21, z: V.z + 6 }], face: { x: V.x, z: V.z - 2 } },
     { id: 'aussicht', label: 'Gottheiten (Aussicht)', c: { x: VP.x, z: VP.z }, ids: ['vairocana', 'prajnaparamita'], spots: ring(VP, 9, 0.9, 2, Math.PI), face: VP },
-    { id: 'station', label: 'Gottheiten (Raumstation)', c: { x: ST.x, z: ST.z }, ids: ['akshobhya', 'manjushri', 'vajrapani'],
+    { id: 'station', label: 'Gottheiten (Landeplatz)', c: { x: ST.x, z: ST.z }, ids: ['akshobhya', 'manjushri', 'vajrapani'],
       spots: ring(ST, 15, toV - 0.7, 3, 1.4), face: ST },
     { id: 'wald', label: 'Gottheiten (Waldrand)', c: { x: F.x + 42, z: F.z + 32 }, ids: ['green_tara', 'mahakala'], spots: [{ x: F.x + 38, z: F.z + 28 }, { x: F.x + 47, z: F.z + 36 }], face: { x: F.x + 42, z: F.z + 32 } },
     { id: 'wiese', label: 'Gottheiten (Ostwiese)', c: { x: 62, z: 38 }, ids: ['amitabha', 'avalokiteshvara'], spots: [{ x: 60, z: 35 }, { x: 65, z: 41 }], face: { x: 62, z: 38 } },

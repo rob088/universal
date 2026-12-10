@@ -1,6 +1,6 @@
 # Universal · Offene Welt V2 (Prototyp, interner Test)
 
-**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, gesperrte Raumstation. Zwei Ausrüstungen beim Händler aufwerten → Raumstation frei → betreten → Gebiet „Zukunft 1“ erscheint auf der Karte. Figuren: Robin Hood, Magic Eric, Holy C. (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
+**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, Landeplatz mit Raumschiff: nach 3 Fellen, 1 Handel und 5 Holz einsteigen, frei über die Erde fliegen, „Nach Antike fliegen“ (Antike kommt bald). Zwei Ausrüstungen beim Händler aufwerten → Raumstation frei → betreten → Gebiet „Zukunft 1“ erscheint auf der Karte. Figuren: Robin Hood, Magic Eric, Holy C. (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
 
 ## V2 kurz
 | Pfad | Inhalt |

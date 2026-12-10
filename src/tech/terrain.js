@@ -1,4 +1,4 @@
-// Landschaft: prozedurale Höhenkarte mit Hügeln, Wald, Jagdgebiet, Dorflichtung, Aussichtspunkt, Raumstations-Plateau.
+// Landschaft: prozedurale Höhenkarte mit Hügeln, Wald, Jagdgebiet, Dorflichtung, Aussichtspunkt, Landeplatz (Raumschiff).
 // Alles im Code erzeugt (Rauschen + Grundformen), keine fremden Texturen oder Modelle.
 import * as THREE from 'three';
 
@@ -19,7 +19,7 @@ export const DEFAULT_ZONES = {
   forest:    { x: -95,  z: -60,  r: 70, label: 'Wald' },
   hunting:   { x: 100,  z: -75,  r: 60, label: 'Jagdgebiet' },
   viewpoint: { x: 75,   z: 115,  r: 10, label: 'Aussichtspunkt' },
-  station:   { x: -115, z: 120,  r: 22, label: 'Raumstation' },
+  station:   { x: -115, z: 120,  r: 22, label: 'Landeplatz' },
   future1:   { x: -185, z: -185, r: 45, label: 'Zukunft 1' },
 };
 
@@ -45,7 +45,7 @@ export function createTerrain(o = {}) {
     if (dv < vp.r) h = h + (34 + 3 - h) * smooth(vp.r, vp.r * 0.4, dv);
     // Jagdgebiet: sanfte Wiese
     const dh = d2(x, z, Z.hunting); h = h + ((h * 0.35 + 1.5) - h) * smooth(Z.hunting.r, Z.hunting.r * 0.5, dh);
-    // Flache Lichtungen: Dorf, Station, Zukunft 1
+    // Flache Lichtungen: Dorf, Landeplatz, Zukunft 1 (geparkt)
     for (const k of ['village', 'station', 'future1']) {
       const p = Z[k], dd = d2(x, z, p), target = k === 'station' ? 9 : k === 'future1' ? 6 : 2;
       h = h + (target - h) * smooth(p.r * 1.35, p.r * 0.8, dd);

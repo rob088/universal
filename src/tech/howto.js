@@ -16,9 +16,10 @@ export function createHowTo(kit, o = {}) {
     <li><b>Gather:</b> chop trees for wood.</li>
     <li><b>Hunt:</b> select the bow, then tap an animal.</li>
     <li><b>Trade:</b> visit the trader to sell pelts and feathers and buy gear.</li>
-    <li><b>Launch:</b> 3 pelts, 1 trade and 5 wood unlock the spaceship.</li>
+    <li><b>Spaceship:</b> 3 pelts, 1 trade and 5 wood unlock it. Board it at the landing pad and fly freely over the Earth.</li>
+    <li><b>Antike:</b> in the ship, choose “Nach Antike fliegen” to travel to the ancient world. Land with E.</li>
     <li><b>Statues of the gods:</b> stand around the world — walk up and press E to meet them.</li></ul>
-    <div class="ctl">${touch ? '<b>Controls:</b> tap to walk, hold to keep walking, two fingers turn the camera.' : '<b>Controls:</b> WASD move, Shift run, E interact, M map, F bow, click to walk.'}</div>
+    <div class="ctl">${touch ? '<b>Controls:</b> tap to walk, hold to keep walking, two fingers turn the camera. In the ship: joystick to fly, Up/Down buttons, Land.' : '<b>Controls:</b> WASD move, Shift run, E interact, M map, F bow, click to walk. In the ship: WASD fly, mouse look (look up = climb), Space up, C down, E land, N Nach Antike.'}</div>
     <button type="button" class="ok">Got it</button></div>`;
   document.body.appendChild(el);
   const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
