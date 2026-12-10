@@ -1,8 +1,8 @@
-// V4 · Figur-Kennungen an einer Stelle. Kanonisch: robinhood, doris, magiceric, christine, siva (Anzeigenamen siehe NAMES).
+// V4 · Figur-Kennungen an einer Stelle. Kanonisch: robinhood, doris, magiceric, christine, siva, simon (V5) (Anzeigenamen siehe NAMES).
 // Alte Spielstände (Schlüssel universal-v2-figur, V3.2) enthalten „magice“ bzw. „holyc“: nur beim Laden werden sie auf die kanonischen
 // Kennungen abgebildet (Migration). Gespeichert wird nur noch universal-character-1 mit der kanonischen Kennung; „holyc“ wird nirgends mehr geschrieben.
-export const CANON = ['doris', 'robinhood', 'magiceric', 'christine', 'siva'];
-export const NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christine: 'Christine Fee', doris: 'Doris', siva: 'Siva' };
+export const CANON = ['doris', 'robinhood', 'magiceric', 'christine', 'siva', 'simon'];
+export const NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christine: 'Christine Fee', doris: 'Doris', siva: 'Siva', simon: 'Simon' };
 const FROM_LEGACY = { magice: 'magiceric', holyc: 'christine' };
 export const LEGACY_KEY = 'universal-v2-figur';
 export const CHAR_KEY = 'universal-character-1';

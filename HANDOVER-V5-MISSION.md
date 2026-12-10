@@ -51,3 +51,13 @@ Offen für Shiva: Die Texte im Baum sagen noch „erlege ein Tier“.
 - Das Begleiter-Pferd (Taste R) und das Ross kann man nicht gleichzeitig reiten.
 - Modell: selbst gebaut aus Three.js-Grundformen, zu einem Netz mit Eckenfarben verschmolzen, weißes Fell. Keine fremden Dateien.
 - Test: `node tests/v5ross/ross.test.mjs` → 19 OK / 0 FEHL. Testzugriff im Browser mit `?test=1`: `window.__uv4v.ross`.
+
+## Simon in der Figurwahl (eigener Commit)
+
+- Passt zu Shivas Commit `7723a6e` (Branch `v5-story`, `/workspace/universal-v5-shiva`), der Simon in `src/dialogues/data/character-select.json` einträgt (`id: simon`, Name „Simon“, Titel „Freund des Wassers“). Dieser Commit ist nicht gemergt, und `character-select.json` ist hier nicht geändert.
+- `src/v4/figure-ids.js`: `CANON` enthält jetzt `simon`, `NAMES.simon = 'Simon'`. Damit bleibt eine gespeicherte Figur „simon“ nach dem Neuladen erhalten (`canonical`).
+- `src/v4/character-texts.js`: Karte `simon`: Name „Simon“, Rolle „Freund des Wassers“, Text „Simon ist der Freund des Wassers.“, Zusatz „Element Wasser“.
+- `src/v4/character.js`: Porträt als eigene SVG-Zeichnung im Stil der anderen Karten (Wasser, Steg-Pfahl, blaue Kleidung). Raster der Karten von 5 auf 6 Spalten (Desktop). Spielfigur Simon: vorhandene Wanderkleidung (CC0), blau eingefärbt, keine Waffe.
+- Gefährten-Regel (Spieler Simon → Simon nicht als Gefährte) liegt in Shivas Dialogdaten. Hier nicht geändert.
+- Test: `node tests/v5simon/simon-figurwahl.test.mjs` → 8 OK / 0 FEHL. Browser: Figurwahl zeigt 6 Karten, Simon lässt sich wählen, gespeichert als `simon`.
+- Bekannt: `tests/playwright/v4-select.test.js` erwartet „fünf Figuren“ und wird mit sechs rot.

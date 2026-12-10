@@ -15,23 +15,26 @@ const DEFS = {
   doris: { style: 'dorisgewand', figure: { sex: 'f', hair: ['hair_buns'], brows: 'eyebrows_female', weapon: null, hairColor: '#8a4a2a' } },
   // Siva: moderner Geschäftsmann, schwarzes Hemd, schwarze Hose, gepflegtes kurzes Haar, keine Waffe
   siva: { style: 'sivahemd', figure: { sex: 'm', hair: ['hair_simpleparted'], brows: 'eyebrows_regular', weapon: null, hairColor: '#1c1814' } },
+  // Simon: Freund des Wassers, vorhandene Wanderkleidung in Blau (vorhandene CC0-Teile), keine Waffe
+  simon: { style: 'simonblau', figure: { sex: 'm', hair: ['hair_simpleparted'], brows: 'eyebrows_regular', weapon: null, hairColor: '#3a2a1c' } },
 };
 for (const [id, d] of Object.entries(DEFS)) if (!FIGURES[id]) FIGURES[id] = d.figure;
 if (!STYLES.feenkleid) STYLES.feenkleid = { ...STYLES.heilerin, name: 'Feenkleid', hood: false };
 if (!STYLES.dorisgewand) STYLES.dorisgewand = { ...STYLES.haendler, name: 'Fließendes Gewand', hood: false, tint: '#f2a679' };
 if (!STYLES.sivahemd) STYLES.sivahemd = { ...STYLES.robe, name: 'Schwarzes Businesshemd mit schwarzer Hose', hood: false, tint: '#2a2a30' };
+if (!STYLES.simonblau) STYLES.simonblau = { ...STYLES.robe, name: 'Blaue Wanderkleidung', hood: false, tint: '#4f86b8' };
 /** Standard-Kleidung der neuen Figuren (für setHero), sonst null. */
 export const styleFor = (fig) => (DEFS[fig] ? DEFS[fig].style : null);
 
 const CSS = `
 #select{--gold:#c9a75a;z-index:46;background:radial-gradient(ellipse at 50% 20%,rgba(36,52,74,.55),rgba(4,6,12,.86));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#select .sel-box{width:min(1180px,100%);max-height:100%;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28px 30px 22px;border-radius:20px;color:#eef0f4;
+#select .sel-box{width:min(1320px,100%);max-height:100%;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28px 30px 22px;border-radius:20px;color:#eef0f4;
  background:linear-gradient(180deg,rgba(22,26,36,.82),rgba(10,12,18,.9));border:1px solid rgba(201,167,90,.32);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
 #select .sel-head{text-align:center;margin-bottom:20px}
 #select .sel-kicker{display:inline-block;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
 #select h1{margin:6px 0 6px;font-size:30px;font-weight:600;letter-spacing:.01em}
 #select .sel-lead{margin:0;color:#b7bcc8;font-size:14px}
-#select .sel-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+#select .sel-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 #select .sel-card{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#c8ccd6;font:inherit;cursor:pointer;
  transition:border-color .18s,transform .18s,box-shadow .18s,background .18s}
 #select .sel-card:hover,#select .sel-card:focus-visible,#select .sel-card.hl{border-color:var(--gold);transform:translateY(-4px);background:rgba(201,167,90,.07);box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(201,167,90,.55);outline:none}
@@ -73,7 +76,7 @@ const CSS = `
  #select .sel-meta{padding:8px 10px;justify-content:center;gap:2px}#select .sel-card h3{font-size:15px}#select .sel-text{font-size:12px}#select .sel-gear{display:none}
  #select .sel-card[aria-checked="true"]::after{top:6px;right:6px;font-size:9px;padding:1px 7px}#select .sel-foot{margin-top:8px;justify-content:center}#select .sel-opts{margin-top:8px;padding:4px 12px}
 }
-@media (max-height:520px) and (min-width:560px){#select .sel-cards{grid-template-columns:repeat(5,1fr);gap:8px}#select .sel-card{flex-direction:column}#select .sel-art{flex:none;height:96px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}#select .sel-text,#select .sel-role{display:none}#select .sel-meta{padding:6px 8px;align-items:center}}
+@media (max-height:520px) and (min-width:560px){#select .sel-cards{grid-template-columns:repeat(6,1fr);gap:8px}#select .sel-card{flex-direction:column}#select .sel-art{flex:none;height:96px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}#select .sel-text,#select .sel-role{display:none}#select .sel-meta{padding:6px 8px;align-items:center}}
 .uvt-acts .v4-btn{min-width:44px;height:44px;border-radius:20px;padding:0 12px;font-size:12px}
 .uvt-acts .v4-btn.on{border-color:var(--lead,#c9a75a);background:rgba(80,62,20,.85)}
 .v4-acts{gap:6px!important}
@@ -130,6 +133,17 @@ const ART = {
 <rect x="110" y="104" width="20" height="26" rx="6" fill="#d2a684"/>
 <ellipse cx="120" cy="92" rx="17" ry="21" fill="#d9b08c"/><path d="M103 88 Q104 66 120 64 Q137 66 137 88 Q133 76 120 76 Q108 76 103 88Z" fill="#1c1814"/>
 <circle cx="113" cy="92" r="1.8" fill="#1c2430"/><circle cx="127" cy="92" r="1.8" fill="#1c2430"/><path d="M114 104 Q120 108 126 104" fill="none" stroke="#9a604e" stroke-width="1.6"/></svg>`,
+  simon: `<svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sky('v4f', '#2f6f9f', '#0b2236')}
+<circle cx="186" cy="56" r="24" fill="#dff3ff" opacity=".18"/><circle cx="186" cy="56" r="11" fill="#eaf7ff" opacity=".55"/>
+<g fill="none" stroke="#bfe6fb" stroke-width="2" opacity=".35"><path d="M0 214 Q30 206 60 214 T120 214 T180 214 T240 214"/><path d="M0 234 Q30 226 60 234 T120 234 T180 234 T240 234"/></g>
+<path d="M0 256 Q60 244 120 256 T240 252 L240 300 L0 300Z" fill="#123a55"/>
+<path d="M196 70 L196 262" stroke="#6b4a2e" stroke-width="6" stroke-linecap="round"/><path d="M176 96 L216 96" stroke="#6b4a2e" stroke-width="4" stroke-linecap="round"/>
+<path d="M120 128 Q76 138 68 232 L76 288 L164 288 L172 232 Q164 138 120 128Z" fill="#3f78a8"/><path d="M120 128 Q100 150 102 288 L120 288Z" fill="#33648c"/>
+<path d="M106 128 L120 148 L134 128" fill="none" stroke="#d9eefb" stroke-width="3"/>
+<rect x="110" y="104" width="20" height="26" rx="6" fill="#d2a684"/>
+<ellipse cx="120" cy="92" rx="17" ry="21" fill="#dcb392"/><path d="M103 88 Q104 66 120 64 Q137 66 137 88 Q133 76 120 76 Q108 76 103 88Z" fill="#3a2a1c"/>
+<circle cx="113" cy="92" r="1.8" fill="#1c2430"/><circle cx="127" cy="92" r="1.8" fill="#1c2430"/><path d="M113 103 Q120 109 127 103" fill="none" stroke="#9a604e" stroke-width="1.6"/>
+<path d="M60 262 Q66 250 72 262 Q66 270 60 262Z" fill="#bfe6fb" opacity=".7"/></svg>`,
 };
 
 /**
