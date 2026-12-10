@@ -171,7 +171,7 @@
       ]
     },
     "wieder": {
-      "text": "Da bist du. Das Schiff ist klar, die Gefährten warten an Bord. Fahren wir zur alten Küste?",
+      "text": "Da bist du. Das Schiff ist klar. Fahren wir zur alten Küste?",
       "options": [
         {
           "text": "Leinen los!",
@@ -240,10 +240,6 @@
         {
           "text": "Simon am Wasser fragen",
           "next": "simon_hafen"
-        },
-        {
-          "text": "Zu den Gefährten",
-          "next": "crew__freunde"
         }
       ]
     },

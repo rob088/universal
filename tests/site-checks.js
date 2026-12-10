@@ -89,7 +89,7 @@ for (const f of files) {
   report('meeting', scan(txt, L.meetingHosts.map((h) => ({ name: 'Meeting-Link', re: new RegExp(h.replace(/\./g, '\\.'), 'gi') }))));
 
   // Sperrnamen im Inhalt und im Dateinamen
-  for (const [list, check, label] of [[L.blockedRealNames, 'sperrname', 'echter Name'], [L.blockedBrands, 'sperrname', 'Firmenname'], [L.blockedGames, 'fremdspiel', 'fremder Spiel-/Herstellername']]) {
+  for (const [list, check, label] of [[L.blockedRealNames, 'sperrname', 'echter Name'], [L.blockedBrands, 'sperrname', 'Firmenname'], [L.blockedGames, 'fremdspiel', 'fremder Spiel-/Herstellername'], [L.blockedWendungen || [], 'sperrname', 'gestrichene Wendung']]) {
     for (const w of list) {
       const allowed = check === 'sperrname' && consented.has(w.toLowerCase());
       const hits = scan(txt, [{ name: label, re: wordRe(w) }]);

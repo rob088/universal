@@ -39,7 +39,7 @@
       "name": "Simon",
       "titel": "",
       "speaker": "Simon",
-      "rolle": "Startkarte; nicht Teil einer festen Gruppe. Entfällt, wenn der Spieler Simon spielt."
+      "rolle": ""
     }
   },
   "ablauf": {
@@ -89,7 +89,7 @@
       "christine",
       "siva"
     ],
-    "regel": "Drei Gefährten fahren mit: alle Figuren aus [doris, robinhood, christine, siva] außer der gewählten Spielfigur. Ist die Spielfigur keine dieser vier (oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
+    "regel": "",
     "nach_spielfigur": {
       "doris": [
         "robinhood",
@@ -118,7 +118,7 @@
       ]
     },
     "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)",
-    "simon": "Simon ist eine Startkarte und macht sein eigenes Ding (Robin, 10.12.2026). Spielt der Spieler Simon, entfallen seine Einwürfe und Gespräche (Weiche figure = simon)."
+    "simon": ""
   },
   "v6_inseln": {
     "datei": "vorschlaege/v6-reise-inseln.json",

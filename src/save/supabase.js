@@ -17,7 +17,7 @@ export function createSupabase(k = KONFIG, { store = globalThis.localStorage, lo
   const api = {
     name: 'supabase',
     /** URL für „Mit Google anmelden“ (Weiterleitung, zurück auf dieselbe Seite; Pages-tauglich). Nur Google. */
-    anmeldeUrl() { const zurueck = loc.origin + loc.pathname; return `${basis}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(zurueck)}`; },
+    anmeldeUrl() { const lokal = /^(localhost|127\.|\[::1\])/.test(String(loc.hostname || '')); const zurueck = k.redirect && !lokal ? k.redirect : loc.origin + loc.pathname; return `${basis}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(zurueck)}`; },
     anmelden() { if (!bereit(k)) return false; loc.assign(api.anmeldeUrl()); return true; },
     /** Nach der Rückkehr: Token aus dem #-Teil der Adresse übernehmen und ihn aus der Adresse entfernen. */
     rueckkehr() {

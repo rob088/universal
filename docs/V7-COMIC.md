@@ -11,7 +11,7 @@ Stand 10.12.2026, Branch `v7` (aus `v6`). Ziel: flacher 2D-Comic-Look, einfache 
 - Begleiter: Siva und (wenn man Christine Fee oder Magic Eric spielt) der Partner folgen der Figur; Katze folgt Maya; die übrigen Startfiguren stehen in der Welt.
 - Sprechblasen mit den vorhandenen Dialog-Bäumen (Kapitän Moderne/Antike mit Schiffsreise, Sokrates, Händler, Wächter, Gelehrte, weißer Wolf, Magic Erics Hütte). Kapitän: Crew-Antwort ausgeblendet.
 - Schrift „Philosopher“ (SIL OFL 1.1) lokal in `assets/fonts/`, per `@font-face` in `index.html`; HUD, Sprechblasen, Menüs; Ersatz `serif`. Lautwörter im Bild bleiben in fetter Grotesk (Comic-Effekt).
-- Spielstand lokal (Welt, Figur, Position); Google-Login, Cloud-Spielstand und Sprechtaste unverändert, aus bis eingerichtet.
+- Spielstand lokal (Welt, Figur, Position). Google-Anmeldung und Cloud-Abgleich aus v6 (`src/save/start.js`) unverändert eingebunden: V7 schreibt Welt und Figur zusätzlich in die bisherigen Speicherstellen und meldet `welt:wandel`; aus, solange `supabase.json` Platzhalter hat. Sprechtaste unverändert, aus bis eingerichtet. Speicher-Schutz aus v6 (`src/tech/speicher-schutz.js`) wird zuerst geladen.
 - Alte 3D-Dateien (V1–V6) sind auf `v7` gelöscht; sie liegen weiter auf `v6` und `main`.
 
 ## Tests
@@ -30,4 +30,5 @@ Stand 10.12.2026, Branch `v7` (aus `v6`). Ziel: flacher 2D-Comic-Look, einfache 
 - Magic Eric: keine Rolle belegt. Simon: keine Rolle, kein Titel.
 - Robin Hood nur Luft, Simon Luft und Feuer (nach Spec); „alle anderen: Erde“ gilt hier nicht für die beiden.
 - Monster: Aussehen und Zweck erfunden als neutrale Gegner ohne Story-Text.
+- Anmeldeknopf aus v6 sitzt unten links (Systemschrift) und würde auf dem Handy den Joystick-Bereich überlappen, sobald die Anmeldung eingeschaltet ist; Position und Schrift erst mit echter Konfiguration anpassen.
 - 60 fps auf echtem iPhone 13 noch nicht gemessen (nur headless Chrome).

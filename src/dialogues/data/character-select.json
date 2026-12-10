@@ -49,8 +49,8 @@
       "enabled": true,
       "name": "Simon",
       "titel": "",
-      "tagline": "Luft und Feuer.",
-      "beschreibung": "Simon bändigt Luft und Feuer.",
+      "tagline": "",
+      "beschreibung": "Simon kennt das Wasser, den Hafen und das Schiff und ist dort immer dabei.",
       "staerken": [
         "Elemente Luft und Feuer"
       ]

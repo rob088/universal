@@ -9,7 +9,7 @@ import { bilderFuer, zeichneKatze } from './zeichnen.js';
 import { baueWelt, T } from './welt.js';
 import { createGelaende, createObjektBilder } from './kulisse.js';
 import { createSpielstand, lokalerAdapter, konfliktDialog } from '../save/index.js';
-import { bereit as cloudBereit, createSupabase } from '../save/supabase.js';
+import { SCHLUESSEL } from '../save/start.js';
 import { createVoice } from '../net/voice/index.js';
 import CS from '../dialogues/data/character-select.json' with { type: 'json' };
 
@@ -32,8 +32,10 @@ export function starteV7() {
   const root = document.getElementById('v7'); const canvas = document.getElementById('game');
   const geraet = matchMedia('(pointer: coarse)').matches ? 'handy' : 'pc';
   const stand = createSpielstand({ adapter: lokalerAdapter(), geraet, onKonflikt: konfliktDialog });
-  const cloud = cloudBereit() ? createSupabase() : null; // aus, solange supabase.json nur Platzhalter hat
-  if (cloud) cloud.rueckkehr();
+  // Kleiner Ereignis-Bus für die (unveränderte) V6-Anmeldung: welt:wandel löst den Cloud-Abgleich aus
+  const hoerer = {}; const events = { on: (t, f) => (hoerer[t] = hoerer[t] || []).push(f), emit: (t, d) => (hoerer[t] || []).forEach((f) => f(d)) };
+  // Welt und Figur zusätzlich in die bisherigen Speicherstellen schreiben, die der Cloud-Abgleich (src/save/start.js) kennt
+  const merke = (welt, figur) => { try { localStorage.setItem(SCHLUESSEL.welt, welt === 'moderne' ? 'erde' : welt); localStorage.setItem(SCHLUESSEL.figur, figur); } catch (_) { /* gesperrt */ } events.emit('welt:wandel', { welt }); };
 
   const spiel = createSpiel(canvas);
   const ein = createEingabe(window);
@@ -48,7 +50,6 @@ export function starteV7() {
   const kWelt = h('button', '', 'Welt'); kWelt.type = 'button'; kWelt.setAttribute('aria-label', 'Welt wählen');
   const kFigur = h('button', '', 'Figur'); kFigur.type = 'button'; kFigur.setAttribute('aria-label', 'Figur wählen');
   acts.append(kWelt, kFigur);
-  if (cloud) { const k = h('button', '', 'Mit Google anmelden'); k.type = 'button'; k.addEventListener('click', () => cloud.anmelden()); acts.appendChild(k); }
   const elBox = h('div', 'v7-elemente'); hud.appendChild(elBox);
   const reden = h('button', 'v7-knopf v7-reden', 'Reden'); reden.type = 'button'; reden.hidden = true; hud.appendChild(reden);
   if (geraet === 'handy') document.body.classList.add('v7-touch');
@@ -89,7 +90,7 @@ export function starteV7() {
   ein.onEsc = () => { if (blase.offen) blase.zu(); };
   function reise(ziel) {
     wechsel.classList.add('zu');
-    setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); stand.aendern({ welt: ziel }); wechsel.classList.remove('zu'); }, 480);
+    setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
   }
 
   // ---------- Sprechtaste (aus, bis voice.json eingeschaltet ist) ----------
@@ -101,8 +102,10 @@ export function starteV7() {
   const fWahl = h('div', 'v7-start v7-raster'); fWahl.style.setProperty('--c', '#ffcf3f'); fWahl.hidden = true;
   fWahl.innerHTML = `<h1 class="v7-held">${CS.ui.titel}</h1><p class="v7-unter">${CS.ui.frage}</p><div class="v7-karten"></div><div class="v7-start-fuss"><button type="button" class="v7-knopf" data-a="zurueck">Welt</button><button type="button" class="v7-knopf v7-los" data-a="los" disabled>${CS.ui.bestaetigen}</button></div>`;
   root.append(wWahl, fWahl);
-  let gewWelt = stand.stand.welt && WELTEN.some((w) => w.id === stand.stand.welt) ? stand.stand.welt : null;
-  let gewFigur = STARTKARTEN.includes(stand.stand.figur) ? stand.stand.figur : null;
+  const alt = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const wAlt = alt(SCHLUESSEL.welt) === 'erde' ? 'moderne' : alt(SCHLUESSEL.welt);
+  let gewWelt = [stand.stand.welt, wAlt].find((w) => WELTEN.some((x) => x.id === w)) || null;
+  let gewFigur = [stand.stand.figur, alt(SCHLUESSEL.figur)].find((f) => STARTKARTEN.includes(f)) || null;
   const dpr = Math.min(2, devicePixelRatio || 1);
   for (const w of WELTEN) {
     const b = h('button', 'v7-welt', `<canvas></canvas><span class="v7-titel v7-held">${w.titel}</span><span class="v7-zeile">${w.zeile}</span>`); b.type = 'button'; b.dataset.welt = w.id;
@@ -142,6 +145,7 @@ export function starteV7() {
     if (!gewWelt || !gewFigur) return;
     fWahl.hidden = true; wWahl.hidden = true; hud.hidden = false;
     spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur);
+    merke(gewWelt, gewFigur);
     stand.aendern({ welt: gewWelt, figur: gewFigur, elemente: Object.fromEntries(elementeVon(gewFigur).map((e) => [e, 1])) });
     spiel.pausiert = false; ein.an = true; setTimeout(() => hilfe.classList.add('weg'), 9000);
   }
@@ -183,4 +187,5 @@ export function starteV7() {
       wirke: (e) => spiel.wirke(e), sprich, waehle: (i) => blase.waehle(i), starten: (w, f) => { gewWelt = w; gewFigur = f; starten(); },
     };
   }
+  return { events, spiel };
 }

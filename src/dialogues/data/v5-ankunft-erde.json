@@ -63,15 +63,11 @@
         {
           "text": "Simon fragen",
           "next": "simon_heim"
-        },
-        {
-          "text": "Zu den Gefährten",
-          "next": "crew__freunde"
         }
       ]
     },
     "abschied__doris_robinhood_christine": {
-      "text": "Doris, Robin Hood und Christine Fee winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "text": "",
       "options": [
         {
           "text": "Bis bald!",

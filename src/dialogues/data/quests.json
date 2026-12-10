@@ -69,7 +69,7 @@
   {
     "id": "v5_ankunft",
     "titel": "Ankunft in der Antike",
-    "text": "Sprich am Anleger mit dem Kapitän und den Gefährten.",
+    "text": "Sprich am Anleger mit dem Kapitän.",
     "bedingung": {
       "visited": "v5_ankunft"
     },

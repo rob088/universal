@@ -30,7 +30,9 @@ test('gebautes main.js: kein Euro, kein Preis, keine Zahlung, keine externen Lin
   assert.ok(js.length > 1000, 'main.js gebaut');
   assert.ok(!js.includes('\u20ac'));
   for (const { re } of [...L.pricePatterns, ...L.paymentPatterns]) assert.ok(!new RegExp(re.source, re.flags).test(js.replace(L.paymentAllow, '')), re.source);
-  assert.ok(!/https?:\/\//.test(js), 'keine externen Links im Spiel');
+  // einzige Adresse: Rücksprung der (abgeschalteten) Google-Anmeldung auf die eigene Seite (src/save/supabase.json, aus v6)
+  const urls = [...js.matchAll(/https?:\/\/[^"'`\s)]+/g)].map((m) => m[0]).filter((u) => u !== 'https://rob088.github.io/universal/');
+  assert.deepEqual(urls, [], 'keine externen Links im Spiel');
   assert.ok(!/three/i.test(js.slice(0, 2000)), 'keine 3D-Bibliothek');
 });
 

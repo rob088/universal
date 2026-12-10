@@ -30,6 +30,7 @@ step "Site-Checks: $SITE" node tests/site-checks.js "$SITE" "$@"
 step "Negativtests (Fixtures)" node tests/negative.test.js
 # V7: Regeln, Dialog-Ablauf, Inhalt/Paket, Schrift und repo-weite Sperrsuche (Node, ohne Browser)
 step "V7-Tests (tests/v7)" node --test tests/v7/regeln.test.mjs tests/v7/dialog.test.mjs tests/v7/inhalt.test.mjs
+step "Anmeldung und Cloud-Spielstand (tests/v6/login.test.mjs, aus v6)" node tests/v6/login.test.mjs
 echo
 if [ $fail = 0 ]; then echo "ALLE PRÜFUNGEN GRÜN"; else echo "PRÜFUNGEN MIT FEHLERN"; fi
 exit $fail

@@ -11,6 +11,7 @@ function muster() {
   for (const w of L.blockedRealNames) m.push({ art: 'Sperrname', w, re: wordRe(w) });
   for (const w of L.blockedBrands) m.push({ art: 'Firmenname', w, re: wordRe(w) });
   for (const w of L.blockedGames) m.push({ art: 'fremder Titel/Hersteller', w, re: wordRe(w) });
+  for (const w of L.blockedWendungen || []) m.push({ art: 'gestrichene Wendung', w, re: wordRe(w) });
   for (const p of L.blockedPhrases) m.push({ art: p.name, w: p.re.source, re: new RegExp(p.re.source, p.re.flags.includes('g') ? p.re.flags : p.re.flags + 'g') });
   return m;
 }

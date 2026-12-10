@@ -29,6 +29,9 @@ const blockedPhrases = [
   { name: 'gesperrte Formulierung', re: new RegExp(j('(^|[^\\p{L}])den\\s+', 'Dreien(?![\\p{L}])'), 'iu') },
 ];
 
+// Gestrichene Wendungen (Robin, 10.12.2026): Simons Beiname und die Dreier-Gruppe dürfen nie zurückkommen
+const blockedWendungen = [j('Freund des ', 'Wassers'), j('den Dr', 'eien'), j('Wie geht es den Dr', 'eien')]; // V6 (Wortliste); V7-Regex oben in blockedPhrases
+
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];
 
@@ -74,4 +77,4 @@ const secretPatterns = [
   { name: 'API-Key/Token', re: /\b(api[_-]?key|secret|access[_-]?token)\b\s*[:=]\s*["'][0-9A-Za-z_\-]{12,}["']/i },
 ];
 
-module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };
+module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, blockedWendungen, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };
