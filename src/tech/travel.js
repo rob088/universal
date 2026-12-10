@@ -80,7 +80,8 @@ let busy = false;
 export function travelTo(world, o = {}) {
   world = world === 'antike' ? 'antike' : 'erde';
   if (busy) return Promise.resolve(false); busy = true;
-  return playFlight(world, o).then(() => {
+  // o.skipFlight: die Flug-Animation lief schon (z. B. Warp des Raumschiffs auf der Erde), nur noch Weltwechsel
+  return (o.skipFlight ? Promise.resolve() : playFlight(world, o)).then(() => {
     try { localStorage.setItem(WORLD_KEY, world); sessionStorage.setItem(ARRIVE_KEY, world); } catch (_) { /* privat */ }
     if (o.reload === false) { busy = false; return true; }
     const u = new URL(location.href); u.searchParams.delete('welt'); location.replace(u.toString());

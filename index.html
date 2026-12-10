@@ -21,8 +21,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<meta name="description" content="Offene Welt mit Karte: Holz sammeln, mit dem Bogen jagen, beim Händler aufwerten, Raumstation und Zukunft 1 freischalten. Interner Test.">
-<meta property="og:description" content="Laufe als Robin Hood, Magic E oder Holy C. durch eine offene Landschaft, sammle Holz, jage mit dem Bogen und schalte die Raumstation frei. Interner Test.">
+<meta name="description" content="Offene Welt mit Karte: Holz sammeln, mit dem Bogen jagen, beim Händler aufwerten, das Raumschiff freischalten und über die Erde fliegen. Interner Test.">
+<meta property="og:description" content="Laufe als Robin Hood, Magic Eric oder Holy C. durch eine offene Landschaft, sammle Holz, jage mit dem Bogen und schalte das Raumschiff frei und fliege über die Erde. Interner Test.">
 <meta property="og:image:alt" content="Offene Landschaft mit Wald, Dorf und Bergen">
 <!-- Importmap vor modulepreload: sonst löst der Browser beim Neuladen (aus dem Cache) "three" vor der Importmap auf -->
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
@@ -51,7 +51,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="banner">Prototyp V3 · interner Test</div>
+<div id="banner">Prototyp V3.1 · interner Test</div>
 <style>
   @media (max-width:600px){ #fbBtn { top: calc(env(safe-area-inset-top,0px) + 182px); } }
   @media (max-height:500px){ #fbBtn { top: calc(env(safe-area-inset-top,0px) + 142px); } }
@@ -62,7 +62,7 @@
   <h1 id="selTitle">Universal · Offene Welt</h1><p>Wähle deine Figur. Alle Figuren sind erfunden, ohne echte Personen.</p>
   <div class="cards">
     <button class="card" type="button" data-fig="robinhood"><h3>Robin Hood</h3>Jäger mit Kapuze und Bogen.</button>
-    <button class="card" type="button" data-fig="magice"><h3>Magic E</h3>Magier mit Stab und dunkler Kutte.</button>
+    <button class="card" type="button" data-fig="magice"><h3>Magic Eric</h3>Magier mit Stab und dunkler Kutte.</button>
     <button class="card" type="button" data-fig="holyc"><h3>Holy C.</h3>Heilerin mit Flügeln und Bogen.</button>
   </div>
 </div></div>

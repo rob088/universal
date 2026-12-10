@@ -1,4 +1,4 @@
-// Landschaft: prozedurale Höhenkarte mit Hügeln, Wald, Jagdgebiet, Dorflichtung, Aussichtspunkt, Raumstations-Plateau.
+// Landschaft: prozedurale Höhenkarte mit Hügeln, Wald, Jagdgebiet, Dorflichtung, Aussichtspunkt, Landeplatz (Raumschiff).
 // Alles im Code erzeugt (Rauschen + Grundformen), keine fremden Texturen oder Modelle.
 import * as THREE from 'three';
 
@@ -19,7 +19,7 @@ export const DEFAULT_ZONES = {
   forest:    { x: -95,  z: -60,  r: 70, label: 'Wald' },
   hunting:   { x: 100,  z: -75,  r: 60, label: 'Jagdgebiet' },
   viewpoint: { x: 75,   z: 115,  r: 10, label: 'Aussichtspunkt' },
-  station:   { x: -115, z: 120,  r: 22, label: 'Raumstation' },
+  station:   { x: -115, z: 120,  r: 22, label: 'Landeplatz' },
   future1:   { x: -185, z: -185, r: 45, label: 'Zukunft 1' },
 };
 
@@ -31,6 +31,9 @@ export function createTerrain(o = {}) {
   const size = o.size ?? 480, half = size / 2, seed = o.seed ?? 7, Z = o.zones ?? DEFAULT_ZONES;
   const seg = o.seg ?? 160; // immer gerade: Leichtmodus nutzt jeden 2. Punkt (setDetail)
   const d2 = (x, z, p) => Math.hypot(x - p.x, z - p.z);
+  // Zusätzliche flache Lichtungen (z. B. Orden-Hütte im Wald): [{ x, z, r }]. Höhe = Gelände in der Mitte vor dem Glätten,
+  // gleiche Form wie hut.flatten / flattenHeight im Orden-Modul (voll flach bis 0.8 r, ausgeblendet bis 1.35 r).
+  const clearings = (o.clearings || []).map((c) => ({ ...c }));
 
   // Analytische Höhe (ohne Raster). Die Spielhöhe getHeightAt() liest dagegen genau das gerenderte Dreiecksnetz.
   function heightRaw(x, z) {
@@ -45,13 +48,15 @@ export function createTerrain(o = {}) {
     if (dv < vp.r) h = h + (34 + 3 - h) * smooth(vp.r, vp.r * 0.4, dv);
     // Jagdgebiet: sanfte Wiese
     const dh = d2(x, z, Z.hunting); h = h + ((h * 0.35 + 1.5) - h) * smooth(Z.hunting.r, Z.hunting.r * 0.5, dh);
-    // Flache Lichtungen: Dorf, Station, Zukunft 1
+    // Flache Lichtungen: Dorf, Landeplatz, Zukunft 1 (geparkt)
     for (const k of ['village', 'station', 'future1']) {
       const p = Z[k], dd = d2(x, z, p), target = k === 'station' ? 9 : k === 'future1' ? 6 : 2;
       h = h + (target - h) * smooth(p.r * 1.35, p.r * 0.8, dd);
     }
+    for (const c of clearings) { if (c.y === undefined) continue; h = h + (c.y - h) * smooth(c.r * 1.35, c.r * 0.8, d2(x, z, c)); }
     return h;
   }
+  for (const c of clearings) c.y = heightRaw(c.x, c.z);
 
   // Raster
   const n = seg + 1, step = size / seg, H = new Float32Array(n * n);
@@ -119,22 +124,23 @@ export function createTerrain(o = {}) {
   // nur zeigen, wenn dort eine Senke ist
   if (getHeightAt(45, 40) < 1) group.add(water);
 
-  const trees = createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite: o.lite, d2 });
+  const trees = createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite: o.lite, d2, clearings });
   group.add(trees.group);
 
   /** Detailstufe umschalten (Leichtmodus zur Laufzeit): grobes oder feines Geländenetz. */
   function setDetail(lite) { geo.setIndex(lite ? liteIndex : fullIndex); geo.computeVertexNormals(); }
-  return { group, mesh, getHeightAt, normalAt, heightRaw, colorAt, zones: Z, size, half, inZone, trees, setDetail };
+  return { group, mesh, getHeightAt, normalAt, heightRaw, colorAt, zones: Z, size, half, inZone, trees, setDetail, clearings };
 }
 
 // ---------- Bäume und Felsen (Instanzen: wenige Draw Calls) ----------
-function createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite, d2 }) {
+function createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite, d2, clearings = [] }) {
+  const inClearing = (x, z) => clearings.some((c) => d2(x, z, c) < c.r * 1.25);
   const r = rng(seed * 31 + 1), group = new THREE.Group(), list = [], rocks = [];
   const want = lite ? 520 : 1100, nrm = new THREE.Vector3();
   let tries = 0;
   while (list.length < want && tries++ < want * 12) {
     const x = (r() * 2 - 1) * (half - 12), z = (r() * 2 - 1) * (half - 12);
-    if (inZone(x, z, 'village', 1.15) || inZone(x, z, 'station', 1.4) || inZone(x, z, 'future1', 1.2) || inZone(x, z, 'viewpoint', 1.6)) continue;
+    if (inClearing(x, z) || inZone(x, z, 'village', 1.15) || inZone(x, z, 'station', 1.4) || inZone(x, z, 'future1', 1.2) || inZone(x, z, 'viewpoint', 1.6)) continue;
     const forest = inZone(x, z, 'forest'), hunt = inZone(x, z, 'hunting');
     const p = forest ? 0.95 : hunt ? 0.05 : 0.16;
     if (r() > p) continue;
@@ -144,7 +150,7 @@ function createForest({ getHeightAt, normalAt, inZone, Z, half, seed, lite, d2 }
   }
   for (let i = 0; i < (lite ? 60 : 140); i++) {
     const x = (r() * 2 - 1) * (half - 8), z = (r() * 2 - 1) * (half - 8);
-    if (inZone(x, z, 'village', 1.1) || inZone(x, z, 'station', 1.3)) continue;
+    if (inClearing(x, z) || inZone(x, z, 'village', 1.1) || inZone(x, z, 'station', 1.3)) continue;
     rocks.push({ x, z, y: getHeightAt(x, z), s: 0.5 + r() * 1.6, rot: r() * 6.283 });
   }
   const firs = list.filter((t) => t.kind === 'fir'), leafs = list.filter((t) => t.kind === 'leaf');

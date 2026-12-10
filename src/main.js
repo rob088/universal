@@ -1,4 +1,4 @@
-// Universal V2/V3 · Offene Welt (kein Planet mehr): Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumstation -> Zukunft 1.
+// Universal V2/V3 · Offene Welt: Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumschiff (frei fliegen) -> Antike.
 // V3.1: zweite Welt „Antike“ (src/tech/antike.js), Reise per Raumschiff (src/tech/travel.js: travelToAntike / travelToEarth).
 // Technik: src/tech/ (Kamera, Steuerung, Karte, Interaktion, Leistung). Figuren: src/js/chars.js (CC0, siehe THIRD-PARTY.txt).
 import * as THREE from 'three';
@@ -17,6 +17,11 @@ import { createDialog } from './dialog/dialog.js';
 import { forumTree } from './dialog/forum-tree.js';
 import * as chakras from './dialog/chakras.js';
 import dialogCss from './dialog/dialog.css';
+// Release 2: Händler-Gespräch auf der Erde (Shiva) und Orden im Wald: weißer Wolf, schwarze Hütte, Magic Eric (Toolbot)
+import { traderTree } from './dialog/trader-dialog.js';
+import { wolfTree } from './dialog/wolf-dialog.js';
+import { ericHutTree } from './dialog/eric-hut-dialog.js';
+import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -30,7 +35,7 @@ try {
   kit = WORLD === 'antike'
     ? createGameKit({ canvas: $('game'), terrain: createAntikeTerrain, vegetation: false, env: { horizon: '#d6e4ea', top: '#3f86c8' },
       start: { x: 3, z: 95 }, yaw: 0 })
-    : createGameKit({ canvas: $('game') });
+    : createGameKit({ canvas: $('game'), clearings: [{ id: 'orden', x: HUT_DEFAULT.x, z: HUT_DEFAULT.z, r: 11 }] }); // Lichtung der Orden-Hütte (= hut.clearing)
 }
 catch (e) { $('nogl').style.display = 'flex'; $('loading').style.display = 'none'; throw e; }
 CQ.lite = Q.lite;
@@ -102,7 +107,8 @@ const game = WORLD === 'antike' ? startAntike(kit, { npc }) : startGame(kit, {
 });
 
 // Gottheiten: 13 Nichtspielerfiguren, nur in der Nähe geladen
-const deities = WORLD === 'erde' ? createDeityWorld(kit, { env: envTex, keepOut: game.keepOut }) : null;
+// Flag ?gottheiten=0 schaltet die Figuren ab (Leistung auf schwachen Handys)
+const deities = WORLD !== 'erde' ? null : params.get('gottheiten') === '0' ? { list: [], sites: [], defs: [], loaded: 0, loading: 0, disabled: true } : createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
 if (params.has('test')) window.__udeities = deities;
 
 // Spielhilfe (englisch): beim ersten Start sichtbar, danach über „?“
@@ -153,9 +159,60 @@ if (WORLD === 'antike') {
   });
 }
 
+// Erde (Release 2): Händler spricht über den Gesprächsbaum, Orden-Hütte mit Magic Eric, weißer Wolf im Jagdgebiet
+let orden = null;
+if (WORLD === 'erde') {
+  if (!document.getElementById('udlg-css')) { const st = document.createElement('style'); st.id = 'udlg-css'; st.textContent = dialogCss; document.head.appendChild(st); }
+  const T = kit.terrain, lite = Q.lite;
+  const hut = buildOrdenHut(kit.scene, { x: HUT_DEFAULT.x, z: HUT_DEFAULT.z, heightFn: T.getHeightAt, lite, shadows: !lite,
+    onEricInteract: () => talk(ericHutTree) });
+  kit.controller.colliders.push(...hut.circles);
+  kit.interact.register(hut.eric.interactItem);
+  const wolves = createWolfSpawner(kit.scene, { heightFn: T.getHeightAt, lite, shadows: !lite, colliders: hut.circles,
+    chance: 0.12, checkInterval: 5, canSpawnAt: (x, z) => T.inZone(x, z, 'hunting'),
+    onWolfInteract: () => talk(wolfTree) });
+  kit.interact.register(wolves.interactItem);
+  let overview = null;
+  const ordenHooks = createOrdenHooks({ hut, wolves, leadWolf: true,
+    addMarker: (m) => { kit.addMarker({ id: m.id, type: 'auftrag', label: m.label_de || 'Schwarze Hütte', x: m.x, z: m.z }); kit.unlockMarker && kit.unlockMarker(m.id); },
+    // Ordensansicht: einfache Vogelperspektive über der Hütte (Kamera weiter weg, steil von oben)
+    enterOverviewMode: () => { if (overview) return; const c = kit.cam; overview = { d: c.distance, p: c.pitch, m: c.maxDist }; c.maxDist = 60; c.distance = 45; c.pitch = c.maxPitch; },
+    exitOverviewMode: () => { if (!overview) return; const c = kit.cam; c.maxDist = overview.m; c.distance = overview.d; c.pitch = overview.p; overview = null; },
+  });
+  let wolfTalk = false;
+  dialog = createDialog({
+    tree: traderTree, chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
+    state: () => ({ ...game.state(), figure: chakraFigure() }),
+    hooks: {
+      trade: () => game.openShop(),
+      barter: (e) => { const st = game.state(); for (const [k, n] of Object.entries(e.give || {})) st.res[k] = Math.max(0, (st.res[k] || 0) - n); for (const [k, n] of Object.entries(e.get || {})) st.res[k] = (st.res[k] || 0) + n; game.give(0, 0); },
+      hint: (e) => kit.toast(e.text, 3000),
+      mission: (e) => { if (e.text) kit.toast(e.text, 3000); },
+      ...ordenHooks,
+    },
+    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); },
+    onClose: () => {
+      kit.input.enabled = !(game.shop && game.shop.isOpen);
+      // Gespräch mit dem Wolf ohne Wegweisung beendet: Wolf geht (führt er zur Hütte, bleibt er)
+      if (wolfTalk) { wolfTalk = false; const w = wolves.wolf; if (w && !/^lead|arrived/.test(w.state)) wolves.dismiss(); }
+    },
+  });
+  function talk(tree) { dialog.close(); wolfTalk = tree === wolfTree; dialog.setTree(tree); dialog.open(); }
+  const trader = kit.interact.items.get('haendler');
+  if (trader) { trader.onInteract = () => talk(traderTree); trader.label = 'Mit dem Händler sprechen'; }
+  kit.onUpdate((dt) => {
+    const pp = kit.player.position;
+    wolves.update(dt, pp, { hunting: kit.bowMode && T.inZone(pp.x, pp.z, 'hunting') && !dialog.isOpen });
+    hut.update(dt, pp);
+  });
+  orden = { hut, wolves, hooks: ordenHooks, talk };
+  // Raumschiff auf der Erde: „Nach Antike fliegen“ ruft nach dem Warp die echte Reise auf (Warp-Animation lief schon)
+  window.travelToAntike = () => travelToAntike({ lite: Q.lite, skipFlight: true });
+}
+
 // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
 if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
-if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure };
+if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure, orden };
 
 // Ladeanzeige weg, sobald das erste Bild steht
 (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();

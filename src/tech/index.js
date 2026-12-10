@@ -38,7 +38,7 @@ export function createGameKit(o) {
   const renderer = perf.renderer;
   initAssets(renderer);
   // Eigene Welt (z. B. Antike): fertiges Gelände mit gleicher Schnittstelle wie createTerrain()
-  const terrain = o.terrain ? o.terrain({ lite: Q.lite }) : createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed });
+  const terrain = o.terrain ? o.terrain({ lite: Q.lite }) : createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed, clearings: o.clearings });
   scene.add(terrain.group);
   const env = createEnvironment(scene, { lite: Q.lite, ...(o.env || {}) });
   perf.onLite((on) => { env.setLite(on); terrain.setDetail(on); if (kit && kit.vegetation) kit.vegetation.setLite(on); });
@@ -52,20 +52,24 @@ export function createGameKit(o) {
   const savedMode = (() => { try { return localStorage.getItem(MODE_KEY); } catch (_) { return null; } })();
   const params = new URLSearchParams(location.search);
   let mode = params.get('joy') === '1' ? 'joystick' : savedMode === 'joystick' ? 'joystick' : 'tap';
-  const input = new Input({ canvas: o.canvas, joy: hud.joy, knob: hud.knob, look: (dx, dy) => cam.addLook(dx, dy), zoom: (f) => { cam.distance = Math.max(2.5, Math.min(11, cam.distance * f)); }, mode });
+  const input = new Input({ canvas: o.canvas, joy: hud.joy, knob: hud.knob, look: (dx, dy) => cam.addLook(dx, dy), zoom: (f) => { cam.distance = Math.max(2.5, Math.min(cam.maxDist, cam.distance * f)); }, mode });
   const ctl = new PlayerController(player, terrain, cam);
   const map = new MapSystem({ terrain, scene, hud, lite: Q.lite });
   const interact = new InteractionSystem({ prompt: hud.prompt, button: hud.btnInteract, touch: TOUCH });
   const bow = new Bow(scene, terrain.getHeightAt);
 
-  // Steuerungsmodus (Handy): Tippen & Halten (Standard) oder Joystick
+  // Steuerungsmodus (Handy): Tippen & Halten (Standard) oder Joystick. Im Flug (Raumschiff) ist immer der Joystick aktiv.
+  let flightPad = false;
+  function applyMode() { const m = flightPad ? 'joystick' : mode; input.setMode(m); hud.joy.hidden = !(TOUCH && m === 'joystick'); }
   function setControlMode(m) {
-    mode = m === 'joystick' ? 'joystick' : 'tap'; input.setMode(mode);
-    hud.joy.hidden = !(TOUCH && mode === 'joystick');
+    mode = m === 'joystick' ? 'joystick' : 'tap'; applyMode();
     for (const b of hud.opts.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
     try { localStorage.setItem(MODE_KEY, mode); } catch (_) { /* privat */ }
   }
   hud.opts.addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { setControlMode(b.dataset.mode); hud.toast(mode === 'joystick' ? 'Steuerung: Joystick' : 'Steuerung: Tippen & Halten'); } });
+  // Fahrzeug (Raumschiff): übernimmt Bewegung und Kamerabezug von der Spielfigur. v = { update(dt, move, sprint) => speed, camTarget }
+  let vehicle = null;
+  function setVehicle(v) { vehicle = v || null; interact.suspended = !!vehicle; flightPad = !!vehicle; ctl.stop(); applyMode(); }
   setControlMode(mode);
 
   // Tipp-Markierung am Boden
@@ -95,7 +99,7 @@ export function createGameKit(o) {
     ctl.goTo(p.x, p.z, { stop: Math.max(0.8, item.radius * 0.75), onArrive: () => interact.interact(item), onStuck: () => hud.toast('Weg versperrt') });
   }
   input.on('tap', (x, y) => {
-    if (map.isOpen) return;
+    if (map.isOpen || vehicle) return;
     if (bowMode && kit.animals) { const a = kit.animals.pickScreen(x, y, camera); if (a) { shootAt(a); return; } }
     const g = screenToGround(x, y); const it = interact.pick(g, { x, y }, camera);
     if (it) { walkToItem(it); events.emit('tapItem', it); return; }
@@ -154,9 +158,9 @@ export function createGameKit(o) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
     const mv = input.update();
-    if (holdPt && !map.isOpen) { const g = screenToGround(holdPt.x, holdPt.y); if (g) ctl.goTo(g.x, g.z, { follow: true, stop: 0.6 }); }
-    const speed = ctl.update(dt, mv, input.sprint);
-    cam.update(dt, player.position);
+    if (holdPt && !map.isOpen && !vehicle) { const g = screenToGround(holdPt.x, holdPt.y); if (g) ctl.goTo(g.x, g.z, { follow: true, stop: 0.6 }); }
+    const speed = vehicle ? vehicle.update(dt, mv, input.sprint) : ctl.update(dt, mv, input.sprint);
+    cam.update(dt, vehicle ? vehicle.camTarget : player.position);
     env.update(player.position, camera);
     interact.update(player.position);
     bow.update(dt);
@@ -170,7 +174,7 @@ export function createGameKit(o) {
 
   const kit = {
     THREE, Q, scene, camera, renderer, perf, terrain, env, player, controller: ctl, cam, input, map, interact, bow, hud, events, animals: null, vegetation: null,
-    setBowMode, get bowMode() { return bowMode; }, shootAt,
+    setBowMode, get bowMode() { return bowMode; }, shootAt, setVehicle, get vehicle() { return vehicle; },
     addMarker: (m) => map.addMarker(m), unlockMarker: (id) => map.unlockMarker(id), setWaypoint: (id) => map.setWaypoint(id),
     toast: (m, ms) => hud.toast(m, ms), screenToGround, walkToItem, setControlMode, get controlMode() { return mode; },
     /** Funktion pro Bild: f(dt, speed) */

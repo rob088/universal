@@ -14,7 +14,7 @@ export class ThirdPersonCamera {
     this.yaw = o.yaw ?? Math.PI;  // Blickrichtung um Y (0 = Kamera schaut nach -Z ... siehe forward())
     this.pitch = o.pitch ?? 0.28; // positiv = von oben
     this.distance = o.distance ?? 6.2; this.shoulder = o.shoulder ?? 0.7; this.height = o.height ?? 1.7;
-    this.minPitch = -0.35; this.maxPitch = 1.1; this.clearance = 0.45; this.sensitivity = 0.0042;
+    this.maxDist = 11; this.minPitch = -0.35; this.maxPitch = 1.1; this.clearance = 0.45; this.sensitivity = 0.0042;
     this.curDist = this.distance; this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.first = true;
     this._t = new THREE.Vector3(); this._d = new THREE.Vector3(); this._p = new THREE.Vector3();
   }

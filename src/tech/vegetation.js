@@ -105,7 +105,7 @@ export function createVegetation(kit, o = {}) {
     for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) {
       const x = (i + hsh(i, j, 1)) * c.cell, z = (j + hsh(i, j, 2)) * c.cell;
       if ((x - p.x) ** 2 + (z - p.z) ** 2 > c.ring * c.ring) continue;
-      if (terrain.inZone(x, z, 'village', 0.55) || terrain.inZone(x, z, 'station', 1.1) || terrain.inZone(x, z, 'future1', 1.2)) continue;
+      if ((terrain.clearings || []).some((c) => Math.hypot(x - c.x, z - c.z) < c.r * 0.9) || terrain.inZone(x, z, 'village', 0.55) || terrain.inZone(x, z, 'station', 1.1) || terrain.inZone(x, z, 'future1', 1.2)) continue;
       const y = H(x, z); if (y > 30 || terrain.normalAt(x, z).y < 0.82) continue;
       const forest = terrain.inZone(x, z, 'forest'); const useFern = forest ? hsh(i, j, 3) < 0.55 : hsh(i, j, 3) < 0.08;
       const sc = 0.7 + hsh(i, j, 4) * 0.7; q.setFromAxisAngle(up, hsh(i, j, 5) * 6.283); sv.setScalar(useFern ? sc * 0.8 : sc); pv.set(x, y - 0.05, z); m4.compose(pv, q, sv);

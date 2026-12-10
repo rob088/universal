@@ -17,11 +17,12 @@ export function createHowTo(kit, o = {}) {
     '<b>Gather:</b> chop trees for wood.',
     '<b>Hunt:</b> select the bow, then tap an animal.',
     '<b>Trade:</b> visit the trader to sell pelts and feathers and buy gear.',
-    '<b>Launch:</b> 3 pelts, 1 trade and 5 wood unlock the spaceship.',
+    '<b>Spaceship:</b> 3 pelts, 1 trade and 5 wood unlock it. Board it at the landing pad and fly freely over the Earth.',
+    '<b>Antike:</b> in the ship, choose “Nach Antike fliegen” to travel to the ancient world. Land with E.',
     '<b>Statues of the gods:</b> stand around the world — walk up and press E to meet them.'];
   el.innerHTML = `<div class="card"><h2>How to play</h2><ul>
     ${items.map((t) => `<li>${t}</li>`).join('\n    ')}</ul>
-    <div class="ctl">${touch ? '<b>Controls:</b> tap to walk, hold to keep walking, two fingers turn the camera.' : '<b>Controls:</b> WASD move, Shift run, E interact, M map, F bow, click to walk.'}</div>
+    <div class="ctl">${touch ? (o.items ? '<b>Controls:</b> tap to walk, hold to keep walking, two fingers turn the camera.' : '<b>Controls:</b> tap to walk, hold to keep walking, two fingers turn the camera. In the ship: joystick to fly, Up/Down buttons, Land.') : (o.items ? '<b>Controls:</b> WASD move, Shift run, E interact, M map, F bow, click to walk.' : '<b>Controls:</b> WASD move, Shift run, E interact, M map, F bow, click to walk. In the ship: WASD fly, mouse look (look up = climb), Space up, C down, E land, N Nach Antike.')}</div>
     <button type="button" class="ok">Got it</button></div>`;
   document.body.appendChild(el);
   const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (_) { return false; } };

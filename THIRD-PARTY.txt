@@ -2,7 +2,7 @@ Universal Erde (Prototyp) - Fremdbestandteile, Quellen und Lizenzen
 =====================================================================
 Stand: 10.12.2026. Jedes 3D-Modell im Ordner models/ ist hier mit Quelle und Lizenz aufgefuehrt.
 Keine Assets, Namen, Logos, Sounds oder UI-Grafiken aus fremden Spielen.
-Die Figuren (Robin Hood, Magic E, Holy C. usw.) sind erfundene Spielfiguren und stellen keine echten Personen dar.
+Die Figuren (Robin Hood, Magic Eric, Holy C. usw.) sind Spielfiguren; die Figurennamen sind von Robin freigegeben.
 
 3D-Modelle
 ----------

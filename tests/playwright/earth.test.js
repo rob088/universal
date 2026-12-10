@@ -32,7 +32,7 @@ const T = (ms) => new Promise((r) => setTimeout(r, ms));
   check(SINGLE || await G(p, () => !!document.querySelector('a[href="./feedback.html"]')), 'Feedback-Link');
   check(await G(p, () => document.querySelectorAll('#cards .card').length === 3), 'Figurwahl: genau drei spielbare Figuren');
   const names = await G(p, () => [...document.querySelectorAll('#cards .card h3')].map((x) => x.textContent));
-  check(names.join('|') === 'Robin Hood|Magic E|Holy C.', 'Figuren: ' + names.join(', '));
+  check(names.join('|') === 'Robin Hood|Magic Eric|Holy C.', 'Figuren: ' + names.join(', '));
   check((await G(p, () => document.getElementById('later').textContent)).includes('Die Kriegerin'), 'Weitere Figuren als „Bald“ gelistet');
   await p.screenshot({ path: SHOTS + 'auswahl.png' });
   for (const [i, id] of [[1, 'magice'], [2, 'holyc'], [0, 'robinhood']]) {

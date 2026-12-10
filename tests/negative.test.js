@@ -14,6 +14,9 @@ const cases = [
   { name: 'echter Name ohne Einwilligung → rot', cmd: site('sperrname'), exit: 1, want: ['✘ sperrname'] },
   { name: 'echter Name mit realPersonConsent true → Warnung, grün', cmd: site('consent-ok'), exit: 0, want: ['erlaubt: realPersonConsent true'] },
   { name: 'fremder Spielname → rot', cmd: site('fremdspiel'), exit: 1, want: ['✘ fremdspiel'] },
+  { name: 'gesperrter Figurenname (nicht freigegeben) → rot', cmd: site('sperrname-figur'), exit: 1, want: ['✘ sperrname'] },
+  { name: 'fremde Serie (Rick-Name) → rot', cmd: site('fremdspiel-serie'), exit: 1, want: ['✘ fremdspiel'] },
+  { name: 'freigegebene Namen und ähnliche Wörter (Wortgrenzen) → grün', cmd: site('freigegeben-ok'), exit: 0, want: [] },
   { name: 'Firmenname → rot', cmd: site('firmenname'), exit: 1, want: ['✘ sperrname'] },
   { name: 'HTML ohne noindex → rot', cmd: site('noindex'), exit: 1, want: ['✘ noindex'] },
   { name: 'fehlender lokaler Link → rot', cmd: site('link-fehlt'), exit: 1, want: ['✘ linkcheck'] },
@@ -33,6 +36,18 @@ const cases = [
   { name: 'Config: spielbar außerhalb firstTestScope → Warnung, grün', cmd: cfg('scope-warnung.json'), exit: 0, want: ['WARNUNG', 'firstTestScope'] },
 ];
 let bad = 0;
+// Listen-Prüfung: genau diese fünf Namen sind freigegeben; die gesperrten Namen bleiben gesperrt.
+{
+  const L = require('./blocked-lists'); const j = (...p) => p.join('');
+  const want = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon'];
+  const okR = JSON.stringify([...L.releasedNames].sort()) === JSON.stringify([...want].sort());
+  const blocked = [...L.blockedRealNames, ...L.blockedGames, ...L.blockedBrands].map((x) => x.toLowerCase());
+  const mustBlock = [j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'), j('Ava', 'tar'), j('Seven ', 'Havens'), j('Mor', 'ty'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Summer ', 'Smith'), j('Star ', 'Trek'), j('Empire ', 'Earth'), 'ubisoft'];
+  const missing = mustBlock.filter((m) => !blocked.includes(m.toLowerCase()));
+  const overlap = want.filter((w) => blocked.includes(w.toLowerCase()));
+  const ok = okR && !missing.length && !overlap.length; if (!ok) bad++;
+  console.log(`  ${ok ? '✔' : '✘'} Namenslisten: genau 5 freigegeben, Pflicht-Sperren vorhanden, keine Überschneidung${ok ? '' : ' ' + JSON.stringify({ okR, missing, overlap })}`);
+}
 for (const c of cases) {
   const r = spawnSync(process.execPath, c.cmd, { encoding: 'utf8' });
   const out = (r.stdout || '') + (r.stderr || '');
@@ -43,5 +58,5 @@ for (const c of cases) {
   console.log(`  ${ok ? '✔' : '✘'} ${c.name} (Exit ${r.status}, erwartet ${c.exit})`);
   if (!ok) console.log(out.split('\n').map((l) => '        ' + l).join('\n'));
 }
-console.log(bad ? `NEGATIVTESTS: ${bad} von ${cases.length} fehlgeschlagen` : `NEGATIVTESTS: alle ${cases.length} wie erwartet`);
+console.log(bad ? `NEGATIVTESTS: ${bad} von ${cases.length} fehlgeschlagen` : `NEGATIVTESTS: alle ${cases.length} (+ Namenslisten) wie erwartet`);
 process.exit(bad ? 1 : 0);
