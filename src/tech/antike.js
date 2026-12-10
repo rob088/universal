@@ -9,6 +9,7 @@ import { RES_ICON } from './shop.js';
 import { openTraderDialog, hasTraderDialog, onShrineActivate } from './antike-hooks.js';
 import { travelToEarth } from './travel.js';
 import { SEA_LEVEL } from './antike-terrain.js';
+import { TOUCH } from './perf.js';
 
 export const ANTIKE_SAVE = 'universal-v31-antike-save-1';
 const ICON = {
@@ -57,8 +58,9 @@ export function startAntike(kit, o = {}) {
     cityCols = collidersToCircles(city.colliders); controller.colliders.push(...cityCols);
     const B = city.bounds; terrain.setOverlay((x, z) => (Math.hypot(x - B.x, z - B.z) <= B.r ? city.groundAt(x, z) : null));
   }
-  buildCity(Q.lite);
-  kit.perf.onLite((on) => buildCity(on));
+  // Handy: immer die Lite-Stadt (ca. 6k statt 33k Dreiecke), Desktop nach Leichtmodus
+  buildCity(Q.lite || TOUCH);
+  kit.perf.onLite((on) => buildCity(on || TOUCH));
   const poi = (id) => city.pois.find((p) => p.id === id);
 
   // ---------- Landeplatz mit Raumschiff (Rückflug zur Erde) ----------

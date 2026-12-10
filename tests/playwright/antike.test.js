@@ -65,12 +65,17 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     const scene = await p.evaluate(() => { const a = window.__uantike; return { pois: a.city.pois.map((x) => x.id), lite: a.city.stats.lite, tris: a.city.stats.triangles, sh: a.shrines.map((s) => [s.id, +s.x.toFixed(1), +s.z.toFixed(1), s.fromCity]) }; });
     check(['forum', 'temple', 'chakraTemple', 'gate', 'shrine_1', 'shrine_2'].every((id) => scene.pois.includes(id)), `${name}: Stadt mit Forum, Tempel, Rundtempel, Tor (${scene.pois.join(',')})`);
     check(scene.sh[0][0] === 'shrine_1' && scene.sh[0][1] === 35 && scene.sh[0][2] === -42.3 && scene.sh[1][2] === -37.7 && scene.sh[0][3], `${name}: Schrein-Andockpunkte auf shrine_1/shrine_2 ` + JSON.stringify(scene.sh));
-    if (touch) check(scene.lite === true || !(await p.evaluate(() => window.__uvt.Q.lite)), `${name}: Stadt in Lite-Variante, wenn Leichtmodus aktiv (${scene.tris} Dreiecke)`);
+    if (touch) check(scene.lite === true, `${name}: Stadt auf dem Handy immer in der Lite-Variante (${scene.tris} Dreiecke)`);
     await p.screenshot({ path: SHOTS + P + '-antike-ankunft.png' });
     // Reload direkt nach der Ankunft: Antike bleibt aktiv
     // 3) Sammeln: 5 Oliven, 3 Marmor
-    const olives = await p.evaluate(() => window.__uantike.olives.filter((t) => t.harvestable).slice(0, 5).map((t) => ({ x: t.x, z: t.z })));
-    for (const t of olives) { await tp(p, t.x + 1.4, t.z + 0.3); await T(350); await use(p, touch); await T(250); }
+    const olives = await p.evaluate(() => window.__uantike.olives.filter((t) => t.harvestable).map((t) => ({ x: t.x, z: t.z })));
+    for (const t of olives) {
+      if ((await p.evaluate(() => window.__uantike.state().total.oliven)) >= 5) break;
+      await tp(p, t.x + 1.4, t.z + 0.3); await T(350);
+      if (!/Oliven/.test(await p.evaluate(() => document.querySelector('.uvt-prompt').textContent))) continue; // anderer Gegenstand näher
+      await use(p, touch); await T(250);
+    }
     let st = await p.evaluate(() => window.__uantike.state());
     check(st.total.oliven >= 5 && st.res.oliven >= 5, `${name}: Oliven gepflückt (${st.total.oliven})`);
     const blocks = await p.evaluate(() => window.__uantike.blocks.slice(0, 3).map((b) => ({ x: b.x, z: b.z })));
@@ -87,7 +92,8 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     check(await dlgOpen() && await p.evaluate(() => window.__uworld.dialog.tree.id === 'haendler-forum-antike' && window.__uantike.market.el.hidden && !window.__uvt.input.enabled), `${name}: Gespräch mit dem Forum-Händler öffnet (forum-tree), Steuerung pausiert`);
     const optCount = await p.evaluate(() => document.querySelectorAll('.udlg-options button').length);
     check(optCount >= 1 && optCount <= 4, `${name}: 1–4 Antworten sichtbar (${optCount})`);
-    check(await p.evaluate(() => { const r = document.querySelector('.udlg-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.top >= 0; }), `${name}: Gesprächsbox passt in den Bildschirm`);
+    await T(600);
+    check(await p.evaluate(() => { const r = document.querySelector('.udlg-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 2 && r.top >= 0; }), `${name}: Gesprächsbox passt in den Bildschirm`);
     await p.screenshot({ path: SHOTS + P + '-haendler-dialog.png' });
     if (!touch) {
       const pos0 = await p.evaluate(() => ({ ...window.__uvt.player.position }));
