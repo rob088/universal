@@ -55,7 +55,7 @@ check(!STEP_EVENTS.arrow.includes('animalHit'), 'Pfeil-Schritt ohne animalHit');
 { const ids = v4Quests('erde').map((q) => q.id).join(',');
   check(ids.startsWith('v4_handel,v5_holz,v5_pfeil'), 'Erde-Auftragsliste: Handel, Holz, Trainingspfeil (' + ids + ')');
   check(!ids.includes('v4_jagd'), 'V4-Auftrag „Ein Tier erlegen“ nicht mehr in der Erde-Liste');
-  check(v4Quests('antike').map((q) => q.id).join(',') === 'sammeln', 'Antike-Liste unverändert');
+  { const a = v4Quests('antike').map((q) => q.id); check(a[0] === 'sammeln' && a.length > 1 && a.slice(1).every((x) => /^v5_/.test(x)), 'Antike-Liste: Oliven-Auftrag zuerst, danach nur V5-Aufträge (' + a.join(',') + ')'); }
   const s = { m: { trade: true, holz: false, hit: true } };
   const prog = ERDE_SCHRITTE.map((q) => (questDone(q, s) ? '✓' : questProgress(q.bedingung, s))).join(' | ');
   check(prog === '✓ | Holz 0/1 | ✓', 'Fortschritt je Schritt: ' + prog);
