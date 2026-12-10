@@ -21,7 +21,9 @@ export class AnimalSystem {
   spot(kind) {
     const T = this.kit.terrain, Z = T.zones, r = Math.random;
     // Rehe: Jagdgebiet + Waldrand; Hasen: Wiesen rund ums Dorf und im Jagdgebiet; Krähen: überall, gern am Dorf
-    const centers = kind === 'reh' ? [Z.hunting, Z.hunting, Z.forest] : kind === 'hase' ? [Z.hunting, Z.village, { x: Z.village.x + 40, z: Z.village.z - 30, r: 40 }] : [Z.village, Z.hunting, Z.forest];
+    // Antike-Gelände ohne Dorf/Jagdgebiet/Wald: vorhandene Zonen nehmen (Stadt, Olivenhain, Küste)
+    const dorf = Z.village || Z.city || Z.landing || { x: 0, z: 0, r: 40 }, jagd = Z.hunting || Z.olives || dorf, wald = Z.forest || Z.coast || dorf;
+    const centers = kind === 'reh' ? [jagd, jagd, wald] : kind === 'hase' ? [jagd, dorf, { x: dorf.x + 40, z: dorf.z - 30, r: 40 }] : [dorf, jagd, wald];
     for (let i = 0; i < 20; i++) {
       const c = centers[(r() * centers.length) | 0], a = r() * 6.283, d = (0.35 + r() * 0.75) * (c.r || 40) * (kind === 'hase' && c === Z.village ? 1.8 : 1);
       const x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
@@ -31,7 +33,8 @@ export class AnimalSystem {
       return { x, z };
     }
     // Notfall: nächster Landpunkt beim Jagdgebiet
-    return naechstesLand(this.kit, Z.hunting.x, Z.hunting.z) || { x: Z.hunting.x, z: Z.hunting.z };
+    const J = Z.hunting || Z.olives || Z.city || { x: 0, z: 0 };
+    return naechstesLand(this.kit, J.x, J.z) || { x: J.x, z: J.z };
   }
   /** Ziel im Umkreis um home, das an Land liegt (sonst home, falls an Land, sonst nächster Landpunkt). */
   landZiel(a, ang, d) {
@@ -55,7 +58,8 @@ export class AnimalSystem {
     return true;
   }
   nearVillage() {
-    const T = this.kit.terrain, V = T.zones.village, r = Math.random;
+    const T = this.kit.terrain, V = T.zones && T.zones.village, r = Math.random;
+    if (!V) return this.spot('hase'); // Antike-Gelände ohne Dorf-Zone
     for (let i = 0; i < 40; i++) {
       const a = r() * 6.283, d = 40 + r() * 26, x = V.x + Math.cos(a) * d, z = V.z + Math.sin(a) * d;
       if (Math.abs(x) > T.half - 25 || Math.abs(z) > T.half - 25 || T.getHeightAt(x, z) > 14 || Math.hypot(x - 45, z - 40) < 32 || T.inZone(x, z, 'station', 1.2)) continue;

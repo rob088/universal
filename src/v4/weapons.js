@@ -20,6 +20,7 @@ const CSS = `
 #v4-act.show{display:flex}#v4-act.aim{border-color:#ffd24a;background:rgba(110,80,10,.9)}
 .uvt-desk #v4-act{display:none!important}
 .uvt-acts .uvt-bow{display:none!important}
+@media (max-height:500px) and (orientation:landscape){#v4-act{right:calc(var(--sar,0px) + 214px)} /* quer: links neben der Waffenreihe, nicht über Bogen/Minikarte */}
 @media (max-height:500px){#v4-act{bottom:calc(var(--sab,0px) + 196px);width:64px;height:64px}}
 `;
 

@@ -305,7 +305,7 @@
       ]
     },
     "bord__doris_robinhood_christine": {
-      "text": "Doris, Robin Hood und Christine Fee sind an Bord. Sprich mit wem du magst.",
+      "text": "",
       "options": [
         {
           "text": "Doris fragen",
@@ -322,7 +322,7 @@
       ]
     },
     "bord__robinhood_christine_siva": {
-      "text": "Robin Hood, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
+      "text": "",
       "options": [
         {
           "text": "Robin Hood fragen",
@@ -339,7 +339,7 @@
       ]
     },
     "bord__doris_christine_siva": {
-      "text": "Doris, Christine Fee und Siva sind an Bord. Sprich mit wem du magst.",
+      "text": "",
       "options": [
         {
           "text": "Doris fragen",
@@ -356,7 +356,7 @@
       ]
     },
     "bord__doris_robinhood_siva": {
-      "text": "Doris, Robin Hood und Siva sind an Bord. Sprich mit wem du magst.",
+      "text": "",
       "options": [
         {
           "text": "Doris fragen",

@@ -149,7 +149,9 @@ check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kei
       const soll = freunde(fig).map((f) => FIGN[f]);
       const genannt = POOL.map((f) => FIGN[f]).filter((nm) => new RegExp(nm).test(txt));
       const self = FIGN[fig];
-      check(soll.every((nm) => genannt.includes(nm)) && genannt.length === 3 && (!POOL.includes(fig) || !genannt.includes(self)) && !/Simon/.test(txt), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Freunde ${soll.join(', ')} (ohne Simon)`);
+      // Shiva 10.12.2026 10:45: Zeilen über drei Freunde, die mitkommen, gestrichen (Text leer). Dort gilt nur noch: eigener Name nicht genannt, Simon nicht genannt.
+      const gestrichen = !(t.nodes[id].text || '').trim();
+      check((gestrichen || (soll.every((nm) => genannt.includes(nm)) && genannt.length === 3)) && (!POOL.includes(fig) || !genannt.includes(self)) && !/Simon/.test(txt), `${tree}/${hub}: Spielfigur ${fig || 'keine'} -> Freunde ${soll.join(', ')} (ohne Simon)`);
       // Simon dabei?
       const all = [...reach(t, hub, fig)].map((k) => JSON.stringify(t.nodes[k])).join('');
       const simonDa = /Simon/.test(all);

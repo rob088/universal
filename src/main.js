@@ -394,7 +394,9 @@ if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4m
 
 // Testzugriff
 if (params.has('test')) window.__uv4 = { char: v4char, comp: v4comp, look: v4look, hero, savedFigure };
-if (params.has('test')) window.__uworld = { current: WORLD, hooks: antikeHooks, dialog, chakras, chakraFigure, orden };
+if (params.has('test')) { const uw = { hooks: antikeHooks, chakras, chakraFigure, orden };
+  // Gespräch der Welt, in der man gerade ist (Antike: Dialog der V5-Welten-Mechanik)
+  Object.defineProperty(uw, 'dialog', { get: () => (kit.welt === 'antike' && v5welten.antike && v5welten.antike.dialog) || dialog, enumerable: true }); Object.defineProperty(uw, 'current', { get: () => kit.welt || WORLD, enumerable: true }); window.__uworld = uw; }
 
 // Ladeanzeige weg, sobald das erste Bild steht
 (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();

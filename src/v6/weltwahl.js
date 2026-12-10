@@ -45,7 +45,8 @@ export function createWeltwahl(o) {
   // Knopf „Welt“ in der Aktionsleiste: Wahl jederzeit ändern
   const acts = document.querySelector('.uvt-acts');
   if (acts && !params.has('test') || acts && params.has('weltwahl')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'uvt-glass v4-btn'; b.dataset.v6 = 'welt'; b.textContent = 'Welt'; b.setAttribute('aria-label', 'Welt wählen'); b.addEventListener('click', () => oeffnen()); acts.appendChild(b); }
-  const direkt = params.get('start');
+  // Ältere Test-Adressen (?welt=antike, ?antike=1) wählen die Antike Welt direkt, auch mit ?test
+  const direkt = params.get('start') || (params.get('welt') === 'antike' || params.get('antike') === '1' ? 'antike' : null);
   if (direkt && WELTEN_WAHL.some((x) => x.id === (ALT[direkt] || direkt))) { setTimeout(() => waehle(direkt), 0); return api; }
   if (params.has('test') && !params.has('weltwahl')) return api;
   const gemerkt = lies();

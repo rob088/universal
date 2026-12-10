@@ -16,7 +16,8 @@ const CSS = `
 .v6rad button small{display:block;font-size:11px;opacity:.7}
 .uvt-acts .v6-btn{min-width:44px;height:44px;border-radius:20px;padding:0 12px;font-size:12px}
 .v6-acts{display:flex;gap:6px}.v6-acts[hidden]{display:none}
-@media (max-height:500px){.uvt-acts .v6-acts{position:absolute;right:calc(100% + 8px);top:0}.uvt-toast{max-width:28vw}}
+.uvt-acts .v6-acts{position:absolute;right:calc(100% + 8px);bottom:0}
+@media (max-height:500px){.uvt-toast{max-width:28vw}}
 `;
 const POS = [[50, 16], [84, 50], [50, 84], [16, 50]]; // oben, rechts, unten, links (Prozent)
 

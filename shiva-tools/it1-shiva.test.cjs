@@ -44,9 +44,9 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
     return { ctx, p, errs };
   }
   const talkForum = (p) => p.evaluate(() => window.__uantike.market.talk());
-  const opts = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return [...document.querySelectorAll('.udlg-opt .udlg-label')].map((x) => x.textContent); });
+  const opts = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return [...document.querySelectorAll('.udlg.on .udlg-opt .udlg-label')].map((x) => x.textContent); });
   const pick = async (p, label) => { const i = (await opts(p)).findIndex((t) => t.includes(label)); if (i < 0) throw new Error('Option fehlt: ' + label + ' | ' + JSON.stringify(await opts(p))); await p.evaluate((i) => window.__uworld.dialog.choose(i), i); await T(120); };
-  const dlgText = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return { node: window.__uworld.dialog.nodeId, speaker: document.querySelector('.udlg-speaker').textContent, text: document.querySelector('.udlg-typed').textContent }; });
+  const dlgText = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return { node: window.__uworld.dialog.nodeId, speaker: document.querySelector('.udlg.on .udlg-speaker').textContent, text: document.querySelector('.udlg.on .udlg-typed').textContent }; });
   // Schrein benutzen wie ein Spieler (hingehen, Fokus abwarten, E); Toast vorher leeren, damit kein alter Text gelesen wird
   const useShrine = async (p, i) => {
     const s = await p.evaluate((i) => { const s = window.__uantike.shrines[i]; return { id: s.id || ('shrine_' + (i + 1)), x: s.x, z: s.z }; }, i);
@@ -64,7 +64,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await T(800);
   let h = await hud(p);
   check(h.chakra.split(' ').length === 7 && h.zahl === '0/7', `Chakra-HUD: 7 Punkte, 0/7 (${h.zahl})`);
-  check(h.quests.length === 2 && /Oliven 0\/5 · Marmor 0\/3/.test(h.quests[0]) && /Handel 0\/1/.test(h.quests[1]), 'Auftrags-HUD: 2 Aufträge aus quests.json mit Fortschritt ' + JSON.stringify(h.quests));
+  check(h.quests.some((q) => q.startsWith('sammeln:')) && !h.quests.some((q) => /^v4_|^v5_holz|^v5_pfeil/.test(q)), 'Auftrags-HUD Antike: Oliven-Auftrag aus quests.json, keine Erde-Aufträge (V5-Story-Aufträge zusätzlich) ' + JSON.stringify(h.quests));
   check(!(await p.evaluate(() => !!document.querySelector('.ug-res ul'))), 'alte fest verdrahtete Auftragsliste in .ug-res entfällt (Vorschlag antike.js)');
   check((await overlaps(p)).length === 0, 'Desktop: HUD überlappt nichts ' + JSON.stringify(await overlaps(p)));
   // Forum-Dialog
@@ -86,19 +86,19 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await p.keyboard.press('Escape'); await T(400);
   check(!(await hud(p)).locked && await p.evaluate(() => window.__uvt.input.enabled), 'Esc: Gespräch zu, HUD normal, Eingabe frei');
   // Schreine: Magic Eric
-  let t = await useShrine(p, 1); check(/zweite Schrein bleibt still.*Wurzel.*ersten Schrein/.test(t), 'shrine_2 zuerst: Hinweis auf ersten Schrein → ' + t);
-  t = await useShrine(p, 0); check(/Wurzel-Chakra ist jetzt offen/.test(t), 'shrine_1: Wurzel offen → ' + t);
-  h = await hud(p); check(/wurzel\+/.test(h.chakra) && h.zahl === '1/7', 'Chakra-HUD: Wurzel leuchtet, 1/7');
+  let t = await useShrine(p, 1); check(/Schrein bleibt still.*anderen Ort/.test(t), 'V6: shrine_2 zuerst bleibt still, nächstes Chakra an einem anderen Ort → ' + t);
+  t = await useShrine(p, 0); check(/Schrein bleibt still.*anderen Ort/.test(t), 'V6: shrine_1 bleibt still, Wurzel liegt am Chakra-Ort im Dorf → ' + t);
+  h = await hud(p); check(/wurzel-/.test(h.chakra) && h.zahl === '0/7', 'V6: Chakra-HUD bleibt 0/7 (Antike-Schreine öffnen Wurzel nicht)');
   // Kamera auf die Schreine richten (Figur ein Stück zurück), Toast neu zeigen, dann Bild
   { const sh = await p.evaluate(() => window.__uantike.shrines[0]); await tp(p, sh.x + 4.5, sh.z + 2.5, Math.atan2(4.5, 2.5), 0.25); }
   await p.evaluate((t) => window.__uvt.toast(t, 5000), t); await T(1500);
   await p.screenshot({ path: SHOTS + '02-desktop-schrein-chakra-hud.png' });
-  t = await useShrine(p, 1); check(/Sakral-Chakra ist jetzt offen/.test(t), 'shrine_2: Sakral offen → ' + t);
+  t = await useShrine(p, 1); check(/Schrein bleibt still.*anderen Ort/.test(t), 'V6: shrine_2 bleibt still, Sakral liegt am Chakra-Ort im Wald → ' + t);
   t = await useShrine(p, 1); check(/erwacht an einem anderen Ort/.test(t) && !/Schrein schweigt|nicht an diesem Schrein/.test(t), 'shrine_2 erneut: freundlicher Text, kein technischer Grund → ' + t);
   // Aufträge erfüllen über das echte Spiel (verkaufen ruft after())
   await p.evaluate(() => { const s = window.__uantike.state(); s.res.oliven = 5; s.total.oliven = 5; s.res.marmor = 3; s.total.marmor = 3; window.__uantike.market.sell('oliven'); });
   await T(300); t = await toast(p);
-  h = await hud(p); check(h.quests.every((q) => /✓/.test(q)), 'Auftrags-HUD: beide Aufträge mit Haken ' + JSON.stringify(h.quests));
+  h = await hud(p); check(h.quests.some((q) => /^sammeln✓/.test(q)), 'Auftrags-HUD: Oliven-Auftrag mit Haken ' + JSON.stringify(h.quests));
   check(/Auftrag erfüllt:/.test(t), 'Toast „Auftrag erfüllt“ aus quests.json → ' + t);
   await tp(p, M.x, M.z + 2.2, 0, 0.2); await T(300); await talkForum(p); await T(300); await pick(p, 'Was gibt es für mich zu tun?'); d = await dlgText(p);
   check(d.node === 'auftrag_fertig', 'Forum: nach beiden Aufträgen „auftrag_fertig“');
@@ -106,8 +106,8 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await p.keyboard.press('Escape'); await T(300);
   // Reload: Zustand identisch
   await p.reload(); check(await ready(p, 'antike'), 'Reload: Antike'); await T(1200);
-  h = await hud(p); check(/wurzel\+ sakral\+/.test(h.chakra) && h.zahl === '2/7' && h.quests.every((q) => /✓/.test(q)), 'Reload: Chakra-HUD 2/7 und Haken bleiben (aus uv3.chakras + Save) ' + h.zahl);
-  check(await p.evaluate(() => Object.keys(localStorage).sort().join(',')) === ['universal-dialog', 'universal-howto-seen', 'universal-v2-figur', ANTIKE_SAVE, 'uv3.chakras', 'uvt-control-mode'].sort().join(','), 'keine neuen Speicher-Schlüssel: ' + await p.evaluate(() => Object.keys(localStorage).sort().join(',')));
+  h = await hud(p); check(/wurzel- sakral-/.test(h.chakra) && h.zahl === '0/7' && h.quests.some((q) => /^sammeln✓/.test(q)), 'Reload: Chakra-HUD 0/7 (V6) und Oliven-Haken bleiben (aus uv3.chakras + Save) ' + h.zahl);
+  check(await p.evaluate(() => Object.keys(localStorage).sort().join(',')) === ['universal-dialog', 'universal-howto-seen', 'universal-v2-figur', ANTIKE_SAVE, 'uv3.chakras', 'uvt-control-mode', 'universal-v4-save-1', 'universal-welt-1'].sort().join(','), 'keine neuen Speicher-Schlüssel: ' + await p.evaluate(() => Object.keys(localStorage).sort().join(',')));
   // Spielhilfe deutsch
   await p.evaluate(() => window.__uhowto.open()); await T(300);
   const how = await p.evaluate(() => document.querySelector('.ug-how').innerText);
@@ -125,7 +125,8 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
     ({ ctx, p, errs } = await page({ viewport: { width: 1280, height: 800 } }, '?test=1&welt=antike', fig));
     await ready(p, 'antike'); await T(500);
     const t1 = await useShrine(p, 0), t2 = await useShrine(p, 1);
-    const re = fig === 'robinhood' ? /bleibt still.*Solarplexus.*anderen Ort/ : /bleibt still\. Für dich hält er hier noch nichts bereit/;
+    // V6: Antike-Schreine = Herz (shrine_1), Hals (shrine_2). Robin Hood (Luft): Herz, Hals. Christine Fee (Erde): Wurzel, liegt auf der Erde.
+    const re = fig === 'robinhood' ? /leuchtet auf.*Herz-Chakra ist jetzt offen/ : /bleibt still.*Wurzel.*anderen Ort/;
     check(re.test(t1) && re.test(t2) && !/\(|schweigt|PLATZHALTER/.test(t1 + t2), `${fig}: beide Schreine sinnvolle Antwort → ${t1} | ${t2}`);
     check(errs.length === 0, `${fig}: keine Konsolenfehler ` + JSON.stringify(errs.slice(0, 3)));
     await ctx.close();

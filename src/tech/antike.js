@@ -189,7 +189,7 @@ export function startAntike(kit, o = {}) {
   res.addEventListener('click', (e) => { if (e.target.closest('button')) { res.classList.toggle('min'); refresh(); } });
   function refresh() {
     res.innerHTML = `<div class="row"><span><b>Antike</b></span><span data-res="oliven" title="Oliven">${ICON.oliven}<b>${s.res.oliven}</b></span><span data-res="marmor" title="Marmor">${ICON.marmor}<b>${s.res.marmor}</b></span><span data-res="muenzen" title="Münzen">${ICON.muenzen}<b>${s.res.muenzen}</b></span></div>
-      <ul>${QUESTS.map((q) => `<li class="${q.ok(s) ? 'done' : ''}" data-q="${q.id}">${q.text(s)}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
+      `; // V6: alte fest verdrahtete Auftragsliste entfernt; Aufträge zeigt nur die Auftragsliste (quests.json)
   }
   function after() {
     for (const q of QUESTS) if (q.ok(s) && !s.done[q.id]) { s.done[q.id] = true; save(); hud.toast(`Auftrag erfüllt: ${q.id === 'sammeln' ? 'Oliven und Marmor gesammelt' : 'Handel am Forum'}`, 3000); kit.events.emit('antikeQuest', q.id); }
