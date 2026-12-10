@@ -68,7 +68,7 @@ export class PlayerController {
     const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz);
     if (d < c.r) { const k = (c.r + 0.01) / (d || 1); p.x = c.x + dx * k; p.z = c.z + dz * k; if (notify && this.onBlocked) this.onBlocked(c); }
   }
-  /** Gebiet sperren/freigeben (z. B. Zukunft 1). */
+  /** Gebiet sperren/freigeben (z. B. verborgene Gebiete). */
   block(id, x, z, r) { this.unblock(id); this.blocked.push({ id, x, z, r }); }
   unblock(id) { this.blocked = this.blocked.filter((b) => b.id !== id); }
   teleport(x, z) { const p = this.object.position; p.set(x, this.terrain.getHeightAt(x, z), z); this.vel.set(0, 0, 0); }

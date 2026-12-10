@@ -25,7 +25,7 @@ export class AnimalSystem {
     for (let i = 0; i < 20; i++) {
       const c = centers[(r() * centers.length) | 0], a = r() * 6.283, d = (0.35 + r() * 0.75) * (c.r || 40) * (kind === 'hase' && c === Z.village ? 1.8 : 1);
       const x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
-      if (T.inZone(x, z, 'village', 0.6) || T.inZone(x, z, 'future1', 1.4) || T.inZone(x, z, 'station', 1.2)) continue;
+      if (T.inZone(x, z, 'village', 0.6) || T.inZone(x, z, 'station', 1.2)) continue;
       if (Math.abs(x) > T.half - 20 || Math.abs(z) > T.half - 20 || T.getHeightAt(x, z) > 25) continue;
       if (!istLand(this.kit, x, z)) continue; // nicht im See (Erde) bzw. im Meer (nach dem Wandel)
       return { x, z };
@@ -58,7 +58,7 @@ export class AnimalSystem {
     const T = this.kit.terrain, V = T.zones.village, r = Math.random;
     for (let i = 0; i < 40; i++) {
       const a = r() * 6.283, d = 40 + r() * 26, x = V.x + Math.cos(a) * d, z = V.z + Math.sin(a) * d;
-      if (Math.abs(x) > T.half - 25 || Math.abs(z) > T.half - 25 || T.getHeightAt(x, z) > 14 || Math.hypot(x - 45, z - 40) < 32 || T.inZone(x, z, 'future1', 1.4) || T.inZone(x, z, 'station', 1.2)) continue;
+      if (Math.abs(x) > T.half - 25 || Math.abs(z) > T.half - 25 || T.getHeightAt(x, z) > 14 || Math.hypot(x - 45, z - 40) < 32 || T.inZone(x, z, 'station', 1.2)) continue;
       return { x, z };
     }
     return this.spot('hase');
@@ -166,7 +166,7 @@ export class AnimalSystem {
         else {
           speed = a.state === 'flucht' ? a.K.flee : a.K.walk; if (a.fly > 0) speed = a.state === 'flucht' ? 11 : 6;
           const nx = P.x + (dx / d) * speed * dt, nz = P.z + (dz / d) * speed * dt; const lim = T.half - 16;
-          if (Math.abs(nx) < lim && Math.abs(nz) < lim && !T.inZone(nx, nz, 'future1', 1.3) && (imWasser || istLand(this.kit, nx, nz))) { P.x = nx; P.z = nz; } else a.target = null;
+          if (Math.abs(nx) < lim && Math.abs(nz) < lim && (imWasser || istLand(this.kit, nx, nz))) { P.x = nx; P.z = nz; } else a.target = null;
           let want = Math.atan2(dx, dz), dr = want - a.g.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); a.g.rotation.y += dr * Math.min(1, dt * 6);
         }
       }

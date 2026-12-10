@@ -5,7 +5,7 @@ Banner „Prototyp V3.2 · interner Test“, SW-Cache `universal-v3-3`, noindex 
 
 ## Inhalt
 - **Antike** (Ara, 313067b): eigene Welt, Stadt, Sammeln, Marktstand, Aufträge, Schreine, Reise `travelToAntike` / `travelToEarth`.
-- **Raumschiff Erde** (V3.1): „Nach Antike fliegen“ (Knopf oder N) → nach dem Warp `window.travelToAntike()` → `travel.js`
+- **Fluggerät (in V6 entfernt) Erde** (V3.1): „Nach Antike fliegen“ (Knopf oder N) → nach dem Warp `window.travelToAntike()` → `travel.js`
   mit `skipFlight: true` (keine zweite Flug-Animation), dann Neustart in der Antike. Rückflug am Landeplatz der Antike.
 - **Dialoge** (Shiva, `src/dialog/`): Erde-Händler `trader-dialog.js` (E öffnet Gespräch, „Ausrüstung ansehen“ öffnet den
   Händler-Bildschirm, Tausch 10 Holz → 5 Gold als Platzhalter), Forum-Händler, Wolf (`wolf-dialog.js`, „Westen“, neuer Abschied),

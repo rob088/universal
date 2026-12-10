@@ -1,6 +1,6 @@
 # Universal · Offene Welt V2 (Prototyp, interner Test)
 
-**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, Landeplatz mit Raumschiff: nach 3 Fellen, 1 Handel und 5 Holz einsteigen, frei über die Erde fliegen, „Nach Antike fliegen“ (Antike kommt bald). Figuren: Robin Hood, Magic Eric, Christine Fee (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
+**V2 (10.12.2026): kein Planet mehr.** Offene Landschaft mit Karte: Dorf mit Händler und Auftragstafel, Wald (Holz sammeln), Jagdgebiet (Bogenjagd), Aussichtspunkt, Landeplatz mit Fluggerät (in V6 entfernt): nach 3 Fellen, 1 Handel und 5 Holz einsteigen, frei über die Erde fliegen, „Nach Antike fliegen“ (Antike kommt bald). Figuren: Robin Hood, Magic Eric, Christine Fee (Shivas realistische CC0-Figuren aus `src/js/chars.js`). Spielstand nur im eigenen Browser, kein Geld, keine Preise.
 
 ## V2 kurz
 | Pfad | Inhalt |
@@ -24,7 +24,7 @@ rm -rf _site && mkdir -p _site && for f in index.html main.js og.png robots.txt 
 ---
 ## Früherer Stand (V1 Erde, Planet) – nur zur Einordnung
 
-Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic Eric oder Christine Fee) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Raumstation und nach Zukunft 1. Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
+Die Erde als kleiner Planet: eine Spielfigur (Robin Hood, Magic Eric oder Christine Fee) läuft, rennt und springt, sammelt Funken, löst drei Aufgaben, kleidet sich beim Händler ein und reist zur Station (in V6 entfernt) und nach Zukunftsgebiet (in V6 entfernt). Dort baut sie die Zeitmaschine. Ende: „Fortsetzung folgt“.
 Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird gesendet, Spielstand nur im eigenen Browser.
 
 ## Aufbau
@@ -33,10 +33,10 @@ Live (nach Deploy): https://rob088.github.io/universal/ · noindex, nichts wird 
 | `index.html`, `og.png`, `manifest.webmanifest`, `sw.js`, `icons/` | Seite, Vorschaubild (WhatsApp), installierbare Web-App; Cache `universal-v2-3` |
 | `main.js`, `js/` | **Gebaut** aus `src/` (`./build.sh`, esbuild). Jede Stufe ist ein eigenes Modul in `js/stages/` |
 | `src/` | Quellcode (Spiel, Welt, Figuren, Stufen) |
-| `ages.json`, `ages.schema.json` | Konfiguration: Figuren, Outfits, Stufen, Aufgaben. `features.raumschiff:false` schaltet das Raumschiff-Menü ab |
+| `ages.json`, `ages.schema.json` | Konfiguration: Figuren, Outfits, Stufen, Aufgaben. `features.fluggeraet:false` schaltet das Fluggerät (in V6 entfernt)-Menü ab |
 | `models/` | Figuren und Animationen (KayKit, CC0), Umfärbungen |
 | `vendor/three.module.min.js` | Three.js 0.160.0, minifiziert |
-| `legacy/raumschiff-v2/` | alter Stand mit Raumschiff und Zeitaltern (abgeschaltet, nicht Teil der Seite) |
+| `legacy/fluggeraet-v2/` | alter Stand mit Fluggerät (in V6 entfernt) und Zeitaltern (abgeschaltet, nicht Teil der Seite) |
 | `scripts/check.sh`, `tools/`, `tests/`, `run-tests.sh` | Prüfpaket (Toolbot-Validator, Site-Checks); `tests/playwright/` Browser-Tests (nur lokal) |
 | `.github/workflows/ci.yml` | Prüfungen, ein Pages-Upload, `concurrency`, Deploy bei Push auf `main` |
 

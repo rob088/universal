@@ -1,7 +1,6 @@
 // Lader für alle Dialog-Daten (Shiva, Iteration 1). Reine Daten, kein DOM.
 // esbuild bündelt die JSON-Dateien direkt (kein Schritt in build.sh nötig).
 import haendlerForum from './data/haendler-forum-antike.json' with { type: 'json' };
-import haendlerErde from './data/haendler-erde.json' with { type: 'json' };
 import wolfWald from './data/wolf-wald.json' with { type: 'json' };
 import ericHuette from './data/eric-huette.json' with { type: 'json' };
 import waechter from './data/bewohner-waechter-antike.json' with { type: 'json' };
@@ -33,7 +32,6 @@ import sokratesV6 from './sokrates.json' with { type: 'json' };
 /** Alle Bäume nach Baum-ID (= Schlüssel im Speicher 'universal-dialog', nie ändern). */
 export const TREES = Object.freeze({
   [haendlerForum.id]: haendlerForum,
-  [haendlerErde.id]: haendlerErde,
   [wolfWald.id]: wolfWald,
   [ericHuette.id]: ericHuette,
   [waechter.id]: waechter,

@@ -132,4 +132,4 @@ Der Erde-Auftrag vor dem Wandel hat drei Schritte (Ara/Prime, `HANDOVER-V5-MISSI
 - `v4-mission-erde.json` (Händler-Mission): intro, Option „Wo finde ich Tiere?“ (3×) → „Wie geht der Trainingspfeil?“, `jagd_info`, `handel_offen`, `jagd_offen`, `mission_fertig`. Knoten-IDs unverändert.
 - `v5-kapitaen-erde.json`: `noch_nicht`, `noch_nicht_wieder`.
 - `v5.json`: `texte.hinweis_noch_nicht`.
-Nicht geändert (kein alter Auftrag, sondern Jagd-Tipps, Raumschiff-Start mit 3 Fellen oder Figurenbeschreibung): `haendler-erde.json`, `quests.json` (`v4_jagd`, wird im Lead durch die drei Schritte ersetzt), `v4.json` (`texte.start`), `wolf-wald.json`, `eric-huette.json`, `character-select.json`.
+Nicht geändert (kein alter Auftrag, sondern Jagd-Tipps, Fluggerät (in V6 entfernt)-Start mit 3 Fellen oder Figurenbeschreibung): `haendler-erde.json`, `quests.json` (`v4_jagd`, wird im Lead durch die drei Schritte ersetzt), `v4.json` (`texte.start`), `wolf-wald.json`, `eric-huette.json`, `character-select.json`.

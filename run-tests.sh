@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lokale Prüfungen für die Raumschiff-Seite. Veröffentlicht nichts, ändert nichts im geprüften Verzeichnis.
+# Lokale Prüfungen für die Universal-Seite. Veröffentlicht nichts, ändert nichts im geprüften Verzeichnis.
 # Aufruf: ./run-tests.sh <site-dir> [--skip ordner1,ordner2]
 #   1. eigene erweiterte Config  ages.extended.json
 #   2. Site-Checks im angegebenen Verzeichnis (Leak, Preis, Zahlung, Meeting-Links, Sperrnamen, fremde Spiele,

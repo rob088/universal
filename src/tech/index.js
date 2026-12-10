@@ -74,7 +74,7 @@ export function createGameKit(o) {
   const interact = new InteractionSystem({ prompt: hud.prompt, button: hud.btnInteract, touch: TOUCH });
   const bow = new Bow(scene, terrain.getHeightAt);
 
-  // Steuerungsmodus (Handy): Tippen & Halten (Standard) oder Joystick. Im Flug (Raumschiff) ist immer der Joystick aktiv.
+  // Steuerungsmodus (Handy): Tippen & Halten (Standard) oder Joystick. Auf einem Fahrzeug ist immer der Joystick aktiv.
   let flightPad = false;
   function applyMode() { const m = flightPad ? 'joystick' : mode; input.setMode(m); hud.joy.hidden = !(TOUCH && m === 'joystick'); }
   function setControlMode(m) {
@@ -83,7 +83,7 @@ export function createGameKit(o) {
     try { localStorage.setItem(MODE_KEY, mode); } catch (_) { /* privat */ }
   }
   hud.opts.addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { setControlMode(b.dataset.mode); hud.toast(mode === 'joystick' ? 'Steuerung: Joystick' : 'Steuerung: Tippen & Halten'); } });
-  // Fahrzeug (Raumschiff): übernimmt Bewegung und Kamerabezug von der Spielfigur. v = { update(dt, move, sprint) => speed, camTarget }
+  // Fahrzeug (Galeere): übernimmt Bewegung und Kamerabezug von der Spielfigur. v = { update(dt, move, sprint) => speed, camTarget }
   let vehicle = null;
   function setVehicle(v) { vehicle = v || null; interact.suspended = !!vehicle; flightPad = !!vehicle; ctl.stop(); applyMode(); }
   setControlMode(mode);

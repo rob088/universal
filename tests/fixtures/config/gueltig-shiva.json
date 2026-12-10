@@ -355,8 +355,8 @@
       "spirits": []
     },
     {
-      "id": "zukunft1",
-      "name": "Zukunft 1",
+      "id": "kuestenstadt",
+      "name": "Küstenstadt",
       "order": 8,
       "status": "später",
       "planetRadius": 36,
@@ -370,7 +370,7 @@
         "accent": "#40e0d0"
       },
       "decor": {
-        "style": "zukunft1",
+        "style": "kuestenstadt",
         "trees": 0,
         "rocks": 0,
         "huts": 0,

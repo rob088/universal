@@ -31,7 +31,7 @@ Neue Verzweigungen und Dialog-Flags (`versprechen_*`, `eigener_weg`, `mut_im_neb
 
 ## Offen
 - Inseltexte warten, bis die Inseln existieren (V6).
-- Raumschiff-Startbedingungen sind V6, nicht in diesem Durchgang.
+- Fluggerät: in V6 vollständig entfernt (Robin, 10.12.2026).
 - Sokrates: bleibt kleine historische Figur an der Agora, kein Gefährte (Robin hat bestätigt). Rollen-/Flag-Verzweigungen offen, Robin entscheidet.
 - E4-Kennung: Robin hat entschieden, sie fällt in V6 komplett weg. Keine weitere Figur. Nicht in den Spieldaten.
 - Ägäis-Kapitän: bleibt namenlos.

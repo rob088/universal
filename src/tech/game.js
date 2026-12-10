@@ -1,5 +1,5 @@
 // Spielinhalt V3 (offene Karte): Händler mit Ausrüstung, Holz sammeln, Bogenjagd, Aufträge, Aussichtspunkt,
-// Raumschiff (gesperrt, bis 3 Felle + 1 Handel + 5 Holz) -> frei über die Erde fliegen -> „Nach Antike fliegen“ (src/tech/ship.js).
+// Landeplatz bleibt eine freie Fläche (V6: kein Fluggerät).
 // Nur Spielressourcen (Holz, Felle, Federn, Gold-Münzen), kein echtes Geld.
 import * as THREE from 'three';
 import { AnimalSystem } from './animals.js';
@@ -36,9 +36,6 @@ const UPG = [
   { id: 'axt', name: 'Bessere Axt', what: 'Doppelt so viel Holz pro Baum. Für 30 Gold.', need: { gold: 30 }, gives: 'axt' },
 ];
 const SELL = { fell: 8, federn: 3 }; // Gold-Münzen je Stück (nur im Spiel)
-export const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 }; // nur noch für den alten Gesprächsbaum
-const prog = (s) => ({ fell: Math.min(LAUNCH_NEED.fell, s.total.fell || 0), trade: Math.min(LAUNCH_NEED.trade, s.trades || 0), holz: Math.min(LAUNCH_NEED.holz, s.total.holz || 0) });
-const launchReady = () => false;
 // Auftrag V5: einmal beim Händler handeln, einmal Holz sammeln UND einen Trainingspfeil schießen. Danach die Wahl: Erde bleiben oder in die Antike.
 const OLIVES_NEED = 5;
 const QUESTS = [
@@ -51,7 +48,7 @@ const QUESTS = [
 
 /**
  * @param {ReturnType<import('./index.js').createGameKit>} kit
- * @param {{playFlightAnimation?:(done:()=>void)=>void, npc?:(kind:string)=>{group:THREE.Object3D, update?:Function, play?:Function}, onUpgrade?:(id:string)=>void, onUnlock?:(id:string)=>void}} o
+ * @param {{npc?:(kind:string)=>{group:THREE.Object3D, update?:Function, play?:Function}, onUpgrade?:(id:string)=>void, onUnlock?:(id:string)=>void}} o
  */
 export function startGame(kit, o = {}) {
   const { terrain, map, interact, bow, hud, controller, player } = kit; const Z = terrain.zones, H = terrain.getHeightAt;
@@ -92,14 +89,8 @@ export function startGame(kit, o = {}) {
   const VP = Z.viewpoint; for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 0), lam('#8a8680')); add(r, VP.x + Math.cos(a) * 4, VP.z + Math.sin(a) * 4, 0.2); }
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 6), lam('#5a4128')); add(mast, VP.x, VP.z, 2);
   const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), new THREE.MeshLambertMaterial({ color: '#c9a75a', side: THREE.DoubleSide })); add(flag, VP.x + 0.7, VP.z, 3.5);
-  // Landeplatz mit Raumschiff (Schiff selbst: ship.js). Gesperrt = rotes Kraftfeld um das Schiff
-  const ST = Z.station, station = new THREE.Group();
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.5, 0.6, 28), lam('#9aa0a8')); pad.position.y = 0.3;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(7.6, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9a24e' })); ring.position.y = 0.66;
-  const field = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 6, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#ff5050', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })); field.position.y = 3;
-  // V4: kein Raumschiff mehr (Landeplatz bleibt frei)
-  // Gebiet „Zukunft 1“ (lila Planet): geparkt, bleibt verborgen und gesperrt
-  const F1 = Z.future1;
+  // Landeplatz: freie Fläche (Sperrgebiet für Vegetation und Gottheiten)
+  const ST = Z.station;
 
   // ---------- Figuren ----------
   const npcs = [];
@@ -107,16 +98,11 @@ export function startGame(kit, o = {}) {
   const trader = mkNpc('haendler'); trader.group.position.set(T0.x, H(T0.x, T0.z + 2.2), T0.z + 2.2); trader.group.rotation.y = 0; scene.add(trader.group); npcs.push(trader);
 
   // ---------- Karte ----------
-  map.lockedHint = 'Gesperrt – du brauchst 3 Felle, 1 Handel und 5 gesammeltes Holz (siehe Aufträge).';
   map.addMarker({ id: 'haendler', type: 'haendler', label: 'Händler', x: T0.x, z: T0.z });
   map.addMarker({ id: 'auftraege', type: 'auftrag', label: 'Aufträge', x: B0.x, z: B0.z });
   map.addMarker({ id: 'holz', type: 'holz', label: 'Holz (Wald)', x: Z.forest.x, z: Z.forest.z });
   map.addMarker({ id: 'jagd', type: 'jagd', label: 'Jagdgebiet', x: Z.hunting.x, z: Z.hunting.z });
   map.addMarker({ id: 'aussicht', type: 'aussicht', label: 'Aussichtspunkt', x: VP.x, z: VP.z });
-  map.addArea({ id: 'zukunft1', label: 'Zukunft 1', x: F1.x, z: F1.z, r: F1.r * 1.25, hidden: true });
-  controller.block('zukunft1', F1.x, F1.z, F1.r * 1.3);
-  controller.onBlocked = (b) => { if (b.id === 'zukunft1') blockedMsg(); };
-  let lastBlocked = 0; function blockedMsg() { const t = performance.now(); if (t - lastBlocked > 3000) { lastBlocked = t; hud.toast('Dieses Gebiet ist noch verborgen.'); } }
 
   // ---------- Händler (filmischer Ausrüstungs-Bildschirm) ----------
   const afford = (u) => Object.entries(u.need).every(([k, n]) => (s.res[k] || 0) >= n);
@@ -162,10 +148,6 @@ export function startGame(kit, o = {}) {
   } });
   kit.animals = animals;
 
-  // ---------- Raumschiff ----------
-  // Einsteigen (nach Freischaltung), frei über die Erde fliegen, landen, „Nach Antike fliegen“ -> window.travelToAntike() (ship.js).
-  // Kein Start ins All. Die Flug-Animation lässt sich ersetzen: kit.playFlightAnimation = (done) => {...} oder startGame(kit, { playFlightAnimation }).
-  const ship = null; // V4: keine Raumreise, die Antike ist ein Weltwechsel auf derselben Karte (src/v4/wandel.js)
   function checkUnlock() { refresh(); }
 
   // ---------- Anzeige ----------
@@ -190,7 +172,7 @@ export function startGame(kit, o = {}) {
   // Bereiche, die frei bleiben (für Zusatzfiguren): Start, Händler, Tafel, Feuer, Aussichtspunkt, Landeplatz
   const keepOut = [{ x: kit.player.position.x, z: kit.player.position.z, r: 7 }, { x: T0.x, z: T0.z + 1, r: 7 }, { x: B0.x, z: B0.z, r: 5 }, { x: V.x, z: V.z + 3, r: 5 },
     { x: VP.x, z: VP.z, r: 7.5 }, { x: ST.x, z: ST.z, r: 12 }];
-  const api = { keepOut, launchReady: () => launchReady(s), progress: () => prog(s), checkUnlock, ship, state: () => s, refresh, openShop, closeShop, shop, animals, trader, reset() { localStorage.removeItem(SAVE); location.reload(); },
+  const api = { keepOut, checkUnlock, state: () => s, refresh, openShop, closeShop, shop, animals, trader, reset() { localStorage.removeItem(SAVE); location.reload(); },
     give(h, f, g = 0, fe = 0) { s.res.holz += h; s.res.fell += f; s.res.gold += g; s.res.federn += fe; save(); refresh(); }, upgrades: UPG, quests: QUESTS };
   if (kit.input && new URLSearchParams(location.search).has('test')) window.__ugame = api;
   return api;

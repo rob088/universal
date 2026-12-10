@@ -26,9 +26,7 @@ export const HOWTO_TEXTE = {
   titel: 'So wird gespielt',
   knopf: 'Verstanden',
   maus: '<b>Maus und Tastatur:</b> WASD laufen, Umschalt rennen, E benutzen, M Karte, 1 2 3 Waffen, Klick = hinlaufen.',
-  mausSchiff: '<b>Im Raumschiff:</b> WASD fliegen, Maus umsehen (nach oben sehen = steigen), Leertaste hoch, C runter, E landen, N Nach Antike.',
   touch: '<b>Touch:</b> Tippen = hinlaufen, halten = weiterlaufen, zwei Finger drehen die Kamera.',
-  touchSchiff: '<b>Touch im Raumschiff:</b> Joystick zum Fliegen, Knöpfe Hoch und Runter, Landen.',
 };
 export function createHowTo(kit, o = {}) {
   if (!document.getElementById('ug-how-css')) { const st = document.createElement('style'); st.id = 'ug-how-css'; st.textContent = CSS; document.head.appendChild(st); }

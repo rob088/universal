@@ -3,7 +3,7 @@
 //  - vendor/, icons/, models/, og.png: Cache zuerst (ändern sich praktisch nie)
 //  - index.html, main.js, js/ und alles andere: Netz zuerst, Cache als Offline-Reserve
 const CACHE = 'universal-v6-1';
-const FILES = ['./', './index.html', './main.js', './ages.json', './manifest.webmanifest', './vendor/three.module.min.js',
+const FILES = ['./', './index.html', './main.js', './manifest.webmanifest', './vendor/three.module.min.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {

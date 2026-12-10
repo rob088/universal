@@ -1,10 +1,9 @@
 // Händler-Dialog: datengetriebene Gesprächs-Engine mit festen Antwortpfaden.
 // Kein Server, keine KI, kein Mikrofon. Reine ES-Module, kein Build-Schritt.
-// Inhalte (Bäume) sind reine Daten: siehe trader-dialog.js (Erde) und forum-tree.js (Antike).
+// Inhalte (Bäume) sind reine Daten: siehe src/dialogues/data (Erde und Antike) und forum-tree.js (Antike).
 
 const RES_NAMES = { holz: 'Holz', gold: 'Gold', fell: 'Felle', federn: 'Federn' };
 const FIGURE_NAMES = { robinhood: 'Robin Hood', magiceric: 'Magic Eric', christine: 'Christine Fee', doris: 'Doris', siva: 'Siva', simon: 'Freund des Wassers' };
-const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 };
 const NUM_KEYS = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
 const isTyping = (t) => !!(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable));
 
@@ -14,23 +13,10 @@ const num = (v) => (Number.isFinite(+v) ? +v : 0);
 /** Werte, die in Texten als {name} eingesetzt werden können. */
 export function dialogVars(s = {}) {
   const res = s.res || {}, total = s.total || {};
-  const p = {
-    fell: Math.min(LAUNCH_NEED.fell, num(total.fell)),
-    trade: Math.min(LAUNCH_NEED.trade, num(s.trades)),
-    holz: Math.min(LAUNCH_NEED.holz, num(total.holz)),
-  };
-  const fehlt = [];
-  if (p.fell < LAUNCH_NEED.fell) fehlt.push(`${LAUNCH_NEED.fell - p.fell} ${(LAUNCH_NEED.fell - p.fell) > 1 ? 'Felle' : 'Fell'}`);
-  if (p.trade < LAUNCH_NEED.trade) fehlt.push(`${LAUNCH_NEED.trade - p.trade} Handel`);
-  if (p.holz < LAUNCH_NEED.holz) fehlt.push(`${LAUNCH_NEED.holz - p.holz} gesammeltes Holz`);
   return {
     holz: num(res.holz), gold: num(res.gold), fell: num(res.fell), federn: num(res.federn),
     gesammelt_holz: num(total.holz), gesammelt_fell: num(total.fell),
     handel: num(s.trades),
-    raumschiff_fell: `${p.fell}/${LAUNCH_NEED.fell}`,
-    raumschiff_handel: `${p.trade}/${LAUNCH_NEED.trade}`,
-    raumschiff_holz: `${p.holz}/${LAUNCH_NEED.holz}`,
-    raumschiff_fehlt: fehlt.length ? fehlt.join(', ') : 'nichts, alles beisammen',
     figur: FIGURE_NAMES[s.figure] || 'Reisende',
   };
 }
@@ -276,20 +262,8 @@ export function createDialog(o = {}) {
     walletEl.innerHTML = ['holz', 'gold', 'fell'].map((k) => `<span data-res="${k}"><i class="udlg-ico udlg-ico-${k}" aria-hidden="true"></i>${num(res[k])}<em>${RES_NAMES[k]}</em></span>`).join('');
   }
 
-  function renderProgress(p, s) {
-    if (!p) { progEl.hidden = true; return; }
-    const v = dialogVars(s);
-    const rows = [
-      ['fell', 'Felle', v.raumschiff_fell],
-      ['trade', 'Handel', v.raumschiff_handel],
-      ['holz', 'Gesammeltes Holz', v.raumschiff_holz],
-    ];
-    progEl.hidden = false;
-    progEl.innerHTML = `<div class="udlg-ptitle">Raumschiff-Start</div>` + rows.map(([k, lab, val]) => {
-      const [a, b] = val.split('/').map(Number);
-      return `<div class="udlg-prow${a >= b ? ' done' : ''}" data-prog="${k}"><span>${lab}</span><i><b style="width:${Math.round((a / b) * 100)}%"></b></i><em>${val}</em></div>`;
-    }).join('');
-  }
+  // V6: der frühere Start-Fortschritt (Fluggerät) ist entfernt; Knoten mit progress zeigen nichts mehr an
+  function renderProgress() { progEl.hidden = true; }
 
   function visibleOptions(n) {
     const s = getState();

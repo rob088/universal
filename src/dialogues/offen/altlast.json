@@ -121,7 +121,7 @@
         ]
       },
       "rueckweg": {
-        "text": "Dein Raumschiff steht auf dem Landeplatz südlich vom Stadttor. Steig ein, dann fliegt es dich zurück zur Erde.",
+        "text": "(entfernt: früherer Rückweg-Text, V6 ohne Fluggerät)",
         "options": [
           {
             "text": "Danke.",

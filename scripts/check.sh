@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lokale Prüfungen für den Raumschiff-Prototyp (spiegelt .github/workflows/ci.yml).
+# Lokale Prüfungen für den Universal-Prototyp (spiegelt .github/workflows/ci.yml).
 # Nur Prüfung: veröffentlicht nichts, legt kein Repo an.
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -85,7 +85,7 @@ if find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o
 # Der Name "Erik" ist falsch geschrieben (richtig: Eric).
 if grep -rnIiE "(^|[^[:alnum:]_])Er"'ik($|[^[:alnum:]_])' --exclude-dir=.git --exclude-dir=_site --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=legacy --exclude-dir=tests --exclude=check.sh . | grep -q .; then bad 'falsche Schreibweise des Namens "Eric" gefunden'; else ok 'Schreibweise "Eric" (keine Altform)'; fi
 
-# 6) PWA: Manifest, Service Worker, Icons; keine absoluten Pfade (Seite läuft unter /raumschiff-test/)
+# 6) PWA: Manifest, Service Worker, Icons; keine absoluten Pfade (Seite läuft unter /universal/)
 for f in manifest.webmanifest sw.js; do
   if [ -f "$f" ]; then ok "$f vorhanden"; else bad "$f fehlt"; fi
 done
@@ -104,13 +104,13 @@ raise SystemExit(1 if bad else 0)
 PY
 fi
 if [ -f sw.js ]; then
-  if grep -qE "const[[:space:]]+CACHE[[:space:]]*=[[:space:]]*['\"](raumschiff|universal)-v[0-9]+(-[0-9]+)?['\"]" sw.js; then ok "sw.js Cache-Name versioniert ($(grep -oE "(raumschiff|universal)-v[0-9]+(-[0-9]+)?" sw.js | head -1))"
+  if grep -qE "const[[:space:]]+CACHE[[:space:]]*=[[:space:]]*['\"]universal-v[0-9]+(-[0-9]+)?['\"]" sw.js; then ok "sw.js Cache-Name versioniert ($(grep -oE "universal-v[0-9]+(-[0-9]+)?" sw.js | head -1))"
   else bad "sw.js: kein versionierter Cache-Name (universal-vN-M)"; fi
   if grep -q "addEventListener('activate'" sw.js && grep -q "caches.delete" sw.js; then ok "sw.js löscht alte Caches beim Aktivieren"
   else bad "sw.js: keine Aufräumlogik für alte Caches beim Aktivieren"; fi
 fi
 abs=$(grep -nE "(href|src|poster)[[:space:]]*=[[:space:]]*[\"'](/[^/]|/)[\"']?|url\([[:space:]]*[\"']?/[^/]|\b(from|import)[[:space:]]*\(?[[:space:]]*[\"'](/[^/]|/)[\"']|fetch\([[:space:]]*[\"'](/[^/]|/)[\"']|register\([[:space:]]*[\"'](/[^/]|/)[\"']" index.html main.js sw.js manifest.webmanifest 2>/dev/null || true)
-if [ -n "$abs" ]; then bad "absolute Pfade gefunden (brechen unter /raumschiff-test/):"; echo "$abs" | sed 's/^/      /'
+if [ -n "$abs" ]; then bad "absolute Pfade gefunden (brechen unter /universal/):"; echo "$abs" | sed 's/^/      /'
 else ok "keine absoluten Pfade in index.html, main.js, sw.js, manifest.webmanifest"; fi
 
 echo

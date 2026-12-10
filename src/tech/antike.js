@@ -1,5 +1,5 @@
 // Spielinhalt Antike (V3.1): antike Stadt (Stadtmodul von Toolbot), Olivenhain, Marmorbruch, Küste, Marktstand am Forum,
-// zwei Aufträge, zwei Schrein-Andockpunkte im Rundtempel und ein Raumschiff-Startpunkt am Landeplatz für den Rückflug.
+// zwei Aufträge, zwei Schrein-Andockpunkte im Rundtempel und den Landeplatz (freie Fläche).
 // Eigener Spielstand (localStorage 'universal-v31-antike-save-1'); der Spielstand der Erde wird hier nie gelesen oder geschrieben.
 // Nur Spielressourcen (Oliven, Marmor, Münzen), kein echtes Geld.
 import * as THREE from 'three';
@@ -7,7 +7,6 @@ import { buildAntikeCity, collidersToCircles } from '../js/antike-city.js';
 import { GAME_CSS } from './game.js';
 import { RES_ICON } from './shop.js';
 import { openTraderDialog, hasTraderDialog, onShrineActivate } from './antike-hooks.js';
-import { travelToEarth } from './travel.js';
 import { SEA_LEVEL } from './antike-terrain.js';
 import { TOUCH } from './perf.js';
 
@@ -36,7 +35,7 @@ const CITY_ORIGIN = { x: 0, z: 0 };
 
 /**
  * @param {ReturnType<import('./index.js').createGameKit>} kit  Kit mit createAntikeTerrain() als Gelände
- * @param {{npc?:(kind:string)=>{group:THREE.Object3D, update?:Function, play?:Function}, travelToEarth?:Function}} o
+ * @param {{npc?:(kind:string)=>{group:THREE.Object3D, update?:Function, play?:Function}}} o
  */
 export function startAntike(kit, o = {}) {
   const { terrain, map, interact, hud, controller, player, scene, Q } = kit; const Z = terrain.zones;
@@ -62,20 +61,6 @@ export function startAntike(kit, o = {}) {
   buildCity(Q.lite || TOUCH);
   kit.perf.onLite((on) => buildCity(on || TOUCH));
   const poi = (id) => city.pois.find((p) => p.id === id);
-
-  // ---------- Landeplatz mit Raumschiff (Rückflug zur Erde) ----------
-  const L = Z.landing, ship = new THREE.Group();
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 8, 0.3, Q.lite ? 12 : 24), lam('#d8cfb8')); pad.position.y = 0.15;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(5.6, 6.2, Q.lite ? 16 : 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9a75a' })); ring.position.y = 0.32;
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 6, 10), new THREE.MeshStandardMaterial({ color: '#e8ecf2', metalness: 0.5, roughness: 0.35 })); hull.position.y = 3.8;
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.2, 10), new THREE.MeshStandardMaterial({ color: '#e8ecf2', metalness: 0.5, roughness: 0.35 })); nose.position.y = 7.9;
-  const win = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshStandardMaterial({ color: '#7fc4ff', emissive: '#1a3a5a', roughness: 0.15 })); win.position.set(0, 5.4, 0.85);
-  ship.add(pad, ring, hull, nose, win);
-  for (let i = 0; i < 3; i++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.2, 1.6), lam('#c9a75a')); const a = (i / 3) * Math.PI * 2; fin.position.set(Math.sin(a) * 1.4, 1.9, Math.cos(a) * 1.4); fin.rotation.y = a; ship.add(fin); }
-  const SHIP = { x: L.x, z: L.z + 3 }; add(ship, SHIP.x, SHIP.z, 0);
-  controller.colliders.push({ x: SHIP.x, z: SHIP.z, r: 2.0 });
-  const goEarth = () => (o.travelToEarth || travelToEarth)({ lite: Q.lite });
-  if (o.returnFlight) interact.register({ id: 'raumschiff', type: 'raumschiff', x: SHIP.x, z: SHIP.z, radius: 7, pickHeight: 4, label: 'Raumschiff: zur Erde fliegen', onInteract: () => { controller.stop(); goEarth(); } });
 
   // ---------- Marktstand am Forum ----------
   const M0 = { x: CITY_ORIGIN.x + 6.5, z: CITY_ORIGIN.z + 8.5 }, stall = new THREE.Group();
@@ -178,7 +163,6 @@ export function startAntike(kit, o = {}) {
   if (G) map.addMarker({ id: 'tor', type: 'auftrag', label: 'Stadttor', x: G.x, z: G.z });
   map.addMarker({ id: 'oliven', type: 'oliven', label: 'Olivenhain', x: OL.x, z: OL.z });
   map.addMarker({ id: 'marmor', type: 'marmor', label: 'Marmorbruch', x: QZ.x, z: QZ.z });
-  map.addMarker({ id: 'raumschiff', type: 'raumschiff', label: 'Landeplatz', x: SHIP.x, z: SHIP.z });
   map.addMarker({ id: 'kueste', type: 'aussicht', label: 'Küste', x: Z.coast.x - 18, z: Z.coast.z });
 
   // ---------- Marktstand: Handel ----------
@@ -226,7 +210,7 @@ export function startAntike(kit, o = {}) {
   });
 
   const api = {
-    world: 'antike', state: () => s, refresh, quests: QUESTS, goods: GOODS, get city() { return city; }, zones: Z, olives, blocks, shrines, ship: SHIP, market: { pos: M0, open: openMarket, close: closeMarket, talk, sell, buy, el: ov },
+    world: 'antike', state: () => s, refresh, quests: QUESTS, goods: GOODS, get city() { return city; }, zones: Z, olives, blocks, shrines, market: { pos: M0, open: openMarket, close: closeMarket, talk, sell, buy, el: ov },
     trader, reset() { localStorage.removeItem(ANTIKE_SAVE); location.reload(); },
   };
   if (new URLSearchParams(location.search).has('test')) window.__uantike = api;

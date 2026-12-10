@@ -1,0 +1,824 @@
+{
+ "budget": {
+  "Desktop robinhood": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 377883,
+     "drawCalls": 91
+    },
+    "aussicht": {
+     "triangles": 352551,
+     "drawCalls": 75
+    },
+    "landeplatz": {
+     "triangles": 373647,
+     "drawCalls": 86
+    },
+    "wald": {
+     "triangles": 366391,
+     "drawCalls": 73
+    },
+    "jagd": {
+     "triangles": 385767,
+     "drawCalls": 66
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 378971,
+     "drawCalls": 92
+    },
+    "aussicht": {
+     "triangles": 352551,
+     "drawCalls": 75
+    },
+    "landeplatz": {
+     "triangles": 373647,
+     "drawCalls": 86
+    },
+    "wald": {
+     "triangles": 366391,
+     "drawCalls": 73
+    },
+    "jagd": {
+     "triangles": 385767,
+     "drawCalls": 66
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 123381,
+     "drawCalls": 46
+    },
+    "forum": {
+     "triangles": 123285,
+     "drawCalls": 45
+    },
+    "tempel": {
+     "triangles": 121412,
+     "drawCalls": 25
+    },
+    "hain": {
+     "triangles": 100496,
+     "drawCalls": 22
+    },
+    "kueste": {
+     "triangles": 88535,
+     "drawCalls": 20
+    },
+    "hafen": {
+     "triangles": 89877,
+     "drawCalls": 21
+    },
+    "agora": {
+     "triangles": 121460,
+     "drawCalls": 28
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 378971,
+     "drawCalls": 92
+    }
+   }
+  },
+  "Desktop magiceric": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 377493,
+     "drawCalls": 91
+    },
+    "aussicht": {
+     "triangles": 352161,
+     "drawCalls": 75
+    },
+    "landeplatz": {
+     "triangles": 373257,
+     "drawCalls": 86
+    },
+    "wald": {
+     "triangles": 366001,
+     "drawCalls": 73
+    },
+    "jagd": {
+     "triangles": 385377,
+     "drawCalls": 66
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 378581,
+     "drawCalls": 92
+    },
+    "aussicht": {
+     "triangles": 352161,
+     "drawCalls": 75
+    },
+    "landeplatz": {
+     "triangles": 373257,
+     "drawCalls": 86
+    },
+    "wald": {
+     "triangles": 366001,
+     "drawCalls": 73
+    },
+    "jagd": {
+     "triangles": 385377,
+     "drawCalls": 66
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 122991,
+     "drawCalls": 46
+    },
+    "forum": {
+     "triangles": 122895,
+     "drawCalls": 45
+    },
+    "tempel": {
+     "triangles": 121022,
+     "drawCalls": 25
+    },
+    "hain": {
+     "triangles": 100106,
+     "drawCalls": 22
+    },
+    "kueste": {
+     "triangles": 88145,
+     "drawCalls": 20
+    },
+    "hafen": {
+     "triangles": 89487,
+     "drawCalls": 21
+    },
+    "agora": {
+     "triangles": 121070,
+     "drawCalls": 28
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 378581,
+     "drawCalls": 92
+    }
+   }
+  },
+  "Desktop christine": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 379429,
+     "drawCalls": 94
+    },
+    "aussicht": {
+     "triangles": 354097,
+     "drawCalls": 78
+    },
+    "landeplatz": {
+     "triangles": 375193,
+     "drawCalls": 89
+    },
+    "wald": {
+     "triangles": 367937,
+     "drawCalls": 76
+    },
+    "jagd": {
+     "triangles": 387313,
+     "drawCalls": 69
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 380517,
+     "drawCalls": 95
+    },
+    "aussicht": {
+     "triangles": 354097,
+     "drawCalls": 78
+    },
+    "landeplatz": {
+     "triangles": 375193,
+     "drawCalls": 89
+    },
+    "wald": {
+     "triangles": 367937,
+     "drawCalls": 76
+    },
+    "jagd": {
+     "triangles": 387313,
+     "drawCalls": 69
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 124927,
+     "drawCalls": 49
+    },
+    "forum": {
+     "triangles": 124831,
+     "drawCalls": 48
+    },
+    "tempel": {
+     "triangles": 122958,
+     "drawCalls": 28
+    },
+    "hain": {
+     "triangles": 102042,
+     "drawCalls": 25
+    },
+    "kueste": {
+     "triangles": 90081,
+     "drawCalls": 23
+    },
+    "hafen": {
+     "triangles": 91423,
+     "drawCalls": 24
+    },
+    "agora": {
+     "triangles": 123006,
+     "drawCalls": 31
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 380517,
+     "drawCalls": 95
+    }
+   }
+  },
+  "Desktop doris": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 366965,
+     "drawCalls": 87
+    },
+    "aussicht": {
+     "triangles": 341633,
+     "drawCalls": 71
+    },
+    "landeplatz": {
+     "triangles": 362729,
+     "drawCalls": 82
+    },
+    "wald": {
+     "triangles": 355473,
+     "drawCalls": 69
+    },
+    "jagd": {
+     "triangles": 374849,
+     "drawCalls": 62
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 368053,
+     "drawCalls": 88
+    },
+    "aussicht": {
+     "triangles": 341633,
+     "drawCalls": 71
+    },
+    "landeplatz": {
+     "triangles": 362729,
+     "drawCalls": 82
+    },
+    "wald": {
+     "triangles": 355473,
+     "drawCalls": 69
+    },
+    "jagd": {
+     "triangles": 374849,
+     "drawCalls": 62
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 112463,
+     "drawCalls": 42
+    },
+    "forum": {
+     "triangles": 112367,
+     "drawCalls": 41
+    },
+    "tempel": {
+     "triangles": 110494,
+     "drawCalls": 21
+    },
+    "hain": {
+     "triangles": 89578,
+     "drawCalls": 18
+    },
+    "kueste": {
+     "triangles": 77617,
+     "drawCalls": 16
+    },
+    "hafen": {
+     "triangles": 78959,
+     "drawCalls": 17
+    },
+    "agora": {
+     "triangles": 110542,
+     "drawCalls": 24
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 368053,
+     "drawCalls": 88
+    }
+   }
+  },
+  "Desktop siva": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 363632,
+     "drawCalls": 88
+    },
+    "aussicht": {
+     "triangles": 338300,
+     "drawCalls": 72
+    },
+    "landeplatz": {
+     "triangles": 359396,
+     "drawCalls": 83
+    },
+    "wald": {
+     "triangles": 352140,
+     "drawCalls": 70
+    },
+    "jagd": {
+     "triangles": 371516,
+     "drawCalls": 63
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 364720,
+     "drawCalls": 89
+    },
+    "aussicht": {
+     "triangles": 338300,
+     "drawCalls": 72
+    },
+    "landeplatz": {
+     "triangles": 359396,
+     "drawCalls": 83
+    },
+    "wald": {
+     "triangles": 352140,
+     "drawCalls": 70
+    },
+    "jagd": {
+     "triangles": 371516,
+     "drawCalls": 63
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 109130,
+     "drawCalls": 43
+    },
+    "forum": {
+     "triangles": 109034,
+     "drawCalls": 42
+    },
+    "tempel": {
+     "triangles": 107161,
+     "drawCalls": 22
+    },
+    "hain": {
+     "triangles": 86245,
+     "drawCalls": 19
+    },
+    "kueste": {
+     "triangles": 74284,
+     "drawCalls": 17
+    },
+    "hafen": {
+     "triangles": 75626,
+     "drawCalls": 18
+    },
+    "agora": {
+     "triangles": 107209,
+     "drawCalls": 25
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 364720,
+     "drawCalls": 89
+    }
+   }
+  },
+  "Leicht robinhood": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 115092,
+     "drawCalls": 62
+    },
+    "aussicht": {
+     "triangles": 103830,
+     "drawCalls": 48
+    },
+    "landeplatz": {
+     "triangles": 111780,
+     "drawCalls": 44
+    },
+    "wald": {
+     "triangles": 161274,
+     "drawCalls": 52
+    },
+    "jagd": {
+     "triangles": 133914,
+     "drawCalls": 47
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 116180,
+     "drawCalls": 63
+    },
+    "aussicht": {
+     "triangles": 103830,
+     "drawCalls": 48
+    },
+    "landeplatz": {
+     "triangles": 111780,
+     "drawCalls": 44
+    },
+    "wald": {
+     "triangles": 161274,
+     "drawCalls": 52
+    },
+    "jagd": {
+     "triangles": 133914,
+     "drawCalls": 47
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 59401,
+     "drawCalls": 42
+    },
+    "forum": {
+     "triangles": 59161,
+     "drawCalls": 34
+    },
+    "tempel": {
+     "triangles": 58777,
+     "drawCalls": 22
+    },
+    "hain": {
+     "triangles": 56941,
+     "drawCalls": 20
+    },
+    "kueste": {
+     "triangles": 52572,
+     "drawCalls": 18
+    },
+    "hafen": {
+     "triangles": 53375,
+     "drawCalls": 19
+    },
+    "agora": {
+     "triangles": 59437,
+     "drawCalls": 25
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 116180,
+     "drawCalls": 63
+    }
+   }
+  },
+  "Leicht magiceric": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 114702,
+     "drawCalls": 62
+    },
+    "aussicht": {
+     "triangles": 103440,
+     "drawCalls": 48
+    },
+    "landeplatz": {
+     "triangles": 111390,
+     "drawCalls": 44
+    },
+    "wald": {
+     "triangles": 160884,
+     "drawCalls": 52
+    },
+    "jagd": {
+     "triangles": 133524,
+     "drawCalls": 47
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 115790,
+     "drawCalls": 63
+    },
+    "aussicht": {
+     "triangles": 103440,
+     "drawCalls": 48
+    },
+    "landeplatz": {
+     "triangles": 111390,
+     "drawCalls": 44
+    },
+    "wald": {
+     "triangles": 160884,
+     "drawCalls": 52
+    },
+    "jagd": {
+     "triangles": 133524,
+     "drawCalls": 47
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 59011,
+     "drawCalls": 42
+    },
+    "forum": {
+     "triangles": 58771,
+     "drawCalls": 34
+    },
+    "tempel": {
+     "triangles": 58387,
+     "drawCalls": 22
+    },
+    "hain": {
+     "triangles": 56551,
+     "drawCalls": 20
+    },
+    "kueste": {
+     "triangles": 52182,
+     "drawCalls": 18
+    },
+    "hafen": {
+     "triangles": 52977,
+     "drawCalls": 18
+    },
+    "agora": {
+     "triangles": 59047,
+     "drawCalls": 25
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 115790,
+     "drawCalls": 63
+    }
+   }
+  },
+  "Leicht christine": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 116586,
+     "drawCalls": 65
+    },
+    "aussicht": {
+     "triangles": 105324,
+     "drawCalls": 51
+    },
+    "landeplatz": {
+     "triangles": 113274,
+     "drawCalls": 47
+    },
+    "wald": {
+     "triangles": 162768,
+     "drawCalls": 55
+    },
+    "jagd": {
+     "triangles": 135408,
+     "drawCalls": 50
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 117674,
+     "drawCalls": 66
+    },
+    "aussicht": {
+     "triangles": 105324,
+     "drawCalls": 51
+    },
+    "landeplatz": {
+     "triangles": 113274,
+     "drawCalls": 47
+    },
+    "wald": {
+     "triangles": 162768,
+     "drawCalls": 55
+    },
+    "jagd": {
+     "triangles": 135408,
+     "drawCalls": 50
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 60895,
+     "drawCalls": 45
+    },
+    "forum": {
+     "triangles": 60655,
+     "drawCalls": 37
+    },
+    "tempel": {
+     "triangles": 60271,
+     "drawCalls": 25
+    },
+    "hain": {
+     "triangles": 58435,
+     "drawCalls": 23
+    },
+    "kueste": {
+     "triangles": 54066,
+     "drawCalls": 21
+    },
+    "hafen": {
+     "triangles": 54689,
+     "drawCalls": 20
+    },
+    "agora": {
+     "triangles": 60931,
+     "drawCalls": 28
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 117674,
+     "drawCalls": 66
+    }
+   }
+  },
+  "Leicht doris": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 104174,
+     "drawCalls": 58
+    },
+    "aussicht": {
+     "triangles": 92912,
+     "drawCalls": 44
+    },
+    "landeplatz": {
+     "triangles": 100862,
+     "drawCalls": 40
+    },
+    "wald": {
+     "triangles": 150356,
+     "drawCalls": 48
+    },
+    "jagd": {
+     "triangles": 122996,
+     "drawCalls": 43
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 105262,
+     "drawCalls": 59
+    },
+    "aussicht": {
+     "triangles": 92912,
+     "drawCalls": 44
+    },
+    "landeplatz": {
+     "triangles": 100862,
+     "drawCalls": 40
+    },
+    "wald": {
+     "triangles": 150356,
+     "drawCalls": 48
+    },
+    "jagd": {
+     "triangles": 122996,
+     "drawCalls": 43
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 48483,
+     "drawCalls": 38
+    },
+    "forum": {
+     "triangles": 48243,
+     "drawCalls": 30
+    },
+    "tempel": {
+     "triangles": 47859,
+     "drawCalls": 18
+    },
+    "hain": {
+     "triangles": 46023,
+     "drawCalls": 16
+    },
+    "kueste": {
+     "triangles": 41654,
+     "drawCalls": 14
+    },
+    "hafen": {
+     "triangles": 42457,
+     "drawCalls": 15
+    },
+    "agora": {
+     "triangles": 48519,
+     "drawCalls": 21
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 105262,
+     "drawCalls": 59
+    }
+   }
+  },
+  "Leicht siva": {
+   "v4erde": {
+    "dorf": {
+     "triangles": 100841,
+     "drawCalls": 59
+    },
+    "aussicht": {
+     "triangles": 89579,
+     "drawCalls": 45
+    },
+    "landeplatz": {
+     "triangles": 97529,
+     "drawCalls": 41
+    },
+    "wald": {
+     "triangles": 147023,
+     "drawCalls": 49
+    },
+    "jagd": {
+     "triangles": 119663,
+     "drawCalls": 44
+    }
+   },
+   "v5erde": {
+    "dorf": {
+     "triangles": 101929,
+     "drawCalls": 60
+    },
+    "aussicht": {
+     "triangles": 89579,
+     "drawCalls": 45
+    },
+    "landeplatz": {
+     "triangles": 97529,
+     "drawCalls": 41
+    },
+    "wald": {
+     "triangles": 147023,
+     "drawCalls": 49
+    },
+    "jagd": {
+     "triangles": 119663,
+     "drawCalls": 44
+    }
+   },
+   "v5antike": {
+    "land": {
+     "triangles": 45150,
+     "drawCalls": 39
+    },
+    "forum": {
+     "triangles": 44910,
+     "drawCalls": 31
+    },
+    "tempel": {
+     "triangles": 44526,
+     "drawCalls": 19
+    },
+    "hain": {
+     "triangles": 42690,
+     "drawCalls": 17
+    },
+    "kueste": {
+     "triangles": 38321,
+     "drawCalls": 15
+    },
+    "hafen": {
+     "triangles": 39124,
+     "drawCalls": 16
+    },
+    "agora": {
+     "triangles": 45186,
+     "drawCalls": 22
+    }
+   },
+   "v5erdeZurueck": {
+    "dorf": {
+     "triangles": 101929,
+     "drawCalls": 60
+    }
+   }
+  }
+ }
+}

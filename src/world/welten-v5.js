@@ -120,7 +120,7 @@ export function createWeltenV5(kit, o = {}) {
       if (kind === 'haendler') spawnHaendler(sub, { x: 0, z: 0, y: 0, ry: 0 }, { id: 'haendler-forum', parent: g }).then((h) => { ant.haendler = h; }).catch((e) => console.warn('Händler nicht geladen', e));
       return { group: g, play: () => { if (ant.haendler && ant.haendler.setZustand) ant.haendler.setZustand('geste'); } };
     };
-    ant.game = startAntike(sub, { npc, travelToEarth: () => start({ nach: 'erde', von: 'antike', quelle: 'raumschiff' }) });
+    ant.game = startAntike(sub, { npc });
     // Gesprächs-Engine am Forum-Händler und Schreine (wie früher in der eigenen Antike-Welt, gleicher Speicher 'universal-dialog')
     let tctx = null; const g2 = ant.game;
     const dlg = ant.dialog = createDialog({

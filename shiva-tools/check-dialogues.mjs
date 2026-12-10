@@ -28,7 +28,7 @@ const EFFECT_KEYS = ['flag', 'value', 'setFlag', 'clearFlag', 'close', 'action',
 const ACTIONS = ['trade', 'barter', 'hint', 'mission', 'quest', 'giveRes', 'weltWandel', 'schiffReise']; // schiffReise: V5, Hook sendet reise:start
 const FORBIDDEN_KEY = /^(en|de|lang|locale|i18n|translations?)$|_en$|^text_/;
 // Englische Stoppwörter (A-2-Liste + übliche), nur ganze Wörter, ohne Groß/Klein
-const STOP = ['the', 'and', 'you', 'with', 'your', 'please', 'press', 'click', 'loading', 'gather', 'trade', 'quest', 'shrine', 'hunt', 'got it', 'how to', 'play', 'controls', 'walk', 'move', 'run', 'map', 'tap', 'hold', 'fly', 'board', 'spaceship', 'temple', 'market', 'shop', 'buy', 'sell', 'wood', 'statues', 'gods', 'meet', 'interact', 'bow', 'back', 'home', 'yes', 'next', 'close'];
+const STOP = ['the', 'and', 'you', 'with', 'your', 'please', 'press', 'click', 'loading', 'gather', 'trade', 'quest', 'shrine', 'hunt', 'got it', 'how to', 'play', 'controls', 'walk', 'move', 'run', 'map', 'tap', 'hold', 'fly', 'board', 'temple', 'market', 'shop', 'buy', 'sell', 'wood', 'statues', 'gods', 'meet', 'interact', 'bow', 'back', 'home', 'yes', 'next', 'close'];
 const STOP_RE = new RegExp(`\\b(${STOP.map((w) => w.replace(/ /g, '\\s+')).join('|')})\\b`, 'i');
 const PLACEHOLDER_RE = /PLATZHALTER|TODO|FIXME|\[OFFEN|lorem/i;
 

@@ -9,7 +9,7 @@ const fails = []; let nOk = 0;
 const check = (c, m) => { console.log((c ? 'OK    ' : 'FEHL  ') + m); if (c) nOk++; else fails.push(m); };
 const T = (ms) => new Promise((r) => setTimeout(r, ms));
 const ANTIKE_SAVE = 'universal-v31-antike-save-1';
-const EN = /\b(the|and|you|with|your|please|press|click|loading|gather|trade|quest|shrine|hunt|got it|how to play|controls|walk|spaceship|statues)\b/i;
+const EN = /\b(the|and|you|with|your|please|press|click|loading|gather|trade|quest|shrine|hunt|got it|how to play|controls|walk|statues)\b/i;
 const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #banner, .uvt-keys, .uvt-prompt, .uvt-joy';
 
 (async () => {
@@ -80,7 +80,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await pick(p, 'Verstanden.'); await pick(p, 'Lass uns über Waren reden.'); d = await dlgText(p); check(d.node === 'trade_menu' && !/Öl|Tonwaren/.test(d.text), 'Forum: Warenliste ohne Öl/Tonwaren');
   await pick(p, 'Danke, bis bald.'); d = await dlgText(p); check(d.node === 'bye', 'Forum: fester Pfad endet im Abschied');
   await pick(p, 'Noch eine Frage.'); await pick(p, 'Erzähl mir von der Stadt.'); d = await dlgText(p);
-  check(d.node === 'forum_info' && !/Erde|Raumschiff/.test(d.text), 'Forum: Stadt-Info ohne Erde-Bezug (V4)');
+  check(d.node === 'forum_info' && !/Erde/.test(d.text), 'Forum: Stadt-Info ohne Erde-Bezug (V4)');
   await pick(p, 'Gibt es besondere Orte?'); d = await dlgText(p);
   check(/Rundtempel/.test(d.text) && !/außerhalb/.test(d.text), 'Forum: Schreine im Rundtempel');
   await p.keyboard.press('Escape'); await T(400);
@@ -187,7 +187,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await p.keyboard.press('Escape'); await T(300);
   await p.evaluate(() => window.__uhowto.open()); await T(300);
   const how2 = await p.evaluate(() => document.querySelector('.ug-how').innerText);
-  check(/So wird gespielt/i.test(how2) && /Götterstatuen/.test(how2) && /Im Raumschiff/.test(how2) && !EN_TEST(how2), 'Spielhilfe Erde deutsch');
+  check(/So wird gespielt/i.test(how2) && /Götterstatuen/.test(how2) && !EN_TEST(how2), 'Spielhilfe Erde deutsch');
   await p.screenshot({ path: SHOTS + 'raw/desktop-spielhilfe-erde.png' });
   check(errs.length === 0, 'Erde: keine Konsolenfehler ' + JSON.stringify(errs.slice(0, 3)));
   await ctx.close();

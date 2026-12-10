@@ -34,7 +34,6 @@ export function createDeityWorld(kit, o = {}) {
   const keep = (o.keepOut || []).slice();      // [{x,z,r}] Bereiche, die frei bleiben (Händler, Tafel, Feuer, Start ...)
   const free = (x, z, ignore) => {
     if (Math.abs(x) > terrain.half - 30 || Math.abs(z) > terrain.half - 30) return false;
-    if (terrain.inZone(x, z, 'future1', 1.4)) return false;
     if (terrain.normalAt(x, z).y < 0.94) return false;
     for (const k of keep) if (k !== ignore && Math.hypot(x - k.x, z - k.z) < k.r) return false;
     for (const t of terrain.trees.list) if (t.alive && Math.hypot(x - t.x, z - t.z) < 2.6) return false;

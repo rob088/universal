@@ -1,5 +1,5 @@
-// Universal V2/V3 · Offene Welt: Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumschiff (frei fliegen) -> Antike.
-// V3.1: zweite Welt „Antike“ (src/tech/antike.js), Reise per Raumschiff (src/tech/travel.js: travelToAntike / travelToEarth).
+// Universal · Offene Welt: Erde (Dorf, Wald, Jagd, See mit Hafen) und Antike (sonnige Mittelmeerwelt). Reise nur mit der Galeere
+// (reise:start / reise:ankunft, src/world/welten-v5.js). V6: kein Fluggerät mehr, die frühere Flugreise ist vollständig entfernt.
 // Technik: src/tech/ (Kamera, Steuerung, Karte, Interaktion, Leistung). Figuren: src/js/chars.js (CC0, siehe THIRD-PARTY.txt).
 import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';
@@ -7,10 +7,8 @@ import { startGame } from './tech/game.js';
 import { createDeityWorld } from './tech/deityworld.js';
 import { createHowTo } from './tech/howto.js';
 import { Figure, Q as CQ, setEnv } from './js/chars.js';
-// V3.1: zweite Welt „Antike“ (eigenes Gelände, eigener Spielstand) und Raumschiff-Reise
 import { startAntike } from './tech/antike.js';
 import { createAntikeTerrain } from './tech/antike-terrain.js';
-import { currentWorld, takeArrival, playArrival, travelToAntike, travelToEarth, canTravelToAntike } from './tech/travel.js';
 import * as antikeHooks from './tech/antike-hooks.js';
 // Gesprächs-Engine und Chakren-Daten (Modul von Shiva, src/dialog/; siehe HANDOVER-ANTIKE.md)
 import { createDialog } from './dialog/dialog.js';
@@ -18,7 +16,6 @@ import { forumTree } from './dialog/forum-tree.js';
 import * as chakras from './dialog/chakras.js';
 import dialogCss from './dialog/dialog.css';
 // Release 2: Händler-Gespräch auf der Erde (Shiva) und Orden im Wald: weißer Wolf, schwarze Hütte, Magic Eric (Toolbot)
-import { traderTree } from './dialog/trader-dialog.js';
 import { wolfTree } from './dialog/wolf-dialog.js';
 import { ericHutTree } from './dialog/eric-hut-dialog.js';
 // V4: Figurwahl (Magic Eric, Christine Fee, Robin Hood), Begleiter (Pferd, Adler), Atmosphäre, HUD-Feinschliff – alles in src/v4/
@@ -52,8 +49,7 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
 applyCelShading(); // V6: vor dem ersten Shader (?comic=0 schaltet ab)
-const WORLD = currentWorld();
-const ARRIVAL = takeArrival();
+const WORLD = 'erde'; // Start immer auf der Erde-Karte; die Antike-Welt kommt über die Galeere bzw. die Weltwahl (V6)
 document.body.dataset.welt = WORLD;
 let kit;
 try {
@@ -255,9 +251,6 @@ if (WORLD === 'erde') {
     hut.update(dt, pp);
   });
   orden = { hut, wolves, hooks: ordenHooks, talk };
-  // Raumschiff auf der Erde: „Nach Antike fliegen“ ruft nach dem Warp die echte Reise auf (Warp-Animation lief schon)
-  // V4: nur eine Karte. Das Raumschiff führt nicht mehr in die alte Antike-Welt (?welt=antike); die Antike kommt per Wandel nach dem Auftrag.
-  window.travelToAntike = () => false;
 }
 
 // V4: Waffen, Weltwandel (Antike auf derselben Karte) und Auftrag mit Wahl
@@ -360,10 +353,9 @@ kit.events.on('ordenFound', () => kit.events.emit('quest:update', { id: 'v4_orde
 const v5ross = WORLD === 'erde' ? createRoss(kit, { hero, isLand: (x, z) => istLand(kit, x, z), otherRiding: () => !!(v4comp && v4comp.riding), busy: () => !!(dialog && dialog.isOpen) }) : null;
 if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4mission, wandel: v4wandel, game, ross: v5ross };
 
-// Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
-if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
+// Testzugriff
 if (params.has('test')) window.__uv4 = { char: v4char, comp: v4comp, look: v4look, hero, savedFigure };
-if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure, orden };
+if (params.has('test')) window.__uworld = { current: WORLD, hooks: antikeHooks, dialog, chakras, chakraFigure, orden };
 
 // Ladeanzeige weg, sobald das erste Bild steht
 (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();
