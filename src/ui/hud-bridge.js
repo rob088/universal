@@ -55,7 +55,7 @@ export function mountHud(kit, o) {
     'trade:done': () => questHud && questHud.refresh(),
     'world:enter': refresh,
     // V4: dieselbe Karte wird zur Antike (Toolbot). Auftragsliste wechselt auf die Antike-Aufträge.
-    'welt:wandel': (p = {}) => { const nach = p.nach || p.ziel || p.to || 'antike'; if (nach === world) return; world = nach; if (questHud) questHud.destroy(); questHud = makeQuests(); refresh(); },
+    'welt:wandel': (p = {}) => { const nach = p.ziel || p.nach || p.to || 'antike'; if (nach === world) return; world = nach; if (questHud) questHud.destroy(); questHud = makeQuests(); refresh(); },
   };
   const subs = [];
   const on = (name, fn) => { if (kit.events && kit.events.on) { kit.events.on(name, fn); subs.push([name, fn]); } };
