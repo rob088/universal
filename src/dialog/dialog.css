@@ -95,3 +95,21 @@
 
 /* Solange ein Gespräch läuft: Spiel-Knöpfe unten ausblenden (Joystick, Aktionen), Minikarte bleibt */
 body.udlg-open .uvt-joy, body.udlg-open .uvt-acts, body.udlg-open .uvt-prompt, body.udlg-open #fbBtn{display:none!important}
+
+/* V6 · freie Darstellung (Baum mit "anzeige": "frei", z. B. Sokrates): keine Box, keine Rahmen. Der 3D-Hintergrund wird weich
+   unscharf (backdrop-filter über dem Canvas), der Text steht frei darüber, sanftes Ein- und Ausblenden. Leichtmodus: ohne Unschärfe. */
+.udlg.udlg-frei{align-items:center; transition:opacity .5s ease;
+  background:radial-gradient(ellipse at 50% 55%,rgba(6,8,12,.18) 0,rgba(6,8,12,.5) 100%);
+  -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px)}
+body.v6-lite .udlg.udlg-frei{-webkit-backdrop-filter:none; backdrop-filter:none; background:radial-gradient(ellipse at 50% 55%,rgba(6,8,12,.35) 0,rgba(6,8,12,.68) 100%)}
+.udlg.udlg-frei .udlg-panel{background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; text-align:center; transform:translateY(8px); transition:transform .5s ease}
+.udlg.udlg-frei.on .udlg-panel{transform:none}
+.udlg.udlg-frei .udlg-head{justify-content:center}
+.udlg.udlg-frei .udlg-speaker{flex:none; text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.udlg.udlg-frei .udlg-x{background:none; border:0; opacity:.75}
+.udlg.udlg-frei .udlg-text{font-size:clamp(20px,3vw,28px); text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.udlg.udlg-frei .udlg-options{grid-template-columns:1fr; justify-items:center}
+.udlg.udlg-frei .udlg-opt{background:none; border:0; box-shadow:none; min-height:44px; justify-content:center; text-shadow:0 2px 8px rgba(0,0,0,.85)}
+.udlg.udlg-frei .udlg-opt:hover,.udlg.udlg-frei .udlg-opt:focus-visible{background:none; color:var(--udlg-gold2); outline:none}
+.udlg.udlg-frei .udlg-num{background:none; border:0; color:var(--udlg-gold2)}
+.udlg.udlg-frei .udlg-keys{justify-content:center; opacity:.7}

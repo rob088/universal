@@ -1,8 +1,9 @@
 // V5 · Agora, Hephaistos-Tempel auf dem Hügel, Sokrates, zwei Geister und der Rollenwahl-Punkt in der alten Antike-Welt.
+// V6 (Robin, 10.12.2026): Sokrates steht oben auf dem Tempelhügel (Akropolis) vor dem Eingang des Hephaistos-Tempels, auf der Hügelkuppe, Gespräch: Baum 'sokrates'.
 // Alles prozedural (three.js-Grundformen, Vertexfarben), keine Modelle, keine Texturen.
 // Draw-Calls: Stein (Agora + Stoa + Tempel) 1, Sokrates 1, Geister 2. Gezeichnet wird nur in der Nähe (Budget an den Messpunkten).
 // Ereignisse: tempel:oben { ort:'hephaistos' } (einmal je Besuch oben), geist:begegnet { id:'geist_tempel'|'geist_stoa' }.
-// Dialog-IDs (von Shiva): v5-sokrates, v5-geist-tempel, v5-geist-stoa, v5-rolle-agora. rolle:gewaehlt sendet welten-v5.js aus der Dialog-Aktion.
+// Dialog-IDs (von Shiva): sokrates (V6-Haken, vorher v5-sokrates), v5-geist-tempel, v5-geist-stoa, v5-rolle-agora. rolle:gewaehlt sendet welten-v5.js aus der Dialog-Aktion.
 import * as THREE from 'three';
 import { Werkstatt, mtx } from './galeere.js';
 
@@ -17,7 +18,7 @@ export const AGORA_V5 = {
   agora: { x: -46, z: 2, w: 26, d: 22 },
   stoa: { x: -46, z: -11, laenge: 22 },
   tempel: { x: -76, z: -2, huegelR: 13, hoehe: 4.2, w: 7, l: 13 },
-  sokrates: { x: -42, z: -3 }, rolle: { x: -38, z: 9 },
+  sokrates: { x: -76, z: 5.9 }, rolle: { x: -38, z: 9 },
   geistStoa: { x: -53, z: -8.6 }, geistTempel: { x: -73.4, z: 0.2 },
 };
 
@@ -86,7 +87,7 @@ export function createAgoraV5(kit, o = {}) {
     wk.add(new THREE.BoxGeometry(0.12, 0.55, 0.12), m(-0.32, 1.35, 0.12, 1, 1, 1), farbe.mantel);
   };
   const sw = new Werkstatt(); const Y = (p) => T.getHeightAt(p.x, p.z);
-  figur(sw, L.sokrates.x, Y(L.sokrates), L.sokrates.z, Math.PI * 0.15, F);
+  figur(sw, L.sokrates.x, Y(L.sokrates), L.sokrates.z, 0, F); // V6: Hügelkuppe vor dem Tempeleingang, Blick vom Tempel weg
   // Rollenwahl: Stele mit Tafel (gleiches Mesh)
   const R = L.rolle; sw.add(new THREE.BoxGeometry(0.5, 1.6, 0.4), mtx(R.x, Y(R) + 0.8, R.z), F.stele); sw.add(new THREE.BoxGeometry(1.2, 0.7, 0.08), mtx(R.x, Y(R) + 1.75, R.z + 0.22), F.tafel);
   const leute = new THREE.Mesh(sw.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); leute.name = 'v5-sokrates'; leute.castShadow = !lite; kit.scene.add(leute);
@@ -105,7 +106,7 @@ export function createAgoraV5(kit, o = {}) {
   const begegnet = new Set();
   const geistTreffen = (id) => { if (!begegnet.has(id)) { begegnet.add(id); kit.events.emit('geist:begegnet', { id }); } };
   kit.interact.register({ id: 'v5-sokrates', type: 'npc', x: L.sokrates.x, z: L.sokrates.z, radius: 2.6, pickHeight: 1.6, label: () => 'Mit Sokrates sprechen', enabled: frei,
-    onInteract: () => { kit.controller.stop(); if (!offen('v5-sokrates')) kit.toast('Sokrates sieht dich fragend an.', 2400); } });
+    onInteract: () => { kit.controller.stop(); if (!offen('sokrates')) kit.toast('Sokrates sieht dich fragend an.', 2400); } });
   kit.interact.register({ id: 'v5-rolle-agora', type: 'npc', x: R.x, z: R.z, radius: 2.4, pickHeight: 1.4, label: () => 'Deine Rolle in der Stadt wählen', enabled: frei,
     onInteract: () => { kit.controller.stop(); if (!offen('v5-rolle-agora')) kit.toast('Die Tafel der Agora: Hier wählst du bald deine Rolle.', 2600); } });
   for (const [id, m, tree, p] of [['geist_stoa', gStoa, 'v5-geist-stoa', L.geistStoa], ['geist_tempel', gTempel, 'v5-geist-tempel', L.geistTempel]]) {

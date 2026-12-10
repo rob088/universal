@@ -27,11 +27,11 @@ Neue Verzweigungen und Dialog-Flags (`versprechen_*`, `eigener_weg`, `mut_im_neb
 - `node shiva-tools/v4-pfade.test.mjs`: **15 OK / 0 FEHL**
 - `bash scripts/check.sh`: **alle Prüfungen bestanden**
 - Testerwartungen nicht geändert.
-- Blocklist-Scan (rg, ohne Groß/Klein) über alle Dateien in `src/dialogues/data/`: 0 Treffer für Spieltitel/Studios, Jorin, Tessa, Bero, Mirel, Salzlerche, Faye, Ägäis, wikinger, http, €. Kein `insel:ankunft`. Ereignisse unverändert (`reise:start {nach, von, quelle:'dialog'}`, `reise:ankunft {welt}`, `schatz:gefunden {insel,id,menge}`).
+- Blocklist-Scan (rg, ohne Groß/Klein) über alle Dateien in `src/dialogues/data/`: 0 Treffer für Spieltitel/Studios, Jorin, Tessa, Bero, Mirel, Salzlerche, Faye, Ägäis, E4-Kennung, http, €. Kein `insel:ankunft`. Ereignisse unverändert (`reise:start {nach, von, quelle:'dialog'}`, `reise:ankunft {welt}`, `schatz:gefunden {insel,id,menge}`).
 
 ## Offen
 - Inseltexte warten, bis die Inseln existieren (V6).
 - Raumschiff-Startbedingungen sind V6, nicht in diesem Durchgang.
 - Sokrates: bleibt kleine historische Figur an der Agora, kein Gefährte (Robin hat bestätigt). Rollen-/Flag-Verzweigungen offen, Robin entscheidet.
-- „wikinger“: Robin hat entschieden, die Kennung fällt in V6 komplett weg. Keine Wikinger-Figur. Nicht in den Spieldaten.
+- E4-Kennung: Robin hat entschieden, sie fällt in V6 komplett weg. Keine weitere Figur. Nicht in den Spieldaten.
 - Ägäis-Kapitän: bleibt namenlos.

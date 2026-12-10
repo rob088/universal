@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "sokrates",
+  "speaker": "Sokrates",
+  "world": "antike",
+  "start": "start",
+  "anzeige": "frei",
+  "hinweis": "V6-Haken (Robin, 10.12.2026): Diskussion mit Sokrates auf der Akropolis statt fester Fragen. Wortlaut offen, liefert Shiva oder Robin. Im Spiel zeigt jeder Knoten nur die neutrale Begrüßungszeile aus V5. Die Themen-Knoten (themen, thema_1 bis thema_3) sind vorbereitet und noch nicht vom Start verlinkt. Die once-Meldungen halten die V5-Aufträge (v5_sokrates, v5_geister, v5_tempel) am Laufen.",
+  "nodes": {
+    "start": {
+      "once": [
+        {
+          "flag": "kenntSokrates"
+        },
+        {
+          "flag": "v5_sokrates"
+        },
+        {
+          "action": "quest",
+          "id": "v5_sokrates",
+          "status": "done"
+        },
+        {
+          "action": "quest",
+          "id": "v5_geister",
+          "status": "aktiv"
+        },
+        {
+          "action": "quest",
+          "id": "v5_tempel",
+          "status": "aktiv"
+        }
+      ],
+      "text": "Sei gegrüßt, Fremder.",
+      "options": [
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "themen": {
+      "platzhalter": true,
+      "text": "Sei gegrüßt, Fremder.",
+      "options": [
+        {
+          "text": "Thema 1",
+          "next": "thema_1"
+        },
+        {
+          "text": "Thema 2",
+          "next": "thema_2"
+        },
+        {
+          "text": "Thema 3",
+          "next": "thema_3"
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "thema_1": {
+      "platzhalter": true,
+      "text": "Sei gegrüßt, Fremder.",
+      "options": [
+        {
+          "text": "Zurück.",
+          "next": "themen"
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "thema_2": {
+      "platzhalter": true,
+      "text": "Sei gegrüßt, Fremder.",
+      "options": [
+        {
+          "text": "Zurück.",
+          "next": "themen"
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    },
+    "thema_3": {
+      "platzhalter": true,
+      "text": "Sei gegrüßt, Fremder.",
+      "options": [
+        {
+          "text": "Zurück.",
+          "next": "themen"
+        },
+        {
+          "text": "Bis bald.",
+          "close": true
+        }
+      ]
+    }
+  }
+}

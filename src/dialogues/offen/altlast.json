@@ -1,28 +1,14 @@
 {
-  "hinweis": "Nicht migrierte Zweige: figure wikinger (E4, offen, mit Robin klären) und tote Varianten figure magice (kommt im Spiel nie an). Nicht im Spiel geladen.",
+  "hinweis": "Nicht migrierte Zweige: tote Varianten figure magice (kommt im Spiel nie an) und der Holz-Tausch (E7). Die frühere E4-Figur ist laut Robin (10.12.2026) gestrichen, ihre Zweige sind entfernt. Nicht im Spiel geladen.",
   "baeume": {
     "haendler-erde": {
       "textVarianten": [
         {
           "knoten": "greet_first",
           "when": {
-            "figure": "wikinger"
-          },
-          "text": "Kräftige Arme hast du. Damit schlägt man gutes Holz. Willst du welches tauschen?"
-        },
-        {
-          "knoten": "greet_first",
-          "when": {
             "figure": "magice"
           },
           "text": "Sieh an. Deine Kutte hat schon einiges gesehen. Bei mir gibt es nichts zu zaubern, nur zu tauschen. Was brauchst du?"
-        },
-        {
-          "knoten": "greet_repeat",
-          "when": {
-            "figure": "wikinger"
-          },
-          "text": "Der Holzfäller ist zurück. Hast du Stämme dabei?"
         },
         {
           "knoten": "greet_repeat",
@@ -39,24 +25,7 @@
           "text": "Mach es gut, {figur}. Und zaubere mir nicht die Ware weg."
         }
       ],
-      "optionen": [
-        {
-          "knoten": "greet_first",
-          "text": "Ich will Holz gegen Gold tauschen.",
-          "next": "holz_tausch",
-          "when": {
-            "figure": "wikinger"
-          }
-        },
-        {
-          "knoten": "greet_repeat",
-          "text": "Ich will Holz gegen Gold tauschen.",
-          "next": "holz_tausch",
-          "when": {
-            "figure": "wikinger"
-          }
-        }
-      ],
+      "optionen": [],
       "knoten": {
         "holz_tausch": {
           "text": [
@@ -120,15 +89,7 @@
       "felder": {}
     },
     "wolf-wald": {
-      "textVarianten": [
-        {
-          "knoten": "greet_first",
-          "when": {
-            "figure": "wikinger"
-          },
-          "text": "Der weiße Wolf hebt den Kopf. „Starke Arme, aber kein böses Herz. Senk deine Axt. Ich bin nicht deine Beute.“"
-        }
-      ],
+      "textVarianten": [],
       "optionen": [],
       "knoten": {},
       "felder": {
@@ -136,15 +97,7 @@
       }
     },
     "eric-huette": {
-      "textVarianten": [
-        {
-          "knoten": "greet_first",
-          "when": {
-            "figure": "wikinger"
-          },
-          "text": "In der schwarzen Hütte brennt ein kleines Licht. Magic Eric sieht auf. „Stark wie ein Baum, und doch leise gekommen. Setz dich.“"
-        }
-      ],
+      "textVarianten": [],
       "optionen": [],
       "knoten": {},
       "felder": {}

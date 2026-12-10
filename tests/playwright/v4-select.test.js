@@ -33,7 +33,7 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
   check(await p.evaluate(() => !/Holy C|Magic E\b/.test(document.body.innerText) && !/Holy C/.test(document.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''))), 'Desktop: „Holy C.“ erscheint nirgends');
   check(await p.evaluate(() => document.querySelectorAll('#select .sel-art svg').length === 6), 'Desktop: Vorschaubild je Karte');
   check(await p.evaluate(() => { const b = document.querySelector('#select .sel-box').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }), 'Desktop: Auswahl passt in den Bildschirm');
-  check(await p.evaluate(() => document.getElementById('banner').textContent === 'Prototyp V4'), 'Banner „Prototyp V4 (Vorschau)“');
+  check(await p.evaluate(() => document.getElementById('banner').textContent === 'Prototyp V6'), 'Banner „Prototyp V6“');
   await p.screenshot({ path: SHOTS + 'desktop-figurwahl.png' });
   const foc = (f) => p.evaluate((f) => document.activeElement && document.activeElement.dataset.fig === f, f);
   await p.keyboard.press('ArrowRight'); await T(150);

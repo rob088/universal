@@ -169,9 +169,12 @@ export function createGameKit(o) {
 
   // Spielschleife
   const updaters = []; let last = performance.now(), frame = 0, running = true;
+  const FPS_CAP = Q.test ? 0 : Math.max(0, +(new URLSearchParams(location.search).get('fps') || 30) || 0);
   function loop(now) {
     if (!running) return;
     requestAnimationFrame(loop);
+    // V6: Bildraten-Begrenzung 30 fps (Pitch V6, Leistung); ?fps=60 hebt sie auf, im Test (?test) aus
+    if (FPS_CAP && now - last < 1000 / FPS_CAP - 2) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
     const mv = input.update();
     if (holdPt && !map.isOpen && !vehicle && !kit.suppressTap) { const g = screenToGround(holdPt.x, holdPt.y); if (g) ctl.goTo(g.x, g.z, { follow: true, stop: 0.6 }); }

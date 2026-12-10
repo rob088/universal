@@ -7,7 +7,9 @@ const j = (...p) => p.join(''); // zusammengesetzt, damit die Listen sich nicht 
 const releasedNames = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva'];
 // Gesperrte Namen (Wortgrenzen, ohne Groß-/Kleinschreibung). Die Krähenhüterin darf nur unter dieser Rolle vorkommen, nie mit Eigennamen.
 // Echte Personen: nur erlaubt, wenn ein Eintrag in ages.json (characters) mit passendem Namen realPersonConsent: true hat.
-const blockedRealNames = [j('Kha', 'li'), j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla')];
+const blockedRealNames = [j('Kha', 'li'), j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'),
+  // V6 (Pitch V6, harte Regeln): frühere Arbeitsnamen bleiben gesperrt
+  j('Jo', 'rin'), j('Tes', 'sa'), j('Be', 'ro'), j('Mi', 'rel'), j('Salz', 'lerche'), j('Fa', 'ye')];
 
 // Firmen-/Markennamen, die nicht öffentlich erscheinen sollen
 const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j('Universal ', 'Solutions')];
@@ -15,7 +17,7 @@ const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j(
 // Fremde Spiele/Hersteller (keine fremden Namen/Assets)
 const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Lower ', 'Decks'), j('Star ', 'Trek'), j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios'),
   j('Ava', 'tar'), j('Seven ', 'Havens'), j('Pa', 'vi'), j('Ni', 'sha'), j('Kor', 'ra'),
-  j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
+  j('Odys', 'sey'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
 
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];

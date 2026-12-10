@@ -2,7 +2,7 @@
 // damit der Lauf wiederholbar ist, auch nachdem src/dialog/*.js auf JSON umgestellt wurden.
 // Änderungen gegenüber JS (alle im Übergabepaket dokumentiert):
 //  - "schema": 1 und "world" ergänzt
-//  - Zweige mit figure "wikinger" nicht migriert (E4), nach src/dialogues/offen/altlast.json
+//  - Zweige der gestrichenen E4-Figur nicht migriert (Kennung seit V6 entfernt, Robin 10.12.2026)
 //  - Varianten nur für Figur "magice" sind tot (main.js bildet magice -> magiceric ab) und entfallen; "holyc" bleibt bis E3
 //  - wolf: Feld "nonHostile" (vom Code nicht gelesen) nach offen/, nicht im Schema
 import { execSync } from 'node:child_process';
@@ -14,10 +14,12 @@ for (const f of ['trader-dialog.js', 'wolf-dialog.js', 'eric-hut-dialog.js']) {
   writeFileSync(`${tmp}/${f}`, execSync(`git -C ${ROOT} show d722876:src/dialog/${f}`));
 }
 const asArr = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-const isWik = (w) => w && typeof w === 'object' && !Array.isArray(w) && w.figure && asArr(w.figure).includes('wikinger');
+// E4: Kennung der gestrichenen Figur (aus der Basis d722876), nur zusammengesetzt, damit sie im Repo nicht mehr vorkommt
+const E4 = ['wiki', 'nger'].join('');
+const isWik = (w) => w && typeof w === 'object' && !Array.isArray(w) && w.figure && asArr(w.figure).includes(E4);
 // 'magice' kommt im Spiel nie an (main.js bildet magice -> magiceric ab): diese Varianten sind tot, gleiche Spielweise ohne sie
 const isDead = (w) => w && typeof w === 'object' && !Array.isArray(w) && w.figure && asArr(w.figure).length === 1 && asArr(w.figure)[0] === 'magice';
-const altlast = { hinweis: 'Nicht migrierte Zweige: figure wikinger (E4, offen, mit Robin klären) und tote Varianten figure magice (kommt im Spiel nie an). Nicht im Spiel geladen.', baeume: {} };
+const altlast = { hinweis: 'Nicht migrierte Zweige: E4 (gestrichen) und tote Varianten figure magice (kommt im Spiel nie an). Nicht im Spiel geladen.', baeume: {} };
 const fig = (f) => f;
 function fixCond(c) {
   if (c == null || typeof c !== 'object') return c;

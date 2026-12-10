@@ -380,6 +380,7 @@ export function createDialog(o = {}) {
     el.hidden = false;
     doc.body.classList.add('udlg-open');
     win.addEventListener('keydown', onKey, true); // Capture: vor der Spielsteuerung
+    el.classList.toggle('udlg-frei', !!(tree && tree.anzeige === 'frei')); // V6: freie Darstellung (Sokrates): Hintergrund weich, Text ohne Box
     requestAnimationFrame(() => el.classList.add('on'));
     showNode(nodeId || (tree && tree.start) || Object.keys(tree.nodes)[0]);
     o.onOpen && o.onOpen(api);

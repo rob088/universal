@@ -44,10 +44,14 @@ import { mergeSkinned } from './js/bake.js';
 import { canonical, companionPrefs, savedFigure } from './v4/figure-ids.js';
 import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
 import { createWeltenV5 } from './world/welten-v5.js'; // V5: Erde <-> alte Antike-Welt ohne Neuladen (Galeere)
+// V6: Comic-Look (Cel-Shading + Konturen) und Startbildschirm Weltwahl (Moderne / Antike)
+import { applyCelShading, createKonturen, COMIC } from './v6/comic.js';
+import { createWeltwahl } from './v6/weltwahl.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 
+applyCelShading(); // V6: vor dem ersten Shader (?comic=0 schaltet ab)
 const WORLD = currentWorld();
 const ARRIVAL = takeArrival();
 document.body.dataset.welt = WORLD;
@@ -304,15 +308,38 @@ v5welten = WORLD === 'erde' ? createWeltenV5(kit, { game, figure: chakraFigure, 
   onKapitaen: (nach) => openStory(V5.baum(nach, 'hafen')), lookPreset: () => (v4wandel.active || (tbWandel && tbWandel.aktiv) ? 'antike' : 'nordisch') }) : null;
 if (v5welten) window.travelToAntike = () => v5welten.reise('antike');
 if (params.has('test')) window.__uv5 = v5welten;
+// V6: Konturen an animierten Figuren; Weltwahl direkt nach dem Laden (Antike: Wechsel ohne Fahrt an den Anleger der Antike)
+const v6konturen = createKonturen(kit);
+const v6weltwahl = createWeltwahl({ params,
+  onOffen: () => { kit.input.enabled = false; kit.controller.stop(); },
+  onWahl: (w) => {
+    kit.input.enabled = !$('select') || $('select').hidden; // Figurwahl offen: sie gibt die Steuerung beim Schließen frei
+    if (w.welt === 'antike' && v5welten && kit.welt !== 'antike') v5welten.reise('antike', { sofort: true, quelle: 'start' });
+  } });
+// V6: Sokrates-Gespräch (freie Darstellung): Kamera fährt leicht heran und blickt zu ihm, danach zurück. Leichtmodus: ohne Unschärfe (CSS).
+document.body.classList.toggle('v6-lite', !!Q.lite);
+let v6kamera = null;
+kit.events.on('dialog:open', (p = {}) => {
+  document.body.classList.toggle('v6-lite', !!Q.lite);
+  const tr = p.treeId && getTree(p.treeId); if (!tr || tr.anzeige !== 'frei' || v6kamera) return;
+  const c = kit.cam; v6kamera = { d: c.distance, yaw: c.yaw };
+  c.distance = Math.max(2.4, c.distance * 0.55);
+  const it = kit.interact.items.get('v5-sokrates');
+  if (it) { const pp = kit.player.position; c.yaw = Math.atan2(pp.x - it.x, pp.z - it.z); }
+});
+kit.events.on('dialog:close', () => { if (!v6kamera) return; kit.cam.distance = v6kamera.d; v6kamera = null; });
+if (params.has('test')) window.__uv6 = { weltwahl: v6weltwahl, konturen: v6konturen, comic: COMIC, cel: applyCelShading() };
 // V5 · Geschichte der Überfahrt: Stand im bestehenden Spielstand (visited), keine neuen Schlüssel. Aktiv: visited.<id>_aktiv, erledigt: visited.<id>
 kit.events.on('quest:update', (p) => { if (!p || !/^v[56]_/.test(p.id || '')) return; const s = game.state(); s.visited[p.status === 'done' ? p.id : `${p.id}_aktiv`] = true;
   // Rollenwechsel: die aktuelle Rolle steht in visited.v5_rolle_aktiv ('pausiert' ändert nur die Anzeige)
   const rm = /^v5_rolle_(schueler|haendler|waechter)$/.exec(p.id); if (rm && p.status === 'aktiv') s.visited.v5_rolle_aktiv = rm[1];
   game.give(0, 0); });
 // Start der Fahrt: an Bord den Reise-Baum zeigen (Baum der Welt, in der man gerade ist)
-kit.events.on('reise:start', (p = {}) => { const t = V5.baum(p.nach, 'reise'); if (t) setTimeout(() => { const d = storyDialog(); if (d && !d.isOpen) openStory(t); }, 0); });
+// V6: Start in der Antike über die Weltwahl (quelle 'start') ist keine Fahrt der Geschichte: kein Bord- und kein Ankunftsgespräch
+kit.events.on('reise:start', (p = {}) => { if (p.quelle === 'start') return; const t = V5.baum(p.nach, 'reise'); if (t) setTimeout(() => { const d = storyDialog(); if (d && !d.isOpen) openStory(t); }, 0); });
 // Ankunft ({ welt }): Reise-Gespräch schließen, Aufträge melden, Ankunftsbaum der Zielwelt zeigen
 kit.events.on('reise:ankunft', (p = {}) => {
+  if (p.quelle === 'start') return;
   const a = V5.ankunft(p); if (!a) return;
   if (dialog && dialog.isOpen) dialog.close(); if (v5welten && v5welten.antike && v5welten.antike.dialog && v5welten.antike.dialog.isOpen) v5welten.antike.dialog.close();
   for (const q of a.auftraege) kit.events.emit('quest:update', q);

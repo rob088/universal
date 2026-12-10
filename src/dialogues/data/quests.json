@@ -90,7 +90,7 @@
   {
     "id": "v5_sokrates",
     "titel": "Mit Sokrates sprechen",
-    "text": "Sprich an der Agora mit Sokrates und denk mit ihm nach.",
+    "text": "Sprich auf der Akropolis mit Sokrates und denk mit ihm nach.",
     "bedingung": {
       "visited": "v5_sokrates"
     },

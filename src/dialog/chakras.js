@@ -36,7 +36,6 @@ export const FIGURE_ELEMENTS = {
   doris: ['luft', 'feuer', 'wasser', 'erde'],
   robinhood: ['luft', 'feuer'], // Bogen
   simon: ['wasser'],
-  wikinger: ['erde'],
 };
 
 export const FIGURE_TITLES = {

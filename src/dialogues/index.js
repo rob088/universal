@@ -27,6 +27,8 @@ import v5RolleAgora from './data/v5-rolle-agora.json' with { type: 'json' };
 import v5Ross from './data/v5-ross.json' with { type: 'json' };
 import v5SchatzInsel1 from './data/v5-schatz-insel_1.json' with { type: 'json' };
 import v5SchatzInsel2 from './data/v5-schatz-insel_2.json' with { type: 'json' };
+// V6: Sokrates auf der Akropolis, Diskussion als leerer Haken (Wortlaut offen, Shiva oder Robin)
+import sokratesV6 from './sokrates.json' with { type: 'json' };
 
 /** Alle Bäume nach Baum-ID (= Schlüssel im Speicher 'universal-dialog', nie ändern). */
 export const TREES = Object.freeze({
@@ -50,6 +52,7 @@ export const TREES = Object.freeze({
   [v5Ross.id]: v5Ross,
   [v5SchatzInsel1.id]: v5SchatzInsel1,
   [v5SchatzInsel2.id]: v5SchatzInsel2,
+  [sokratesV6.id]: sokratesV6,
 });
 /** V4: Startwerte, erste Mission, Wahl Erde/Antike, Übergangs- und Marker-Texte. Start-Holz 500 = Platzhalter (OFFEN.md). */
 export const V4 = v4;
@@ -88,7 +91,7 @@ export const V5 = Object.freeze({
  * schatz:gefunden {insel:'insel_1'|'insel_2',id,menge} -> v6_schatz_<insel> erledigt (V6, vorbereitet)
  * gold:gesammelt {menge, quelle:'schatz'} -> Bestand ändert die Mechanik, kein eigener Auftrag
  */
-export const V5_STADT_BAEUME = Object.freeze({ sokrates: 'v5-sokrates', geist_tempel: 'v5-geist-tempel', geist_stoa: 'v5-geist-stoa', rolle: 'v5-rolle-agora' });
+export const V5_STADT_BAEUME = Object.freeze({ sokrates: 'sokrates', geist_tempel: 'v5-geist-tempel', geist_stoa: 'v5-geist-stoa', rolle: 'v5-rolle-agora' });
 export const V5_ROLLEN = Object.freeze(['schueler', 'haendler', 'waechter']);
 export function v5StadtAuftraege(event, p = {}) {
   const done = (id) => ({ id, status: 'done' });

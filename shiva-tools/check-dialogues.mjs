@@ -32,6 +32,8 @@ const STOP = ['the', 'and', 'you', 'with', 'your', 'please', 'press', 'click', '
 const STOP_RE = new RegExp(`\\b(${STOP.map((w) => w.replace(/ /g, '\\s+')).join('|')})\\b`, 'i');
 const PLACEHOLDER_RE = /PLATZHALTER|TODO|FIXME|\[OFFEN|lorem/i;
 
+// gestrichene E4-Figur (Robin 10.12.2026), zusammengesetzt, damit der Name im Repo nicht vorkommt
+const E4_RE = new RegExp(['Wiki', 'nger'].join(''), 'i');
 function textScan(file, where, s) {
   if (typeof s !== 'string') return;
   if (PLACEHOLDER_RE.test(s)) err(file, `${where}: Platzhalter-Marker in Text: "${s}"`);
@@ -40,7 +42,7 @@ function textScan(file, where, s) {
   const m = s.replace(/\{[a-z_]+\}/gi, '').match(STOP_RE); if (m) err(file, `${where}: englisches Wort „${m[1]}“ in "${s}"`);
   for (const n of BL.blockedRealNames) if (new RegExp(`\\b${n}\\b`, 'i').test(s)) err(file, `${where}: Sperrname`);
   for (const n of [...BL.blockedGames, ...BL.blockedBrands]) if (new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}\\b`, 'i').test(s)) err(file, `${where}: Sperrbegriff (Fremdtitel/Marke)`);
-  if (/Holy C\.|Magic E\b|Wikinger/i.test(s)) err(file, `${where}: nicht freigegebener Figurname`);
+  if (/Holy C\.|Magic E\b/i.test(s) || E4_RE.test(s)) err(file, `${where}: nicht freigegebener Figurname`);
   for (const p of [...BL.pricePatterns, ...BL.paymentPatterns, ...BL.internalPatterns]) if (p.re.test(s)) err(file, `${where}: ${p.name}`);
 }
 function keysCheck(file, where, o, allowed) {
