@@ -83,7 +83,8 @@ const PROFILES = [
       await p.screenshot({ path: SHOTS + 'v4-' + name + '-bogen-zielen.png' });
       await T(500); await p.dispatchEvent('#v4-act', 'pointerup', { pointerType: 'touch', pointerId: 7, isPrimary: true, button: 0 });
     }
-    await p.waitForFunction(() => window.__uv4v.game.state().m.hit || !window.__uvt.bow.arrows.some((a) => a.live), null, { timeout: 120000, polling: 250 }).catch(() => {}); await T(500);
+    // V5: m.hit zählt schon beim Abschuss (Trainingspfeil, Treffer nicht nötig) -> auf den Flug des Pfeils warten, nicht auf m.hit
+    await p.waitForFunction(() => !window.__uvt.bow.arrows.some((a) => a.live), null, { timeout: 120000, polling: 250 }).catch(() => {}); await T(500);
     check(await p.evaluate(() => window.__uv4v.game.state().res.pfeile) === arrows0 - 1, N + 'Ein Pfeil verbraucht');
     check(await p.evaluate(() => window.__uv4v.game.state().m.hit), N + 'Tier mit dem Bogen getroffen (Auftrag b)');
     check(await p.evaluate(() => { const a = window.__uvt.animals.list.find((x) => x.id === window.__target); return !a.alive; }), N + 'Tier fällt einfach um (kein Blut)');
@@ -111,7 +112,7 @@ const PROFILES = [
     await ctx.close();
 
     // ---------- Wahl B: Weltwandel ----------
-    ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, choice: null } })); } } catch (_) { /* */ } }));
+    ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, holz: true, choice: null } })); } } catch (_) { /* */ } }));
     await p.waitForFunction(() => !document.getElementById('v4-choice').hidden, null, { timeout: 60000 }).catch(() => {});
     check(await p.evaluate(() => !document.getElementById('v4-choice').hidden), N + 'Wahl B: Dialog erscheint');
     if (!touch) await p.keyboard.press('KeyB'); else await p.tap('[data-choice="antike"]');
@@ -157,7 +158,7 @@ const PROFILES = [
 
     // ---------- Wahl über den Händler-Baum (feste Pfade, Hooks weltWandel / quest) ----------
     for (const [weg, pfad] of [['erde', [0, 0, 0]], ['antike', [0, 1, 0]]]) {
-      ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, trades: 1, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, choice: null } })); } } catch (_) { /* */ } }));
+      ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, trades: 1, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, holz: true, choice: null } })); } } catch (_) { /* */ } }));
       // echtes E am Händler: Dialogfenster muss sichtbar erscheinen (nicht nur das Ereignis dialog:open)
       await p.evaluate(() => { const k = window.__uvt, it = k.interact.items.get('haendler'), v = new (k.player.position.constructor)(); k.interact.pos(it, v); k.controller.teleport(v.x + 1.4, v.z); k.controller.stop(); });
       await F(p, 6); await T(400);
