@@ -1,4 +1,5 @@
-// Universal V2 · Offene Welt (kein Planet mehr): Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumstation -> Zukunft 1.
+// Universal V2/V3 · Offene Welt (kein Planet mehr): Landschaft mit Karte, Händler, Holz, Bogenjagd, Raumstation -> Zukunft 1.
+// V3.1: zweite Welt „Antike“ (src/tech/antike.js), Reise per Raumschiff (src/tech/travel.js: travelToAntike / travelToEarth).
 // Technik: src/tech/ (Kamera, Steuerung, Karte, Interaktion, Leistung). Figuren: src/js/chars.js (CC0, siehe THIRD-PARTY.txt).
 import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';
@@ -6,13 +7,26 @@ import { startGame } from './tech/game.js';
 import { createDeityWorld } from './tech/deityworld.js';
 import { createHowTo } from './tech/howto.js';
 import { Figure, Q as CQ, setEnv } from './js/chars.js';
+// V3.1: zweite Welt „Antike“ (eigenes Gelände, eigener Spielstand) und Raumschiff-Reise
+import { startAntike } from './tech/antike.js';
+import { createAntikeTerrain } from './tech/antike-terrain.js';
+import { currentWorld, takeArrival, playArrival, travelToAntike, travelToEarth, canTravelToAntike } from './tech/travel.js';
+import * as antikeHooks from './tech/antike-hooks.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const FIG_KEY = 'universal-v2-figur';
 
+const WORLD = currentWorld();
+const ARRIVAL = takeArrival();
+document.body.dataset.welt = WORLD;
 let kit;
-try { kit = createGameKit({ canvas: $('game') }); }
+try {
+  kit = WORLD === 'antike'
+    ? createGameKit({ canvas: $('game'), terrain: createAntikeTerrain, vegetation: false, env: { horizon: '#d6e4ea', top: '#3f86c8' },
+      start: { x: 3, z: 95 }, yaw: 0 })
+    : createGameKit({ canvas: $('game') });
+}
 catch (e) { $('nogl').style.display = 'flex'; $('loading').style.display = 'none'; throw e; }
 CQ.lite = Q.lite;
 
@@ -33,7 +47,7 @@ const holder = kit.player; // Gruppe mit Platzhalter (vom Kit)
 const placeholder = holder.children.slice();
 let look = { figure: 'robinhood', style: 'jaeger', color: 'original' };
 async function setHero(fig, style) {
-  if (!style && game.state().upg.includes('ruestung')) style = 'ruestung';
+  if (!style && earthUpg().includes('ruestung')) style = 'ruestung';
   look = { ...look, figure: fig, style: style || { magice: 'kutte', holyc: 'heilerin' }[fig] || 'jaeger' };
   try {
     await hero.set({ figure: look.figure, style: look.style, color: look.color, hood: true });
@@ -70,7 +84,12 @@ function npc(kind) {
   f.set({ figure: 'haendler', style: 'haendler', hood: false }).catch(() => {});
   return { group: g, update: (dt) => f.update(dt, 0, false), play: (n, h) => f.play(n, h) };
 }
-const game = startGame(kit, {
+// Lederrüstung der Erde auch in der Antike zeigen (Erde-Spielstand wird dafür nur gelesen)
+function earthUpg() {
+  if (WORLD === 'erde') return game.state().upg;
+  try { const v = JSON.parse(localStorage.getItem('universal-v2-save-2') || 'null'); return (v && v.upg) || []; } catch (_) { return []; }
+}
+const game = WORLD === 'antike' ? startAntike(kit, { npc }) : startGame(kit, {
   npc,
   onUpgrade: (id) => { if (id === 'ruestung') setHero(look.figure, 'ruestung'); },
   // Vorschau der Lederrüstung im Händler-Bildschirm: die eigene Figur in neuer Kleidung
@@ -78,11 +97,16 @@ const game = startGame(kit, {
 });
 
 // Gottheiten: 13 Nichtspielerfiguren, nur in der Nähe geladen
-const deities = createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
+const deities = WORLD === 'erde' ? createDeityWorld(kit, { env: envTex, keepOut: game.keepOut }) : null;
 if (params.has('test')) window.__udeities = deities;
 
 // Spielhilfe (englisch): beim ersten Start sichtbar, danach über „?“
-const howto = createHowTo(kit);
+const howto = createHowTo(kit, WORLD === 'antike' ? { items: [
+  '<b>Antike:</b> a city with forum, temples and columns by the sea.',
+  '<b>Gather:</b> pick olives in the grove and break marble in the quarry.',
+  '<b>Trade:</b> sell olives and marble at the market stall on the forum.',
+  '<b>Shrines:</b> two shrines wait in the round temple — walk up and press E.',
+  '<b>Fly home:</b> the spaceship on the landing field takes you back to Earth.'] } : {});
 if (params.has('test')) window.__uhowto = howto;
 // Figurwahl
 const sel = $('select');
@@ -95,6 +119,10 @@ sel.addEventListener('click', (e) => { const b = e.target.closest('[data-fig]');
 const saved = (() => { try { return localStorage.getItem(FIG_KEY); } catch (_) { return null; } })();
 if (saved && !params.has('select')) { sel.hidden = true; setHero(saved); setTimeout(showHowto, 600); }
 else { kit.input.enabled = false; }
+
+// Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
+if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
+if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks };
 
 // Ladeanzeige weg, sobald das erste Bild steht
 (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();

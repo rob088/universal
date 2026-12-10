@@ -12,12 +12,15 @@ export function createHowTo(kit, o = {}) {
   if (!document.getElementById('ug-how-css')) { const st = document.createElement('style'); st.id = 'ug-how-css'; st.textContent = CSS; document.head.appendChild(st); }
   const touch = matchMedia('(pointer: coarse)').matches || kit.controlMode !== undefined && document.querySelector('.uvt-touch');
   const el = document.createElement('div'); el.className = 'ug-how'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'How to play');
+  // o.items: eigene Zeilen je Welt (z. B. Antike), sonst die Zeilen der Erde
+  const items = o.items || [
+    '<b>Gather:</b> chop trees for wood.',
+    '<b>Hunt:</b> select the bow, then tap an animal.',
+    '<b>Trade:</b> visit the trader to sell pelts and feathers and buy gear.',
+    '<b>Launch:</b> 3 pelts, 1 trade and 5 wood unlock the spaceship.',
+    '<b>Statues of the gods:</b> stand around the world — walk up and press E to meet them.'];
   el.innerHTML = `<div class="card"><h2>How to play</h2><ul>
-    <li><b>Gather:</b> chop trees for wood.</li>
-    <li><b>Hunt:</b> select the bow, then tap an animal.</li>
-    <li><b>Trade:</b> visit the trader to sell pelts and feathers and buy gear.</li>
-    <li><b>Launch:</b> 3 pelts, 1 trade and 5 wood unlock the spaceship.</li>
-    <li><b>Statues of the gods:</b> stand around the world — walk up and press E to meet them.</li></ul>
+    ${items.map((t) => `<li>${t}</li>`).join('\n    ')}</ul>
     <div class="ctl">${touch ? '<b>Controls:</b> tap to walk, hold to keep walking, two fingers turn the camera.' : '<b>Controls:</b> WASD move, Shift run, E interact, M map, F bow, click to walk.'}</div>
     <button type="button" class="ok">Got it</button></div>`;
   document.body.appendChild(el);

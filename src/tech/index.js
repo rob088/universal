@@ -28,7 +28,8 @@ export function placeholderFigure(color = '#c9a75a') {
 const MODE_KEY = 'uvt-control-mode';
 
 /**
- * @param {{canvas:HTMLCanvasElement, container?:HTMLElement, player?:THREE.Object3D, zones?:object, seed?:number, start?:{x:number,z:number}}} o
+ * @param {{canvas:HTMLCanvasElement, container?:HTMLElement, player?:THREE.Object3D, zones?:object, seed?:number, start?:{x:number,z:number},
+ *          terrain?:(o:{lite:boolean})=>object, env?:object, vegetation?:boolean}} o
  */
 export function createGameKit(o) {
   const scene = new THREE.Scene();
@@ -36,9 +37,10 @@ export function createGameKit(o) {
   const perf = createRenderer(o.canvas, { camera });
   const renderer = perf.renderer;
   initAssets(renderer);
-  const terrain = createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed });
+  // Eigene Welt (z. B. Antike): fertiges Gelände mit gleicher Schnittstelle wie createTerrain()
+  const terrain = o.terrain ? o.terrain({ lite: Q.lite }) : createTerrain({ lite: Q.lite, zones: o.zones, seed: o.seed });
   scene.add(terrain.group);
-  const env = createEnvironment(scene, { lite: Q.lite });
+  const env = createEnvironment(scene, { lite: Q.lite, ...(o.env || {}) });
   perf.onLite((on) => { env.setLite(on); terrain.setDetail(on); if (kit && kit.vegetation) kit.vegetation.setLite(on); });
 
   const player = o.player || placeholderFigure();
@@ -176,7 +178,7 @@ export function createGameKit(o) {
     stats: () => perf.stats(),
     stop() { running = false; },
   };
-  kit.vegetation = createVegetation(kit, { lite: Q.lite });
+  if (o.vegetation !== false) kit.vegetation = createVegetation(kit, { lite: Q.lite });
   if (Q.test) window.__uvt = kit; // Testzugriff nur mit ?test
   return kit;
 }

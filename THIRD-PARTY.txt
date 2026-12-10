@@ -73,6 +73,15 @@ V3 - Gottheiten-Figuren (src/js/deities.js, Quelle: Shiva, eigener Code)
 13 Nichtspielerfiguren (Robe, Schärpe, Heiligenschein, Attribute im Code gebaut) auf denselben CC0-Körpern, -Köpfen und
 -Animationen wie die Spielfiguren (models/v2/, Quaternius, Lizenzdateien dort). Keine neuen Fremddateien.
 
+V3.1 - Antike (src/js/antike-city.js, src/tech/antike*.js, src/tech/travel.js, src/dialog/)
+-----------------------------------------------------------------------------------------
+Keine neuen Fremddateien, keine Modelle, Texturen, Schriften oder Sounds. Neue CC0-Assets: keine.
+antike-city.js: Stadt (Forum, Säulenhalle, Tempel, Rundtempel, Häuser, Tor, Mauer), eigener Code von Toolbot, prozedural.
+antike.js / antike-terrain.js: Gelände, Küste, Olivenbäume, Marmorblöcke, Marktstand, Raumschiff, Schreine - eigener Code (Ara);
+  Formideen für Olivenbaum, Küste und Marktstand aus der Kreta-App im selben Projekt (eigener Code), neu geschrieben.
+travel.js: Flug-Animation in HTML/CSS, Raumschiff-Symbol selbst gezeichnet (SVG).
+src/dialog/ (dialog.js, dialog.css, forum-tree.js, chakras.js): eigener Code und eigene Texte von Shiva.
+
 Software
 --------
 three.js 0.160.0 KTX2Loader, WorkerPool (in main.js eingebaut)

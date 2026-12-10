@@ -6,6 +6,7 @@ import { createShop, previewAxe, previewBow, previewCloak, RES_ICON } from './sh
 import { loadModel } from './assets.js';
 
 const SAVE = 'universal-v2-save-2';
+
 const CSS = `
 .ug-res{font-family:system-ui,-apple-system,sans-serif;color:#eef0f4;position:fixed;top:calc(env(safe-area-inset-top,0px) + 34px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:19;padding:8px 11px;font-size:13px;line-height:1.5;max-width:min(230px,52vw);pointer-events:auto}
 .ug-res b{color:#fff}.ug-res .row{display:flex;gap:8px;flex-wrap:wrap}.ug-res .row span{display:inline-flex;align-items:center;gap:3px}.ug-res svg{width:15px;height:15px;flex:none}.ug-res ul{list-style:none;margin:4px 0 0;padding:0;font-size:12px;color:#cfd3da}.ug-res li.done{color:#8fcf6a;text-decoration:line-through}
@@ -22,6 +23,7 @@ const CSS = `
 .ug-close{width:100%;background:rgba(255,255,255,.1);color:#fff;margin-top:4px}
 @media (max-width:600px){.ug-res{font-size:12px;max-width:46vw}}
 `;
+export const GAME_CSS = CSS; // auch für die Antike (gleiche Anzeige-Stile)
 const UPG = [
   { id: 'axt', name: 'Bessere Axt', what: 'Doppelt so viel Holz pro Baum.', need: { holz: 10, gold: 10 } },
   { id: 'bogen', name: 'Langbogen', what: 'Pfeile fliegen schneller und weiter.', need: { holz: 15, gold: 20 } },
