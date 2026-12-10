@@ -109,9 +109,9 @@ if [ -f sw.js ]; then
   if grep -q "addEventListener('activate'" sw.js && grep -q "caches.delete" sw.js; then ok "sw.js löscht alte Caches beim Aktivieren"
   else bad "sw.js: keine Aufräumlogik für alte Caches beim Aktivieren"; fi
 fi
-abs=$(grep -nE "(href|src|poster)[[:space:]]*=[[:space:]]*[\"'](/[^/]|/)[\"']?|url\([[:space:]]*[\"']?/[^/]|\b(from|import)[[:space:]]*\(?[[:space:]]*[\"'](/[^/]|/)[\"']|fetch\([[:space:]]*[\"'](/[^/]|/)[\"']|register\([[:space:]]*[\"'](/[^/]|/)[\"']" index.html feedback.html main.js sw.js manifest.webmanifest 2>/dev/null || true)
+abs=$(grep -nE "(href|src|poster)[[:space:]]*=[[:space:]]*[\"'](/[^/]|/)[\"']?|url\([[:space:]]*[\"']?/[^/]|\b(from|import)[[:space:]]*\(?[[:space:]]*[\"'](/[^/]|/)[\"']|fetch\([[:space:]]*[\"'](/[^/]|/)[\"']|register\([[:space:]]*[\"'](/[^/]|/)[\"']" index.html main.js sw.js manifest.webmanifest 2>/dev/null || true)
 if [ -n "$abs" ]; then bad "absolute Pfade gefunden (brechen unter /raumschiff-test/):"; echo "$abs" | sed 's/^/      /'
-else ok "keine absoluten Pfade in index.html, feedback.html, main.js, sw.js, manifest.webmanifest"; fi
+else ok "keine absoluten Pfade in index.html, main.js, sw.js, manifest.webmanifest"; fi
 
 echo
 if [ "$fail" -eq 0 ]; then echo "ERGEBNIS: alle Prüfungen bestanden"; else echo "ERGEBNIS: Prüfung fehlgeschlagen"; fi

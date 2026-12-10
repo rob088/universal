@@ -25,7 +25,7 @@ Zweig `deities-wip` = Stand der Gottheiten vor dem Zusammenführen (bereits in `
 cd /workspace/universal-earth-repo
 ./build.sh                                   # esbuild -> main.js (npx esbuild@0.20.2)
 bash scripts/check.sh                        # noindex, robots, Preise/Zahlung, Sperrnamen, SW-Version
-rm -rf _site && mkdir _site && for f in index.html feedback.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done; for d in vendor icons models js; do cp -r "$d" _site/; done
+rm -rf _site && mkdir _site && for f in index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done; for d in vendor icons models js; do cp -r "$d" _site/; done
 ./run-tests.sh _site --skip-links vendor
 (cd _site && python3 -m http.server 8978 --bind 127.0.0.1 &)
 cd tests/playwright && URL=http://127.0.0.1:8978/ SHOTS=<Ordner>/ NODE_PATH=/workspace/universal-smoke/node_modules node v2.test.js

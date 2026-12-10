@@ -295,7 +295,7 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.touchscreen.tap(scr.x, scr.y);
     await p.waitForFunction(() => !document.querySelector('.ug-shop').hidden, null, { timeout: 8000 }).catch(() => {});
     check(await p.evaluate(() => !document.querySelector('.ug-shop').hidden), 'iPhone: Tippen auf Händler = hinlaufen + Händler öffnet sich');
-    check(await p.evaluate(() => getComputedStyle(document.getElementById('fbBtn')).display === 'none'), 'iPhone: Feedback-Knopf im Händler ausgeblendet');
+    check(await p.evaluate(() => !document.getElementById('fbBtn')), 'iPhone: kein Feedback-Knopf im Händler');
     await T(2000); await p.screenshot({ path: SHOTS + 'iphone-haendler.png' });
     await p.tap('.ug-close'); await T(500);
     // Bogen-Modus: Tier antippen = Treffer
@@ -325,11 +325,11 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.tap('.uvt-mk[data-mid="jagd"]'); await T(200);
     check(await p.evaluate(() => window.__uvt.map.waypoint && window.__uvt.map.waypoint.id === 'jagd'), 'iPhone: Tippen auf Jagd-Symbol setzt Wegpunkt');
     check(await noHScroll(p), 'iPhone: Karte ohne horizontales Scrollen');
-    check(await p.evaluate(() => document.body.classList.contains('uvt-map-open') && getComputedStyle(document.getElementById('fbBtn')).display === 'none'), 'iPhone: Feedback-Knopf bei offener Karte ausgeblendet');
+    check(await p.evaluate(() => document.body.classList.contains('uvt-map-open') && !document.getElementById('fbBtn')), 'iPhone: kein Feedback-Knopf bei offener Karte');
     await p.screenshot({ path: SHOTS + 'iphone-karte.png' });
     // Joystick-Modus
     await p.tap('[data-mode="joystick"]'); await T(100); await p.tap('.uvt-close'); await T(300);
-    check(await p.evaluate(() => !document.body.classList.contains('uvt-map-open') && getComputedStyle(document.getElementById('fbBtn')).display !== 'none'), 'iPhone: Feedback-Knopf nach Schließen der Karte wieder da');
+    check(await p.evaluate(() => !document.body.classList.contains('uvt-map-open') && !document.getElementById('fbBtn')), 'iPhone: kein Feedback-Knopf nach Schließen der Karte');
     const ov1 = await overlaps(p, UI_SEL);
     check(ov1.length === 0, 'iPhone (Joystick): keine Überlappung ' + JSON.stringify(ov1));
     check(await p.evaluate(() => window.__uvt.controlMode === 'joystick' && !document.querySelector('.uvt-joy').hidden), 'iPhone: Joystick-Modus einschaltbar');

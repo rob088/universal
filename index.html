@@ -36,7 +36,6 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   #banner { position: fixed; top: 0; left: 0; right: 0; padding: calc(var(--sat) + 3px) 8px 4px; text-align: center; font-size: 12px; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; color: var(--txt2); background: rgba(8,10,24,.8); border-bottom: 1px solid var(--lead); z-index: 40; pointer-events: none; }
-  #fbBtn { position: fixed; top: calc(env(safe-area-inset-top,0px) + 208px); right: calc(env(safe-area-inset-right,0px) + 12px); z-index: 22; padding: 6px 10px; font-size: 12px; line-height: 1; color: #fff; text-decoration: none; border-radius: 999px; opacity: .85; background: rgba(14,16,22,.72); border: 1px solid var(--line); }
   .ov { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 36px) 12px calc(var(--sab) + 12px); background: rgba(4,6,12,.55); }
   .ov[hidden] { display: none; }
   .box { width: min(640px, 100%); max-height: 86vh; overflow: auto; padding: 16px; border-radius: 14px; background: rgba(14,16,22,.85); border: 1px solid var(--line); }
@@ -53,11 +52,7 @@
 <canvas id="game"></canvas>
 <div id="banner">Prototyp V3.1 · interner Test</div>
 <style>
-  @media (max-width:600px){ #fbBtn { top: calc(env(safe-area-inset-top,0px) + 182px); } }
-  @media (max-height:500px){ #fbBtn { top: calc(env(safe-area-inset-top,0px) + 142px); } }
-  body.uvt-map-open #fbBtn, body.ug-shop-open #fbBtn { display: none; }
 </style>
-<a id="fbBtn" href="./feedback.html" target="_blank" rel="noopener">Feedback</a>
 <div id="select" class="ov" role="dialog" aria-modal="true" aria-labelledby="selTitle"><div class="box">
   <h1 id="selTitle">Universal · Offene Welt</h1><p>Wähle deine Figur. Alle Figuren sind erfunden, ohne echte Personen.</p>
   <div class="cards">
