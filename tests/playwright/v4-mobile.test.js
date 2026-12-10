@@ -38,7 +38,7 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
       return { inside: bb.left >= 0 && bb.right <= innerWidth && bb.top >= 0 && bb.bottom <= innerHeight + 1, scroll: box.scrollHeight > box.clientHeight + 1, cards, vw: innerWidth };
     });
     check(sel.inside, N + 'Figurwahl-Fenster liegt im Bild' + (sel.scroll ? ' (scrollbar)' : ''));
-    check(sel.cards.length === 3 && sel.cards.every((c) => c.h >= 44 && c.w >= 44 && c.l >= 0 && c.r <= sel.vw + 1), N + 'drei Karten, je mind. 44 px, im Bild');
+    check(sel.cards.length === 5 && sel.cards.every((c) => c.h >= 44 && c.w >= 44 && c.l >= 0 && c.r <= sel.vw + 1), N + 'fünf Karten, je mind. 44 px, im Bild');
     await p.screenshot({ path: SHOTS + 'mobile-' + name + '-figurwahl.png' });
     await p.evaluate(() => document.querySelector('#select [data-fig="christine"]').scrollIntoView({ block: 'nearest' }));
     await p.tap('#select [data-fig="christine"]'); await T(600);

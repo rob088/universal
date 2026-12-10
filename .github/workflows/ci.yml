@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p _site
           for f in index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done
-          for d in vendor icons models js; do [ -d "$d" ] && cp -r "$d" _site/; done
+          for d in vendor icons models js assets; do [ -d "$d" ] && cp -r "$d" _site/; done
           test -f _site/index.html
       # Toolbot-Prüfpaket: Site-Checks (nur das öffentliche Paket _site), Negativtests.
       # vendor/ ist nur vom Linkcheck ausgenommen (Literaturlink im Three.js-Kopf).

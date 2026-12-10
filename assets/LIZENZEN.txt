@@ -1,0 +1,20 @@
+Assets in diesem Ordner (Antike-Plus) – alle CC0 1.0, von menschlichen Autoren, keine KI-Modelle
+
+hirsch.glb
+  Modell: „Deer“ von Quaternius (Ultimate Animated Animal Pack)
+  Quelle: https://poly.pizza/m/T6Cs7tmMHJ  (Datei: https://static.poly.pizza/4b6c2a41-43c7-404c-ae37-e8c4645ff93b.glb)
+  Autor: Quaternius – https://quaternius.com
+  Lizenz: CC0 1.0 Universal – https://creativecommons.org/publicdomain/zero/1.0/
+  Animationen genutzt: Idle, Eating, Walk, Gallop, Death (+ Idle_2, Idle_HitReact als Treffer)
+  Im Spiel: 1 SkinnedMesh (zusammengeführt), 2 096 Dreiecke, 1 Draw-Call (+1 Schatten)
+
+haendler.glb
+  Modell: „Farmer“ von Quaternius (Ultimate Modular Men Pack)
+  Quelle: https://poly.pizza/m/7pn3R6hPvE  (Datei: https://static.poly.pizza/81f2f0cf-6f53-4b57-92ea-dba0928620f2.glb)
+  Autor: Quaternius – https://quaternius.com
+  Lizenz: CC0 1.0 Universal – https://creativecommons.org/publicdomain/zero/1.0/
+  Animationen genutzt: Idle, Idle_Neutral, Interact (Handelsgeste), Wave, Walk
+  Im Spiel: 1 SkinnedMesh (zusammengeführt), 5 476 Dreiecke, 1 Draw-Call (+1 Schatten)
+
+Alle übrigen Antike-Plus-Bauten (Tempel, Säulen, Rundtempel, Statuen, Oliven, Zypressen, Wasser) sind
+prozedurale Geometrie aus three.js-Grundformen (Eigenbau, kein fremdes Asset).

@@ -5,7 +5,6 @@ export const MISSION = {
   lead: 'Du hast gehandelt und gejagt. Jetzt kannst du wählen.',
   erde: { key: 'A', title: 'Auf der Erde bleiben', text: 'Im Nordwesten wartet ein geheimer Orden. Die Karte zeigt dir den Weg.' },
   antike: { key: 'B', title: 'In die Antike gehen', text: 'Dieselbe Welt, in der Sonne der alten Zeit: Tempel, Säulen und Olivenbäume.' },
-  soonTag: 'kommt noch', soonText: 'Die Antike auf dieser Karte ist in Arbeit. Bis dahin bleibst du auf der Erde.', soonToast: 'Die Antike kommt noch. Bleib vorerst auf der Erde.',
   erdeToast: 'Der Orden im Nordwesten ist jetzt auf der Karte markiert. Folge dem Pfeil.',
   ordenFound: 'Du hast den Orden gefunden.',
   antikeToast: 'Die Welt wandelt sich: Antike, realistisch und sonnig. Sammle Oliven von den Bäumen.',

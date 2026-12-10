@@ -97,6 +97,7 @@ export function createWeapons(kit, o) {
     const dir = aim.sub(from).normalize();
     const A = kit.animals; if (A && A.list) { let best = null, bc = Math.cos(0.075); const v = new THREE.Vector3(), q = new THREE.Vector3();
       for (const a of A.list) { if (!a.alive || !a.g.visible) continue; v.copy(a.g.position); v.y += a.K.y * a.K.scale; q.copy(v).sub(from); const dist = q.length(); if (dist > 90 || dist < 2) continue; q.divideScalar(dist); const c = q.dot(dir); if (c > bc) { bc = c; best = q.clone(); } }
+      for (const t of bow.targets.values()) { if (!t.assist || !t.object.visible) continue; t.object.getWorldPosition(v); v.y += t.offsetY; q.copy(v).sub(from); const dist = q.length(); if (dist > 90 || dist < 2) continue; q.divideScalar(dist); const c = q.dot(dir); if (c > bc) { bc = c; best = q.clone(); } }
       if (best) dir.lerp(best, 0.85).normalize(); }
     player.rotation.y = kit.controller.heading = Math.atan2(dir.x, dir.z);
     bow.cooldown = 0; const sp = baseSpeed(); bow.speed = sp * (0.62 + 0.38 * charge);

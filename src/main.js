@@ -31,7 +31,11 @@ import { applyHudStyle } from './v4/hud.js';
 import { createWeapons } from './v4/weapons.js';
 import { createMission } from './v4/mission.js';
 import { createWandel } from './v4/wandel.js';
-import { getTree } from './dialogues/index.js';
+import { getTree, wireBewohner } from './dialogues/index.js';
+import { applyAntikeWandel } from './world/antike-wandel.js';
+import { createAntikePlaces } from './world/antike-places.js';
+import { createAntikeNpcs } from './world/antike-npcs.js';
+import { spawnTier, spawnHaendler } from './world/jagd-haendler.js';
 import { mountHud } from './ui/hud-bridge.js';
 import { v4Quests } from './v4/mission-texts.js';
 import { mergeSkinned } from './js/bake.js';
@@ -114,6 +118,7 @@ kit.onUpdate((dt) => { if (!glowMats.length) return; gt += dt; const k = 0.9 + M
 
 // Händler-Figur
 function npc(kind) {
+  if (kind === 'haendler' && WORLD === 'erde') return { group: new THREE.Group() }; // V4: Händler-Figur kommt aus src/world/jagd-haendler.js (Farmer)
   const f = new Figure(); const g = new THREE.Group(); g.add(f.group);
   f.set({ figure: 'haendler', style: 'haendler', hood: false }).then(() => mergeSkinned(f.model)).catch(() => {});
   // Händler lebt: dreht sich zum Spieler, zeigt ab und zu eine Handelsgeste (Idle läuft dauernd)
@@ -223,7 +228,7 @@ if (WORLD === 'erde') {
       weltWandel: () => { if (v4mission) v4mission.choose('antike'); },
       quest: (e) => { if (v4mission && e.id === 'v4_orden' && e.status === 'aktiv') v4mission.choose('erde'); else kit.events.emit('quest:update', { id: e.id, status: e.status }); },
     },
-    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); },
+    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); if (dialog.tree && dialog.tree.id === 'v4-mission-erde') kit.events.emit('handel:start', {}); },
     onClose: () => {
       kit.events.emit('dialog:close', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, reason: 'option' });
       kit.input.enabled = !(game.shop && game.shop.isOpen);
@@ -247,13 +252,46 @@ if (WORLD === 'erde') {
 // V4: Waffen, Weltwandel (Antike auf derselben Karte) und Auftrag mit Wahl
 const v4weap = createWeapons(kit, { hero, game });
 const avoid = [...(game.keepOut || []), ...(orden ? orden.hut.circles.map((c) => ({ x: c.x, z: c.z, r: c.r + 6 })) : [])];
+// Antike-Wandel (Toolbot): Ereignis welt:wandel { ziel }; den Look schaltet createWandel (setLook), nicht das Paket
+const tbWandel = WORLD === 'erde' ? applyAntikeWandel(kit, { welt: 'erde', look: false }) : null;
 const v4wandel = createWandel(kit, { game, setLook, avoid });
-v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen), antikeLive: params.has('antike'),
-  onSoon: () => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen', false); dialog.setFlag('wahlAntike', false); } },
+if (tbWandel) {
+  createAntikePlaces({ kit, getCity: () => tbWandel.city, world: 'antike' });
+  let bewohner = null;
+  kit.events.on('welt:gewandelt', (e) => {
+    if (e.ziel === 'antike' && !bewohner && dialog) { bewohner = createAntikeNpcs({ kit, getCity: () => tbWandel.city }); wireBewohner(bewohner, dialog); }
+    if (e.ziel === 'erde' && bewohner) { bewohner.dispose(); bewohner = null; }
+  });
+  // Händler (Farmer) am Stand: dreht sich zum Spieler, Handelsgeste bei handel:start (Gespräch, Tausch)
+  const V0 = kit.terrain.zones.village, hx = V0.x + 4, hz = V0.z - 2 + 2.2;
+  spawnHaendler(kit, { x: hx, z: hz, ry: 0 }, { id: 'haendler-dorf' }).then((h) => {
+    const wp = new THREE.Vector3();
+    kit.onUpdate((dt) => { const pp = kit.player.position, dx = pp.x - hx, dz = pp.z - hz; if (Math.hypot(dx, dz) < 14) { let a = Math.atan2(dx, dz) - h.group.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); h.group.rotation.y += a * Math.min(1, dt * 3); } });
+    kit.events.on('trade', () => kit.events.emit('handel:start', { id: h.id }));
+    if (params.has('test')) window.__uhaendler = h;
+  });
+  // Jagdtier (Hirsch) im Jagdgebiet: Bogentreffer -> jagd:treffer (Fallen) -> jagd:gefallen (Beute zum Aufnehmen)
+  const Hh = kit.terrain.zones.hunting;
+  const deerSpot = () => { for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, d = 6 + Math.random() * 30, x = Hh.x + Math.cos(a) * d, z = Hh.z + Math.sin(a) * d, y = kit.terrain.getHeightAt(x, z); if (y > 2 && y < 14 && Math.hypot(x - 108, z + 62) > 14) return { x, z, ry: Math.random() * 6.283 }; } return { x: Hh.x, z: Hh.z, ry: 0 }; };
+  const spawnDeer = async () => {
+    const d = await spawnTier(kit, deerSpot(), { id: 'hirsch-' + Date.now() }); let eat = 3 + Math.random() * 3;
+    const off = kit.bow.addTarget({ id: d.id, object: d.group, radius: 1.3, offsetY: 1.0, assist: true, onHit: () => { if (d.tot) return; kit.events.emit('jagd:treffer', { id: d.id }); kit.toast('Treffer! Hirsch – tippe darauf für die Beute.', 2600); kit.events.emit('animalHit', { kind: 'hirsch', id: d.id }); kit.bow.removeTarget(d.id); } });
+    const tick = (dt) => { if (d.tot) return; eat -= dt; if (eat <= 0) { eat = 4 + Math.random() * 5; d.setZustand(d.zustand === 'idle' ? 'fressen' : 'idle'); } };
+    kit.onUpdate(tick);
+    const loot = { id: d.id, type: 'tier', object: d.group, radius: 3, pickHeight: 1.2, label: () => 'Beute nehmen (Hirsch)', enabled: () => d.tot && !d.looted && d.fertig,
+      onInteract: () => { d.looted = true; d.group.visible = false; game.give(0, 3); kit.toast('+3 Felle', 1800); kit.events.emit('loot'); setTimeout(() => { d.dispose(); spawnDeer(); }, 45000); } };
+    kit.interact.register(loot);
+    kit.events.on('jagd:gefallen', (e) => { if (e && e.id === d.id) d.fertig = true; });
+    if (params.has('test')) window.__uhirsch = d;
+    return d;
+  };
+  spawnDeer();
+}
+v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen),
   // Wahl auch im Händler-Baum merken: so zeigt er nach der Wahl über den Bildschirm den Nach-Wahl-Zweig
   onChoice: (c) => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen'); dialog.setFlag(c === 'erde' ? 'wahlErde' : 'wahlAntike'); } } });
 // HUD (Shiva): Chakren, Aufträge, Gesprächs-Rückmeldung. Hört auf kit.events, nur DOM. Antike-Aufträge: Oliven (kein Marmorbruch auf dieser Karte)
-const v4hud = mountHud(kit, { world: WORLD, chakras, figure: chakraFigure, state: v4dialogState, quests: v4Quests });
+const v4hud = mountHud(kit, { world: WORLD === 'erde' && game.state().m && game.state().m.choice === 'antike' ? 'antike' : WORLD, chakras, figure: chakraFigure, state: v4dialogState, quests: v4Quests });
 { const m = game.state().m; if (m.choice === 'erde') v4hud.questHud && v4hud.questHud.setStatus('v4_orden', game.state().visited.orden ? 'done' : 'aktiv'); if (m.choice === 'antike') v4hud.refresh(); }
 kit.events.on('ordenFound', () => kit.events.emit('quest:update', { id: 'v4_orden', status: 'done' }));
 if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4mission, wandel: v4wandel, game };

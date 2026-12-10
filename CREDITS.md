@@ -14,6 +14,8 @@
 | V3: 13 Gottheiten-Figuren (Robe, Attribute im Code) auf den Quaternius-Körpern oben | Shiva (Code), Körper/Köpfe/Animationen: Quaternius | eigener Code / CC0 1.0 |
 | Offene Welt V2 (Landschaft, Karte, Kamera, Steuerung, Interaktion, Bogen) in `src/tech/` | eigener Code, aus Grundformen erzeugt | wie das Repo |
 | Figurwahl V4 (Vorschaubilder als SVG), Pferd, Adler, Atmosphäre in `src/v4/` | eigener Code und eigene Zeichnung, aus Grundformen erzeugt | wie das Repo |
+| V4: Hirsch (Deer) und Händler (Farmer) `assets/hirsch.glb`, `assets/haendler.glb` | Quaternius · Ultimate Animated Animal Pack / Ultimate Modular Men Pack, https://poly.pizza/m/T6Cs7tmMHJ und https://poly.pizza/m/7pn3R6hPvE (Nachweis: `assets/LIZENZEN.txt`) | CC0 1.0 |
+| V4: Antike-Wandel (Gelände, Wasser, Tempel, Säulen, Oliven, Zypressen) in `src/world/` | Toolbot, eigener Code aus Grundformen | wie das Repo |
 | Three.js 0.160.0 (`vendor/three.module.min.js`) | https://threejs.org | MIT |
 | GLTFLoader, SkeletonUtils, BufferGeometryUtils (in `main.js`/`js/` eingebaut) | three.js examples/jsm | MIT |
 

@@ -37,6 +37,13 @@ const PROFILES = [
     const dx = g.x - px, dz = g.z - pz; k.cam.yaw = Math.atan2(-dx, -dz); k.cam.pitch = 0.16; window.__target = a.id; return a.id;
   });
 
+  // Fadenkreuz genau auf das Tier legen (Gelände ist uneben): Neigung der Kamera in wenigen Schritten nachstellen
+  const aimFix = (p, id) => p.evaluate(async (id) => {
+    const k = window.__uvt, wf = (n) => new Promise((res) => { const f0 = k.stats().frames; const iv = setInterval(() => { if (k.stats().frames >= f0 + n) { clearInterval(iv); res(); } }, 40); });
+    const tgt = () => { if (id === 'hirsch') { const P = window.__uhirsch.group.position; return { x: P.x, y: P.y + 1.0, z: P.z }; } const a = k.animals.list.find((x) => x.id === id); const P = a.g.position; return { x: P.x, y: P.y + a.K.y * a.K.scale, z: P.z }; };
+    for (let i = 0; i < 5; i++) { await wf(3); const r = k.cam.aimRay(), t = tgt(); const dx = t.x - r.origin.x, dz = t.z - r.origin.z, dy = t.y - r.origin.y; const et = Math.atan2(dy, Math.hypot(dx, dz)), ec = Math.asin(r.dir.y); k.cam.pitch = Math.max(-0.4, Math.min(1.2, k.cam.pitch + (ec - et))); }
+    await wf(3);
+  }, id);
   for (const [name, opts, touch] of PROFILES) {
     if (ONLY && !ONLY.includes(name)) continue;
     const N = name + ': ';
@@ -63,7 +70,7 @@ const PROFILES = [
     // Bogen zielen
     if (!touch) await p.keyboard.press('Digit3'); else await p.tap('[data-v4w="bogen"]'); await T(200);
     const arrows0 = await p.evaluate(() => window.__uv4v.game.state().res.pfeile);
-    await face(p); await F(p, 6); await T(500);
+    const tid = await face(p); await F(p, 6); await aimFix(p, tid); await T(300);
     // Fehlschuss zuerst: Kamera weg vom Tier, Pfeil fliegt im Bogen
     if (!touch) {
       await p.mouse.move(opts.viewport.width / 2, opts.viewport.height / 2); await p.mouse.down(); await T(250);
@@ -96,10 +103,6 @@ const PROFILES = [
     await p.waitForFunction(() => !document.getElementById('v4-choice').hidden, null, { timeout: 60000 }).catch(() => {});
     check(await p.evaluate(() => !document.getElementById('v4-choice').hidden), N + 'Auftrag erfüllt: Wahl-Dialog mit zwei Wegen');
     await p.screenshot({ path: SHOTS + 'v4-' + name + '-wahl.png' });
-    // Antike ist noch nicht da: Knopf B zeigt „kommt noch“ und setzt keine Wahl
-    check(await p.evaluate(() => /kommt noch/.test(document.querySelector('#v4-choice [data-choice="antike"]').innerText)), N + 'Wahl B ist als „kommt noch“ markiert');
-    if (!touch) await p.keyboard.press('KeyB'); else await p.tap('[data-choice="antike"]'); await T(500);
-    check(await p.evaluate(() => window.__uv4v.game.state().m.choice === null && !document.getElementById('v4-choice').hidden && document.body.dataset.welt === 'erde'), N + 'Wahl B ohne Antike-Paket: keine Wahl gesetzt, Welt bleibt Erde');
     if (!touch) await p.keyboard.press('KeyA'); else await p.tap('[data-choice="erde"]'); await T(600);
     check(await p.evaluate(() => window.__uv4v.game.state().m.choice === 'erde' && document.getElementById('v4-choice').hidden), N + 'Wahl A: Erde bleiben');
     check(await p.evaluate(() => { const m = window.__uvt.map.markers.get('eric_hut'); return !!m && window.__uvt.map.waypoint && window.__uvt.map.waypoint.id === 'eric_hut'; }), N + 'Wahl A: Orden-Marker auf Karte und Kompass/Minikarte gesetzt');
@@ -115,7 +118,7 @@ const PROFILES = [
     await p.waitForFunction(() => document.body.dataset.welt === 'antike', null, { timeout: 30000 }).catch(() => {});
     await T(2500);
     check(await p.evaluate(() => document.body.dataset.welt === 'antike' && window.__uv4v.wandel.active && window.__uv4v.game.state().m.choice === 'antike'), N + 'Wahl B: Welt wandelt sich zur Antike (gleiche Karte)');
-    check(await p.evaluate(() => !!window.__uvt.scene.getObjectByName('v4-antike-bau')), N + 'Antike: Tempel und Säulen (Platzhalter) stehen');
+    check(await p.evaluate(() => !!window.__uvt.scene.getObjectByName('wandel-staetten') && window.__uvt.scene.getObjectByName('wandel-staetten').visible), N + 'Antike: Tempel und Säulen (Umgebungspaket) stehen');
     check(await p.evaluate(() => window.__uv4v.wandel.items.length >= 8), N + 'Antike: Olivenbäume pflückbar');
     await p.evaluate(() => { const it = window.__uv4v.wandel.items[0]; const k = window.__uvt; k.controller.teleport(it.x + 2, it.z); k.controller.stop(); k.cam.yaw = 0.6; k.cam.pitch = 0.18; k.input.enabled = true; });
     await F(p, 5); await T(500);
@@ -133,11 +136,35 @@ const PROFILES = [
     check(errs.length === 0, N + 'keine Konsolenfehler (Wahl B) ' + JSON.stringify(errs.slice(0, 3)));
     await ctx.close();
 
+    // ---------- Hirsch (Umgebungspaket) und Händler (Farmer): Bogentreffer -> jagd:treffer -> jagd:gefallen; Gespräch -> handel:start ----------
+    ({ ctx, page: p, errs } = await open(opts, 'test=1'));
+    await p.waitForFunction(() => window.__uhirsch && window.__uhaendler, null, { timeout: 120000 });
+    check(await p.evaluate(() => window.__uhaendler.zustand === 'idle'), N + 'Händler (Farmer) steht am Stand');
+    await p.evaluate(() => { window.__uvt.events.on('jagd:treffer', () => { window.__sawTreffer = true; }); window.__uvt.events.on('handel:geste', () => { window.__sawGeste = true; }); });
+    await p.evaluate(() => { window.__uvt.interact.items.get('haendler').onInteract(); }); await T(500);
+    check(await p.evaluate(() => window.__uhaendler.zustand === 'geste'), N + 'Händler-Dialog -> handel:start -> Handelsgeste');
+    await p.evaluate(() => window.__uworld.dialog.close()); await T(300);
+    await p.evaluate(() => { const k = window.__uvt; k.animals.frozen = true; const g = window.__uhirsch.group.position; const px = g.x + 9, pz = g.z + 9; k.controller.teleport(px, pz); k.controller.stop(); k.cam.yaw = Math.atan2(-(g.x - px), -(g.z - pz)); k.cam.pitch = 0.16; });
+    await F(p, 6); await aimFix(p, 'hirsch'); await T(300);
+    if (!touch) await p.keyboard.press('Digit3'); else await p.tap('[data-v4w="bogen"]'); await T(200);
+    await p.evaluate(() => { window.__uv4v.weap.startAim(); }); await T(500); await p.evaluate(() => { window.__uv4v.weap.releaseAim(); });
+    await p.waitForFunction(() => window.__uhirsch.tot || !window.__uvt.bow.arrows.some((a) => a.live), null, { timeout: 120000, polling: 250 }).catch(() => {});
+    await p.waitForFunction(() => window.__uhirsch.fertig, null, { timeout: 60000, polling: 250 }).catch(() => {});
+    check(await p.evaluate(() => window.__sawTreffer === true && window.__uhirsch.tot), N + 'Hirsch: Bogentreffer -> jagd:treffer, Tier fällt');
+    check(await p.evaluate(() => window.__uhirsch.fertig === true && window.__uv4v.game.state().m.hit), N + 'Hirsch: jagd:gefallen, Auftrag „Tier getroffen“ erfüllt');
+    check(errs.length === 0, N + 'keine Konsolenfehler (Hirsch/Händler) ' + JSON.stringify(errs.slice(0, 3)));
+    await ctx.close();
+
     // ---------- Wahl über den Händler-Baum (feste Pfade, Hooks weltWandel / quest) ----------
     for (const [weg, pfad] of [['erde', [0, 0, 0]], ['antike', [0, 1, 0]]]) {
       ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, trades: 1, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, choice: null } })); } } catch (_) { /* */ } }));
-      await p.evaluate(() => { window.__uvt.interact.items.get('haendler').onInteract(); });
-      await T(500);
+      // echtes E am Händler: Dialogfenster muss sichtbar erscheinen (nicht nur das Ereignis dialog:open)
+      await p.evaluate(() => { const k = window.__uvt, it = k.interact.items.get('haendler'), v = new (k.player.position.constructor)(); k.interact.pos(it, v); k.controller.teleport(v.x + 1.4, v.z); k.controller.stop(); });
+      await F(p, 6); await T(400);
+      if (!touch) await p.keyboard.press('KeyE'); else await p.evaluate(() => window.__uvt.interact.interact());
+      await T(900);
+      check(await p.evaluate(() => { const d = document.querySelector('.udlg.on'); const r = d && d.getBoundingClientRect(); return !!r && r.width > 100 && /Antwort|Händler|HÄNDLER/i.test(d.innerText); }), N + 'Händler-Baum (' + weg + '): E öffnet ein sichtbares Dialogfenster');
+      if (weg === 'erde') await p.screenshot({ path: SHOTS + 'v4-' + name + '-haendler-dialog.png' });
       const D = () => p.evaluate(() => window.__uworld.dialog.nodeId);
       check(await D() === 'mission_fertig', N + 'Händler-Baum (' + weg + '): nach Auftrag springt er zu „mission_fertig“');
       for (const i of [0, ...(weg === 'erde' ? [0, 0] : [1, 0])].slice(0, 3)) { await p.evaluate((i) => window.__uworld.dialog.choose(i), i); await T(350); }
