@@ -75,7 +75,7 @@
     "reise_text_erde": "Das Schiff fährt zurück in den Nebel. Das Dorf ist nicht mehr weit.",
     "ankunft_antike": "Angekommen in der Antike. Sprich mit dem Kapitän am Anleger.",
     "ankunft_erde": "Wieder zu Hause. Das Schiff wartet am Hafen.",
-    "hinweis_noch_nicht": "Handle einmal und erlege ein Tier, dann nimmt dich der Kapitän mit."
+    "hinweis_noch_nicht": "Handle einmal, sammle Holz und schieße einen Trainingspfeil, dann nimmt dich der Kapitän mit."
   },
   "aktion_dialog": "schiffReise",
   "ziel_welt": {

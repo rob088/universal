@@ -43,7 +43,7 @@
           "flag": "kennt"
         }
       ],
-      "text": "Ich bin der Kapitän, neu am Hafen. Das Schiff ist klar, doch ich nehme nur Leute mit, die das Dorf kennen. Handle einmal und erlege ein Tier.",
+      "text": "Ich bin der Kapitän, neu am Hafen. Das Schiff ist klar, doch ich nehme nur Leute mit, die das Dorf kennen. Handle einmal, sammle Holz und schieße einen Trainingspfeil.",
       "options": [
         {
           "text": "Was liegt hinter dem Meer?",
@@ -56,7 +56,7 @@
       ]
     },
     "noch_nicht_wieder": {
-      "text": "Noch nicht ganz. Ein Handel im Dorf, ein erlegtes Tier, dann nehme ich dich mit.",
+      "text": "Noch nicht ganz. Ein Handel im Dorf, Holz sammeln und ein Trainingspfeil, dann nehme ich dich mit.",
       "options": [
         {
           "text": "Was liegt hinter dem Meer?",

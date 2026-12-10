@@ -126,3 +126,10 @@ Geist-Dialoge öffnen, wenn der Spieler den Geist anspricht: `dialog.setTree(get
 - Simon („Freund des Wassers“) ist nicht im Trio. Vor jeder Gefährten-Liste steht ein Einwurf, dass Simon dabei ist, mit der Antwort „Simon fragen“. Ist die Spielfigur Simon, führt die Weiche direkt zur Trio-Liste, ohne Simon-Einwurf.
 - Betroffen: Hafen Erde, Überfahrt, Ankunft Antike, Kapitän Antike, Rückfahrt, Heimkehr Erde. Ross-Baum: Simon ist dort kein Sprecher mehr.
 - Der Ton-Durchgang (Textüberarbeitung) liegt gesichert auf dem Branch `v6-ton` und ist nicht in diesem Commit.
+
+## Korrektur: alter Jagd-Auftrag → drei Schritte des Erde-Auftrags (auf 7723a6e)
+Der Erde-Auftrag vor dem Wandel hat drei Schritte (Ara/Prime, `HANDOVER-V5-MISSION.md` im Lead-Repo): Handel, Holz sammeln, Trainingspfeil. Texte, die noch „erlege ein Tier“ oder die Jagd als Auftrag nannten, sind angepasst:
+- `v4-mission-erde.json` (Händler-Mission): intro, Option „Wo finde ich Tiere?“ (3×) → „Wie geht der Trainingspfeil?“, `jagd_info`, `handel_offen`, `jagd_offen`, `mission_fertig`. Knoten-IDs unverändert.
+- `v5-kapitaen-erde.json`: `noch_nicht`, `noch_nicht_wieder`.
+- `v5.json`: `texte.hinweis_noch_nicht`.
+Nicht geändert (kein alter Auftrag, sondern Jagd-Tipps, Raumschiff-Start mit 3 Fellen oder Figurenbeschreibung): `haendler-erde.json`, `quests.json` (`v4_jagd`, wird im Lead durch die drei Schritte ersetzt), `v4.json` (`texte.start`), `wolf-wald.json`, `eric-huette.json`, `character-select.json`.

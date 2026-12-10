@@ -41,7 +41,7 @@
       "fallback": "intro"
     },
     "intro": {
-      "text": "Willkommen im Dorf! Du startest mit 300 Goldmünzen und einem Vorrat Holz. Deine erste Mission: Handle einmal mit mir und erlege ein Tier mit Pfeil und Bogen.",
+      "text": "Willkommen im Dorf! Du startest mit 300 Goldmünzen und einem Vorrat Holz. Deine erste Mission hat drei Schritte: Handle einmal mit mir, sammle Holz und schieße einen Trainingspfeil.",
       "options": [
         {
           "text": "Lass uns handeln.",
@@ -58,7 +58,7 @@
           "next": "waren"
         },
         {
-          "text": "Wo finde ich Tiere?",
+          "text": "Wie geht der Trainingspfeil?",
           "next": "jagd_info"
         }
       ]
@@ -77,7 +77,7 @@
           "close": true
         },
         {
-          "text": "Wo finde ich Tiere?",
+          "text": "Wie geht der Trainingspfeil?",
           "next": "jagd_info"
         },
         {
@@ -87,7 +87,7 @@
       ]
     },
     "jagd_info": {
-      "text": "Das Jagdgebiet ist auf deiner Karte markiert, drück M. Dort nimmst du den Bogen mit F und klickst ein Tier an.",
+      "text": "Für den Trainingspfeil nimmst du den Bogen mit F und schießt einen Pfeil. Ein Treffer ist nicht nötig. Holz sammelst du im Wald.",
       "options": [
         {
           "text": "Was führst du?",
@@ -100,7 +100,7 @@
       ]
     },
     "handel_offen": {
-      "text": "Gute Jagd! Jetzt fehlt noch ein Handel mit mir, dann ist deine erste Mission erfüllt.",
+      "text": "Gut gemacht! Jetzt fehlt noch ein Handel mit mir, dann ist deine erste Mission erfüllt.",
       "options": [
         {
           "text": "Lass uns handeln.",
@@ -119,10 +119,10 @@
       ]
     },
     "jagd_offen": {
-      "text": "Gut gehandelt! Jetzt fehlt noch die Jagd: Erlege ein Tier mit Pfeil und Bogen.",
+      "text": "Gut gehandelt! Jetzt fehlen noch zwei Schritte: Holz sammeln und einen Trainingspfeil schießen.",
       "options": [
         {
-          "text": "Wo finde ich Tiere?",
+          "text": "Wie geht der Trainingspfeil?",
           "next": "jagd_info"
         },
         {
@@ -132,7 +132,7 @@
       ]
     },
     "mission_fertig": {
-      "text": "Ein Tier erlegt und gut gehandelt: Deine erste Mission ist erfüllt! Jetzt hast du die Wahl, wie es weitergeht.",
+      "text": "Gehandelt, Holz gesammelt und Trainingspfeil geschossen: Deine erste Mission ist erfüllt! Jetzt hast du die Wahl, wie es weitergeht.",
       "options": [
         {
           "text": "Welche Wahl?",
