@@ -66,4 +66,20 @@ check(SB.bereit() === false && SB.KONFIG.url.includes('PLATZHALTER'), 'Ausgelief
   check(!/eyJ[A-Za-z0-9_-]{20,}|service_role[^"]{0,5}key|sb_secret/.test(m), 'main.js enthält keine Schlüssel'); }
 const mainSrc = fs.readFileSync(path.join(ROOT, 'src/main.js'), 'utf8');
 check(/from '\.\/save\/start\.js'/.test(mainSrc) && /starteAnmeldung\(\{ kit \}\)/.test(mainSrc), 'src/main.js bindet die Anmeldung ein');
+// 6) V7: Knopf sitzt in der Leiste oben rechts (neben Welt/Figur), nicht unten links beim Joystick
+{ const doc = fakeDoc(); const leiste = { kinder: [], appendChild: (e) => leiste.kinder.push(e) }; doc.querySelector = (q) => (q === '.uvt-acts' ? leiste : null);
+  const loc = { origin: 'https://rob088.github.io', pathname: '/universal/', search: '', hash: '', hostname: 'rob088.github.io', assign() {} };
+  const r = L.starteAnmeldung({ konfig: echt, doc, store: mem(), loc, fetcher: server([]), geraet: 'handy' });
+  check(leiste.kinder.length === 1 && leiste.kinder[0].id === 'v6-login' && doc.kinder.length === 0 && !leiste.kinder[0].style.cssText, 'V7: Anmeldeknopf in der Leiste oben rechts neben Welt/Figur (nicht beim Joystick)');
+  await r.fertig; clearInterval(r.takt); }
+{ const doc = fakeDoc(); const k = L.knopf(doc, { eingeloggt: false, onAnmelden() {}, onAbmelden() {} });
+  const css = k.style.cssText || '';
+  check(/right:/.test(css) && /top:/.test(css) && !/left:/.test(css) && !/bottom:/.test(css) && /Philosopher/.test(css), 'Ohne Leiste: Knopf oben rechts, Schrift Philosopher, nie unten links'); }
+// 7) Lokale Vorschau (?test&login-vorschau): Knopf sichtbar, aber ohne Konfiguration keine Netzaufrufe, nichts gespeichert
+{ const doc = fakeDoc(); const fetcher = server([]); const store = mem();
+  const r = L.starteAnmeldung({ konfig: SB.KONFIG, doc, store, loc: { origin: 'http://127.0.0.1', pathname: '/', search: '?test&login-vorschau', hash: '', hostname: '127.0.0.1', assign() { throw new Error('keine Weiterleitung'); } }, fetcher });
+  doc.kinder[0] && doc.kinder[0].click();
+  check(r.aktiv === false && r.vorschau === true && doc.kinder.length === 1 && fetcher.log.length === 0 && store.m.size === 0, 'Vorschau mit Platzhaltern: Knopf nur zur Lageprüfung, keine Netzaufrufe, nichts gespeichert');
+  const r2 = L.starteAnmeldung({ konfig: SB.KONFIG, doc: fakeDoc(), store: mem(), loc: { origin: 'https://rob088.github.io', pathname: '/universal/', search: '?login-vorschau', hash: '', hostname: 'rob088.github.io' }, fetcher });
+  check(r2.aktiv === false && !r2.vorschau, 'Ohne ?test bleibt die Vorschau aus (live nie sichtbar mit Platzhaltern)'); }
 console.log(`\n${ok} OK, ${fails.length} FEHL`); process.exit(fails.length ? 1 : 0);

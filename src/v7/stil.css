@@ -46,6 +46,8 @@
 .v7-wer b { display: block; font: 900 15px/1 var(--held); color: var(--ink); }
 .v7-wer small { display: block; font: 700 11px/1.2 var(--held); color: #4a3a30; }
 .uvt-acts { position: absolute; right: calc(var(--sar) + 12px); top: calc(var(--sat) + 30px); display: flex; gap: 6px; }
+.uvt-acts { flex-wrap: wrap; justify-content: flex-end; }
+.uvt-acts .v7-login { background: #fff; }
 .uvt-acts button { font: 800 13px var(--held); color: var(--ink); background: var(--papier); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); padding: 4px 10px; min-height: 36px; cursor: pointer; }
 .v7-elemente { position: absolute; right: calc(var(--sar) + 14px); bottom: calc(var(--sab) + 14px); display: grid; grid-template-columns: repeat(2, auto); gap: 10px; }
 .v7-el { position: relative; width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); background: var(--f); cursor: pointer; padding: 0; overflow: hidden; touch-action: none; }
@@ -97,6 +99,7 @@ body.v7-touch .v7-nr { display: none; }
   .v7-antworten { width: calc(100% - 340px); bottom: calc(var(--sab) + 8px); }
 }
 @media (max-width: 640px) and (orientation: portrait) {
+  .uvt-acts { max-width: 52vw; } .uvt-acts .v7-login { font-size: 12px; padding: 4px 8px; } /* Anmeldeknopf rutscht unter Welt/Figur, nie zum Joystick */
   .v7-welten { grid-template-columns: 1fr; } .v7-welt { height: 24vh; }
   .v7-karten { grid-template-columns: repeat(3, minmax(0, 1fr)); } .v7-karte .v7-bild { height: 16vh; }
   .v7-antworten { width: calc(100% - 24px); bottom: calc(var(--sab) + 170px); }
