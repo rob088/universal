@@ -124,7 +124,7 @@ export function createWandel(kit, o) {
     detail.look = o.setLook('antike'); document.body.dataset.welt = 'antike'; document.body.classList.add('v4-antike');
     window.dispatchEvent(new CustomEvent('welt:wandel', { detail }));
     if (!detail.claimed) buildPlaceholders();
-    kit.events.emit('wandel', 'antike');
+    kit.events.emit('wandel', 'antike'); kit.events.emit('welt:wandel', { von: 'erde', nach: 'antike', quelle: 'dialog' });
     if (animated) await flash(false);
   }
   return { apply, registerOlives, get active() { return on; }, get items() { return oliveItems; }, get added() { return added; } };

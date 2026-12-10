@@ -172,7 +172,7 @@ export function startGame(kit, o = {}) {
   function refresh() {
     const r = s.res, antike = s.m.choice === 'antike';
     res.innerHTML = `<div class="row">${chip('gold', 'Gold', r.gold)}${chip('holz', 'Holz', r.holz)}${chip('pfeile', 'Pfeile', r.pfeile || 0)}${r.fell ? chip('fell', 'Felle', r.fell) : ''}${r.federn ? chip('federn', 'Federn', r.federn) : ''}${antike || r.oliven ? chip('oliven', 'Oliven', r.oliven || 0) : ''}</div>
-      <ul>${QUESTS.filter((q) => q.show(s)).map((q) => `<li class="${q.ok(s) ? 'done' : ''}" data-q="${q.id}">${q.text(s)}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
+      <button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
   }
   refresh();
 

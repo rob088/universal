@@ -24,7 +24,7 @@ export function mountHud(kit, o) {
   const chakraName = (id) => { const c = (o.chakras.CHAKRAS || []).find((x) => x.id === id); return c ? c.name : ''; };
   const chakraHud = createChakraHud({ chakras: o.chakras, figure: o.figure, root: o.root });
   let world = o.world;
-  const makeQuests = () => { const q = questsFor(world); return q.length ? createQuestHud({ quests: q, state: o.state, root: o.root }) : null; };
+  const makeQuests = () => { const q = o.quests ? o.quests(world) : questsFor(world); return q.length ? createQuestHud({ quests: q, state: o.state, root: o.root }) : null; };
   let questHud = makeQuests();
   const feedback = createDialogFeedback({ root: o.root });
   let lastShrine = 0;

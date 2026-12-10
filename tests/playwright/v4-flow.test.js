@@ -96,15 +96,19 @@ const PROFILES = [
     await p.waitForFunction(() => !document.getElementById('v4-choice').hidden, null, { timeout: 60000 }).catch(() => {});
     check(await p.evaluate(() => !document.getElementById('v4-choice').hidden), N + 'Auftrag erfüllt: Wahl-Dialog mit zwei Wegen');
     await p.screenshot({ path: SHOTS + 'v4-' + name + '-wahl.png' });
+    // Antike ist noch nicht da: Knopf B zeigt „kommt noch“ und setzt keine Wahl
+    check(await p.evaluate(() => /kommt noch/.test(document.querySelector('#v4-choice [data-choice="antike"]').innerText)), N + 'Wahl B ist als „kommt noch“ markiert');
+    if (!touch) await p.keyboard.press('KeyB'); else await p.tap('[data-choice="antike"]'); await T(500);
+    check(await p.evaluate(() => window.__uv4v.game.state().m.choice === null && !document.getElementById('v4-choice').hidden && document.body.dataset.welt === 'erde'), N + 'Wahl B ohne Antike-Paket: keine Wahl gesetzt, Welt bleibt Erde');
     if (!touch) await p.keyboard.press('KeyA'); else await p.tap('[data-choice="erde"]'); await T(600);
     check(await p.evaluate(() => window.__uv4v.game.state().m.choice === 'erde' && document.getElementById('v4-choice').hidden), N + 'Wahl A: Erde bleiben');
-    check(await p.evaluate(() => { const m = window.__uvt.map.markers.get('orden'); return !!m && window.__uvt.map.waypoint && window.__uvt.map.waypoint.id === 'orden'; }), N + 'Wahl A: Orden-Marker auf Karte und Kompass/Minikarte gesetzt');
+    check(await p.evaluate(() => { const m = window.__uvt.map.markers.get('eric_hut'); return !!m && window.__uvt.map.waypoint && window.__uvt.map.waypoint.id === 'eric_hut'; }), N + 'Wahl A: Orden-Marker auf Karte und Kompass/Minikarte gesetzt');
     await F(p, 4); await p.screenshot({ path: SHOTS + 'v4-' + name + '-orden-marker.png' });
     check(errs.length === 0, N + 'keine Konsolenfehler (Wahl A) ' + JSON.stringify(errs.slice(0, 3)));
     await ctx.close();
 
     // ---------- Wahl B: Weltwandel ----------
-    ({ ctx, page: p, errs } = await open(opts, 'test=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, choice: null } })); } } catch (_) { /* */ } }));
+    ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, choice: null } })); } } catch (_) { /* */ } }));
     await p.waitForFunction(() => !document.getElementById('v4-choice').hidden, null, { timeout: 60000 }).catch(() => {});
     check(await p.evaluate(() => !document.getElementById('v4-choice').hidden), N + 'Wahl B: Dialog erscheint');
     if (!touch) await p.keyboard.press('KeyB'); else await p.tap('[data-choice="antike"]');
@@ -128,6 +132,26 @@ const PROFILES = [
     await F(p, 6); await T(600); await p.screenshot({ path: SHOTS + 'v4-' + name + '-antike-tempel.png' });
     check(errs.length === 0, N + 'keine Konsolenfehler (Wahl B) ' + JSON.stringify(errs.slice(0, 3)));
     await ctx.close();
+
+    // ---------- Wahl über den Händler-Baum (feste Pfade, Hooks weltWandel / quest) ----------
+    for (const [weg, pfad] of [['erde', [0, 0, 0]], ['antike', [0, 1, 0]]]) {
+      ({ ctx, page: p, errs } = await open(opts, 'test=1&antike=1', () => { try { if (!sessionStorage.getItem('v4seed')) { sessionStorage.setItem('v4seed', '1'); localStorage.setItem('universal-character-1', 'doris'); localStorage.setItem('universal-v4-save-1', JSON.stringify({ v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, trades: 1, upg: [], visited: {}, unlocked: {}, m: { trade: true, hit: true, choice: null } })); } } catch (_) { /* */ } }));
+      await p.evaluate(() => { window.__uvt.interact.items.get('haendler').onInteract(); });
+      await T(500);
+      const D = () => p.evaluate(() => window.__uworld.dialog.nodeId);
+      check(await D() === 'mission_fertig', N + 'Händler-Baum (' + weg + '): nach Auftrag springt er zu „mission_fertig“');
+      for (const i of [0, ...(weg === 'erde' ? [0, 0] : [1, 0])].slice(0, 3)) { await p.evaluate((i) => window.__uworld.dialog.choose(i), i); await T(350); }
+      await T(1500);
+      check(await p.evaluate((w) => window.__uv4v.game.state().m.choice === w, weg), N + 'Händler-Baum: Wahl ' + weg + ' gesetzt');
+      if (weg === 'erde') {
+        check(await p.evaluate(() => !!window.__uvt.map.markers.get('eric_hut') && document.querySelector('.uhud-quests [data-q="v4_orden"]') !== null), N + 'Händler-Baum Erde: Marker und Auftrag „Orden“ in der Liste');
+      } else {
+        check(await p.evaluate(() => document.body.dataset.welt === 'antike'), N + 'Händler-Baum Antike: Welt gewandelt');
+        check(await p.evaluate(() => document.querySelector('.uhud-quests [data-q="sammeln"]') !== null), N + 'Händler-Baum Antike: Auftragsliste wechselt auf Oliven');
+      }
+      check(errs.length === 0, N + 'keine Konsolenfehler (Händler-Baum ' + weg + ') ' + JSON.stringify(errs.slice(0, 3)));
+      await ctx.close();
+    }
   }
   await browser.close();
   console.log(`\n${nOk} OK, ${fails.length} FEHL`); if (fails.length) { console.log(fails.join('\n')); process.exit(1); }

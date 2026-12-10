@@ -12,22 +12,20 @@ const CSS = `.ug-how{position:fixed;inset:0;z-index:52;display:flex;align-items:
 .ug-how .ctl p{margin:0 0 6px}.ug-how .ctl b{color:#f3d98b}.ug-how .ctl.desk p.touch{opacity:.7;font-size:12px}
 .ug-how button{width:100%;height:44px;border-radius:10px;border:0;font:700 14px system-ui;letter-spacing:.06em;color:#1a1408;background:linear-gradient(90deg,#c9a24e,#f3d98b,#c9a24e);cursor:pointer}`;
 export const HOWTO_ERDE = [
-  '<b>Sammeln:</b> Fälle Bäume, dann bekommst du Holz.',
-  '<b>Jagen:</b> Wähle den Bogen und klicke oder tippe dann ein Tier an.',
-  '<b>Handeln:</b> Beim Händler verkaufst du Felle und Federn und kaufst Ausrüstung.',
-  '<b>Raumschiff:</b> 3 Felle, 1 Handel und 5 Holz schalten es frei. Steig am Landeplatz ein und flieg frei über die Erde.',
-  '<b>Antike:</b> Wähle im Raumschiff „Nach Antike fliegen“, dann reist du in die alte Welt. Mit E landest du.',
+  '<b>Start:</b> Du hast 300 Gold und 500 Holz. Erste Aufgabe: einmal beim Händler tauschen und ein Tier mit dem Bogen treffen.',
+  '<b>Waffen:</b> 1 Axt, 2 Schwert (nach dem Tausch), 3 Bogen. Beim Bogen Maustaste halten, zielen, loslassen; am Handy den Knopf „Zielen“ halten.',
+  '<b>Handeln:</b> Beim Händler tauschst du Holz oder Gold gegen Pfeile, einen besseren Bogen und ein Schwert.',
+  '<b>Wahl:</b> Danach entscheidest du: auf der Erde bleiben (der Geheimorden im Nordwesten wird markiert) oder die Welt in die Antike wandeln.',
   '<b>Götterstatuen:</b> Sie stehen überall in der Welt. Geh hin und drück E, um ihnen zu begegnen.'];
 export const HOWTO_ANTIKE = [
   '<b>Antike:</b> eine Stadt am Meer mit Forum, Tempeln und Säulen.',
   '<b>Sammeln:</b> Pflücke Oliven im Olivenhain und brich Marmor im Marmorbruch.',
   '<b>Handeln:</b> Verkaufe Oliven und Marmor am Marktstand auf dem Forum.',
-  '<b>Schreine:</b> Im Rundtempel warten zwei Schreine. Geh hin und drück E.',
-  '<b>Heimflug:</b> Das Raumschiff auf dem Landeplatz bringt dich zurück zur Erde.'];
+  '<b>Schreine:</b> Im Rundtempel warten zwei Schreine. Geh hin und drück E.'];
 export const HOWTO_TEXTE = {
   titel: 'So wird gespielt',
   knopf: 'Verstanden',
-  maus: '<b>Maus und Tastatur:</b> WASD laufen, Umschalt rennen, E benutzen, M Karte, F Bogen, Klick = hinlaufen.',
+  maus: '<b>Maus und Tastatur:</b> WASD laufen, Umschalt rennen, E benutzen, M Karte, 1 2 3 Waffen, Klick = hinlaufen.',
   mausSchiff: '<b>Im Raumschiff:</b> WASD fliegen, Maus umsehen (nach oben sehen = steigen), Leertaste hoch, C runter, E landen, N Nach Antike.',
   touch: '<b>Touch:</b> Tippen = hinlaufen, halten = weiterlaufen, zwei Finger drehen die Kamera.',
   touchSchiff: '<b>Touch im Raumschiff:</b> Joystick zum Fliegen, Knöpfe Hoch und Runter, Landen.',
@@ -42,7 +40,7 @@ export function createHowTo(kit, o = {}) {
   // o.items: eigene Zeilen (Altaufruf), sonst die deutschen Zeilen der Welt
   const items = o.items || (antike ? HOWTO_ANTIKE : HOWTO_ERDE);
   // Desktop zuerst: Maus/Tastatur-Zeile immer oben, Touch-Zeile darunter (auf Touch-Geräten hervorgehoben)
-  const lines = [antike ? T.maus : `${T.maus}<br>${T.mausSchiff}`, antike ? T.touch : `${T.touch}<br>${T.touchSchiff}`];
+  const lines = [T.maus, T.touch];
   el.innerHTML = `<div class="card"><h2>${T.titel}</h2><ul>
     ${items.map((t) => `<li>${t}</li>`).join('\n    ')}</ul>
     <div class="ctl${touch ? '' : ' desk'}">${lines.map((l, i) => `<p class="${i ? 'touch' : 'maus'}">${l}</p>`).join('')}</div>

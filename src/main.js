@@ -31,7 +31,9 @@ import { applyHudStyle } from './v4/hud.js';
 import { createWeapons } from './v4/weapons.js';
 import { createMission } from './v4/mission.js';
 import { createWandel } from './v4/wandel.js';
-import { haendlerV4 } from './v4/dialog-v4.js';
+import { getTree } from './dialogues/index.js';
+import { mountHud } from './ui/hud-bridge.js';
+import { v4Quests } from './v4/mission-texts.js';
 import { mergeSkinned } from './js/bake.js';
 import { canonical, companionPrefs, savedFigure } from './v4/figure-ids.js';
 import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
@@ -140,12 +142,8 @@ const game = WORLD === 'antike' ? startAntike(kit, { npc }) : startGame(kit, {
 const deities = WORLD !== 'erde' ? null : params.get('gottheiten') === '0' ? { list: [], sites: [], defs: [], loaded: 0, loading: 0, disabled: true } : createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
 if (params.has('test')) window.__udeities = deities;
 
-// Spielhilfe (englisch): beim ersten Start sichtbar, danach über „?“
-const howto = createHowTo(kit, WORLD === 'antike' ? { items: [
-  '<b>Antike:</b> a city with forum, temples and columns by the sea.',
-  '<b>Gather:</b> pick olives in the grove and break marble in the quarry.',
-  '<b>Trade:</b> sell olives and marble at the market stall on the forum.',
-  '<b>Shrines:</b> two shrines wait in the round temple — walk up and press E.'] } : {});
+// Spielhilfe (deutsch, Texte in src/tech/howto.js): beim ersten Start sichtbar, danach über „?“
+const howto = createHowTo(kit, { world: WORLD });
 if (params.has('test')) window.__uhowto = howto;
 // Figurwahl (V4): Schlüssel universal-character-1; der alte Schlüssel universal-v2-figur (V3.2) wird nur noch gelesen (Migration)
 function showHowto() { if (howto.seen() || (params.has('test') && !params.has('howto'))) return; howto.open(); }
@@ -161,6 +159,9 @@ v4comp = createCompanions(kit, { hero, prefs: companionPrefs(), openMenu: () => 
 // Figur-Kennung für Gespräche und Chakren: ab V4 ist die Kennung der Auswahl schon die kanonische (robinhood, magiceric, christine)
 const chakraFigure = () => look.figure;
 let dialog = null;
+let v4mission = null;
+// V4: Spielstand für Gespräche und Auftragsliste. Auftrag (b) „Tier mit dem Bogen getroffen“ zählt als erlegtes Tier (total.fell >= 1).
+const v4dialogState = () => { const g = game.state(); return { ...g, total: { ...g.total, fell: Math.max(g.total.fell || 0, g.m && g.m.hit ? 1 : 0) }, trades: Math.max(g.trades || 0, g.m && g.m.trade ? 1 : 0), figure: chakraFigure() }; };
 if (WORLD === 'antike') {
   if (!document.getElementById('udlg-css')) { const st = document.createElement('style'); st.id = 'udlg-css'; st.textContent = dialogCss; document.head.appendChild(st); }
   let tctx = null;
@@ -171,14 +172,17 @@ if (WORLD === 'antike') {
       trade: () => { if (tctx) tctx.openMarket(); },
       hint: (e) => kit.toast(e.text, 3000),
     },
-    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); },
-    onClose: () => { kit.input.enabled = game.market.el.hidden; },
+    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); },
+    onClose: () => { kit.input.enabled = game.market.el.hidden; kit.events.emit('dialog:close', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, reason: 'option' }); },
   });
   antikeHooks.setTraderDialog((ctx) => { tctx = ctx; if (!dialog.isOpen) { dialog.setTree(forumTree); dialog.open(); } return true; });
   antikeHooks.setChakraApi({
     unlockAtShrine: (shrineId) => {
-      const r = chakras.unlockAtShrine(chakraFigure(), shrineId, 'antike');
-      kit.toast(r.ok ? `${r.chakra ? r.chakra.name : 'Ein'}-Chakra geöffnet` : `Der Schrein schweigt (${r.reason}).`, 3000);
+      const figure = chakraFigure();
+      const r = chakras.unlockAtShrine(figure, shrineId, 'antike');
+      // Text kommt aus src/dialogues/data/shrines.json (HUD-Brücke), nie der technische reason
+      kit.events.emit('shrine:activate', { id: shrineId, world: 'antike', figure, result: { ok: r.ok, chakraId: r.chakraId, nextChakra: r.nextChakra, code: r.code, reason: r.reason } });
+      if (r.ok) kit.events.emit('chakra:unlock', { figure, chakraId: r.chakraId, via: 'shrine', flags: r.flags });
       return r;
     },
     getChakraBonus: (stat) => chakras.getChakraBonus(chakraFigure(), stat),
@@ -207,17 +211,21 @@ if (WORLD === 'erde') {
   });
   let wolfTalk = false;
   dialog = createDialog({
-    tree: haendlerV4, chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
-    state: () => ({ ...game.state(), figure: chakraFigure() }),
+    tree: getTree('v4-mission-erde'), chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
+    state: () => v4dialogState(),
     hooks: {
       trade: () => game.openShop(),
       barter: (e) => { const st = game.state(); for (const [k, n] of Object.entries(e.give || {})) st.res[k] = Math.max(0, (st.res[k] || 0) - n); for (const [k, n] of Object.entries(e.get || {})) st.res[k] = (st.res[k] || 0) + n; game.give(0, 0); },
       hint: (e) => kit.toast(e.text, 3000),
       mission: (e) => { if (e.text) kit.toast(e.text, 3000); },
       ...ordenHooks,
+      // V4: Wahl im Händler-Baum (feste Pfade): Antike = Weltwandel (Ereignis welt:wandel), Erde = Orden-Auftrag aktiv + Marker
+      weltWandel: () => { if (v4mission) v4mission.choose('antike'); },
+      quest: (e) => { if (v4mission && e.id === 'v4_orden' && e.status === 'aktiv') v4mission.choose('erde'); else kit.events.emit('quest:update', { id: e.id, status: e.status }); },
     },
-    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); },
+    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); kit.events.emit('dialog:open', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, speaker: dialog.tree && dialog.tree.speaker, source: 'npc' }); },
     onClose: () => {
+      kit.events.emit('dialog:close', { treeId: dialog.tree && dialog.tree.id, nodeId: dialog.nodeId, reason: 'option' });
       kit.input.enabled = !(game.shop && game.shop.isOpen);
       // Gespräch mit dem Wolf ohne Wegweisung beendet: Wolf geht (führt er zur Hütte, bleibt er)
       if (wolfTalk) { wolfTalk = false; const w = wolves.wolf; if (w && !/^lead|arrived/.test(w.state)) wolves.dismiss(); }
@@ -225,7 +233,7 @@ if (WORLD === 'erde') {
   });
   function talk(tree) { dialog.close(); wolfTalk = tree === wolfTree; dialog.setTree(tree); dialog.open(); }
   const trader = kit.interact.items.get('haendler');
-  if (trader) { trader.onInteract = () => talk(haendlerV4); trader.label = 'Mit dem Händler sprechen'; }
+  if (trader) { trader.onInteract = () => talk(getTree('v4-mission-erde')); trader.label = 'Mit dem Händler sprechen'; }
   kit.onUpdate((dt) => {
     const pp = kit.player.position;
     wolves.update(dt, pp, { hunting: kit.bowMode && T.inZone(pp.x, pp.z, 'hunting') && !dialog.isOpen });
@@ -240,8 +248,15 @@ if (WORLD === 'erde') {
 const v4weap = createWeapons(kit, { hero, game });
 const avoid = [...(game.keepOut || []), ...(orden ? orden.hut.circles.map((c) => ({ x: c.x, z: c.z, r: c.r + 6 })) : [])];
 const v4wandel = createWandel(kit, { game, setLook, avoid });
-const v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen) });
-if (params.has('test')) window.__uv4v = { weap: v4weap, mission: v4mission, wandel: v4wandel, game };
+v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen), antikeLive: params.has('antike'),
+  onSoon: () => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen', false); dialog.setFlag('wahlAntike', false); } },
+  // Wahl auch im Händler-Baum merken: so zeigt er nach der Wahl über den Bildschirm den Nach-Wahl-Zweig
+  onChoice: (c) => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen'); dialog.setFlag(c === 'erde' ? 'wahlErde' : 'wahlAntike'); } } });
+// HUD (Shiva): Chakren, Aufträge, Gesprächs-Rückmeldung. Hört auf kit.events, nur DOM. Antike-Aufträge: Oliven (kein Marmorbruch auf dieser Karte)
+const v4hud = mountHud(kit, { world: WORLD, chakras, figure: chakraFigure, state: v4dialogState, quests: v4Quests });
+{ const m = game.state().m; if (m.choice === 'erde') v4hud.questHud && v4hud.questHud.setStatus('v4_orden', game.state().visited.orden ? 'done' : 'aktiv'); if (m.choice === 'antike') v4hud.refresh(); }
+kit.events.on('ordenFound', () => kit.events.emit('quest:update', { id: 'v4_orden', status: 'done' }));
+if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4mission, wandel: v4wandel, game };
 
 // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
 if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });

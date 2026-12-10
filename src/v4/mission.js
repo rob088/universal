@@ -10,7 +10,7 @@ const CSS = `
 #v4-choice .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #v4-choice button{display:flex;flex-direction:column;gap:6px;text-align:left;min-height:120px;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 #v4-choice button:hover,#v4-choice button:focus-visible{border-color:#c9a75a;background:rgba(201,167,90,.1);outline:none;transform:translateY(-2px)}
-#v4-choice .k{font-size:12px;letter-spacing:.22em;color:#c9a75a}#v4-choice b{font-size:19px}#v4-choice span.t{font-size:14px;color:#c8ccd6;line-height:1.35}
+#v4-choice button.soon{opacity:.6;border-style:dashed}#v4-choice .k{font-size:12px;letter-spacing:.22em;color:#c9a75a}#v4-choice b{font-size:19px}#v4-choice span.t{font-size:14px;color:#c8ccd6;line-height:1.35}
 @media (max-width:640px){#v4-choice .opts{grid-template-columns:1fr}#v4-choice button{min-height:96px}#v4-choice h2{font-size:21px}}
 .v4-flash{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff6d8,#f1d58a 55%,#c9a75a);opacity:0;transition:opacity .9s ease}
 .v4-flash.on{opacity:1}.v4-flash.off{transition-duration:1.6s}
@@ -21,7 +21,7 @@ export function createMission(kit, o) {
   if (!document.getElementById('v4m-css')) { const e = document.createElement('style'); e.id = 'v4m-css'; e.textContent = CSS; document.head.appendChild(e); }
   const el = document.createElement('div'); el.id = 'v4-choice'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'v4-ch-t');
   el.innerHTML = `<div class="box"><h2 id="v4-ch-t">${TX.title}</h2><p class="lead">${TX.lead}</p><div class="opts">`
-    + [['erde', TX.erde], ['antike', TX.antike]].map(([id, c]) => `<button type="button" data-choice="${id}"><span class="k">${c.key}</span><b>${c.title}</b><span class="t">${c.text}</span></button>`).join('') + '</div></div>';
+    + [['erde', TX.erde], ['antike', TX.antike]].map(([id, c]) => { const soon = id === 'antike' && !o.antikeLive; return `<button type="button" data-choice="${id}"${soon ? ' class="soon" aria-disabled="true"' : ''}><span class="k">${c.key}${soon ? ' · ' + TX.soonTag : ''}</span><b>${c.title}</b><span class="t">${soon ? TX.soonText : c.text}</span></button>`; }).join('') + '</div></div>';
   document.body.appendChild(el);
   let open = false, prevInput = true, timer = 0;
   const bothDone = () => { const m = st().m; return m.trade && m.hit; };
@@ -32,18 +32,22 @@ export function createMission(kit, o) {
   kit.events.on('trade', () => mark('trade'));
   kit.events.on('animalHit', () => { if (!kit.v4sword) mark('hit'); });
   function setOrdenMarker() {
-    kit.addMarker({ id: 'orden', type: 'auftrag', label: 'Orden (schwarze Hütte)', x: hut.x, z: hut.z }); kit.unlockMarker && kit.unlockMarker('orden'); kit.setWaypoint('orden');
+    kit.addMarker({ id: 'eric_hut', type: 'auftrag', label: 'Geheimorden (schwarze Hütte)', x: hut.x, z: hut.z }); kit.unlockMarker && kit.unlockMarker('eric_hut'); kit.setWaypoint('eric_hut');
   }
   function choose(c) {
-    const m = st().m; if (m.choice) return; m.choice = c; game.give(0, 0); hide();
-    if (c === 'erde') { setOrdenMarker(); kit.toast(TX.erdeToast, 4200); }
+    const m = st().m; if (m.choice) return;
+    // Antike kommt noch (Umgebungspaket fehlt): Wahl B wird nicht gesetzt, nur Hinweis. Der Händler-Baum nimmt seine Flags zurück.
+    if (c === 'antike' && !o.antikeLive) { kit.toast(TX.soonToast, 3600); o.onSoon && o.onSoon(); return; }
+    m.choice = c; game.give(0, 0); hide();
+    if (c === 'erde') { setOrdenMarker(); kit.toast(TX.erdeToast, 4200); kit.events.emit('quest:update', { id: 'v4_orden', status: 'aktiv' }); }
     else wandel.apply({ animated: true }).then(() => kit.toast(TX.antikeToast, 4200));
+    o.onChoice && o.onChoice(c);
     kit.events.emit('choice', c);
   }
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-choice]'); if (b) choose(b.dataset.choice); });
   addEventListener('keydown', (e) => { if (!open) return; if (e.key === 'a' || e.key === 'A' || e.key === '1') choose('erde'); else if (e.key === 'b' || e.key === 'B' || e.key === '2') choose('antike'); });
   // Wiederaufnahme nach dem Neuladen
-  { const m = st().m; if (m.choice === 'erde') setOrdenMarker(); else if (m.choice === 'antike') wandel.apply({ animated: false }); }
+  { const m = st().m; if (m.choice === 'erde') setOrdenMarker(); else if (m.choice === 'antike' && o.antikeLive) wandel.apply({ animated: false }); }
   let t = 0, orden = 0;
   kit.onUpdate((dt) => {
     t += dt; if (t > 0.5) { t = 0; if (ready()) { timer += 0.5; if (timer >= 1.5) { timer = 0; show(); } } else timer = 0; }
