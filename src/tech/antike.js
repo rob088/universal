@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { buildAntikeCity, collidersToCircles } from '../js/antike-city.js';
 import { GAME_CSS } from './game.js';
 import { RES_ICON } from './shop.js';
-import { openTraderDialog, onShrineActivate } from './antike-hooks.js';
+import { openTraderDialog, hasTraderDialog, onShrineActivate } from './antike-hooks.js';
 import { travelToEarth } from './travel.js';
 import { SEA_LEVEL } from './antike-terrain.js';
 
@@ -196,7 +196,7 @@ export function startAntike(kit, o = {}) {
   function closeMarket() { if (ov.hidden) return; ov.hidden = true; kit.input.enabled = true; }
   // Händler-Dialog (Gesprächsbaum eines anderen Moduls) über antike-hooks.js; ohne Dialog öffnet der Marktstand direkt
   const talk = () => openTraderDialog({ npcId: 'forum-haendler', world: 'antike', state: () => s, openMarket, close: closeMarket, toast: (m, ms) => hud.toast(m, ms), trade: { sell, buy } });
-  interact.register({ id: 'markt', type: 'haendler', object: trader.group, radius: 3.4, label: 'Am Marktstand handeln', onInteract: talk });
+  interact.register({ id: 'markt', type: 'haendler', object: trader.group, radius: 3.4, label: () => (hasTraderDialog() ? 'Mit dem Händler sprechen' : 'Am Marktstand handeln'), onInteract: talk });
 
   // ---------- Anzeige ----------
   const res = document.createElement('div'); res.className = 'ug-res uvt-glass ug-antike' + (matchMedia('(max-width:600px)').matches ? ' min' : ''); document.body.appendChild(res);

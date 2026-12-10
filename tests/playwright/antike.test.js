@@ -78,16 +78,41 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     st = await p.evaluate(() => window.__uantike.state());
     check(st.total.marmor >= 3, `${name}: Marmor gebrochen (${st.total.marmor})`);
     check(await p.evaluate(() => document.querySelector('.ug-res [data-q="sammeln"]').classList.contains('done')), `${name}: Auftrag 1 „Oliven und Marmor sammeln“ erledigt`);
-    // 4) Händler-Dialog-Hook: eingehängter Dialog übernimmt, Marktstand bleibt zu
+    // 4) Forum-Händler: Gesprächsbaum (dialog.js + forum-tree.js); Tasten im Gespräch beißen sich nicht mit der Steuerung
     const M = await p.evaluate(() => window.__uantike.market.pos);
-    await p.evaluate(() => { window.__dlg = 0; window.__uworld.hooks.setTraderDialog((ctx) => { window.__dlg++; window.__dlgCtx = ctx.npcId + '/' + ctx.world; return true; }); });
     await tp(p, M.x, M.z + 1.6, 0, 0.18); await T(400);
-    await use(p, touch); await T(300);
-    check(await p.evaluate(() => window.__dlg === 1 && window.__dlgCtx === 'forum-haendler/antike' && window.__uantike.market.el.hidden), `${name}: Dialog-Hook am Forum-Händler wird aufgerufen`);
-    await p.evaluate(() => window.__uworld.hooks.setTraderDialog(null));
+    check(/sprechen/.test(await p.evaluate(() => document.querySelector('.uvt-prompt').textContent)), `${name}: Hinweis „Mit dem Händler sprechen“`);
+    await use(p, touch); await T(500);
+    const dlgOpen = () => p.evaluate(() => { const d = document.querySelector('.udlg'); return !!d && !d.hidden && window.__uworld.dialog.isOpen; });
+    check(await dlgOpen() && await p.evaluate(() => window.__uworld.dialog.tree.id === 'haendler-forum-antike' && window.__uantike.market.el.hidden && !window.__uvt.input.enabled), `${name}: Gespräch mit dem Forum-Händler öffnet (forum-tree), Steuerung pausiert`);
+    const optCount = await p.evaluate(() => document.querySelectorAll('.udlg-options button').length);
+    check(optCount >= 1 && optCount <= 4, `${name}: 1–4 Antworten sichtbar (${optCount})`);
+    check(await p.evaluate(() => { const r = document.querySelector('.udlg-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.top >= 0; }), `${name}: Gesprächsbox passt in den Bildschirm`);
+    await p.screenshot({ path: SHOTS + P + '-haendler-dialog.png' });
+    if (!touch) {
+      const pos0 = await p.evaluate(() => ({ ...window.__uvt.player.position }));
+      await p.keyboard.press('KeyM'); await p.keyboard.press('KeyF'); await p.keyboard.press('KeyE');
+      await p.keyboard.down('KeyW'); await T(400); await p.keyboard.up('KeyW');
+      const pos1 = await p.evaluate(() => ({ ...window.__uvt.player.position }));
+      check(await p.evaluate(() => !window.__uvt.map.isOpen && !window.__uvt.bowMode) && await dlgOpen() && Math.hypot(pos1.x - pos0.x, pos1.z - pos0.z) < 0.05, `${name}: im Gespräch lösen M, F, E, W nichts aus (keine Karte, kein Bogen, kein Laufen)`);
+      await p.keyboard.press('Digit1'); await T(300);
+      check(await p.evaluate(() => window.__uworld.dialog.nodeId === 'trade_menu'), `${name}: Taste 1 wählt die erste Antwort (Waren)`);
+      await p.keyboard.press('Escape'); await T(400);
+      check(!(await dlgOpen()) && await p.evaluate(() => window.__uvt.input.enabled && !window.__uvt.map.isOpen), `${name}: Esc beendet das Gespräch, Steuerung wieder frei`);
+      await p.keyboard.press('KeyM'); await T(300);
+      check(await p.evaluate(() => window.__uvt.map.isOpen), `${name}: nach dem Gespräch funktioniert M (Karte) wieder`);
+      await p.keyboard.press('Escape'); await T(300);
+      await use(p, touch); await T(500);
+      await p.keyboard.press('Digit1'); await T(300);
+    } else {
+      await p.tap('.udlg-options button >> nth=0'); await T(400);
+      check(await p.evaluate(() => window.__uworld.dialog.nodeId === 'trade_menu'), `${name}: Antippen wählt die erste Antwort (Waren)`);
+    }
+    const tradeIdx = await p.evaluate(() => [...document.querySelectorAll('.udlg-options button')].findIndex((b) => /handeln/i.test(b.textContent)));
+    if (touch) await p.tap(`.udlg-options button >> nth=${tradeIdx}`); else await p.keyboard.press('Digit' + (tradeIdx + 1));
+    await T(500);
+    check(tradeIdx >= 0 && !(await dlgOpen()) && await p.evaluate(() => !window.__uantike.market.el.hidden && !window.__uvt.input.enabled), `${name}: Antwort „handeln“ öffnet den Marktstand (Dialog zu, Steuerung bleibt pausiert)`);
     // 5) Marktstand: Oliven verkaufen = Handel, Auftrag 2
-    await use(p, touch); await T(400);
-    check(await p.evaluate(() => !window.__uantike.market.el.hidden), `${name}: Marktstand öffnet (ohne Dialog direkt)`);
     await p.screenshot({ path: SHOTS + P + '-markt-panel.png' });
     if (touch) await p.tap('.ug-markt [data-sell="oliven"]'); else await p.click('.ug-markt [data-sell="oliven"]');
     await T(200);
@@ -102,14 +127,21 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     check(await p.evaluate(() => document.querySelector('.ug-res [data-q="markt"]').classList.contains('done')), `${name}: Auftrag 2 „Am Marktstand handeln“ erledigt`);
     await tp(p, M.x - 1, M.z + 6.5, 0.15, 0.2); await T(1200);
     await p.screenshot({ path: SHOTS + P + '-forum-markt.png' });
-    // 6) Schreine: Standardtext, dann unlockAtShrine aus einem Fortschrittsmodul
+    // 6) Schreine an shrine_1/shrine_2: rufen chakras.unlockAtShrine(figur, schrein) auf (gewählte Figur „magice“ = Magic Eric)
     const S1 = scene.sh[0], S2 = scene.sh[1];
-    await tp(p, S1[1] - 1.2, S1[2] - 0.4); await T(400); await use(p, touch); await T(300);
-    check(/Schrein/.test(await toast(p)) && (await p.evaluate(() => window.__uantike.state().visited.shrine_1)), `${name}: Schrein shrine_1 per E/Tippen → Platzhaltertext`);
-    await p.evaluate(() => { window.__unl = []; window.__uworld.hooks.setChakraApi({ unlockAtShrine: (id) => { window.__unl.push(id); }, getChakraBonus: (s) => (s === 'gather' ? 1 : 0) }); });
+    await tp(p, S1[1] - 1.2, S1[2] - 0.4); await T(400);
+    check(/Schrein/.test(await p.evaluate(() => document.querySelector('.uvt-prompt').textContent)), `${name}: Hinweis „Schrein berühren“ an shrine_1`);
+    await use(p, touch); await T(300);
+    const t1 = await toast(p);
+    check(/Wurzel-Chakra geöffnet/.test(t1) && await p.evaluate(() => window.__uworld.chakras.isUnlocked('magiceric', 'wurzel') && window.__uantike.state().visited.shrine_1), `${name}: shrine_1 öffnet das Wurzel-Chakra (${t1})`);
     await tp(p, S2[1] - 1.2, S2[2] + 0.4); await T(400); await use(p, touch); await T(300);
-    check(await p.evaluate(() => window.__unl.join() === 'shrine_2' && window.__uworld.hooks.getChakraBonus('gather') === 1), `${name}: Schrein ruft unlockAtShrine('shrine_2') auf, getChakraBonus lesbar`);
-    await p.evaluate(() => window.__uworld.hooks.setChakraApi(null));
+    check(await p.evaluate(() => window.__uworld.chakras.isUnlocked('magiceric', 'sakral') && window.__uworld.hooks.getChakraBonus('gatherSpeed') > 0), `${name}: shrine_2 öffnet das Sakral-Chakra, getChakraBonus('gatherSpeed') > 0`);
+    await use(p, touch); await T(300);
+    check(/schweigt/.test(await toast(p)), `${name}: erneutes Berühren: Schrein meldet, dass hier nichts mehr offen ist`);
+    await p.evaluate(() => { window.__chk = window.__uworld.hooks.getChakraApi(); window.__uworld.hooks.setChakraApi(null); });
+    await use(p, touch); await T(300);
+    check(/ruht noch/.test(await toast(p)), `${name}: ohne chakras.js zeigt der Schrein nur den Platzhaltertext`);
+    await p.evaluate(() => window.__uworld.hooks.setChakraApi(window.__chk));
     // Tempel und Säulen
     await tp(p, -4, -8, 0.15, 0.06); await T(1500);
     await p.screenshot({ path: SHOTS + P + '-tempel-saeulen.png' });
@@ -158,7 +190,7 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
   // Leistung Handy im Leichtmodus: Antike gegen Erde (gleiche Einstellungen)
   for (const w of ['erde', 'antike']) {
     const ctx = await browser.newContext(dev); const p = await ctx.newPage();
-    await p.goto(url('test=1&lite=1&welt=' + w)); await ready(p, w);
+    await p.goto(url('test=1&lite=1&welt=' + w)); await ready(p, w); await T(500);
     await p.evaluate(() => { localStorage.setItem('universal-v2-figur', 'robinhood'); });
     if (w === 'antike') await tp(p, 0, 30, 0, 0.15);
     await T(6000); perf['iphoneLite_' + w] = await p.evaluate(() => window.__uvt.stats()); await ctx.close();

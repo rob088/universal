@@ -12,6 +12,11 @@ import { startAntike } from './tech/antike.js';
 import { createAntikeTerrain } from './tech/antike-terrain.js';
 import { currentWorld, takeArrival, playArrival, travelToAntike, travelToEarth, canTravelToAntike } from './tech/travel.js';
 import * as antikeHooks from './tech/antike-hooks.js';
+// Gesprächs-Engine und Chakren-Daten (Modul von Shiva, src/dialog/; siehe HANDOVER-ANTIKE.md)
+import { createDialog } from './dialog/dialog.js';
+import { forumTree } from './dialog/forum-tree.js';
+import * as chakras from './dialog/chakras.js';
+import dialogCss from './dialog/dialog.css';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -120,9 +125,37 @@ const saved = (() => { try { return localStorage.getItem(FIG_KEY); } catch (_) {
 if (saved && !params.has('select')) { sel.hidden = true; setHero(saved); setTimeout(showHowto, 600); }
 else { kit.input.enabled = false; }
 
+// Antike: Forum-Händler spricht über den Gesprächsbaum, Schreine melden sich bei chakras.js
+// Figur-Kennung für chakras.js: die Auswahl „magice“ ist Magic Eric (siehe HANDOVER-ANTIKE.md, offen)
+const chakraFigure = () => ({ magice: 'magiceric' }[look.figure] || look.figure);
+let dialog = null;
+if (WORLD === 'antike') {
+  if (!document.getElementById('udlg-css')) { const st = document.createElement('style'); st.id = 'udlg-css'; st.textContent = dialogCss; document.head.appendChild(st); }
+  let tctx = null;
+  dialog = createDialog({
+    tree: forumTree, chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
+    state: () => ({ ...game.state(), figure: chakraFigure() }),
+    hooks: {
+      trade: () => { if (tctx) tctx.openMarket(); },
+      hint: (e) => kit.toast(e.text, 3000),
+    },
+    onOpen: () => { kit.input.enabled = false; kit.controller.stop(); },
+    onClose: () => { kit.input.enabled = game.market.el.hidden; },
+  });
+  antikeHooks.setTraderDialog((ctx) => { tctx = ctx; if (!dialog.isOpen) { dialog.setTree(forumTree); dialog.open(); } return true; });
+  antikeHooks.setChakraApi({
+    unlockAtShrine: (shrineId) => {
+      const r = chakras.unlockAtShrine(chakraFigure(), shrineId, 'antike');
+      kit.toast(r.ok ? `${r.chakra ? r.chakra.name : 'Ein'}-Chakra geöffnet` : `Der Schrein schweigt (${r.reason}).`, 3000);
+      return r;
+    },
+    getChakraBonus: (stat) => chakras.getChakraBonus(chakraFigure(), stat),
+  });
+}
+
 // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
 if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
-if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks };
+if (params.has('test')) window.__uworld = { current: WORLD, arrival: ARRIVAL, travelToAntike, travelToEarth, canTravelToAntike, hooks: antikeHooks, dialog, chakras, chakraFigure };
 
 // Ladeanzeige weg, sobald das erste Bild steht
 (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();

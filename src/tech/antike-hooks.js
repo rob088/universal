@@ -14,6 +14,7 @@ let chakraApi = null;
  * wenn er den Dialog selbst zeigt. Gibt er false/undefined zurück, öffnet sich der Marktstand wie bisher.
  */
 export function setTraderDialog(fn) { traderDialog = typeof fn === 'function' ? fn : null; }
+export function hasTraderDialog() { return !!traderDialog; }
 export function openTraderDialog(ctx) {
   if (traderDialog) { try { if (traderDialog(ctx)) return true; } catch (e) { console.warn('Händler-Dialog fehlgeschlagen, Marktstand öffnet direkt', e); } }
   ctx.openMarket(); return false;
