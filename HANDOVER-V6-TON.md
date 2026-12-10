@@ -33,5 +33,5 @@ Neue Verzweigungen und Dialog-Flags (`versprechen_*`, `eigener_weg`, `mut_im_neb
 - Inseltexte warten, bis die Inseln existieren (V6).
 - Raumschiff-Startbedingungen sind V6, nicht in diesem Durchgang.
 - Sokrates: bleibt kleine historische Figur an der Agora, kein Gefährte (Robin hat bestätigt). Rollen-/Flag-Verzweigungen offen, Robin entscheidet.
-- „wikinger“ / Figur „Ragnar“: offen, Robin entscheidet. Nicht in den Spieldaten.
+- „wikinger“: Robin hat entschieden, die Kennung fällt in V6 komplett weg. Keine Wikinger-Figur. Nicht in den Spieldaten.
 - Ägäis-Kapitän: bleibt namenlos.
