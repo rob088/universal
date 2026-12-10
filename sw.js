@@ -1,11 +1,12 @@
-// Service Worker Universal (V7 Comic): nur lokale Dateien, relative Pfade (läuft unter /<repo>/).
+// Service Worker Universal V8 (Comic-Abenteuer): nur lokale Dateien, relative Pfade (läuft unter /<repo>/).
 // Bei jeder Änderung an den Dateien die Versionsnummer im Cache-Namen erhöhen.
-// Unterpfad (/universal/v7/): eigener Cache-Name mit Präfix universal-v7-; beim Aufräumen nur eigene alte V7-Caches löschen,
-// nie die Caches anderer Versionen auf demselben Origin (z. B. V6 im Wurzelpfad).
+// V8 ersetzt V7 im Wurzelpfad (/universal/) mit demselben Scope: Beim Aktivieren werden alte eigene V8-Caches UND die
+// V7-Caches (universal-v7-*) gelöscht, damit niemand am alten V7-Stand hängen bleibt. Andere Präfixe bleiben unberührt.
 //  - icons/, assets/ (Schrift), og.png: Cache zuerst (ändern sich praktisch nie)
 //  - index.html, main.js und alles andere: Netz zuerst, Cache als Offline-Reserve
-const PREFIX = 'universal-v7-';
-const CACHE = 'universal-v7-3';
+const PREFIX = 'universal-v8-';
+const ABGELOEST = ['universal-v7-', 'universal-v6-']; // Vorgänger im selben Scope (Universal Kids braucht deshalb ein eigenes Präfix, z. B. universal-kids-)
+const CACHE = 'universal-v8-1';
 const FILES = ['./', './index.html', './main.js', './manifest.webmanifest', './assets/fonts/philosopher-400.woff2', './assets/fonts/philosopher-700.woff2',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -14,7 +15,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => { /* einzelne Datei fehlt: ignorieren */ })))));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith(PREFIX) && k !== CACHE) || ABGELOEST.some((p) => k.startsWith(p))).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);

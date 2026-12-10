@@ -1,13 +1,23 @@
-// V7 · Spielkern: Welt, Figuren, Monster, Elemente, Kamera und Zeichnen (Canvas2D, Draufsicht im Comic-Stil).
+// V7/V8 · Spielkern: Welt, Figuren, Gegner, Elemente, Kamera und Zeichnen (Canvas2D, Draufsicht im Comic-Stil).
+// V8: Kampf mit Element-Schwächen, Gegner-Verhalten (streifen, jagen, ausholen), Herzen, Rastplatz, Zwischengegner, Zielpfeil.
 import { baueWelt, T, istFest, blockSetzen } from './welt.js';
 import { createEntdecken } from './entdecken.js';
 import { createGelaende, createObjektBilder, zeichneFlamme } from './kulisse.js';
-import { bilderFuer, zeichneMonster, INK } from './zeichnen.js';
+import { bilderFuer, INK } from './zeichnen.js';
 import { createEffekte, LAUT } from './effekte.js';
-import { FIG, elementeVon, pruefeWirken, createAbklingen, trifft, schaden, wirkung, REICHWEITE, SCHUB, imKegel, abstandZurStrecke, nameVon, rolleVon, paarVon } from './regeln.js';
+import { GEGNER, BOSSE, artVon, lebenVon, schadenAn, gegnerSchaden, grundSchaden, abklingFaktor } from '../v8/regeln8.js';
+import { zeichneGegner, zeichneZahl, zeichneZielpfeil } from '../v8/gegner.js';
+import { FIG, elementeVon, pruefeWirken, createAbklingen, trifft, wirkung, REICHWEITE, SCHUB, imKegel, abstandZurStrecke, nameVon, rolleVon, paarVon } from './regeln.js';
 
 const TEMPO = 4.4 * T, NPC_TEMPO = 2 * T;
 const ZIELE = { erde: ['fels'], wasser: ['feuer'], feuer: ['dornen', 'schale'], luft: ['laub'] };
+// V8: Gegner-Rudel je Lagerplatz (Welt-Lagerplätze aus V7: monsterOrte), Versatz in Kacheln
+const RUDEL = {
+  moderne: [['glutling', 'boeling'], ['pfuetzling', 'brocken', 'glutling'], ['boeling', 'brocken']],
+  antike: [['brocken', 'glutling', 'boeling'], ['pfuetzling', 'boeling'], ['glutling', 'pfuetzling', 'brocken']],
+};
+const VERSATZ = [[0, 0], [1.7, 0.9], [-1.5, 1.1]];
+const BOSS_ORT = { sturmkoloss: { welt: 'moderne', x: 91, y: 19 }, glutkoloss: { welt: 'antike', x: 88, y: 20 } };
 
 export function createSpiel(canvas, o = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -15,18 +25,21 @@ export function createSpiel(canvas, o = {}) {
   const obild = createObjektBilder();
   let welt = null, gel = null, figur = null;
   const ab = createAbklingen();
-  const spieler = { id: 'spieler', art: 'doris', x: 0, y: 0, fx: 0, fy: 1, laeuft: false, bildT: 0, wirkT: 0, wirkEl: null };
+  const spieler = { id: 'spieler', art: 'doris', x: 0, y: 0, fx: 0, fy: 1, laeuft: false, bildT: 0, wirkT: 0, wirkEl: null, leben: 5, maxLeben: 5, schutzT: 0, trefferT: 0, kvx: 0, kvy: 0, ruheT: 0 };
+  let stufe = 1, checkpoint = null, niederlageT = 0; const zahlen = [];
   let figurenNpc = [], dialogNpc = [], monster = [], katze = null;
   let zeit = 0, breite = 0, hoehe = 0, dpr = 1, zoom = 1, skala = 1, kx = 0, ky = 0;
   const sprites = new Map(); let spriteSkala = 0;
   const log = []; const fpsL = []; let fps = 0;
-  const ent = createEntdecken(o.speicher);
+  const ent = createEntdecken(o.speicher, o.entdeckenSchluessel);
   let gruppe = []; // Arten, die der Spielerfigur folgen (Reihenfolge = Kette)
   const blasen = new Map(); // wer ('spieler' oder Art) → { text, emote, t, dauer }
   let wackel = 0, wackelStark = 0, staubT = 0; const kam = { x: 0, y: 0 }; // Kamera rückt etwas zur Gruppe, damit sie im Bild bleibt
   const api = { log, ent, get fps() { return fps; }, get welt() { return welt; }, get figur() { return figur; }, spieler, eff, ab,
     get monster() { return monster; }, get figurenNpc() { return figurenNpc; }, get dialogNpc() { return dialogNpc; }, get zeit() { return zeit; },
-    pausiert: false, onWirken: null, onAbgelehnt: null, onNaehe: null, onEntdeckt: null, onGruppe: null };
+    pausiert: false, onWirken: null, onAbgelehnt: null, onNaehe: null, onEntdeckt: null, onGruppe: null,
+    // V8-Rückrufe
+    onSpielerTreffer: null, onNiederlage: null, onBesiegt: null, onGegnerTreffer: null, onStampf: null, zielPunkt: null, lite: !!o.lite };
 
   // ---------- Aufbau ----------
   function bild(art) {
@@ -38,9 +51,57 @@ export function createSpiel(canvas, o = {}) {
     welt = baueWelt(id); gel = createGelaende(welt); gel.setSkala(skala); eff.leeren();
     const p = ort === 'anleger' ? welt.anleger : welt.start; spieler.x = p.x; spieler.y = p.y; spieler.fx = 0; spieler.fy = ort === 'anleger' ? -1 : 1;
     dialogNpc = welt.npc.map((n) => ({ ...n, fx: 0, fy: 1, laeuft: false, bildT: 0, wirkT: 0, heim: { x: n.x, y: n.y } }));
-    monster = welt.monsterOrte.map((m, i) => ({ id: 'monster:' + id + ':' + i, x: m.x, y: m.y, heim: { ...m }, leben: FIG.monster.leben, tot: 0, trefferT: 0, t: i * 1.3, ziel: null, warte: 0, vx: 0, vy: 0 }));
-    setzeFiguren(ort); ent.setzeWelt(welt); blasen.clear();
+    monster = []; let n = 0;
+    welt.monsterOrte.forEach((mo, i) => (RUDEL[id] || RUDEL.moderne)[i % 3].forEach((typ, j) => {
+      const p = freierPlatz(mo.x + VERSATZ[j][0] * T, mo.y + VERSATZ[j][1] * T, mo);
+      monster.push(gegnerEnt('monster:' + id + ':' + n++, typ, p));
+    }));
+    setzeFiguren(ort); ent.setzeWelt(welt); blasen.clear(); zahlen.length = 0;
+    checkpoint = { x: p.x, y: p.y, name: ort === 'anleger' ? 'Anleger' : 'Start' }; spieler.leben = spieler.maxLeben; spieler.schutzT = 0; niederlageT = 0;
   };
+  function gegnerEnt(id, typ, p) {
+    const a = artVon(typ); const l = lebenVon(typ, welt.id);
+    return { id, typ, element: a.element, boss: !!a.boss, x: p.x, y: p.y, heim: { x: p.x, y: p.y }, leben: l, maxLeben: l, tot: 0, trefferT: 0, t: Math.random() * 3, ziel: null, warte: Math.random(), zustand: 'streifen', zT: 0, zT0: 0, phase: 1 };
+  }
+  /** Nächste begehbare Stelle um (x,y) (Spiralsuche in halben Kacheln), sonst Ersatzpunkt. */
+  function freierPlatz(x, y, ersatz) {
+    for (let r = 0; r <= 8; r++) for (let a = 0; a < (r ? 8 * r : 1); a++) {
+      const w = (a / (r ? 8 * r : 1)) * Math.PI * 2; const px = x + Math.cos(w) * r * T * 0.5, py = y + Math.sin(w) * r * T * 0.5;
+      if (welt && !istFest(welt, px, py - 1) && !istFest(welt, px - 12, py) && !istFest(welt, px + 12, py) && !istFest(welt, px, py - 10)) return { x: px, y: py };
+    }
+    return ersatz ? { x: ersatz.x, y: ersatz.y } : { x, y };
+  }
+  api.freierPlatz = freierPlatz;
+  /** V8: Zwischengegner der Welt erscheinen lassen (einmal). Rückgabe: Gegner oder null. */
+  api.bossSetzen = (typ) => {
+    const b = BOSS_ORT[typ]; if (!welt || !b || b.welt !== welt.id) return null;
+    const da = monster.find((m) => m.typ === typ); if (da) return da;
+    const m = gegnerEnt('boss:' + typ, typ, freierPlatz(b.x * T, b.y * T)); monster.push(m); log.push({ typ: 'boss:erschienen', id: m.id, boss: typ }); return m;
+  };
+  api.bossOrt = (typ) => (BOSS_ORT[typ] ? { x: BOSS_ORT[typ].x * T, y: BOSS_ORT[typ].y * T, welt: BOSS_ORT[typ].welt } : null);
+  api.setzeStufe = (n, max) => { stufe = n; if (max) { const plus = max - spieler.maxLeben; spieler.maxLeben = max; if (plus > 0) spieler.leben = Math.min(max, spieler.leben + plus); } };
+  api.heile = (n = 1) => { const v = spieler.leben; spieler.leben = Math.min(spieler.maxLeben, spieler.leben + n); if (spieler.leben > v) zahl('+' + (spieler.leben - v), spieler.x, spieler.y - 70, '#7ef08a'); return spieler.leben - v; };
+  api.vollHeilen = () => { spieler.leben = spieler.maxLeben; };
+  api.schadeSpieler = (n, vonX = spieler.x, vonY = spieler.y + 1) => spielerTreffer(n, vonX, vonY);
+  Object.defineProperty(api, 'checkpoint', { get: () => checkpoint });
+  Object.defineProperty(api, 'zahlen', { get: () => zahlen });
+  function zahl(text, x, y, farbe = '#fff', gross = false) { zahlen.push({ text, x: x + (Math.random() - 0.5) * 12, y, farbe, gross, t: 0, dauer: 0.9 }); if (zahlen.length > 24) zahlen.shift(); }
+  function spielerTreffer(n, vonX, vonY) {
+    if (spieler.schutzT > 0 || niederlageT > 0 || spieler.leben <= 0) return false;
+    spieler.leben = Math.max(0, spieler.leben - n); spieler.schutzT = 1.1; spieler.trefferT = 0.3; spieler.ruheT = 0;
+    const d = Math.hypot(spieler.x - vonX, spieler.y - vonY) || 1; spieler.kvx = ((spieler.x - vonX) / d) * 7 * T; spieler.kvy = ((spieler.y - vonY) / d) * 7 * T;
+    zahl('-' + n, spieler.x, spieler.y - 70, '#ff6a5a', true); api.ruetteln(8, 0.25); eff.partikel('stern', spieler.x, spieler.y - 30, 5);
+    log.push({ typ: 'spieler:getroffen', schaden: n, leben: spieler.leben });
+    api.onSpielerTreffer && api.onSpielerTreffer(spieler.leben, spieler.maxLeben);
+    if (spieler.leben <= 0) { niederlageT = 1.4; spieler.wirkT = 0; log.push({ typ: 'spieler:erschoepft' }); api.onNiederlage && api.onNiederlage(checkpoint); }
+    return true;
+  }
+  function wiederbeleben() {
+    const p = checkpoint || welt.start; spieler.x = p.x; spieler.y = p.y; spieler.kvx = spieler.kvy = 0; spieler.leben = spieler.maxLeben; spieler.schutzT = 2;
+    for (const m of monster) { if (m.tot && !m.boss) continue; m.x = m.heim.x; m.y = m.heim.y; m.leben = m.maxLeben; m.zustand = 'streifen'; m.ziel = null; m.phase = 1; }
+    for (const f of figurenNpc) if (gruppe.includes(f.art)) { f.x = p.x - T; f.y = p.y + 0.5 * T; }
+    log.push({ typ: 'spieler:rastplatz', name: p.name || '' });
+  }
   function setzeFiguren(ort) {
     const alle = ['doris', 'robinhood', 'simon', 'christine', 'magiceric', 'maya', 'siva'].filter((a) => a !== figur);
     const partner = paarVon(figur);
@@ -83,7 +144,7 @@ export function createSpiel(canvas, o = {}) {
 
   // ---------- Größe ----------
   api.groesse = () => {
-    dpr = Math.min(2, window.devicePixelRatio || 1); breite = canvas.clientWidth; hoehe = canvas.clientHeight;
+    dpr = api.lite ? 1 : Math.min(2, window.devicePixelRatio || 1); breite = canvas.clientWidth; hoehe = canvas.clientHeight;
     canvas.width = Math.round(breite * dpr); canvas.height = Math.round(hoehe * dpr);
     const kurz = Math.min(breite, hoehe);
     zoom = Math.max(0.78, Math.min(2.2, kurz / (12.5 * T)));
@@ -117,10 +178,23 @@ export function createSpiel(canvas, o = {}) {
   }
   function treffeMonster(m, element, nx, ny, schub) {
     if (!trifft('monster') || m.tot) return;
-    m.leben -= schaden(element, FIG.figuren[figur].stufe); m.trefferT = 0.18;
-    const st = schub * T, n = 8; for (let i = 0; i < n; i++) bewege(m, (nx * st) / n, (ny * st) / n, 12, false);
-    eff.ring(m.x, m.y, FIG.elemente[element].hell, 0.9); api.ruetteln(3, 0.12);
-    if (m.leben <= 0) { m.tot = FIG.monster.wiederSekunden; eff.partikel('rauch', m.x, m.y - 10, 8); eff.wort(LAUT.puff, m.x, m.y, '#e8d0ff'); log.push({ typ: 'monster:besiegt', id: m.id }); }
+    const sd = schadenAn(element, m.typ, stufe); m.leben -= sd.wert; m.trefferT = 0.18;
+    const st = (m.boss ? schub * 0.25 : schub) * T, n = 8; for (let i = 0; i < n; i++) bewege(m, (nx * st) / n, (ny * st) / n, 12, false);
+    eff.ring(m.x, m.y, FIG.elemente[element].hell, m.boss ? 1.8 : 0.9); api.ruetteln(sd.art === 'stark' ? 5 : 3, 0.12);
+    const kopf = m.boss ? 100 : 44;
+    zahl('-' + sd.wert, m.x, m.y - kopf, sd.art === 'stark' ? '#ffe14a' : sd.art === 'zaeh' ? '#c8c8d0' : '#ffffff', sd.art === 'stark');
+    if (sd.art === 'stark') eff.wort('STARK!', m.x + 26, m.y - kopf - 10, '#ffe14a'); else if (sd.art === 'zaeh') eff.wort('ZÄH!', m.x + 22, m.y - kopf - 8, '#c8c8d0');
+    // Treffer unterbricht das Ausholen (Bosse nur bei Schwäche-Treffern)
+    if (m.zustand === 'ausholen' && (!m.boss || sd.art === 'stark')) { m.zustand = 'erholen'; m.zT = 0.6; }
+    else if (m.zustand === 'streifen') m.zustand = 'jagen';
+    log.push({ typ: 'gegner:getroffen', id: m.id, gegner: m.typ, element, schaden: sd.wert, art: sd.art });
+    api.onGegnerTreffer && api.onGegnerTreffer(m, sd);
+    if (m.leben <= 0) {
+      m.tot = m.boss ? 1e9 : FIG.monster.wiederSekunden; eff.partikel('rauch', m.x, m.y - 10, m.boss ? 24 : 8); eff.partikel('stern', m.x, m.y - 20, m.boss ? 16 : 4); eff.wort(LAUT.puff, m.x, m.y, '#e8d0ff');
+      if (m.boss) api.ruetteln(12, 0.5);
+      const ev = { typ: 'monster:besiegt', id: m.id, gegner: m.typ, element: m.element, boss: m.boss, staerke: sd.art === 'stark' }; log.push(ev);
+      api.onBesiegt && api.onBesiegt(m, ev);
+    }
   }
   function wirkeAuf(ob, element) {
     const w = wirkung(element, ob.art); if (!w) return false;
@@ -135,10 +209,10 @@ export function createSpiel(canvas, o = {}) {
     return true;
   }
   api.wirke = (element) => {
-    if (!welt || api.pausiert) return { ok: false, grund: 'pause' };
+    if (!welt || api.pausiert || niederlageT > 0) return { ok: false, grund: 'pause' };
     const r = pruefeWirken(figur, element, ab, zeit);
     if (!r.ok) { api.onAbgelehnt && api.onAbgelehnt(element, r.grund); return r; }
-    ab.starten(element, zeit);
+    ab.starten(element, zeit, abklingFaktor(stufe));
     const ziel = zielSuche(element);
     if (ziel) blick(spieler, ziel.x - spieler.x, ziel.y - spieler.y);
     const nx = spieler.fx, ny = spieler.fy; spieler.wirkT = 0.32; spieler.wirkEl = element;
@@ -186,7 +260,15 @@ export function createSpiel(canvas, o = {}) {
   api.update = (dt, richtung) => {
     zeit += dt;
     if (!welt) return;
+    if (niederlageT > 0 && !api.pausiert) { niederlageT -= dt; if (niederlageT <= 0) { niederlageT = 0; wiederbeleben(); } }
     if (!api.pausiert) {
+      spieler.schutzT = Math.max(0, spieler.schutzT - dt); spieler.trefferT = Math.max(0, spieler.trefferT - dt);
+      if (spieler.kvx || spieler.kvy) { bewege(spieler, spieler.kvx * dt, spieler.kvy * dt, 9); const k = Math.max(0, 1 - dt * 9); spieler.kvx *= k; spieler.kvy *= k; if (Math.hypot(spieler.kvx, spieler.kvy) < 4) spieler.kvx = spieler.kvy = 0; }
+      // Erholung: außerhalb des Kampfes alle 4 s ein Herz
+      spieler.ruheT += dt; if (spieler.ruheT > 6 && spieler.leben > 0 && spieler.leben < spieler.maxLeben) { spieler.ruheT = 2; api.heile(1); }
+      for (const z of zahlen) z.t += dt; for (let i = zahlen.length - 1; i >= 0; i--) if (zahlen[i].t >= zahlen[i].dauer) zahlen.splice(i, 1);
+    }
+    if (!api.pausiert && niederlageT <= 0) {
       const { x, y } = richtung; const l = Math.hypot(x, y);
       spieler.laeuft = l > 0.05 && spieler.wirkT <= 0.15;
       if (spieler.laeuft) { bewege(spieler, x * TEMPO * dt, y * TEMPO * dt, 9); blick(spieler, x, y); }
@@ -196,7 +278,8 @@ export function createSpiel(canvas, o = {}) {
     for (const n of ent.pruefe(spieler.x, spieler.y - 2)) {
       log.push({ typ: 'entdeckt:' + n.typ, id: n.id });
       if (n.typ === 'fund') { eff.partikel('stern', n.x, n.y - 6, 9); eff.ring(n.x, n.y + 4, '#fff3a0', 0.7); eff.wort('FUND!', n.x, n.y - 4, '#fff3a0'); }
-      else eff.partikel('stern', spieler.x, spieler.y - 40, 6);
+      else { eff.partikel('stern', spieler.x, spieler.y - 40, 6); checkpoint = { x: n.x, y: n.y, name: n.name }; }
+      if (n.typ === 'fund') api.heile(1);
       api.onEntdeckt && api.onEntdeckt(n);
     }
     for (const [k, b] of blasen) { b.t += dt; if (b.t >= b.dauer) blasen.delete(k); }
@@ -207,14 +290,10 @@ export function createSpiel(canvas, o = {}) {
     for (const e of figurenNpc) { npcLaufen(e, dt, NPC_TEMPO); e.bildT += e.laeuft ? dt : 0; }
     if (katze) { npcLaufen(katze, dt, NPC_TEMPO * 1.3); katze.bildT += katze.laeuft ? dt : 0; }
     for (const n of dialogNpc) n.bildT += dt;
-    // Monster: wandern um ihr Zuhause, nähern sich neugierig, kein Schaden an Figuren
-    for (const m of monster) {
-      m.t += dt; m.trefferT = Math.max(0, m.trefferT - dt);
-      if (m.tot) { m.tot -= dt; if (m.tot <= 0) { m.tot = 0; m.leben = FIG.monster.leben; m.x = m.heim.x; m.y = m.heim.y; } continue; }
-      const dS = Math.hypot(spieler.x - m.x, spieler.y - m.y);
-      if (dS < 5 * T && dS > 1.4 * T && Math.hypot(m.x - m.heim.x, m.y - m.heim.y) < 7 * T) { const s = 1.4 * T * dt; bewege(m, ((spieler.x - m.x) / dS) * s, ((spieler.y - m.y) / dS) * s, 12, true); }
-      else { if (m.warte > 0) m.warte -= dt; else { if (!m.ziel) { const a = Math.random() * 7; m.ziel = { x: m.heim.x + Math.cos(a) * 3 * T, y: m.heim.y + Math.sin(a) * 3 * T }; } const dx = m.ziel.x - m.x, dy = m.ziel.y - m.y, d = Math.hypot(dx, dy); if (d < 6) { m.ziel = null; m.warte = 1 + Math.random() * 2; } else if (!bewege(m, (dx / d) * T * dt, (dy / d) * T * dt, 12, true)) m.ziel = null; } }
-    }
+    // V8 · Gegner: streifen um ihr Lager, jagen die Spielfigur, holen sichtbar aus (Warnzeichen), treffen erst danach; zu weit weg → zurück.
+    if (!api.pausiert) for (const m of monster) gegnerUpdate(m, dt);
+    // Rastplatz: in der Nähe eines bekannten Ortes wird er zum Rückkehrpunkt
+    if (!api.pausiert && Math.floor(zeit * 2) !== Math.floor((zeit - dt) * 2)) for (const o of welt.orte || []) if (ent.istEntdeckt(o.id) && Math.hypot(o.x - spieler.x, o.y - spieler.y) < o.r * T) { if (!checkpoint || checkpoint.name !== o.name) checkpoint = { x: o.x, y: o.y, name: o.name }; break; }
     // Wasserwelle: Treffer an der Spitze
     for (const e of eff.liste) {
       if (e.typ !== 'wasser' || e.aus) continue;
@@ -227,6 +306,38 @@ export function createSpiel(canvas, o = {}) {
     // Nähe zu Gesprächspartnern
     api.naechster = naechster();
   };
+  function gegnerUpdate(m, dt) {
+    m.t += dt; m.trefferT = Math.max(0, m.trefferT - dt);
+    if (m.tot) { if (m.boss) return; m.tot -= dt; if (m.tot <= 0) { m.tot = 0; m.leben = m.maxLeben; m.x = m.heim.x; m.y = m.heim.y; m.zustand = 'streifen'; } return; }
+    const a = artVon(m.typ); const lebt = spieler.leben > 0 && niederlageT <= 0;
+    const dS = Math.hypot(spieler.x - m.x, spieler.y - m.y), dH = Math.hypot(m.x - m.heim.x, m.y - m.heim.y);
+    if (m.boss && m.phase === 1 && m.leben <= m.maxLeben / 2) { m.phase = 2; eff.wort('WUT!', m.x, m.y - 110, '#ff6a5a'); log.push({ typ: 'boss:phase', id: m.id, phase: 2 }); }
+    const tempo = a.tempo * T * (m.boss && m.phase === 2 ? 1.35 : 1);
+    const sicht = m.boss ? 8 * T : 5 * T, nah = m.boss ? 1.9 * T : 1.15 * T, leine = m.boss ? 12 * T : 9 * T;
+    const zu = (tx, ty, v) => { const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy); if (d < 2) return true; const s = Math.min(d, v * dt); if (!bewege(m, (dx / d) * s, (dy / d) * s, m.boss ? 20 : 12, true)) m.ziel = null; return false; };
+    switch (m.zustand) {
+      case 'jagen':
+        if (!lebt || dH > leine || dS > sicht * 1.6) { m.zustand = 'zurueck'; break; }
+        if (dS < nah) { m.zustand = 'ausholen'; m.zT = m.zT0 = m.boss ? (m.phase === 2 ? 0.75 : 0.95) : 0.55; break; }
+        zu(spieler.x, spieler.y, tempo); break;
+      case 'ausholen':
+        m.zT -= dt; if (m.zT > 0) break;
+        if (m.boss) { api.ruetteln(9, 0.3); eff.partikel('stein', m.x, m.y - 6, 10); eff.wort('STAMPF!', m.x, m.y - 30, '#ff8a4a'); api.onStampf && api.onStampf(m); }
+        if (lebt && dS < (m.boss ? 2.5 * T : 1.6 * T)) spielerTreffer(gegnerSchaden(m.typ), m.x, m.y);
+        m.zustand = 'erholen'; m.zT = m.boss ? 1.1 : 0.9; break;
+      case 'erholen':
+        m.zT -= dt; if (dS > 1 && dS < 2 * T && !m.boss) zu(m.x - (spieler.x - m.x), m.y - (spieler.y - m.y), tempo * 0.5);
+        if (m.zT <= 0) m.zustand = lebt && dS < sicht ? 'jagen' : 'streifen'; break;
+      case 'zurueck':
+        if (m.leben < m.maxLeben) m.leben = Math.min(m.maxLeben, m.leben + dt * 2);
+        if (zu(m.heim.x, m.heim.y, tempo) || dH < T) m.zustand = 'streifen'; break;
+      default: // streifen
+        if (lebt && dS < sicht && dH < leine * 0.8) { m.zustand = 'jagen'; break; }
+        if (m.warte > 0) { m.warte -= dt; break; }
+        if (!m.ziel) { const w = Math.random() * 7; m.ziel = { x: m.heim.x + Math.cos(w) * 3 * T, y: m.heim.y + Math.sin(w) * 3 * T }; }
+        if (zu(m.ziel.x, m.ziel.y, T)) { m.ziel = null; m.warte = 1 + Math.random() * 2; }
+    }
+  }
   function naechster() {
     let best = null, bd = 1.8 * T;
     for (const n of dialogNpc) { const d = Math.hypot(n.x - spieler.x, n.y - spieler.y); if (d < bd) { bd = d; best = { typ: 'dialog', ent: n }; } }
@@ -302,10 +413,14 @@ export function createSpiel(canvas, o = {}) {
         if ((ob.art === 'feuer' && ob.zustand === 'ganz') || (ob.art === 'schale' && ob.zustand === 'an') || ob.zustand === 'brennt') { ctx.save(); ctx.translate(ob.x, ob.y - (ob.art === 'schale' ? 16 : 2)); zeichneFlamme(ctx, zeit + ob.x * 0.01, ob.art === 'schale' ? 0.7 : 1); ctx.restore(); }
         continue;
       }
-      if (it.mon) { const m = it.mon; ctx.save(); ctx.translate(m.x, m.y); ctx.fillStyle = 'rgba(20,20,30,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 5, 0, 0, 7); ctx.fill(); zeichneMonster(ctx, m.t, m.trefferT); ctx.restore(); continue; }
-      ctx.setTransform(1, 0, 0, 1, 0, 0); zeichneEnt(it.ent, it.art); welt2(ctx);
+      if (it.mon) { const m = it.mon; ctx.save(); ctx.translate(m.x, m.y); zeichneGegner(ctx, m); ctx.restore(); continue; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (it.ent === spieler && (spieler.schutzT > 0 && Math.floor(zeit * 14) % 2 || niederlageT > 0)) ctx.globalAlpha = niederlageT > 0 ? Math.max(0.15, niederlageT / 1.4) : 0.45;
+      zeichneEnt(it.ent, it.art); ctx.globalAlpha = 1; welt2(ctx);
     }
     eff.zeichneOben(ctx);
+    for (const z of zahlen) zeichneZahl(ctx, z);
+    if (api.zielPunkt && !api.pausiert && niederlageT <= 0) { const zp = api.zielPunkt; zeichneZielpfeil(ctx, spieler.x, spieler.y, zp.x, zp.y, zeit, sicht(zp.x, zp.y)); }
     // Hinweis über dem nächsten Gesprächspartner
     if (api.naechster && !api.pausiert && !api.hinweisAus) { const e = api.naechster.ent; ctx.save(); ctx.translate(e.x, e.y - (e.art === 'wolf' ? 40 : 62) + Math.sin(zeit * 4) * 2); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, 0, 12, 9, 0, 0, 7); ctx.moveTo(-3, 8); ctx.lineTo(-6, 14); ctx.lineTo(2, 8.6); ctx.fill(); ctx.stroke(); ctx.fillStyle = INK; for (const x of [-5, 0, 5]) { ctx.beginPath(); ctx.arc(x, 0, 1.6, 0, 7); ctx.fill(); } ctx.restore(); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);

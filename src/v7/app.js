@@ -1,4 +1,4 @@
-// V7 · Start: Weltwahl (Moderne/Antike) → Figurwahl mit Comic-Karten → Spiel. Oberfläche (HUD, Touch) und Spielschleife.
+// V8 (auf V7-Basis) · Start: Weltwahl (Moderne/Antike) → Figurwahl mit Comic-Karten → Spiel. Oberfläche (HUD, Touch) und Spielschleife.
 // Spielstand lokal (src/save, Cloud-Adapter bleibt aus), Google-Anmeldung und Sprechtaste bleiben aus, bis sie eingerichtet sind.
 import css from './stil.css';
 import { createSpiel } from './spiel.js';
@@ -14,6 +14,8 @@ import { createSpielstand, lokalerAdapter, konfliktDialog } from '../save/index.
 import { SCHLUESSEL } from '../save/start.js';
 import { createVoice } from '../net/voice/index.js';
 import CS from '../dialogues/data/character-select.json' with { type: 'json' };
+import { createAbenteuer } from '../v8/abenteuer.js';
+import { SCHLUESSEL_V8 } from '../v8/fortschritt.js';
 
 const WELTEN = [
   { id: 'moderne', titel: 'Moderne', zeile: 'Erde, Dorf, Hafen' },
@@ -40,7 +42,7 @@ export function starteV7() {
   const merke = (welt, figur) => { try { localStorage.setItem(SCHLUESSEL.welt, welt === 'moderne' ? 'erde' : welt); localStorage.setItem(SCHLUESSEL.figur, figur); } catch (_) { /* gesperrt */ } events.emit('welt:wandel', { welt }); };
 
   const sicher = (() => { try { const k = '__v7probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (_) { return null; } })();
-  const spiel = createSpiel(canvas, { speicher: sicher });
+  const spiel = createSpiel(canvas, { speicher: sicher, entdeckenSchluessel: SCHLUESSEL_V8.entdeckt, lite: params.get('lite') === '1' });
   const ein = createEingabe(window);
   const flaeche = h('div', 'v7-flaeche'); root.appendChild(flaeche); ein.flaeche(flaeche);
   root.appendChild(h('div', 'v7-rahmen'));
@@ -56,7 +58,7 @@ export function starteV7() {
   const elBox = h('div', 'v7-elemente'); hud.appendChild(elBox);
   const reden = h('button', 'v7-knopf v7-reden', 'Reden'); reden.type = 'button'; reden.hidden = true; hud.appendChild(reden);
   if (geraet === 'handy') document.body.classList.add('v7-touch');
-  const hilfe = h('div', 'v7-hilfe', geraet === 'handy' ? 'Links ziehen: laufen · Knöpfe: Element und Reden' : 'WASD/Pfeile: laufen · 1–4: Element · E: reden'); hud.appendChild(hilfe);
+  const hilfe = h('div', 'v7-hilfe', geraet === 'handy' ? 'Links ziehen: laufen · Knöpfe: Element und Reden' : 'WASD/Pfeile: laufen · 1–4: Element · E: reden · Q: Aufträge'); hud.appendChild(hilfe);
   // Erkunden: Mini-Karte, Zähler, Gruppe, Hinweis bei Entdeckungen (V7-Ausbau)
   const mini = h('button', 'v7-mini', '<canvas></canvas><span class="v7-zaehler"></span>'); mini.type = 'button'; mini.setAttribute('aria-label', 'Karte öffnen (M)'); hud.appendChild(mini);
   const gruppeEl = h('div', 'v7-gruppe'); hud.appendChild(gruppeEl);
@@ -140,11 +142,14 @@ export function starteV7() {
   ein.onReden = sprich; ein.onElement = (e) => spiel.wirke(e);
   ein.onZahl = (z) => blase.zahl(z);
   ein.onEsc = () => { if (!gross.hidden) karteZu(); else if (chatF.offen) chatF.zu(); else if (blase.offen) blase.zu(); };
-  ein.onKarte = () => { if (gross.hidden) karteAuf(); else karteZu(); };
+  ein.onKarte = () => { if (ab8.offen) return; if (gross.hidden) karteAuf(); else karteZu(); };
   function reise(ziel) {
     wechsel.classList.add('zu');
-    chatF.zu(); setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); zeigeZaehler(); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
+    chatF.zu(); setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); ab8.betreten(ziel); zeigeZaehler(); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
   }
+
+  // ---------- V8: Abenteuer (Aufträge, Kampf, Stufen) ----------
+  const ab8 = createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher: sicher, melde, reise, test: params.has('test') });
 
   // ---------- Sprechtaste (aus, bis voice.json eingeschaltet ist) ----------
   createVoice({ events: { emit() {} }, input: { get enabled() { return ein.an; } } }, { kanal: { send() {} } });
@@ -197,7 +202,7 @@ export function starteV7() {
   function starten() {
     if (!gewWelt || !gewFigur) return;
     fWahl.hidden = true; wWahl.hidden = true; hud.hidden = false;
-    chatF.zu(); karteZu(); spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur); zeigeZaehler();
+    chatF.zu(); karteZu(); spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur); ab8.betreten(gewWelt); zeigeZaehler();
     merke(gewWelt, gewFigur);
     stand.aendern({ welt: gewWelt, figur: gewFigur, elemente: Object.fromEntries(elementeVon(gewFigur).map((e) => [e, 1])) });
     spiel.pausiert = false; ein.an = true; setTimeout(() => hilfe.classList.add('weg'), 9000);
@@ -213,7 +218,7 @@ export function starteV7() {
   function schleife(t) {
     const dt = Math.min(0.05, (t - letzt) / 1000); letzt = t; n++; acc += dt; if (acc >= 1) { spiel.setFps(Math.round(n / acc)); n = 0; acc = 0; }
     if (!hud.hidden || spiel.welt) {
-      spiel.update(dt, ein.richtung()); spiel.zeichne(); blase.update(dt, innerWidth, innerHeight);
+      spiel.update(dt, ein.richtung()); if (spiel.welt && !hud.hidden) ab8.tick(dt); spiel.zeichne(); blase.update(dt, innerWidth, innerHeight);
       reden.hidden = !spiel.naechster || blase.offen || chatF.offen || hud.hidden;
       if (n % 4 === 0 && !hud.hidden) zeichneMini();
       for (const [e, k] of Object.entries(elKnoepfe)) k.querySelector('.v7-ab').style.setProperty('--a', spiel.ab.anteil(e, spiel.zeit).toFixed(3));

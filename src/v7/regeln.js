@@ -21,12 +21,13 @@ export const elementZuTaste = (taste) => ELEMENTE.find((e) => FIG.elemente[e].ta
 
 /** Abklingzeiten je Element. jetzt in Sekunden. */
 export function createAbklingen() {
-  const bereitAb = {};
+  const bereitAb = {}, dauer = {};
   return {
     bereit(element, jetzt) { return !(bereitAb[element] > jetzt); },
     rest(element, jetzt) { return Math.max(0, (bereitAb[element] || 0) - jetzt); },
-    anteil(element, jetzt) { const d = FIG.elemente[element].abklingSek; return d ? Math.min(1, this.rest(element, jetzt) / d) : 0; },
-    starten(element, jetzt) { bereitAb[element] = jetzt + FIG.elemente[element].abklingSek; },
+    anteil(element, jetzt) { const d = dauer[element] || FIG.elemente[element].abklingSek; return d ? Math.min(1, this.rest(element, jetzt) / d) : 0; },
+    /** faktor < 1: Element-Ausbau (V8) lädt schneller. */
+    starten(element, jetzt, faktor = 1) { dauer[element] = FIG.elemente[element].abklingSek * faktor; bereitAb[element] = jetzt + dauer[element]; },
   };
 }
 
