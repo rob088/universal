@@ -3,11 +3,10 @@
 // Nur Spielressourcen (Holz, Felle, Federn, Gold-Münzen), kein echtes Geld.
 import * as THREE from 'three';
 import { AnimalSystem } from './animals.js';
-import { createShop, previewAxe, previewBow, previewCloak, RES_ICON } from './shop.js';
+import { createShop, previewAxe, previewBow, previewSword, previewArrows, RES_ICON } from './shop.js';
 import { loadModel } from './assets.js';
-import { createShip } from './ship.js';
 
-const SAVE = 'universal-v2-save-2';
+const SAVE = 'universal-v4-save-1';
 
 const CSS = `
 .ug-res{font-family:system-ui,-apple-system,sans-serif;color:#eef0f4;position:fixed;top:calc(env(safe-area-inset-top,0px) + 34px);left:calc(env(safe-area-inset-left,0px) + 10px);z-index:19;padding:8px 11px;font-size:13px;line-height:1.5;max-width:min(230px,52vw);pointer-events:auto}
@@ -26,23 +25,27 @@ const CSS = `
 @media (max-width:600px){.ug-res{font-size:12px;max-width:46vw}}
 `;
 export const GAME_CSS = CSS; // auch für die Antike (gleiche Anzeige-Stile)
+// Händler V4: Tausch gegen Gold oder Holz (zwei Karten je Ware). gives = was im Besitz landet, add = Menge für Verbrauchsware
 const UPG = [
-  { id: 'axt', name: 'Bessere Axt', what: 'Doppelt so viel Holz pro Baum.', need: { holz: 10, gold: 10 } },
-  { id: 'bogen', name: 'Langbogen', what: 'Pfeile fliegen schneller und weiter.', need: { holz: 15, gold: 20 } },
-  { id: 'ruestung', name: 'Lederrüstung', what: 'Neue Lederkleidung für deine Figur.', need: { fell: 2, gold: 25 } },
-  { id: 'umhang', name: 'Federumhang', what: 'Leichter Umhang aus Federn – du rennst schneller.', need: { federn: 4, gold: 15 } },
+  { id: 'pfeile_gold', name: '10 Pfeile', what: 'Zehn Pfeile aus Eschenholz mit Federn. Für 20 Gold.', need: { gold: 20 }, repeat: true, add: { pfeile: 10 } },
+  { id: 'pfeile_holz', name: '10 Pfeile · Holz', what: 'Zehn Pfeile, bezahlt mit Holz.', need: { holz: 40 }, repeat: true, add: { pfeile: 10 } },
+  { id: 'bogen', name: 'Langbogen', what: 'Pfeile fliegen schneller und weiter. Für 80 Gold.', need: { gold: 80 }, gives: 'bogen' },
+  { id: 'bogen_holz', name: 'Langbogen · Holz', what: 'Der Langbogen, bezahlt mit Holz.', need: { holz: 150 }, gives: 'bogen' },
+  { id: 'schwert', name: 'Eisenschwert', what: 'Eine scharfe Klinge für den Nahkampf. Für 90 Gold.', need: { gold: 90 }, gives: 'schwert' },
+  { id: 'schwert_holz', name: 'Eisenschwert · Holz', what: 'Das Eisenschwert, bezahlt mit Holz.', need: { holz: 160 }, gives: 'schwert' },
+  { id: 'axt', name: 'Bessere Axt', what: 'Doppelt so viel Holz pro Baum. Für 30 Gold.', need: { gold: 30 }, gives: 'axt' },
 ];
 const SELL = { fell: 8, federn: 3 }; // Gold-Münzen je Stück (nur im Spiel)
-// Raumschiff-Start: 3 Felle (gesamt), 1 Handel, 5 Holz gesammelt (nicht der Bestand: man startet mit 100 Holz)
-export const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 };
+export const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 }; // nur noch für den alten Gesprächsbaum
 const prog = (s) => ({ fell: Math.min(LAUNCH_NEED.fell, s.total.fell || 0), trade: Math.min(LAUNCH_NEED.trade, s.trades || 0), holz: Math.min(LAUNCH_NEED.holz, s.total.holz || 0) });
-const launchReady = (s) => { const p = prog(s); return p.fell >= LAUNCH_NEED.fell && p.trade >= LAUNCH_NEED.trade && p.holz >= LAUNCH_NEED.holz; };
+const launchReady = () => false;
+// Auftrag V4: einmal beim Händler handeln UND ein Tier mit dem Bogen treffen. Danach die Wahl: Erde bleiben oder in die Antike.
+const OLIVES_NEED = 5;
 const QUESTS = [
-  { id: 'holz', text: (s) => `Holz sammeln ${prog(s).holz}/${LAUNCH_NEED.holz}`, ok: (s) => prog(s).holz >= LAUNCH_NEED.holz },
-  { id: 'fell', text: (s) => `Felle jagen ${prog(s).fell}/${LAUNCH_NEED.fell}`, ok: (s) => prog(s).fell >= LAUNCH_NEED.fell },
-  { id: 'handel', text: (s) => `Beim Händler handeln ${prog(s).trade}/${LAUNCH_NEED.trade}`, ok: (s) => prog(s).trade >= LAUNCH_NEED.trade },
-  { id: 'blick', text: () => 'Besuche den Aussichtspunkt', ok: (s) => s.visited.blick },
-  { id: 'station', text: () => 'Fliege mit dem Raumschiff', ok: (s) => s.visited.station },
+  { id: 'handel', text: (s) => `Beim Händler handeln ${s.m.trade ? 1 : 0}/1`, ok: (s) => !!s.m.trade, show: (s) => !s.m.choice },
+  { id: 'jagd', text: (s) => `Ein Tier mit dem Bogen treffen ${s.m.hit ? 1 : 0}/1`, ok: (s) => !!s.m.hit, show: (s) => !s.m.choice },
+  { id: 'orden', text: () => 'Entdecke die schwarze Hütte im Norden', ok: (s) => !!s.visited.orden, show: (s) => s.m.choice === 'erde' },
+  { id: 'oliven', text: (s) => `Oliven sammeln ${Math.min(OLIVES_NEED, s.total.oliven || 0)}/${OLIVES_NEED}`, ok: (s) => (s.total.oliven || 0) >= OLIVES_NEED, show: (s) => s.m.choice === 'antike' },
 ];
 
 /**
@@ -53,7 +56,7 @@ export function startGame(kit, o = {}) {
   const { terrain, map, interact, bow, hud, controller, player } = kit; const Z = terrain.zones, H = terrain.getHeightAt;
   if (!document.getElementById('ug-css')) { const st = document.createElement('style'); st.id = 'ug-css'; st.textContent = CSS; document.head.appendChild(st); }
   let s = load();
-  function load() { try { const v = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (v && v.v === 1) return v; } catch (_) { /* neu */ } return { v: 1, res: { holz: 100, gold: 100, fell: 0, federn: 0 }, total: { holz: 0, fell: 0, federn: 0 }, upg: [], visited: {}, unlocked: {} }; }
+  function load() { try { const v = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (v && v.v === 1) { v.m ||= { trade: false, hit: false, choice: null }; v.res.pfeile ??= 0; v.res.oliven ??= 0; v.total.oliven ??= 0; return v; } } catch (_) { /* neu */ } return { v: 1, res: { holz: 500, gold: 300, fell: 0, federn: 0, pfeile: 12, oliven: 0 }, total: { holz: 0, fell: 0, federn: 0, oliven: 0 }, upg: [], visited: {}, unlocked: {}, m: { trade: false, hit: false, choice: null } }; }
   function save() { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (_) { /* privat */ } }
 
   // ---------- Kulisse: Dorf, Händlerstand, Auftragstafel, Landeplatz ----------
@@ -93,7 +96,7 @@ export function startGame(kit, o = {}) {
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.5, 0.6, 28), lam('#9aa0a8')); pad.position.y = 0.3;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(7.6, 0.14, 6, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9a24e' })); ring.position.y = 0.66;
   const field = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 6, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#ff5050', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })); field.position.y = 3;
-  station.add(pad, ring, field); add(station, ST.x, ST.z, 0);
+  // V4: kein Raumschiff mehr (Landeplatz bleibt frei)
   // Gebiet „Zukunft 1“ (lila Planet): geparkt, bleibt verborgen und gesperrt
   const F1 = Z.future1;
 
@@ -119,18 +122,19 @@ export function startGame(kit, o = {}) {
   const shop = createShop({
     kit, state: () => s, upgrades: UPG,
     buy(id) {
-      const u = UPG.find((x) => x.id === id); if (!u || s.upg.includes(u.id) || !afford(u)) return false;
-      for (const [k, n] of Object.entries(u.need)) s.res[k] -= n; s.upg.push(u.id); save();
-      if (u.id === 'bogen') bow.speed = 62; if (u.id === 'umhang') controller.run = 10.5;
-      s.trades = (s.trades || 0) + 1; save(); o.onUpgrade && o.onUpgrade(u.id); hud.toast(`${u.name} erhalten`); refresh(); checkUnlock(); return true;
+      const u = UPG.find((x) => x.id === id); const own = u && !u.repeat && s.upg.includes(u.gives || u.id); if (!u || own || !afford(u)) return false;
+      for (const [k, n] of Object.entries(u.need)) s.res[k] -= n;
+      if (u.repeat) for (const [k, n] of Object.entries(u.add)) s.res[k] = (s.res[k] || 0) + n; else s.upg.push(u.gives || u.id);
+      if ((u.gives || u.id) === 'bogen') bow.speed = 62;
+      s.trades = (s.trades || 0) + 1; s.m.trade = true; save(); o.onUpgrade && o.onUpgrade(u.gives || u.id); kit.events.emit('trade', u.id); hud.toast(`${u.name} erhalten`); refresh(); return true;
     },
-    sell(kind) { const n = s.res[kind] || 0; if (!n) return; s.res[kind] = 0; s.res.gold += n * SELL[kind]; s.trades = (s.trades || 0) + 1; save(); refresh(); checkUnlock(); hud.toast(`+${n * SELL[kind]} Gold`); },
-    preview: (id) => (o.preview && o.preview(id)) || (id === 'axt' ? previewAxe() : id === 'bogen' ? previewBow() : id === 'umhang' ? previewCloak() : previewCloak()),
+    sell(kind) { const n = s.res[kind] || 0; if (!n) return; s.res[kind] = 0; s.res.gold += n * SELL[kind]; s.trades = (s.trades || 0) + 1; s.m.trade = true; save(); refresh(); kit.events.emit('trade', 'sell'); hud.toast(`+${n * SELL[kind]} Gold`); },
+    preview: (id) => (o.preview && o.preview(id)) || (id === 'axt' ? previewAxe() : /^bogen/.test(id) ? previewBow() : /^schwert/.test(id) ? previewSword() : previewArrows()),
     onClose: () => { kit.input.enabled = true; },
   });
-  function openShop() { shop.open(); kit.input.enabled = false; controller.stop(); trader.play && trader.play('Talk', 2); }
+  function openShop() { shop.open(); kit.input.enabled = false; controller.stop(); trader.play && trader.play('Interact', 1.8); }
   const closeShop = () => shop.close();
-  if (s.upg.includes('bogen')) bow.speed = 62; if (s.upg.includes('umhang')) controller.run = 10.5;
+  if (s.upg.includes('bogen')) bow.speed = 62;
   interact.register({ id: 'haendler', type: 'haendler', object: trader.group, radius: 3.4, label: 'Mit dem Händler handeln', onInteract: openShop });
 
   // ---------- Aufträge ----------
@@ -158,21 +162,17 @@ export function startGame(kit, o = {}) {
   // ---------- Raumschiff ----------
   // Einsteigen (nach Freischaltung), frei über die Erde fliegen, landen, „Nach Antike fliegen“ -> window.travelToAntike() (ship.js).
   // Kein Start ins All. Die Flug-Animation lässt sich ersetzen: kit.playFlightAnimation = (done) => {...} oder startGame(kit, { playFlightAnimation }).
-  const ship = createShip(kit, { x: ST.x, z: ST.z, yaw: 0.6, isUnlocked: () => !!s.unlocked.station, lockedHint: map.lockedHint,
-    getFlyAnimation: () => o.playFlightAnimation || kit.playFlightAnimation || null,
-    onBoard: () => { if (!s.visited.station) { s.visited.station = true; save(); refresh(); } } });
-  function checkUnlock() { if (!s.unlocked.station && launchReady(s)) { s.unlocked.station = true; save(); applyUnlocks(); hud.toast('Das Raumschiff ist startklar!', 3500); o.onUnlock && o.onUnlock('raumschiff'); } refresh(); }
-  function applyUnlocks() {
-    if (s.unlocked.station) { map.unlockMarker('raumschiff'); field.visible = false; }
-  }
-  applyUnlocks();
+  const ship = null; // V4: keine Raumreise, die Antike ist ein Weltwechsel auf derselben Karte (src/v4/wandel.js)
+  function checkUnlock() { refresh(); }
 
   // ---------- Anzeige ----------
   const res = document.createElement('div'); res.className = 'ug-res uvt-glass' + (matchMedia('(max-width:600px), (max-height:500px) and (pointer:coarse)').matches ? ' min' : ''); document.body.appendChild(res);
   res.addEventListener('click', (e) => { if (e.target.closest('button')) { res.classList.toggle('min'); refresh(); } });
+  const chip = (k, label, n) => `<span data-res="${k}">${RES_ICON[k] || ''}<b>${n}</b> ${label}</span>`;
   function refresh() {
-    res.innerHTML = `<div class="row"><span data-res="holz">${RES_ICON.holz}<b>${s.res.holz}</b></span><span data-res="gold" title="Gold-Münzen">${RES_ICON.gold}<b>${s.res.gold}</b></span><span data-res="fell">${RES_ICON.fell}<b>${s.res.fell}</b></span><span data-res="federn">${RES_ICON.federn}<b>${s.res.federn}</b></span></div><div class="row"><span>Ausrüstung <b>${s.upg.length}/${UPG.length}</b></span></div>
-      <ul>${QUESTS.map((q) => `<li class="${q.ok(s) ? 'done' : ''}" data-q="${q.id}">${q.text(s)}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
+    const r = s.res, antike = s.m.choice === 'antike';
+    res.innerHTML = `<div class="row">${chip('gold', 'Gold', r.gold)}${chip('holz', 'Holz', r.holz)}${chip('pfeile', 'Pfeile', r.pfeile || 0)}${r.fell ? chip('fell', 'Felle', r.fell) : ''}${r.federn ? chip('federn', 'Federn', r.federn) : ''}${antike || r.oliven ? chip('oliven', 'Oliven', r.oliven || 0) : ''}</div>
+      <ul>${QUESTS.filter((q) => q.show(s)).map((q) => `<li class="${q.ok(s) ? 'done' : ''}" data-q="${q.id}">${q.text(s)}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
   }
   refresh();
 

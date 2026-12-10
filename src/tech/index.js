@@ -100,7 +100,7 @@ export function createGameKit(o) {
     ctl.goTo(p.x, p.z, { stop: Math.max(0.8, item.radius * 0.75), onArrive: () => interact.interact(item), onStuck: () => hud.toast('Weg versperrt') });
   }
   input.on('tap', (x, y) => {
-    if (map.isOpen || vehicle) return;
+    if (map.isOpen || vehicle || kit.suppressTap) return;
     if (bowMode && kit.animals) { const a = kit.animals.pickScreen(x, y, camera); if (a) { shootAt(a); return; } }
     const g = screenToGround(x, y); const it = interact.pick(g, { x, y }, camera);
     if (it) { walkToItem(it); events.emit('tapItem', it); return; }
@@ -118,10 +118,10 @@ export function createGameKit(o) {
   const doInteract = () => { if (map.isOpen) return; if (!interact.interact()) events.emit('interactNone'); };
   // Bogen-Modus: Knopf/F wählt den Bogen (leuchtet), Tippen/Klicken auf ein Tier schießt mit Zielhilfe
   let bowMode = false;
-  function setBowMode(on) {
+  function setBowMode(on, silent) {
     bowMode = !!on; hud.btnBow.classList.toggle('active', bowMode); hud.btnBow.setAttribute('aria-pressed', String(bowMode));
     document.body.classList.toggle('uvt-bow-on', bowMode); events.emit('bowMode', bowMode);
-    hud.toast(bowMode ? 'Bogen bereit – tippe ein Tier an' : 'Bogen weggesteckt', 1600);
+    if (!silent) hud.toast(bowMode ? 'Bogen bereit – tippe ein Tier an' : 'Bogen weggesteckt', 1600);
   }
   function shootAt(a, silent) {
     const from = player.position.clone(); from.y += 1.45;
@@ -142,7 +142,7 @@ export function createGameKit(o) {
     player.rotation.y = ctl.heading = Math.atan2(dir.x, dir.z);
     if (bow.fire(from, dir)) events.emit('bow', from, dir);
   };
-  const bowKey = () => { if (map.isOpen) return; if (!bowMode) { setBowMode(true); return; }
+  const bowKey = () => { if (map.isOpen) return; if (kit.onBowKey) { kit.onBowKey(); return; } if (!bowMode) { setBowMode(true); return; }
     const f = cam.forward(new THREE.Vector3()); const a = kit.animals && kit.animals.nearestAlive(player.position, 60, f);
     if (a) shootAt(a); else doBow(); };
   input.on('interact', doInteract); input.on('bow', bowKey);
@@ -159,7 +159,7 @@ export function createGameKit(o) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
     const mv = input.update();
-    if (holdPt && !map.isOpen && !vehicle) { const g = screenToGround(holdPt.x, holdPt.y); if (g) ctl.goTo(g.x, g.z, { follow: true, stop: 0.6 }); }
+    if (holdPt && !map.isOpen && !vehicle && !kit.suppressTap) { const g = screenToGround(holdPt.x, holdPt.y); if (g) ctl.goTo(g.x, g.z, { follow: true, stop: 0.6 }); }
     const speed = vehicle ? vehicle.update(dt, mv, input.sprint) : ctl.update(dt, mv, input.sprint);
     cam.update(dt, vehicle ? vehicle.camTarget : player.position);
     env.update(player.position, camera);

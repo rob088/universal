@@ -40,19 +40,21 @@ const ICON = {
   gold: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e7c25a" stroke="#8a6a1e" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#8a6a1e" stroke-width="1.5"/></svg>',
   holz: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.5" fill="#9a6a3a" stroke="#5a3a1a" stroke-width="1.5"/><circle cx="6.5" cy="12.5" r="2.2" fill="#d9b07a"/></svg>',
   fell: '<svg viewBox="0 0 24 24"><path d="M5 6c3 1 11 1 14 0l-1 5 2 7c-4-1-12-1-16 0l2-7z" fill="#a8743f" stroke="#5a3a1a" stroke-width="1.5"/></svg>',
+  pfeile: '<svg viewBox="0 0 24 24"><path d="M4 20L20 4M20 4l-5 1M20 4l-1 5M4 20l1-3M4 20l3-1" fill="none" stroke="#b08a5a" stroke-width="2" stroke-linecap="round"/></svg>',
+  oliven: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="5" ry="7" fill="#6d7a3a" stroke="#2d3416" stroke-width="1.5"/></svg>',
   federn: '<svg viewBox="0 0 24 24"><path d="M19 4C11 5 6 11 5 20c4-6 9-9 14-16z" fill="#cfd6df" stroke="#55606e" stroke-width="1.5"/></svg>',
 };
 export const RES_ICON = ICON;
-const NAMES = { gold: 'Gold', holz: 'Holz', fell: 'Felle', federn: 'Federn' };
+const NAMES = { gold: 'Gold', holz: 'Holz', pfeile: 'Pfeile', fell: 'Felle', federn: 'Federn' };
 
 export function createShop(o) {
   // o: { kit, state(): s, upgrades:[{id,name,what,need:{gold,holz,fell,federn}}], buy(id), sell(kind), preview(id) => Promise<Object3D>|Object3D }
   if (!document.getElementById('ug-shop-css')) { const st = document.createElement('style'); st.id = 'ug-shop-css'; st.textContent = CSS; document.head.appendChild(st); }
   const el = document.createElement('div'); el.className = 'ug-shop'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Händler');
   el.innerHTML = `<div class="stage"><canvas></canvas><div class="flash"></div><div class="side">
-    <h2>Händler · Ausrüstung</h2><div class="wallet"></div>
+    <h2>Händler · Tausch</h2><div class="wallet"></div>
     <div class="name"></div><div class="desc"></div><div class="cost"></div>
-    <button type="button" class="buy">Aufwerten</button>
+    <button type="button" class="buy">Tauschen</button>
     <div class="list"></div>
     <div class="row"><button type="button" class="ghost" data-sell="fell">Felle verkaufen</button><button type="button" class="ghost" data-sell="federn">Federn verkaufen</button></div>
     <button type="button" class="ghost ug-close">Zurück ins Spiel</button></div></div>`;
@@ -100,15 +102,16 @@ export function createShop(o) {
     for (const c of holder.children) if (c.userData.update) c.userData.update(dt);
     renderer.render(scene, camera);
   }
+  const isOwn = (u, s) => !u.repeat && s.upg.includes(u.gives || u.id);
   const has = (k, n) => (o.state().res[k] || 0) >= n;
   function renderInfo(anim) {
-    const s = o.state(), u = o.upgrades.find((x) => x.id === sel), own = s.upg.includes(u.id);
+    const s = o.state(), u = o.upgrades.find((x) => x.id === sel), own = isOwn(u, s);
     $('.wallet').innerHTML = Object.keys(NAMES).map((k) => `<span class="chip" data-res="${k}">${ICON[k]}<b>${s.res[k] || 0}</b> ${NAMES[k]}</span>`).join('');
     const nm = $('.name'); if (anim) { nm.classList.add('fade'); setTimeout(() => nm.classList.remove('fade'), 160); }
     nm.textContent = u.name; $('.desc').textContent = u.what;
     $('.cost').innerHTML = Object.entries(u.need).filter(([, n]) => n > 0).map(([k, n]) => `<span class="chip${has(k, n) ? '' : ' miss'}">${ICON[k]}${n} ${NAMES[k]}</span>`).join('');
-    const b = $('.buy'); b.disabled = own || !afford(u); b.textContent = own ? 'Ausgerüstet' : afford(u) ? 'Aufwerten' : 'Zu wenig Material';
-    $('.list').innerHTML = o.upgrades.map((x) => `<button type="button" class="card${x.id === sel ? ' sel' : ''}${s.upg.includes(x.id) ? ' own' : ''}" data-id="${x.id}"><b>${x.name}</b><small>${Object.entries(x.need).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${NAMES[k]}`).join(' · ')}</small></button>`).join('');
+    const b = $('.buy'); b.disabled = own || !afford(u); b.textContent = own ? 'Im Besitz' : afford(u) ? (u.repeat ? 'Kaufen' : 'Tauschen') : 'Zu wenig Material';
+    $('.list').innerHTML = o.upgrades.map((x) => `<button type="button" class="card${x.id === sel ? ' sel' : ''}${isOwn(x, s) ? ' own' : ''}" data-id="${x.id}"><b>${x.name}</b><small>${Object.entries(x.need).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${NAMES[k]}`).join(' · ')}</small></button>`).join('');
     $('[data-sell="fell"]').disabled = !(s.res.fell > 0); $('[data-sell="federn"]').disabled = !(s.res.federn > 0);
   }
   const afford = (u) => Object.entries(u.need).every(([k, n]) => has(k, n));
@@ -123,7 +126,7 @@ export function createShop(o) {
   function open() {
     if (!renderer) setup(); isOpen = true; el.hidden = false; document.body.classList.add('ug-shop-open');
     requestAnimationFrame(() => { el.classList.add('on'); resize(); });
-    const s = o.state(); sel = (o.upgrades.find((x) => !s.upg.includes(x.id)) || o.upgrades[0]).id; show(sel);
+    const s = o.state(); sel = (o.upgrades.find((x) => !isOwn(x, s)) || o.upgrades[0]).id; show(sel);
     cancelAnimationFrame(raf); t0 = 0; raf = requestAnimationFrame(loop);
   }
   function close() { isOpen = false; el.classList.remove('on'); document.body.classList.remove('ug-shop-open'); cancelAnimationFrame(raf); setTimeout(() => { if (!isOpen) el.hidden = true; }, 350); o.onClose && o.onClose(); }
@@ -155,5 +158,22 @@ export function previewCloak() {
   const cl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.55, 1.2, 24, 1, true, Math.PI * 0.15, Math.PI * 1.7), m); cl.position.y = 0.6; g.add(cl);
   const fm = new THREE.MeshStandardMaterial({ color: '#d7dde6', roughness: 0.6, side: THREE.DoubleSide });
   for (let i = 0; i < 22; i++) { const a = Math.PI * 0.2 + (i / 21) * Math.PI * 1.6; const f = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.32), fm); f.position.set(Math.sin(a) * 0.46, 0.25 + (i % 3) * 0.07, Math.cos(a) * 0.46); f.rotation.y = a; f.rotation.x = 0.2; g.add(f); }
+  return g;
+}
+
+export function previewSword() {
+  const g = new THREE.Group(); const steel = new THREE.MeshStandardMaterial({ color: '#d4d8de', roughness: 0.2, metalness: 0.95 }), gold = new THREE.MeshStandardMaterial({ color: '#c9a24e', roughness: 0.35, metalness: 0.8 });
+  const bl = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.0, 0.018), steel); bl.position.y = 0.95; g.add(bl);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0636, 0.14, 4).rotateY(Math.PI / 4).scale(1, 1, 0.28), steel); tip.position.y = 1.52; g.add(tip);
+  const cg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.045, 0.06), gold); cg.position.y = 0.43; g.add(cg);
+  const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8), new THREE.MeshStandardMaterial({ color: '#3a2618', roughness: 0.9 })); gr.position.y = 0.3; g.add(gr);
+  const po = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), gold); po.position.y = 0.17; g.add(po); g.rotation.z = 0.15; return g;
+}
+export function previewArrows() {
+  const g = new THREE.Group(); const sh = new THREE.MeshStandardMaterial({ color: '#b08a5a', roughness: 0.6 }), fe = new THREE.MeshStandardMaterial({ color: '#efe9da', side: THREE.DoubleSide }), tipM = new THREE.MeshStandardMaterial({ color: '#c9ccd2', metalness: 0.9, roughness: 0.3 });
+  for (let i = 0; i < 5; i++) { const a = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.0, 6), sh); s.position.y = 0.5; a.add(s);
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 6), tipM); t.position.y = 1.05; a.add(t);
+    for (let k = 0; k < 3; k++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.18), fe); f.position.y = 0.1; f.rotation.y = (k / 3) * Math.PI; a.add(f); }
+    a.position.set((i - 2) * 0.06, 0, (i % 2) * 0.03); a.rotation.z = (i - 2) * 0.04; g.add(a); }
   return g;
 }

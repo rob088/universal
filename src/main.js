@@ -27,6 +27,11 @@ import { createCompanions } from './v4/companions.js';
 // V4-Look: Licht, Nebel, Farbstimmung (netto 0 Draw-Calls/Dreiecke); ersetzt die frühere Prototyp-Atmosphäre
 import { applyLookV4 } from './world/atmosphere-v4.js';
 import { applyHudStyle } from './v4/hud.js';
+// V4: Waffen (Axt, Schwert, Bogen mit Zielen), Auftrag mit Wahl, Weltwandel Antike (gleiche Karte), Händler-Gespräch
+import { createWeapons } from './v4/weapons.js';
+import { createMission } from './v4/mission.js';
+import { createWandel } from './v4/wandel.js';
+import { haendlerV4 } from './v4/dialog-v4.js';
 import { mergeSkinned } from './js/bake.js';
 import { canonical, companionPrefs, savedFigure } from './v4/figure-ids.js';
 import { buildOrdenHut, createWolfSpawner, createOrdenHooks, HUT_DEFAULT } from './orden/orden-wald.js';
@@ -49,8 +54,9 @@ CQ.lite = Q.lite;
 // V4: HUD-Feinschliff (dunkles Glas, Goldakzent)
 applyHudStyle();
 // V4-Look ([V4-LOOK-HOOK]): ?look=0 schaltet ihn ab (Vergleich/Fehlersuche); Tageszeit optional ?tageszeit=morgen|tag|abend
-const v4look = params.get('look') === '0' ? null : applyLookV4(kit, { preset: WORLD === 'antike' ? 'antike' : 'nordisch' });
-if (params.has('test')) window.__uv4look = v4look;
+let v4look = params.get('look') === '0' ? null : applyLookV4(kit, { preset: WORLD === 'antike' ? 'antike' : 'nordisch' });
+const setLook = (preset) => (v4look = params.get('look') === '0' ? null : applyLookV4(kit, { preset }));
+if (params.has('test')) window.__uv4look = () => v4look;
 
 let envTex = null;
 // Umgebungslicht für die Figuren-Materialien (Himmelsverlauf als Reflexion, einmalig)
@@ -108,7 +114,14 @@ kit.onUpdate((dt) => { if (!glowMats.length) return; gt += dt; const k = 0.9 + M
 function npc(kind) {
   const f = new Figure(); const g = new THREE.Group(); g.add(f.group);
   f.set({ figure: 'haendler', style: 'haendler', hood: false }).then(() => mergeSkinned(f.model)).catch(() => {});
-  return { group: g, update: (dt) => f.update(dt, 0, false), play: (n, h) => f.play(n, h) };
+  // Händler lebt: dreht sich zum Spieler, zeigt ab und zu eine Handelsgeste (Idle läuft dauernd)
+  let gest = 4 + Math.random() * 4; const wp = new THREE.Vector3();
+  return { group: g, play: (n, h) => f.play(n, h), update: (dt) => {
+    f.update(dt, 0, false);
+    const pp = kit.player.position; g.getWorldPosition(wp); const dx = pp.x - wp.x, dz = pp.z - wp.z, d = Math.hypot(dx, dz);
+    if (d < 14) { let a = Math.atan2(dx, dz) - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); g.rotation.y += a * Math.min(1, dt * 3); }
+    gest -= dt; if (gest <= 0) { gest = 6 + Math.random() * 5; f.play(d < 9 ? 'Interact' : 'Talk', 1.8); }
+  } };
 }
 // Lederrüstung der Erde auch in der Antike zeigen (Erde-Spielstand wird dafür nur gelesen)
 function earthUpg() {
@@ -194,7 +207,7 @@ if (WORLD === 'erde') {
   });
   let wolfTalk = false;
   dialog = createDialog({
-    tree: traderTree, chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
+    tree: haendlerV4, chakras, showWallet: false, storage: localStorage, storageKey: 'universal-dialog',
     state: () => ({ ...game.state(), figure: chakraFigure() }),
     hooks: {
       trade: () => game.openShop(),
@@ -212,7 +225,7 @@ if (WORLD === 'erde') {
   });
   function talk(tree) { dialog.close(); wolfTalk = tree === wolfTree; dialog.setTree(tree); dialog.open(); }
   const trader = kit.interact.items.get('haendler');
-  if (trader) { trader.onInteract = () => talk(traderTree); trader.label = 'Mit dem Händler sprechen'; }
+  if (trader) { trader.onInteract = () => talk(haendlerV4); trader.label = 'Mit dem Händler sprechen'; }
   kit.onUpdate((dt) => {
     const pp = kit.player.position;
     wolves.update(dt, pp, { hunting: kit.bowMode && T.inZone(pp.x, pp.z, 'hunting') && !dialog.isOpen });
@@ -222,6 +235,13 @@ if (WORLD === 'erde') {
   // Raumschiff auf der Erde: „Nach Antike fliegen“ ruft nach dem Warp die echte Reise auf (Warp-Animation lief schon)
   window.travelToAntike = () => travelToAntike({ lite: Q.lite, skipFlight: true });
 }
+
+// V4: Waffen, Weltwandel (Antike auf derselben Karte) und Auftrag mit Wahl
+const v4weap = createWeapons(kit, { hero, game });
+const avoid = [...(game.keepOut || []), ...(orden ? orden.hut.circles.map((c) => ({ x: c.x, z: c.z, r: c.r + 6 })) : [])];
+const v4wandel = createWandel(kit, { game, setLook, avoid });
+const v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy: () => !!(dialog && dialog.isOpen) });
+if (params.has('test')) window.__uv4v = { weap: v4weap, mission: v4mission, wandel: v4wandel, game };
 
 // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
 if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });

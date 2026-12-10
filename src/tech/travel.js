@@ -10,10 +10,11 @@ const EARTH_SAVE = 'universal-v2-save-2';
 const params = new URLSearchParams(location.search);
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
-/** Aktive Welt. V4: immer 'antike' (ein Planet). */
+/** Aktive Welt. V4: immer 'erde' (ein Planet). */
 export function currentWorld() {
-  // V4: nur die Antike. Die Erde und die Reise bleiben als ruhender Code im Bündel, werden aber nie gestartet.
-  return 'antike';
+  // V4: ein Planet. Das Spiel startet immer auf der Erde; die Antike ist ein Wandel derselben Karte (src/v4/wandel.js).
+  // Die frühere zweite Welt und die Raumreise bleiben als ruhender Code im Bündel, werden aber nie gestartet.
+  return 'erde';
 }
 /** Darf das Raumschiff schon fliegen? (Erde: Raumschiff freigeschaltet – liest den Erde-Spielstand nur, ändert ihn nie.) */
 export function canTravelToAntike() {

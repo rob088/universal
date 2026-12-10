@@ -57,7 +57,7 @@ export function createHud(container = document.body, o = {}) {
   <div class="uvt-wp uvt-glass" hidden></div>
   <div class="uvt-prompt uvt-glass" role="status" hidden></div>
   <div class="uvt-toast uvt-glass" role="status"></div>
-  <div class="uvt-keys uvt-glass">WASD laufen · Shift rennen · Klick = hinlaufen · Maus ziehen = Kamera · E · M Karte · F Bogen (Tier anklicken = Schuss)</div>
+  <div class="uvt-keys uvt-glass">WASD laufen · Shift rennen · Klick = hinlaufen · 1 Axt · 2 Schwert · 3 Bogen (Maus halten = zielen, loslassen = schießen) · E sprechen · M Karte</div>
   <div class="uvt-joy" hidden aria-hidden="true"><div class="uvt-knob"></div></div>
   <div class="uvt-acts">
     <button type="button" class="uvt-glass uvt-bow" aria-label="Bogen wählen" aria-pressed="false">${svg('jagd')}<span>Bogen</span></button>

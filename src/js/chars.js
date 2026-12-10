@@ -47,7 +47,7 @@ function rebind(srcMesh, skel, mat) {
 const skinned = (g) => { const a = []; g.scene.traverse((o) => { if (o.isSkinnedMesh) a.push(o); }); return a; };
 
 // Bogen (Holz, Griff, Sehne) – im Code gebaut
-function buildBow() {
+export function buildBow() {
   const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: '#6b4426', roughness: 0.6 });
   const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16 - 0.5; pts.push(new THREE.Vector3(Math.sin(t * Math.PI) * 0.0 + (1 - Math.cos(t * 2.2)) * 0.22, t * 1.25, 0)); }
   const limb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.016, 6), wood); limb.castShadow = !Q.lite; g.add(limb);
@@ -117,8 +117,12 @@ export async function buildCharacter(opts) {
   if (F.quiver) { const q = buildQuiver(); const b = bone('spine_03'); if (b) { const p = new THREE.Vector3(); b.getWorldPosition(p); attach(q, 'spine_03', [p.x + 0.1, p.y + 0.05, p.z - 0.17], [0, 0, -0.5]); } }
   let wings = null;
   if (opts.wings || F.wings) { wings = buildWings({ lite }); const b = bone('spine_03'); if (b) { const p = new THREE.Vector3(); b.getWorldPosition(p); attach(wings, 'spine_03', [p.x, p.y + 0.16, p.z - 0.13], [0, 0, 0]); } }
+  // V4: Halte-Anker für Axt/Schwert (rechte Hand, wie der Stab) und Bogen (linke Hand), auch für Figuren ohne eigene Waffe
+  const anchors = {};
+  if (hr) { const a = new THREE.Object3D(); const p = new THREE.Vector3(); hr.getWorldPosition(p); attach(a, 'hand_r', [p.x, p.y + 0.15, p.z + 0.02], [0.05, 0, 0]); anchors.r = a; }
+  if (hl) { const a = new THREE.Object3D(); const p = new THREE.Vector3(); hl.getWorldPosition(p); attach(a, 'hand_l', [p.x, p.y + 0.02, p.z + 0.03], [0, Math.PI / 2, 0.08]); anchors.l = a; }
   tm.stopAllAction(); tm.uncacheRoot(root);
-  root.userData = { weapon, wings, figure: opts.figure };
+  root.userData = { weapon, wings, figure: opts.figure, anchors };
   return root;
 }
 

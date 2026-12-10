@@ -30,6 +30,15 @@ export class AnimalSystem {
     }
     return { x: Z.hunting.x, z: Z.hunting.z };
   }
+  nearVillage() {
+    const T = this.kit.terrain, V = T.zones.village, r = Math.random;
+    for (let i = 0; i < 40; i++) {
+      const a = r() * 6.283, d = 40 + r() * 26, x = V.x + Math.cos(a) * d, z = V.z + Math.sin(a) * d;
+      if (Math.abs(x) > T.half - 25 || Math.abs(z) > T.half - 25 || T.getHeightAt(x, z) > 14 || Math.hypot(x - 45, z - 40) < 32 || T.inZone(x, z, 'future1', 1.4) || T.inZone(x, z, 'station', 1.2)) continue;
+      return { x, z };
+    }
+    return this.spot('hase');
+  }
   async load() {
     const gl = {}; for (const k of Object.keys(KINDS)) gl[k] = await loadModel(KINDS[k].model);
     for (const [kind, n] of Object.entries(this.counts)) for (let i = 0; i < n; i++) this.spawn(kind, gl[kind], i);
@@ -41,7 +50,7 @@ export class AnimalSystem {
     const g = new THREE.Group(); g.add(root); this.kit.scene.add(g);
     const mixer = new THREE.AnimationMixer(root); const acts = {};
     for (const c of gltf.animations) acts[c.name] = mixer.clipAction(c);
-    const p = this.spot(kind);
+    const p = (i < 3 && (kind === 'reh' || kind === 'hase')) ? this.nearVillage() : this.spot(kind); // V4: ein paar Tiere nah am Dorf, damit die Jagd gleich beginnt
     const a = { id: kind + i, kind, K, g, root, mixer, acts, cur: null, alive: true, looted: false, state: 'idle', t: Math.random() * 4, home: { ...p }, target: null, fly: 0, flyT: 0, phase: Math.random() * 6 };
     g.position.set(p.x, this.kit.terrain.getHeightAt(p.x, p.z), p.z); g.rotation.y = Math.random() * 6.283;
     this.play(a, 'idle'); mixer.update(Math.random() * 3);
