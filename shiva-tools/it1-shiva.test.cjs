@@ -176,7 +176,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   // ========== 5) Erde: migrierte Bäume + Spielhilfe ==========
   ({ ctx, p, errs } = await page({ viewport: { width: 1280, height: 800 } }, '?test=1&welt=erde', 'magice'));
   check(await ready(p, 'erde'), 'Erde geladen'); await T(600);
-  h = await hud(p); { const ids = h.quests.map((q) => q.split(':')[0].replace('✓', '')).join(','); check(h.zahl === '0/7' && ids === 'v4_handel,v4_jagd', 'Erde: Chakra-HUD da, V4-Mission (Handel, Jagd), Orden noch verborgen: ' + ids); }
+  h = await hud(p); { const ids = h.quests.map((q) => q.split(':')[0].replace('✓', '')).join(','); check(h.zahl === '0/7' && ids === 'v4_handel,v5_holz,v5_pfeil', 'Erde: Chakra-HUD da, V5-Mission (Handel, Holz, Trainingspfeil), Orden noch verborgen: ' + ids); }
   await p.evaluate(() => window.__uvt.events.emit('quest:update', { id: 'v4_orden', status: 'aktiv' })); await T(300);
   h = await hud(p); check(h.quests.some((q) => q.startsWith('v4_orden')), 'Erde: quest:update aktiv zeigt „Geheimorden finden“');
   await p.evaluate(() => window.__uvt.events.emit('welt:wandel', { von: 'erde', nach: 'antike' })); await T(300);
