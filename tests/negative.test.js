@@ -36,17 +36,17 @@ const cases = [
   { name: 'Config: spielbar außerhalb firstTestScope → Warnung, grün', cmd: cfg('scope-warnung.json'), exit: 0, want: ['WARNUNG', 'firstTestScope'] },
 ];
 let bad = 0;
-// Listen-Prüfung: genau diese fünf Namen sind freigegeben; die gesperrten Namen bleiben gesperrt.
+// Listen-Prüfung: genau diese sechs Namen (mit Siva und Simon) sind freigegeben; die gesperrten Namen bleiben gesperrt.
 {
   const L = require('./blocked-lists'); const j = (...p) => p.join('');
-  const want = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon'];
+  const want = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva'];
   const okR = JSON.stringify([...L.releasedNames].sort()) === JSON.stringify([...want].sort());
   const blocked = [...L.blockedRealNames, ...L.blockedGames, ...L.blockedBrands].map((x) => x.toLowerCase());
   const mustBlock = [j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'), j('Ava', 'tar'), j('Seven ', 'Havens'), j('Mor', 'ty'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Summer ', 'Smith'), j('Star ', 'Trek'), j('Empire ', 'Earth'), 'ubisoft'];
   const missing = mustBlock.filter((m) => !blocked.includes(m.toLowerCase()));
   const overlap = want.filter((w) => blocked.includes(w.toLowerCase()));
   const ok = okR && !missing.length && !overlap.length; if (!ok) bad++;
-  console.log(`  ${ok ? '✔' : '✘'} Namenslisten: genau 5 freigegeben, Pflicht-Sperren vorhanden, keine Überschneidung${ok ? '' : ' ' + JSON.stringify({ okR, missing, overlap })}`);
+  console.log(`  ${ok ? '✔' : '✘'} Namenslisten: genau 6 freigegeben, Pflicht-Sperren vorhanden, keine Überschneidung${ok ? '' : ' ' + JSON.stringify({ okR, missing, overlap })}`);
 }
 for (const c of cases) {
   const r = spawnSync(process.execPath, c.cmd, { encoding: 'utf8' });
