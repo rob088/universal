@@ -246,7 +246,8 @@ if (WORLD === 'erde') {
   });
   orden = { hut, wolves, hooks: ordenHooks, talk };
   // Raumschiff auf der Erde: „Nach Antike fliegen“ ruft nach dem Warp die echte Reise auf (Warp-Animation lief schon)
-  window.travelToAntike = () => travelToAntike({ lite: Q.lite, skipFlight: true });
+  // V4: nur eine Karte. Das Raumschiff führt nicht mehr in die alte Antike-Welt (?welt=antike); die Antike kommt per Wandel nach dem Auftrag.
+  window.travelToAntike = () => false;
 }
 
 // V4: Waffen, Weltwandel (Antike auf derselben Karte) und Auftrag mit Wahl
