@@ -168,6 +168,7 @@ export function createCompanions(kit, o) {
   }
   function toggleRide() {
     if (riding) { dismount(); return; }
+    if (kit.v5RossRiding) return; // V5: auf dem weißen Ross; erst dort mit E absteigen
     if (!prefs.pferd) { toast('Pferd ist in der Figurwahl (C) ausgeschaltet'); return; }
     const d = Math.hypot(horse.group.position.x - player.position.x, horse.group.position.z - player.position.z);
     if (d < 4.5 && (!kit.Q.lite || summoned)) mount(); else { called = true; if (!summoned) { summoned = true; const a = player.rotation.y + Math.PI; horse.group.position.set(player.position.x + Math.sin(a) * 9, 0, player.position.z + Math.cos(a) * 9); resolveHorse(horse.group.position); horse.group.position.y = terrain.getHeightAt(horse.group.position.x, horse.group.position.z); } toast('Dein Pferd kommt …'); }

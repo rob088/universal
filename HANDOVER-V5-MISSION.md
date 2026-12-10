@@ -39,3 +39,15 @@ Offen für Shiva: Die Texte im Baum sagen noch „erlege ein Tier“.
 - `tests/negative.test.js`: 1 von 26 rot („Namenslisten: genau 5 freigegeben“), schon bei `719b30e` rot
 - `tests/antikeplus/tiere-land.test.mjs`: läuft nicht, Paket `three` fehlt (schon bei `719b30e`)
 - Browser `tests/playwright/v4-flow.test.js` (Desktop): rot sind „Tier fällt einfach um“ und „Wahl B“ samt Folgeprüfungen, genauso bei `719b30e`. Wahl B setzt einen Stand mit `trade + hit` ohne `holz`, dort fehlt jetzt absichtlich der Holz-Schritt.
+
+## Weißes Ross auf der Erde (eigener Commit)
+
+- Datei: `src/v4/ross.js` (neu). Einbau nur auf der Erde-Karte in `src/main.js` (`WORLD === 'erde'`). Schiffs- und Reisecode ist nicht angefasst.
+- Platz: 6 m vor der Figur am Start, `(0, 22)`, auf Land (Start `(0, 28)`, See um `(45, 40)`). Ist der Platz belegt, nimmt das Ross einen Nachbarplatz, immer auf Land.
+- Bedienung: vorhandene Interaktionstaste E. Hinweis „E – Aufsitzen“ bzw. „E – Absteigen“ (die Taste setzt das Hinweis-Element davor).
+- Tempo beritten: Gehen 7,4 statt 4,6, Laufen 14,5 statt 8,5 (wie beim Begleiter-Pferd). Kamera und Steuerung bleiben unverändert.
+- Ereignisse auf `kit.events`: `ross:aufgesessen { x, z }` und `ross:abgesessen { x, z }`.
+- Kein Name. Das Ross geht nicht ins Wasser: Beritten wird eine Bewegung ins Wasser auf den letzten Landpunkt zurückgenommen (Land-Prüfung `istLand` aus `src/world/antike-wandel.js`, nur gelesen).
+- Das Begleiter-Pferd (Taste R) und das Ross kann man nicht gleichzeitig reiten.
+- Modell: selbst gebaut aus Three.js-Grundformen, zu einem Netz mit Eckenfarben verschmolzen, weißes Fell. Keine fremden Dateien.
+- Test: `node tests/v5ross/ross.test.mjs` → 19 OK / 0 FEHL. Testzugriff im Browser mit `?test=1`: `window.__uv4v.ross`.

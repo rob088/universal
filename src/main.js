@@ -32,7 +32,9 @@ import { createWeapons } from './v4/weapons.js';
 import { createMission } from './v4/mission.js';
 import { createWandel } from './v4/wandel.js';
 import { getTree, wireBewohner } from './dialogues/index.js';
-import { applyAntikeWandel } from './world/antike-wandel.js';
+import { applyAntikeWandel, istLand } from './world/antike-wandel.js';
+// V5: weißes Ross auf der Erde, nahe dem Start (Aufsitzen/Absteigen mit E)
+import { createRoss } from './v4/ross.js';
 import { createAntikePlaces } from './world/antike-places.js';
 import { createAntikeNpcs } from './world/antike-npcs.js';
 import { spawnTier, spawnHaendler } from './world/jagd-haendler.js';
@@ -94,7 +96,7 @@ async function setHero(fig, style) {
 }
 holder.userData.play = (n) => hero.play(n);
 let v4comp = null; // beritten: Figur sitzt (keine Laufanimation)
-kit.onUpdate((dt, speed) => hero.update(dt, v4comp && v4comp.riding ? 0 : speed, false));
+kit.onUpdate((dt, speed) => hero.update(dt, (v4comp && v4comp.riding) || kit.v5RossRiding ? 0 : speed, false));
 const v4deco = createDecorator(hero); kit.onUpdate(v4deco); // Schmuck der neuen Figuren, Teile verschmelzen
 kit.events.on('bow', () => hero.play('Shoot'));
 
@@ -296,7 +298,9 @@ v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy:
 const v4hud = mountHud(kit, { world: WORLD === 'erde' && game.state().m && game.state().m.choice === 'antike' ? 'antike' : WORLD, chakras, figure: chakraFigure, state: v4dialogState, quests: v4Quests });
 { const m = game.state().m; if (m.choice === 'erde') v4hud.questHud && v4hud.questHud.setStatus('v4_orden', game.state().visited.orden ? 'done' : 'aktiv'); if (m.choice === 'antike') v4hud.refresh(); }
 kit.events.on('ordenFound', () => kit.events.emit('quest:update', { id: 'v4_orden', status: 'done' }));
-if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4mission, wandel: v4wandel, game };
+// V5: weißes Ross (nur Erde-Karte, auch nach dem Wandel), vor der Figur am Start, auf Land
+const v5ross = WORLD === 'erde' ? createRoss(kit, { hero, isLand: (x, z) => istLand(kit, x, z), otherRiding: () => !!(v4comp && v4comp.riding), busy: () => !!(dialog && dialog.isOpen) }) : null;
+if (params.has('test')) window.__uv4v = { hud: v4hud, weap: v4weap, mission: v4mission, wandel: v4wandel, game, ross: v5ross };
 
 // Raumschiff-Reise: Landung nach dem Weltwechsel, Testzugriff
 if (ARRIVAL) playArrival(WORLD, { lite: Q.lite });
