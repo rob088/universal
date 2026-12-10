@@ -171,7 +171,7 @@
       ]
     },
     "wieder": {
-      "text": "Da bist du. Das Schiff ist klar, die Gefährten warten an Bord. Fahren wir zur alten Küste?",
+      "text": "Da bist du. Das Schiff ist klar. Fahren wir zur alten Küste?",
       "options": [
         {
           "text": "Leinen los!",
@@ -207,7 +207,7 @@
       ]
     },
     "simon_hafen": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Ich kenne das Wasser hier. Hinter dem Nebel soll es noch weitere Inseln geben. Fischer haben von Truhen erzählt. Aber das Schiff fährt heute nur zur alten Küste.",
       "options": [
         {
@@ -221,7 +221,7 @@
       ]
     },
     "simon_inseln": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Mehr weiß ich nicht. Vielleicht finden wir sie später. Bis dahin achte ich auf die Strömung.",
       "options": [
         {
@@ -235,15 +235,11 @@
       ]
     },
     "simon_dabei": {
-      "text": "Am Wasser steht Simon, der Freund des Wassers. Er blickt aufs Meer, als würde er ihm zuhören.",
+      "text": "Am Wasser steht Simon. Er blickt aufs Meer, als würde er ihm zuhören.",
       "options": [
         {
           "text": "Simon am Wasser fragen",
           "next": "simon_hafen"
-        },
-        {
-          "text": "Zu den Gefährten",
-          "next": "crew__freunde"
         }
       ]
     },

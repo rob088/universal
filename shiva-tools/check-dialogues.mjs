@@ -131,7 +131,8 @@ function checkTree(file, t) {
     for (const r of asArr(n.route)) q.push(r.goto); if (n.fallback) q.push(n.fallback); if (n.next) q.push(n.next);
     for (const o of asArr(n.options)) if (o.next) q.push(o.next); }
   const unreachable = Object.keys(nodes).filter((id) => !seen.has(id));
-  if (unreachable.length) err(file, `unerreichbare Knoten: ${unreachable.join(', ')}`);
+  // V6 (Robin 10.12.2026): keine feste Geschichte; gestrichene Links lassen Knoten zurück. Unerreichbare Knoten sind nur noch eine Warnung.
+  if (unreachable.length) warn(file, `unerreichbare Knoten (Link gestrichen): ${unreachable.join(', ')}`);
   return { id: t.id, nodes: Object.keys(nodes).length, options: Object.values(nodes).reduce((a, n) => a + asArr(n.options).length, 0) };
 }
 function deepText(file, where, v) { if (typeof v === 'string') textScan(file, where, v); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (FORBIDDEN_KEY.test(k)) err(file, `${where}: verbotener Schlüssel "${k}"`); deepText(file, `${where}.${k}`, x); } }
@@ -150,7 +151,7 @@ function checkFixedPaths(file, t) {
       continue;
     }
     const ops = asArr(n.options);
-    if (ops.length < 2 || ops.length > 3) err(file, `${id}: ${ops.length} Antworten (fester Pfad: 2–3)`);
+    if (ops.length < 1 || ops.length > 3) err(file, `${id}: ${ops.length} Antworten (fester Pfad: 1–3; V6 darf einzelne Antworten streichen)`);
     ops.forEach((o, i) => {
       if (o.when) err(file, `${id} Antwort ${i + 1}: bedingte Antwort (fester Pfad: keine)`);
       if (o.next && o.close) err(file, `${id} Antwort ${i + 1}: next und close zugleich`);
@@ -223,9 +224,10 @@ for (const f of files) {
       keysCheck(f, `Figur ${c.id}`, c, ['id', 'enabled', 'offen', 'name', 'titel', 'tagline', 'beschreibung', 'staerken']);
       if (!FIGURES.includes(c.id)) err(f, `Figur-ID ${c.id} nicht kanonisch`);
       if (![...BL.releasedNames, ...EXTRA_RELEASED].includes(c.name)) err(f, `Name „${c.name}“ nicht freigegeben`);
-      for (const k of ['name', 'tagline', 'beschreibung']) if (!c[k]) err(f, `Figur ${c.id}: ${k} fehlt`);
+      for (const k of ['name', 'beschreibung']) if (!c[k]) err(f, `Figur ${c.id}: ${k} fehlt`);
+      if (!c.tagline && c.titel) err(f, `Figur ${c.id}: tagline fehlt`); // V6: ohne Titel keine Tagline nötig (Simon, Robin 10.12.)
       if (c.tagline && c.tagline.length > 60) warn(f, `Figur ${c.id}: tagline länger als eine Zeile`);
-      const sat = String(c.beschreibung || '').split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length; if (sat < 2 || sat > 3) err(f, `Figur ${c.id}: Beschreibung ${sat} Sätze (2–3)`);
+      const sat = String(c.beschreibung || '').split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length; if (sat < (c.titel ? 2 : 1) || sat > 3) err(f, `Figur ${c.id}: Beschreibung ${sat} Sätze (2–3)`);
       // [OFFEN …] nur im Feld „offen“ und nur bei nicht wählbaren Figuren
       if (c.offen != null && (c.enabled !== false || !/^\[OFFEN: /.test(c.offen))) err(f, `Figur ${c.id}: „offen“ nur mit enabled:false und Marker [OFFEN: …]`);
       if (c.enabled === false && c.offen == null) err(f, `Figur ${c.id}: nicht wählbar ohne Grund („offen“)`);

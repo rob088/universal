@@ -65,7 +65,7 @@ check(/name="robots" content="noindex/.test(idx) && /^\s*Disallow:\s*\/\s*$/m.te
 check(!existsSync(path.join(ROOT, 'feedback.html')), 'keine feedback.html');
 const bundle = rd('main.js') + idx;
 const req = createRequire(import.meta.url); const BL = req(path.join(ROOT, 'tests/blocked-lists.js'));
-const sperr = [...BL.blockedRealNames, ...BL.blockedBrands, ...BL.blockedGames].filter((n) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}\\b`, n === n.toUpperCase() ? '' : 'i').test(bundle));
+const sperr = [...BL.blockedRealNames, ...BL.blockedBrands, ...BL.blockedGames, ...BL.blockedPhrases].filter((n) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')}\\b`, n === n.toUpperCase() ? '' : 'i').test(bundle));
 check(sperr.length === 0, 'Bündel: keine gesperrten Namen, Firmen oder fremden Titel' + (sperr.length ? ' – ' + sperr.join(', ') : ''));
 check(!new RegExp(j('rag', 'nar') + '|' + j('wiki', 'nger'), 'i').test(bundle), 'Bündel: gestrichene Figur kommt nicht vor');
 check(!/\u20ac/.test(bundle), 'Bündel: kein Euro-Zeichen');

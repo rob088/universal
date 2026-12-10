@@ -20,10 +20,6 @@
           "next": "heim_frage"
         },
         {
-          "text": "Wie geht es den Dreien?",
-          "next": "crew"
-        },
-        {
           "text": "Ich sehe mich um.",
           "close": true
         }
@@ -62,20 +58,16 @@
       ]
     },
     "simon_dabei": {
-      "text": "Am Anleger sitzt Simon, der Freund des Wassers, und lässt die Hand durchs Wasser gleiten.",
+      "text": "Am Anleger sitzt Simon und lässt die Hand durchs Wasser gleiten.",
       "options": [
         {
           "text": "Simon fragen",
           "next": "simon_kai"
-        },
-        {
-          "text": "Zu den Gefährten",
-          "next": "crew__freunde"
         }
       ]
     },
     "crew__doris_robinhood_christine": {
-      "text": "Doris, Robin Hood und Christine Fee sind in der Stadt unterwegs. Allen geht es gut.",
+      "text": "",
       "options": [
         {
           "text": "Zurück zur Erde.",
@@ -158,7 +150,7 @@
       ]
     },
     "simon_kai": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Das Wasser hier ist warm und klar. Es flüstert von alten Zeiten. Hörst du es auch?",
       "options": [
         {
@@ -172,13 +164,9 @@
       ]
     },
     "simon_kai_lore": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Dann verstehst du es. Das Wasser verbindet alle Küsten, auch die, die wir noch nicht kennen.",
       "options": [
-        {
-          "text": "Zu den Gefährten.",
-          "next": "crew__freunde"
-        },
         {
           "text": "Danke, Simon.",
           "next": "crew__freunde"

@@ -139,7 +139,7 @@ check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kei
   };
   check(JSON.stringify([...V5.gefaehrten.pool].sort()) === JSON.stringify(['christine', 'doris', 'robinhood', 'siva']), 'v5.json: Gefährten-Pool = Siva, Doris, Robin Hood, Christine Fee (ohne Simon, keine Ring-Regel)');
   check(!/Ring/.test(V5.gefaehrten.regel), 'v5.json: keine Ring-Regel mehr');
-  check(V5.personen.simon && V5.personen.simon.titel === 'Freund des Wassers', 'Simon ist als Person eingetragen: „Freund des Wassers“');
+  check(V5.personen.simon && V5.personen.simon.titel === '', 'Simon ist als Person eingetragen (ohne Beinamen)');
   for (const [tree, hub] of [['v5-ueberfahrt-antike', 'bord'], ['v5-ankunft-antike', 'verteilung'], ['v5-kapitaen-erde', 'crew'], ['v5-kapitaen-antike', 'crew'], ['v5-ankunft-erde', 'crew'], ['v5-ankunft-erde', 'abschied'], ['v5-ueberfahrt-erde', 'rueck_wahl']]) {
     const t = getTree(tree);
     for (const fig of [...POOL, 'simon', 'magiceric', undefined]) {
@@ -158,17 +158,17 @@ check(!/\u20ac|https?:|www\./i.test(raw) && !/R\.Brandt|Brandt/i.test(raw), 'kei
       check(fig === 'simon' ? !simonDa : simonDa, `${tree}/${hub}: Simon ${fig === 'simon' ? 'entfällt (Spieler ist Simon)' : 'ist dabei'} bei Spielfigur ${fig || 'keine'}`);
     }
   }
-  // Simon spricht als „Simon · Freund des Wassers“
+  // Simon spricht als „Simon“ (Robin 10.12.2026: Beiname entfällt)
   for (const [tree, node] of [['v5-ueberfahrt-antike', 'gef_simon'], ['v5-ankunft-antike', 'ank_simon'], ['v5-ueberfahrt-erde', 'rueck_simon'], ['v5-kapitaen-erde', 'simon_hafen'], ['v5-kapitaen-antike', 'simon_kai'], ['v5-ankunft-erde', 'simon_heim']]) {
     const n = getTree(tree).nodes[node];
-    check(n && n.speaker === 'Simon · Freund des Wassers', `${tree}/${node}: Simon spricht als „Simon · Freund des Wassers“`);
+    check(n && n.speaker === 'Simon', `${tree}/${node}: Simon spricht als „Simon“`);
   }
   check(/Insel/.test(getTree('v5-kapitaen-erde').nodes.simon_hafen.text), 'Simon am Hafen: Hinweis auf weitere Inseln (V6)');
   // Simon in der Figurwahl (nur Dateneintrag)
   {
     const cs = JSON.parse(readFileSync(`${DATA}character-select.json`, 'utf8'));
     const si = cs.figuren.find((c) => c.id === 'simon');
-    check(si && si.enabled === true && si.name === 'Simon' && si.titel === 'Freund des Wassers', 'Figurwahl: Simon ist als wählbare Figur eingetragen („Freund des Wassers“)');
+    check(si && si.enabled === true && si.name === 'Simon' && si.titel === '', 'Figurwahl: Simon ist als wählbare Figur eingetragen (ohne Beinamen)');
     check(cs.speicher === 'universal-character-1', 'Figurwahl: Speicher bleibt universal-character-1');
   }
   // Ross: Gefährte zeigt auf das weiße Pferd, Spielfigur ist nie der Sprecher

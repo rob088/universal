@@ -64,3 +64,8 @@ Daten: `src/v6/figuren.json` (Quelle der Wahrheit). Regeln: `src/v6/element-rege
 - Supabase-Projekt V6, kostenlos, Frankfurt (eu-central-1): erteilt durch Robin, 10.12.2026 10:20. Spielstand-Adapter `src/save/supabase.js` hinter Schalter (`src/save/supabase.json`, `enabled: false`), Platzhalter für URL und öffentlichen Schlüssel, keine Geheimnisse im Repo.
 - Google-OAuth-Client (nur Google, kein Apple): erteilt durch Robin, 10.12.2026 10:20.
 - Vorschau-Repo `rob088/universal-v6-preview` mit noindex auf GitHub Pages: erteilt durch Robin, 10.12.2026 10:20. `rob088/universal` bleibt unberührt.
+
+## Änderung 10.12.2026 (Robin): Simons Beiname und Reste der Dreier-Gruppe
+- Simons früherer Beiname ist in Code, Daten, Dialogen und Karten gestrichen (Sprecher heißt nur „Simon“, Titel/Rolle leer, kein Ersatz). Die älteren HANDOVER-V5-Dateien nennen ihn noch als Verlauf; sie werden nicht ausgeliefert.
+- Gestrichen ohne Ersatztext: „Wie geht es den Dreien?“ (Option samt Link), „Zu den Gefährten“ an vier Stellen, die Zeile über wartende Gefährten an Bord, die Winken-Zeile ohne Siva, die Gefährten-Regel in `v5.json`.
+- Geblieben: Siva als Begleiterin, das Paar Magic Eric + Christine Fee. Die Sperre für beide Wendungen steht in `tests/blocked-lists.js` (`blockedPhrases`).

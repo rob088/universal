@@ -58,20 +58,16 @@
       ]
     },
     "simon_crew_dabei": {
-      "text": "Simon, der Freund des Wassers, wartet am Wasser beim Anleger.",
+      "text": "Simon wartet am Wasser beim Anleger.",
       "options": [
         {
           "text": "Simon fragen",
           "next": "simon_heim"
-        },
-        {
-          "text": "Zu den Gefährten",
-          "next": "crew__freunde"
         }
       ]
     },
     "abschied__doris_robinhood_christine": {
-      "text": "Doris, Robin Hood und Christine Fee winken dir zu. Du hast den Nebel durchfahren, das kann nicht jeder.",
+      "text": "",
       "options": [
         {
           "text": "Bis bald!",
@@ -154,7 +150,7 @@
       ]
     },
     "simon_abschied_dabei": {
-      "text": "Simon, der Freund des Wassers, steht am Ufer und schaut aufs Wasser.",
+      "text": "Simon steht am Ufer und schaut aufs Wasser.",
       "options": [
         {
           "text": "Simon fragen",
@@ -250,7 +246,7 @@
       ]
     },
     "simon_heim": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Das Wasser hat uns hin- und zurückgetragen. Es kennt den Weg, auch wenn wir ihn vergessen.",
       "options": [
         {

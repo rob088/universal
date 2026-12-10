@@ -56,7 +56,7 @@ export const TREES = Object.freeze({
 export const V4 = v4;
 export const getTree = (id) => TREES[id] || null;
 /**
- * V5: Geschichte der Überfahrt (Kapitän als Rolle, Gefährten Doris, Robin Hood, Christine Fee, Siva). Reine Daten.
+ * V5: Geschichte der Überfahrt (Kapitän als Rolle). Reine Daten. Keine feste Gruppe (Robin, 10.12.2026): alle Figuren sind frei.
  * V5.baum(ziel, phase): ziel 'antike' | 'erde' = wohin die Fahrt geht; phase 'hafen' (Kapitän am Abfahrts-Anleger) | 'reise' (an Bord) | 'ankunft' (nach der Landung).
  */
 const v5nach = (x) => (x === 'erde' ? 'erde' : x === 'antike' ? 'antike' : null);

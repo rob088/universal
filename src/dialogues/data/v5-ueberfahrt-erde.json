@@ -114,7 +114,7 @@
       ]
     },
     "rueck_simon": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Das Wasser hat uns sicher getragen. Ich habe mir gemerkt, wo die Strömung ruhig ist.",
       "options": [
         {
@@ -128,7 +128,7 @@
       ]
     },
     "simon_dabei": {
-      "text": "Simon, der Freund des Wassers, lehnt an der Reling und sieht dem Wasser nach.",
+      "text": "Simon lehnt an der Reling und sieht dem Wasser nach.",
       "options": [
         {
           "text": "Simon fragen",

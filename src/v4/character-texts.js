@@ -17,7 +17,7 @@ export const TEXTS = {
     magiceric: { name: 'Magic Eric', role: '', text: 'Ruhiger Magier mit Eisstab und dunkler Kutte.', gear: 'Eisstab · Kutte' },
     christine: { name: 'Christine Fee', role: '', text: 'Helle Fee mit Flügeln und Lichtstab.', gear: 'Lichtstab · Flügel' },
     siva: { name: 'Siva', role: 'Geschäftsmann', text: 'Modern und sicher, im schwarzen Businesslook.', gear: 'Schwarzes Hemd · schwarze Hose' },
-    simon: { name: 'Simon', role: 'Freund des Wassers', text: 'Simon ist der Freund des Wassers.', gear: 'Luft · Feuer' },
+    simon: { name: 'Simon', role: '', text: '', gear: 'Luft · Feuer' },
     maya: { name: 'Maya', role: 'Herrin der vier Elemente', text: 'Fröhliches Mädchen im Kleid. Sie lernt alle vier Elemente über ihre Chakren.', gear: 'Reist mit ihrer Katze' },
   },
 };

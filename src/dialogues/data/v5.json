@@ -37,9 +37,9 @@
     },
     "simon": {
       "name": "Simon",
-      "titel": "Freund des Wassers",
-      "speaker": "Simon · Freund des Wassers",
-      "rolle": "Freund des Wassers; immer am Hafen und an Bord dabei, nicht Teil der drei Gefährten. Entfällt, wenn der Spieler Simon spielt."
+      "titel": "",
+      "speaker": "Simon",
+      "rolle": ""
     }
   },
   "ablauf": {
@@ -89,7 +89,7 @@
       "christine",
       "siva"
     ],
-    "regel": "Drei Gefährten fahren mit: alle Figuren aus [doris, robinhood, christine, siva] außer der gewählten Spielfigur. Ist die Spielfigur keine dieser vier (oder unbekannt), sind es Doris, Robin Hood und Christine Fee.",
+    "regel": "",
     "nach_spielfigur": {
       "doris": [
         "robinhood",
@@ -118,7 +118,7 @@
       ]
     },
     "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)",
-    "simon": "Simon gehört nicht zu den drei Gefährten. Er ist als „Freund des Wassers“ immer am Hafen und an Bord dabei (Einwurf vor der Gefährten-Liste, ansprechbar). Ausnahme: Spielt der Spieler Simon, entfallen seine Einwürfe und Gespräche (Weiche figure = simon)."
+    "simon": ""
   },
   "v6_inseln": {
     "datei": "vorschlaege/v6-reise-inseln.json",

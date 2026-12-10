@@ -264,7 +264,7 @@
       ]
     },
     "gef_simon": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Das Wasser trägt uns, ich höre es am Rumpf. Es ist ruhig heute, das ist ein gutes Zeichen. Das Wasser lügt nie.",
       "options": [
         {
@@ -278,7 +278,7 @@
       ]
     },
     "wunsch_simon": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Ich will wissen, wohin die Strömung führt. Vielleicht gibt es hinter dem Nebel noch mehr Inseln.",
       "options": [
         {
@@ -292,7 +292,7 @@
       ]
     },
     "simon_dabei": {
-      "text": "Vorn am Bug steht Simon, der Freund des Wassers, und legt die Hand auf die Reling.",
+      "text": "Vorn am Bug steht Simon und legt die Hand auf die Reling.",
       "options": [
         {
           "text": "Simon fragen",

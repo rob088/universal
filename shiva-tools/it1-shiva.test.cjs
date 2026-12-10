@@ -44,9 +44,11 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
     return { ctx, p, errs };
   }
   const talkForum = (p) => p.evaluate(() => window.__uantike.market.talk());
-  const opts = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return [...document.querySelectorAll('.udlg.on .udlg-opt .udlg-label')].map((x) => x.textContent); });
+  const opts = async (p) => { await p.waitForSelector('.udlg.on .udlg-opt', { state: 'attached', timeout: 8000 }).catch(() => {}); return opts0(p); };
+  const opts0 = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return [...document.querySelectorAll('.udlg.on .udlg-opt .udlg-label')].map((x) => x.textContent); });
   const pick = async (p, label) => { const i = (await opts(p)).findIndex((t) => t.includes(label)); if (i < 0) throw new Error('Option fehlt: ' + label + ' | ' + JSON.stringify(await opts(p))); await p.evaluate((i) => window.__uworld.dialog.choose(i), i); await T(120); };
-  const dlgText = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return { node: window.__uworld.dialog.nodeId, speaker: document.querySelector('.udlg.on .udlg-speaker').textContent, text: document.querySelector('.udlg.on .udlg-typed').textContent }; });
+  const dlgText = async (p) => { await p.waitForSelector('.udlg.on .udlg-speaker', { state: 'attached', timeout: 8000 }); return dlgText0(p); };
+  const dlgText0 = (p) => p.evaluate(() => { window.__uworld.dialog.skipTyping(); return { node: window.__uworld.dialog.nodeId, speaker: document.querySelector('.udlg.on .udlg-speaker').textContent, text: document.querySelector('.udlg.on .udlg-typed').textContent }; });
   // Schrein benutzen wie ein Spieler (hingehen, Fokus abwarten, E); Toast vorher leeren, damit kein alter Text gelesen wird
   const useShrine = async (p, i) => {
     const s = await p.evaluate((i) => { const s = window.__uantike.shrines[i]; return { id: s.id || ('shrine_' + (i + 1)), x: s.x, z: s.z }; }, i);
@@ -107,7 +109,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   // Reload: Zustand identisch
   await p.reload(); check(await ready(p, 'antike'), 'Reload: Antike'); await T(1200);
   h = await hud(p); check(/wurzel- sakral-/.test(h.chakra) && h.zahl === '0/7' && h.quests.some((q) => /^sammeln✓/.test(q)), 'Reload: Chakra-HUD 0/7 (V6) und Oliven-Haken bleiben (aus uv3.chakras + Save) ' + h.zahl);
-  check(await p.evaluate(() => Object.keys(localStorage).sort().join(',')) === ['universal-dialog', 'universal-howto-seen', 'universal-v2-figur', ANTIKE_SAVE, 'uv3.chakras', 'uvt-control-mode', 'universal-v4-save-1', 'universal-welt-1'].sort().join(','), 'keine neuen Speicher-Schlüssel: ' + await p.evaluate(() => Object.keys(localStorage).sort().join(',')));
+  check(await p.evaluate(() => Object.keys(localStorage).sort().join(',')) === ['universal-dialog', 'universal-howto-seen', 'universal-v2-figur', ANTIKE_SAVE, 'uvt-control-mode', 'universal-v4-save-1', 'universal-welt-1'].sort().join(','), 'keine neuen Speicher-Schlüssel: ' + await p.evaluate(() => Object.keys(localStorage).sort().join(',')));
   // Spielhilfe deutsch
   await p.evaluate(() => window.__uhowto.open()); await T(300);
   const how = await p.evaluate(() => document.querySelector('.ug-how').innerText);
@@ -126,7 +128,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
     await ready(p, 'antike'); await T(500);
     const t1 = await useShrine(p, 0), t2 = await useShrine(p, 1);
     // V6: Antike-Schreine = Herz (shrine_1), Hals (shrine_2). Robin Hood (Luft): Herz, Hals. Christine Fee (Erde): Wurzel, liegt auf der Erde.
-    const re = fig === 'robinhood' ? /leuchtet auf.*Herz-Chakra ist jetzt offen/ : /bleibt still.*Wurzel.*anderen Ort/;
+    const re = fig === 'robinhood' ? /leuchtet auf.*(Herz|Hals)-Chakra ist jetzt offen/ : /bleibt still.*Wurzel.*anderen Ort/;
     check(re.test(t1) && re.test(t2) && !/\(|schweigt|PLATZHALTER/.test(t1 + t2), `${fig}: beide Schreine sinnvolle Antwort → ${t1} | ${t2}`);
     check(errs.length === 0, `${fig}: keine Konsolenfehler ` + JSON.stringify(errs.slice(0, 3)));
     await ctx.close();
@@ -163,7 +165,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await T(1500); const dr = await p.evaluate(() => { const r = document.querySelector('.udlg-panel').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: innerHeight }; });
   check(dr.top >= 0 && dr.bottom <= dr.h, 'iPhone: Gesprächsbox passt ' + JSON.stringify(dr));
   await p.screenshot({ path: SHOTS + 'raw/iphone-forum-dialog.png' });
-  await p.tap('.udlg-x'); await T(400);
+  await p.tap('.udlg.on .udlg-x'); await T(400);
   await p.tap('.uvt-help'); await T(300);
   const hwp = await p.evaluate(() => { const c = document.querySelector('.ug-how .card'), r = c.getBoundingClientRect(); return { open: !document.querySelector('.ug-how').hidden, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, touch: /Tippen = hinlaufen/.test(c.textContent), sw: document.documentElement.scrollWidth <= innerWidth, txt: c.textContent }; });
   hwp.en = EN_TEST(hwp.txt); delete hwp.txt;
@@ -181,7 +183,7 @@ const HUD_SEL = '.uhud-chakra, .uhud-quests, .ug-res, .uvt-mini, .uvt-acts, #ban
   await p.evaluate(() => window.__uvt.events.emit('quest:update', { id: 'v4_orden', status: 'aktiv' })); await T(300);
   h = await hud(p); check(h.quests.some((q) => q.startsWith('v4_orden')), 'Erde: quest:update aktiv zeigt „Geheimorden finden“');
   await p.evaluate(() => window.__uvt.events.emit('welt:wandel', { von: 'erde', nach: 'antike' })); await T(300);
-  h = await hud(p); { const ids = h.quests.map((q) => q.split(':')[0].replace('✓', '')).join(','); check(ids === 'sammeln,markt', 'welt:wandel: Auftragsliste wechselt auf Antike (sammeln, markt): ' + ids); }
+  h = await hud(p); { const ids = h.quests.map((q) => q.split(':')[0].replace('✓', '')).join(','); check(/^sammeln\b/.test(ids) && !/v4_|v5_holz|v5_pfeil/.test(ids), 'welt:wandel: Auftragsliste wechselt auf Antike (sammeln + V5-Story-Aufträge, keine Erde-Aufträge): ' + ids); }
   await p.evaluate(() => { const d = window.__uworld.dialog; d.setTree(d.tree); d.open(); }); await T(300);
   d = await dlgText(p); check(d.speaker && d.text && !/meister/i.test(d.text), 'Erde-Händler (JSON) öffnet, ohne Titel (V6): ' + d.text.slice(0, 60));
   check((await opts(p)).length <= 4, 'Erde-Händler: höchstens 4 Optionen sichtbar');

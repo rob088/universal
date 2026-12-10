@@ -1,6 +1,7 @@
 // Universal · Offene Welt: Erde (Dorf, Wald, Jagd, See mit Hafen) und Antike (sonnige Mittelmeerwelt). Reise nur mit der Galeere
 // (reise:start / reise:ankunft, src/world/welten-v5.js). V6: kein Fluggerät mehr, die frühere Flugreise ist vollständig entfernt.
 // Technik: src/tech/ (Kamera, Steuerung, Karte, Interaktion, Leistung). Figuren: src/js/chars.js (CC0, siehe THIRD-PARTY.txt).
+import './tech/speicher-schutz.js'; // V6: gesperrter Browser-Speicher darf das Spiel nicht lahmlegen (muss zuerst laufen)
 import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';
 import { startGame } from './tech/game.js';
@@ -52,6 +53,7 @@ import { createBegleitung } from './v6/begleitung.js';
 import FIGUREN_V6 from './v6/figuren.json' with { type: 'json' };
 import { standVon } from './v6/element-regeln.js';
 import { createWeltwahl } from './v6/weltwahl.js';
+import { starteAnmeldung } from './save/start.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -182,7 +184,9 @@ let dialog = null;
 let v4mission = null;
 // V5: Spielstand für Gespräche und Auftragsliste. Der Händler-Baum (Shiva) prüft noch „trades + total.fell“; damit er die Wahl erst nach allen
 // drei Schritten anbietet, zählt total.fell hier nur, wenn Holz gesammelt UND ein Trainingspfeil geschossen ist.
-const v4dialogState = () => { const g = game.state(); const m = g.m || {}; const rest = !!(m.holz && m.hit); return { ...g, total: { ...g.total, fell: rest ? Math.max(g.total.fell || 0, 1) : 0 }, trades: Math.max(g.trades || 0, m.trade ? 1 : 0), figure: chakraFigure() }; };
+// V6: in der Antike zählen auch dort gesammelte Oliven/Marmor für die Aufträge (Antike-Spielstand wird mit dem der Erde zusammengelesen)
+const antikeSumme = () => { try { const A = kit.welt === 'antike' && v5welten && v5welten.antike && v5welten.antike.game && v5welten.antike.game.state(); return A && A.total ? A.total : null; } catch (_) { return null; } };
+const v4dialogState = () => { const g = game.state(); const m = g.m || {}; const rest = !!(m.holz && m.hit); const aT = antikeSumme(); const tot = aT ? { ...g.total, oliven: Math.max(g.total.oliven || 0, aT.oliven || 0), marmor: Math.max(g.total.marmor || 0, aT.marmor || 0) } : g.total; return { ...g, total: { ...tot, fell: rest ? Math.max(g.total.fell || 0, 1) : 0 }, trades: Math.max(g.trades || 0, m.trade ? 1 : 0), figure: chakraFigure() }; };
 if (WORLD === 'antike') {
   if (!document.getElementById('udlg-css')) { const st = document.createElement('style'); st.id = 'udlg-css'; st.textContent = dialogCss; document.head.appendChild(st); }
   let tctx = null;
@@ -386,6 +390,8 @@ v4mission = createMission(kit, { game, wandel: v4wandel, hut: HUT_DEFAULT, busy:
   onChoice: (c) => { if (dialog && dialog.setFlag) { dialog.setFlag('wahlGetroffen'); dialog.setFlag(c === 'erde' ? 'wahlErde' : 'wahlAntike'); } } });
 // HUD (Shiva): Chakren, Aufträge, Gesprächs-Rückmeldung. Hört auf kit.events, nur DOM. Antike-Aufträge: Oliven (kein Marmorbruch auf dieser Karte)
 const v4hud = mountHud(kit, { world: WORLD === 'erde' && game.state().m && game.state().m.choice === 'antike' ? 'antike' : WORLD, chakras, figure: chakraFigure, state: v4dialogState, quests: v4Quests });
+// V6: Google-Anmeldung und Spielstand-Sync. Bei Platzhaltern in src/save/supabase.json passiert nichts (kein Knopf).
+const ulogin = starteAnmeldung({ kit }); if (params.has('test')) window.__ulogin = ulogin;
 { const m = game.state().m; if (m.choice === 'erde') v4hud.questHud && v4hud.questHud.setStatus('v4_orden', game.state().visited.orden ? 'done' : 'aktiv'); if (m.choice === 'antike') v4hud.refresh(); }
 kit.events.on('ordenFound', () => kit.events.emit('quest:update', { id: 'v4_orden', status: 'done' }));
 // V5: weißes Ross (nur Erde-Karte, auch nach dem Wandel), vor der Figur am Start, auf Land
@@ -402,4 +408,4 @@ if (params.has('test')) { const uw = { hooks: antikeHooks, chakras, chakraFigure
 (function waitFirst() { if (kit.stats().frames > 1) { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 500); } else requestAnimationFrame(waitFirst); })();
 
 // Service Worker (nur über https/localhost, nicht im Test)
-if ('serviceWorker' in navigator && !params.has('test') && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+if ('serviceWorker' in navigator && navigator.serviceWorker && !params.has('test') && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});

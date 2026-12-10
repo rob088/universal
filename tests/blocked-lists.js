@@ -19,6 +19,9 @@ const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas',
   j('Ava', 'tar'), j('Seven ', 'Havens'), j('Pa', 'vi'), j('Ni', 'sha'), j('Kor', 'ra'),
   j('Odys', 'sey'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Mor', 'ty'), j('Summer ', 'Smith')];
 
+// Gestrichene Wendungen (Robin, 10.12.2026): Simons Beiname und die Dreier-Gruppe dürfen nie zurückkommen
+const blockedPhrases = [j('Freund des ', 'Wassers'), j('den Dr', 'eien'), j('Wie geht es den Dr', 'eien')];
+
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];
 
@@ -64,4 +67,4 @@ const secretPatterns = [
   { name: 'API-Key/Token', re: /\b(api[_-]?key|secret|access[_-]?token)\b\s*[:=]\s*["'][0-9A-Za-z_\-]{12,}["']/i },
 ];
 
-module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };
+module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, blockedPhrases, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };

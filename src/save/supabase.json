@@ -4,6 +4,7 @@
   "url": "SUPABASE_URL_PLATZHALTER",
   "anonKey": "SUPABASE_ANON_KEY_PLATZHALTER",
   "anbieter": "google",
+  "redirect": "https://rob088.github.io/universal/",
   "tabelle": "spielstaende",
   "region": "eu-central-1"
 }

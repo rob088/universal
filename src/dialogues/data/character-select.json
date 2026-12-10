@@ -48,9 +48,9 @@
       "id": "simon",
       "enabled": true,
       "name": "Simon",
-      "titel": "Freund des Wassers",
-      "tagline": "Freund des Wassers.",
-      "beschreibung": "Simon ist der Freund des Wassers. Er kennt das Wasser, den Hafen und das Schiff und ist dort immer dabei.",
+      "titel": "",
+      "tagline": "",
+      "beschreibung": "Simon kennt das Wasser, den Hafen und das Schiff und ist dort immer dabei.",
       "staerken": [
         "Elemente Luft und Feuer"
       ]

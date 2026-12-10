@@ -27,7 +27,7 @@ const DEFS = {
   doris: { style: 'dorisgewand', figure: { sex: 'f', hair: ['hair_buns'], brows: 'eyebrows_female', weapon: null, hairColor: '#8a4a2a' } },
   // Siva: moderner Geschäftsmann, schwarzes Hemd, schwarze Hose, gepflegtes kurzes Haar, keine Waffe
   siva: { style: 'sivahemd', figure: { sex: 'm', hair: ['hair_simpleparted'], brows: 'eyebrows_regular', weapon: null, hairColor: '#1c1814' } },
-  // Simon: Freund des Wassers, vorhandene Wanderkleidung in Blau (vorhandene CC0-Teile), keine Waffe
+  // Simon: vorhandene Wanderkleidung in Blau (vorhandene CC0-Teile), keine Waffe
   // Maya (V6): fröhliches Mädchen im Kleid, etwas kleiner; Quaternius-Körper mit Kleid (female_peasant), lange Haare, keine Waffe
   maya: { style: 'mayakleid', figure: { sex: 'f', hair: ['hair_long'], brows: 'eyebrows_female', weapon: null, hairColor: '#5a3220', scale: 0.84 } },
   simon: { style: 'simonblau', figure: { sex: 'm', hair: ['hair_simpleparted'], brows: 'eyebrows_regular', weapon: null, hairColor: '#3a2a1c' } },

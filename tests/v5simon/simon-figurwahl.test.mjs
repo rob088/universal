@@ -15,7 +15,7 @@ check(ids.CANON.includes('simon'), 'CANON enthält Simon (V6: figuren.json karte
 check(ids.canonical('simon') === 'simon' && ids.displayName('simon') === 'Simon', 'Kennung simon bleibt simon, Anzeigename „Simon“');
 check(ids.ALLE.includes('siva') && ids.canonical('magice') === 'magiceric', 'Bisherige Kennungen bekannt (Siva ausgeblendet), Migration unverändert');
 const c = TEXTS.cards.simon || {};
-check(c.name === 'Simon' && c.role === 'Freund des Wassers', `Karte: „${c.name}“ · „${c.role}“`);
+check(c.name === 'Simon' && c.role === '', `Karte: „${c.name}“ · „${c.role}“`);
 check(ids.CANON.every((id) => TEXTS.cards[id] && TEXTS.cards[id].name), 'Jede Figur in CANON hat Kartentexte');
 const art = src.match(/\n  simon: `<svg[\s\S]*?<\/svg>`/);
 check(!!art && !/https?:|<image|href=/.test(art[0]), 'Porträt Simon: eigene SVG-Zeichnung ohne externe Datei');

@@ -36,7 +36,7 @@ const HAIR = { robinhood: '#6a4a30', magiceric: '#cfcac0', christine: '#fff0c8',
 const TINT = { original: null, nacht: '#5a5a66', gold: '#ffe2a0', purpur: '#c8a8ff' };
 
 function pbr(map, nrm, orm, o = {}) {
-  if (Q.lite) return new THREE.MeshLambertMaterial({ map, ...o });
+  if (Q.lite) { const { roughness, metalness, envMapIntensity, ...rest } = o; return new THREE.MeshLambertMaterial({ map, ...rest }); } // Lambert kennt kein roughness/metalness (V6: keine Konsolenwarnung)
   return new THREE.MeshStandardMaterial({ map, normalMap: nrm || null, roughnessMap: orm || null, aoMap: orm || null, metalnessMap: orm || null, roughness: 1, metalness: orm ? 1 : 0, envMap: envTex, envMapIntensity: 0.6, ...o });
 }
 function rebind(srcMesh, skel, mat) {
