@@ -21,10 +21,11 @@ const CSS = `
 .uvt-acts{position:absolute;right:calc(var(--sar) + 12px);bottom:calc(var(--sab) + 18px);display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .uvt-acts button{min-width:54px;height:54px;border-radius:27px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font-size:13px;font-weight:600}
 .uvt-acts button span{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uvt-row{display:flex;align-items:center;gap:8px}.uvt-acts .uvt-help{min-width:40px;width:40px;height:40px;border-radius:20px;padding:0;font-size:18px;font-weight:700}
 .uvt-acts .uvt-int span{display:none}.uvt-acts .uvt-int.ready{border-color:#e8c25a;background:rgba(80,62,20,.85)}.uvt-acts .uvt-int.ready span{display:inline}
 .uvt-acts .uvt-bow.active{color:#ffe08a;border-color:#ffd24a;background:rgba(90,66,10,.88);animation:uvtGlow 1.4s ease-in-out infinite}
 @keyframes uvtGlow{0%,100%{box-shadow:0 0 6px 2px rgba(255,210,74,.55),0 0 0 0 rgba(255,210,74,.5)}50%{box-shadow:0 0 18px 6px rgba(255,210,74,.85),0 0 0 6px rgba(255,210,74,0)}}
-.uvt-desk .uvt-acts{display:flex!important}.uvt-desk .uvt-acts .uvt-int,.uvt-desk .uvt-acts .uvt-mapbtn{display:none}
+.uvt-desk .uvt-acts{display:flex!important}.uvt-desk .uvt-acts .uvt-int,.uvt-desk .uvt-acts .uvt-mapbtn{display:none}.uvt-desk .uvt-acts .uvt-row{display:flex}
 .uvt-touch .uvt-keys,.uvt-touch .uvt-prompt{display:none!important}
 .uvt-desk .uvt-joy{display:none!important}
 .uvt-map{position:absolute;inset:0;pointer-events:auto;background:rgba(6,8,14,.9);display:flex;flex-direction:column;padding:calc(var(--sat) + 28px) calc(var(--sar) + 8px) calc(var(--sab) + 8px) calc(var(--sal) + 8px);z-index:30;touch-action:none}
@@ -60,7 +61,8 @@ export function createHud(container = document.body, o = {}) {
   <div class="uvt-joy" hidden aria-hidden="true"><div class="uvt-knob"></div></div>
   <div class="uvt-acts">
     <button type="button" class="uvt-glass uvt-bow" aria-label="Bogen wählen" aria-pressed="false">${svg('jagd')}<span>Bogen</span></button>
-    <button type="button" class="uvt-glass uvt-mapbtn" aria-label="Karte">${svg('aussicht').replace('aussicht', '')}<span>Karte</span></button>
+    <div class="uvt-row"><button type="button" class="uvt-glass uvt-help" aria-label="How to play">?</button>
+    <button type="button" class="uvt-glass uvt-mapbtn" aria-label="Karte">${svg('aussicht').replace('aussicht', '')}<span>Karte</span></button></div>
     <button type="button" class="uvt-glass uvt-int" aria-label="Interagieren">${svg('haendler')}<span>Interagieren</span></button>
   </div>
   <div class="uvt-map" hidden role="dialog" aria-modal="true" aria-label="Karte">

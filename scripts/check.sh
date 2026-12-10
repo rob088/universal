@@ -71,6 +71,14 @@ else
   ok "keine Preis-/Zahlungs-Muster"
 fi
 
+# 5b) Sperrnamen (Spiele, Marken, gesperrte Namen) in Seite, Quellcode, Kommentaren und Dateinamen.
+#     Muster zusammengesetzt, damit dieses Skript sich nicht selbst meldet. Freigegeben von Robin 10.12.2026: Christine Fee, Simon, Levent, Erik.
+PAT_BLOCK='Lower '"Decks"'|Star '"Trek"'|Empire '"Earth"'|Age of '"Empires"'|League of '"Legends"'|Assas'"sin"'|Ubi'"soft"'|Kha'"li"'|Universal '"Solutions"'|Brand '"Solutions"
+bhits=$(find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o -path ./legacy -prune -o -path ./node_modules -prune -o -type f \( -name '*.html' -o -name '*.js' -o -name '*.json' -o -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.webmanifest' \) -print0 \
+  | while IFS= read -r -d '' f; do grep -nIiE "$PAT_BLOCK" "$f" 2>/dev/null | sed "s#^#${f}:#"; done | grep -v '^./scripts/check.sh' | grep -v 'THIRD-PARTY.txt.*Nur Stilvorbild' || true)
+if [ -n "$bhits" ]; then bad "Sperrnamen gefunden:"; echo "$bhits" | sed 's/^/      /'; else ok "keine Sperrnamen (Spiele, Marken, gesperrte Namen)"; fi
+if find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o -path ./legacy -prune -o -type f -print | grep -iE "$PAT_BLOCK" >/dev/null; then bad "Sperrname im Dateinamen"; else ok "keine Sperrnamen in Dateinamen"; fi
+
 # 6) PWA: Manifest, Service Worker, Icons; keine absoluten Pfade (Seite läuft unter /raumschiff-test/)
 for f in manifest.webmanifest sw.js; do
   if [ -f "$f" ]; then ok "$f vorhanden"; else bad "$f fehlt"; fi

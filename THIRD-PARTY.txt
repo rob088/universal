@@ -68,6 +68,11 @@ Eigener Code V2.1 (src/tech/): Wind-Shader, Pflanzen-Verteilung, Tier-Verhalten,
 Flammen-Shader, Vorschau-Modelle (Axt, Bogen, Federumhang). Nur allgemeiner Stil offener Rollenspiele, keine Namen,
 Logos, Oberflaechen oder Dateien aus fremden Spielen.
 
+V3 - Gottheiten-Figuren (src/js/deities.js, Quelle: Shiva, eigener Code)
+----------------------------------------------------------------------
+13 Nichtspielerfiguren (Robe, Schärpe, Heiligenschein, Attribute im Code gebaut) auf denselben CC0-Körpern, -Köpfen und
+-Animationen wie die Spielfiguren (models/v2/, Quaternius, Lizenzdateien dort). Keine neuen Fremddateien.
+
 Software
 --------
 three.js 0.160.0 KTX2Loader, WorkerPool (in main.js eingebaut)

@@ -3,13 +3,16 @@
 const j = (...p) => p.join(''); // zusammengesetzt, damit die Listen sich nicht selbst in Kopien melden
 
 // Echte Personen: nur erlaubt, wenn ein Eintrag in ages.json (characters) mit passendem Namen realPersonConsent: true hat.
-const blockedRealNames = [j('Lev', 'ent'), j('Er', 'ik'), j('Chris', 'tine')];
+// Freigegeben von Robin 10.12.2026: die vier Figurennamen Christine Fee, Simon, Levent und Erik dürfen in Figurendaten und Beschriftungen stehen.
+// Weiterhin gesperrt: Khali.
+const releasedNames = [j('Chris', 'tine Fee'), 'Simon', j('Lev', 'ent'), j('Er', 'ik')];
+const blockedRealNames = [j('Kha', 'li')];
 
 // Firmen-/Markennamen, die nicht öffentlich erscheinen sollen
 const blockedBrands = [j('Brand ', 'Solutions'), j('R.Brandt ', 'Solutions'), j('Universal ', 'Solutions')];
 
 // Fremde Spiele/Hersteller (keine fremden Namen/Assets)
-const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios')];
+const blockedGames = [j('Age of ', 'Empires'), j('Empire ', 'Earth'), j('Assas', 'sin'), j('Assas', "sin's ", 'Creed'), j('League ', 'of ', 'Legends'), j('Lo', 'L'), j('Ri', 'ot ', 'Games'), 'Ubisoft', j('Lower ', 'Decks'), j('Star ', 'Trek'), j('Ensemble ', 'Studios'), j('Microsoft ', 'Studios')];
 
 // Meeting-Links
 const meetingHosts = [j('zoom', '.us'), j('meet.google', '.com'), j('teams.microsoft', '.com')];
@@ -56,4 +59,4 @@ const secretPatterns = [
   { name: 'API-Key/Token', re: /\b(api[_-]?key|secret|access[_-]?token)\b\s*[:=]\s*["'][0-9A-Za-z_\-]{12,}["']/i },
 ];
 
-module.exports = { blockedRealNames, blockedBrands, blockedGames, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };
+module.exports = { releasedNames, blockedRealNames, blockedBrands, blockedGames, meetingHosts, internalPatterns, pricePatterns, paymentPatterns, paymentAllow, secretPatterns };

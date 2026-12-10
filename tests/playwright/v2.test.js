@@ -67,6 +67,14 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     check(r0.holz === 100 && r0.gold === 100, `Start: 100 Holz und 100 Gold (${r0.holz}/${r0.gold})`);
     check(await p.evaluate(() => /100/.test(document.querySelector('.ug-res [data-res="gold"]').textContent) && !!document.querySelector('.ug-res [data-res="gold"] svg')), 'HUD: Gold-Münzen mit Münz-Symbol');
     check(await noHScroll(p), 'Desktop: kein horizontales Scrollen');
+    check(await p.evaluate(() => window.__ugame.progress().holz === 0 && /0\/5/.test(document.querySelector('.ug-res [data-q="holz"]').textContent) && /0\/3/.test(document.querySelector('.ug-res [data-q="fell"]').textContent) && /0\/1/.test(document.querySelector('.ug-res [data-q="handel"]').textContent)), 'Start: Fortschritt Holz 0/5, Felle 0/3, Handel 0/1 (100 Holz Bestand zählen nicht)');
+    check(await p.evaluate(() => !!document.querySelector('.uvt-help') && document.querySelector('.ug-how').hidden), 'How to play: „?“-Knopf da, Panel zu (Testmodus)');
+    await p.click('.uvt-help'); await T(300);
+    const hw = await p.evaluate(() => { const c = document.querySelector('.ug-how .card'), r = c.getBoundingClientRect(); return { open: !document.querySelector('.ug-how').hidden, lines: c.querySelectorAll('li').length, text: c.textContent, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; });
+    check(hw.open && hw.lines === 5 && /3 pelts, 1 trade and 5 wood/.test(hw.text) && /WASD/.test(hw.text) && hw.inView, 'How to play (Desktop): 5 englische Zeilen + Steuerzeile, im Bild');
+    await p.screenshot({ path: SHOTS + 'desktop-howto.png' });
+    await p.click('.ug-how .ok'); await T(200);
+    check(await p.evaluate(() => document.querySelector('.ug-how').hidden && window.__uvt.input.enabled), 'How to play: schließen gibt die Steuerung frei');
     // WASD
     let a = await pos(p); await p.keyboard.down('KeyW'); await T(2000); await p.keyboard.up('KeyW'); let b = await pos(p);
     check(dist(a, b) > 1, `Desktop: W bewegt die Figur (${dist(a, b).toFixed(1)} m)`);
@@ -107,7 +115,8 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.click('.ug-shop .card[data-id="axt"]'); await T(400); await p.click('.ug-shop .buy'); await T(300);
     await p.click('.ug-shop .card[data-id="bogen"]'); await T(400); await p.click('.ug-shop .buy'); await T(300);
     const r1 = await p.evaluate(() => window.__ugame.state().res);
-    check(await p.evaluate(() => window.__ugame.state().upg.length === 2 && !window.__uvt.map.markers.get('raumstation').locked), 'Zwei Aufwertungen (Gold + Holz) -> Raumstation freigeschaltet');
+    check(await p.evaluate(() => window.__ugame.state().upg.length === 2 && window.__uvt.map.markers.get('raumstation').locked), '2 Aufwertungen allein schalten die Raumstation NICHT mehr frei (3 Felle + 1 Handel + 5 Holz nötig)');
+    check(await p.evaluate(() => { const g = window.__ugame; return g.progress().trade === 1 && g.progress().holz === 0 && g.progress().fell === 0 && g.state().res.holz === 75; }), 'Raumschiff-Fortschritt: Handel 1/1 (Aufwertung zählt), Holz 0/5 obwohl 75 Holz im Bestand, Felle 0/3');
     check(r1.gold === 70 && r1.holz === 75, `Kosten nur in Spielwährung abgezogen (Gold ${r1.gold}, Holz ${r1.holz})`);
     await p.click('.ug-close'); await T(500);
     // Holz
@@ -116,6 +125,17 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     const w0 = await p.evaluate(() => window.__ugame.state().res.holz);
     await p.keyboard.press('KeyE'); await T(200);
     check((await p.evaluate(() => window.__ugame.state().res.holz)) > w0, 'Holz sammeln am Baum (E)');
+    check(await p.evaluate(() => /Holz sammeln 1\/5|Holz sammeln 2\/5/.test(document.querySelector('.ug-res [data-q="holz"]').textContent)), 'HUD: Fortschritt „Holz sammeln n/5“ zählt gesammeltes Holz');
+    // Raumschiff-Freischaltung: 3 Felle (gesamt) + 1 Handel + 5 Holz gesammelt
+    const U = await p.evaluate(() => { const g = window.__ugame, s = g.state(), m = window.__uvt.map; const out = [];
+      const test = (f, t, h) => { s.unlocked.station = false; s.total.fell = f; s.trades = t; s.total.holz = h; g.checkUnlock(); return s.unlocked.station; };
+      out.push(test(2, 1, 5), test(3, 0, 5), test(3, 1, 4), test(3, 1, 5)); return out; });
+    check(U[0] === false && U[1] === false && U[2] === false && U[3] === true, 'Raumschiff-Start: nur mit 3 Felle + 1 Handel + 5 Holz (' + U.join(',') + ')');
+    check(await p.evaluate(() => /Felle jagen 3\/3/.test(document.querySelector('.ug-res [data-q="fell"]').textContent) && /Beim Händler handeln 1\/1/.test(document.querySelector('.ug-res [data-q="handel"]').textContent)), 'HUD: Fortschrittsanzeige Felle 3/3, Handel 1/1');
+    await p.evaluate(() => { window.__launchCalls = 0; window.__uvt.playLaunchCutscene = (done) => { window.__launchCalls++; done(); }; });
+    const stp = await p.evaluate(() => window.__uvt.terrain.zones.station); await tp(p, stp.x + 6, stp.z, 0); await T(500);
+    await p.keyboard.press('KeyE'); await T(600);
+    check(await p.evaluate(() => window.__launchCalls === 1 && window.__ugame.state().unlocked.future), 'playLaunchCutscene-Hook wird beim Start aufgerufen, danach Zukunft 1 frei');
     // Tiere: mehrere Arten
     await p.waitForFunction(() => window.__uvt.animals && window.__uvt.animals.ready, null, { timeout: 60000 }).catch(() => {});
     const kinds = await p.evaluate(() => { const c = {}; for (const a of window.__uvt.animals.list) c[a.kind] = (c[a.kind] || 0) + 1; return c; });
@@ -166,6 +186,13 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     check(pr.holz === 100 && pr.gold === 100, 'iPhone: Start mit 100 Holz und 100 Gold');
     const ov0 = await overlaps(p, UI_SEL);
     check(ov0.length === 0, 'iPhone: keine Überlappung der Bedienelemente ' + JSON.stringify(ov0));
+    await p.tap('.uvt-help'); await T(300);
+    const hwp = await p.evaluate(() => { const c = document.querySelector('.ug-how .card'), r = c.getBoundingClientRect(); return { open: !document.querySelector('.ug-how').hidden, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, ctl: /tap to walk/.test(c.textContent), sw: document.documentElement.scrollWidth <= innerWidth }; });
+    check(hwp.open && hwp.inView && hwp.ctl && hwp.sw, 'How to play (iPhone 13): Panel im Bild, Touch-Steuerzeile, kein Scrollen');
+    await p.screenshot({ path: SHOTS + 'iphone-howto.png' });
+    await p.tap('.ug-how .ok'); await T(200);
+    const hb = await p.evaluate(() => { const h = document.querySelector('.uvt-help').getBoundingClientRect(), m = document.querySelector('.uvt-mapbtn').getBoundingClientRect(); return { sepX: h.right <= m.left + 1, sameRow: Math.abs((h.top + h.height / 2) - (m.top + m.height / 2)) < 6 }; });
+    check(hb.sepX && hb.sameRow, 'iPhone: „?“-Knopf steht neben dem Karten-Knopf ohne Überlappung');
     // Figur nicht von Bedienelementen verdeckt
     const cover = await p.evaluate(() => {
       const k = window.__uvt, THREE = k.THREE, b = new THREE.Box3().setFromObject(k.player); const pts = [];
@@ -319,7 +346,7 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     check(ov.length === 0, 'iPhone: keine Überlappung mit Gottheiten-Ansicht ' + JSON.stringify(ov));
     // Laufen durchs Dorf: nie mehr als 3
     await tp(p, 0, 14, 0); await p.evaluate(() => { window.__uvt.cam.pitch = 0.15; });
-    check(await waitLoaded(p, 'amoghasiddhi', 120000), 'iPhone: Dorf-Figur erscheint in der Nähe');
+    check(await p.waitForFunction(() => window.__udeities.list.some((d) => d.site === 'dorf' && d.state === 'da'), null, { timeout: 120000 }).then(() => true).catch(() => false), 'iPhone: eine Dorf-Figur erscheint in der Nähe');
     for (let i = 0; i < 6; i++) { await T(1500); st = await dstate(p); max = Math.max(max, st.loaded.length + st.busy); }
     check(max <= 3, `iPhone: Obergrenze bleibt bei 3 (Maximum ${max})`);
     await p.evaluate(() => { const k = window.__uvt; k.cam.yaw = 3.14; }); 

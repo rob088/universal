@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';
 import { startGame } from './tech/game.js';
 import { createDeityWorld } from './tech/deityworld.js';
+import { createHowTo } from './tech/howto.js';
 import { Figure, Q as CQ, setEnv } from './js/chars.js';
 
 const $ = (id) => document.getElementById(id);
@@ -80,15 +81,19 @@ const game = startGame(kit, {
 const deities = createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
 if (params.has('test')) window.__udeities = deities;
 
+// Spielhilfe (englisch): beim ersten Start sichtbar, danach über „?“
+const howto = createHowTo(kit);
+if (params.has('test')) window.__uhowto = howto;
 // Figurwahl
 const sel = $('select');
+function showHowto() { if (howto.seen() || (params.has('test') && !params.has('howto'))) return; howto.open(); }
 function choose(fig) {
   try { localStorage.setItem(FIG_KEY, fig); } catch (_) { /* privat */ }
-  sel.hidden = true; kit.input.enabled = true; setHero(fig);
+  sel.hidden = true; kit.input.enabled = true; setHero(fig); showHowto();
 }
 sel.addEventListener('click', (e) => { const b = e.target.closest('[data-fig]'); if (b) choose(b.dataset.fig); });
 const saved = (() => { try { return localStorage.getItem(FIG_KEY); } catch (_) { return null; } })();
-if (saved && !params.has('select')) { sel.hidden = true; setHero(saved); }
+if (saved && !params.has('select')) { sel.hidden = true; setHero(saved); setTimeout(showHowto, 600); }
 else { kit.input.enabled = false; }
 
 // Ladeanzeige weg, sobald das erste Bild steht

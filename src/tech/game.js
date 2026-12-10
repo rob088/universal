@@ -29,12 +29,16 @@ const UPG = [
   { id: 'umhang', name: 'Federumhang', what: 'Leichter Umhang aus Federn – du rennst schneller.', need: { federn: 4, gold: 15 } },
 ];
 const SELL = { fell: 8, federn: 3 }; // Gold-Münzen je Stück (nur im Spiel)
+// Raumschiff-Start: 3 Felle (gesamt), 1 Handel, 5 Holz gesammelt (nicht der Bestand: man startet mit 100 Holz)
+export const LAUNCH_NEED = { fell: 3, trade: 1, holz: 5 };
+const prog = (s) => ({ fell: Math.min(LAUNCH_NEED.fell, s.total.fell || 0), trade: Math.min(LAUNCH_NEED.trade, s.trades || 0), holz: Math.min(LAUNCH_NEED.holz, s.total.holz || 0) });
+const launchReady = (s) => { const p = prog(s); return p.fell >= LAUNCH_NEED.fell && p.trade >= LAUNCH_NEED.trade && p.holz >= LAUNCH_NEED.holz; };
 const QUESTS = [
-  { id: 'holz3', text: 'Sammle 3 Holz im Wald', ok: (s) => s.total.holz >= 3 },
-  { id: 'jagd1', text: 'Jage ein Tier mit dem Bogen', ok: (s) => (s.total.fell || 0) + (s.total.federn || 0) >= 1 },
-  { id: 'upg2', text: 'Werte 2 Ausrüstungen beim Händler auf', ok: (s) => s.upg.length >= 2 },
-  { id: 'blick', text: 'Besuche den Aussichtspunkt', ok: (s) => s.visited.blick },
-  { id: 'station', text: 'Betritt die Raumstation', ok: (s) => s.visited.station },
+  { id: 'holz', text: (s) => `Holz sammeln ${prog(s).holz}/${LAUNCH_NEED.holz}`, ok: (s) => prog(s).holz >= LAUNCH_NEED.holz },
+  { id: 'fell', text: (s) => `Felle jagen ${prog(s).fell}/${LAUNCH_NEED.fell}`, ok: (s) => prog(s).fell >= LAUNCH_NEED.fell },
+  { id: 'handel', text: (s) => `Beim Händler handeln ${prog(s).trade}/${LAUNCH_NEED.trade}`, ok: (s) => prog(s).trade >= LAUNCH_NEED.trade },
+  { id: 'blick', text: () => 'Besuche den Aussichtspunkt', ok: (s) => s.visited.blick },
+  { id: 'station', text: () => 'Starte das Raumschiff', ok: (s) => s.visited.station },
 ];
 
 /**
@@ -98,7 +102,7 @@ export function startGame(kit, o = {}) {
   const trader = mkNpc('haendler'); trader.group.position.set(T0.x, H(T0.x, T0.z + 2.2), T0.z + 2.2); trader.group.rotation.y = 0; scene.add(trader.group); npcs.push(trader);
 
   // ---------- Karte ----------
-  map.lockedHint = 'Gesperrt – erst 2 Ausrüstungen beim Händler aufwerten.';
+  map.lockedHint = 'Gesperrt – du brauchst 3 Felle, 1 Handel und 5 gesammeltes Holz (siehe Aufträge).';
   map.addMarker({ id: 'haendler', type: 'haendler', label: 'Händler', x: T0.x, z: T0.z });
   map.addMarker({ id: 'auftraege', type: 'auftrag', label: 'Aufträge', x: B0.x, z: B0.z });
   map.addMarker({ id: 'holz', type: 'holz', label: 'Holz (Wald)', x: Z.forest.x, z: Z.forest.z });
@@ -119,9 +123,9 @@ export function startGame(kit, o = {}) {
       const u = UPG.find((x) => x.id === id); if (!u || s.upg.includes(u.id) || !afford(u)) return false;
       for (const [k, n] of Object.entries(u.need)) s.res[k] -= n; s.upg.push(u.id); save();
       if (u.id === 'bogen') bow.speed = 62; if (u.id === 'umhang') controller.run = 10.5;
-      o.onUpgrade && o.onUpgrade(u.id); hud.toast(`${u.name} erhalten`); refresh(); checkUnlock(); return true;
+      s.trades = (s.trades || 0) + 1; save(); o.onUpgrade && o.onUpgrade(u.id); hud.toast(`${u.name} erhalten`); refresh(); checkUnlock(); return true;
     },
-    sell(kind) { const n = s.res[kind] || 0; if (!n) return; s.res[kind] = 0; s.res.gold += n * SELL[kind]; save(); refresh(); hud.toast(`+${n * SELL[kind]} Gold`); },
+    sell(kind) { const n = s.res[kind] || 0; if (!n) return; s.res[kind] = 0; s.res.gold += n * SELL[kind]; s.trades = (s.trades || 0) + 1; save(); refresh(); checkUnlock(); hud.toast(`+${n * SELL[kind]} Gold`); },
     preview: (id) => (o.preview && o.preview(id)) || (id === 'axt' ? previewAxe() : id === 'bogen' ? previewBow() : id === 'umhang' ? previewCloak() : previewCloak()),
     onClose: () => { kit.input.enabled = true; },
   });
@@ -131,7 +135,7 @@ export function startGame(kit, o = {}) {
   interact.register({ id: 'haendler', type: 'haendler', object: trader.group, radius: 3.4, label: 'Mit dem Händler handeln', onInteract: openShop });
 
   // ---------- Aufträge ----------
-  interact.register({ id: 'auftraege', type: 'auftrag', x: B0.x, z: B0.z, radius: 2.6, label: 'Aufträge ansehen', onInteract: () => { res.classList.remove('min'); const n = QUESTS.find((q) => !q.ok(s)); hud.toast(n ? `Nächster Auftrag: ${n.text}` : 'Alle Aufträge erledigt!', 3000); } });
+  interact.register({ id: 'auftraege', type: 'auftrag', x: B0.x, z: B0.z, radius: 2.6, label: 'Aufträge ansehen', onInteract: () => { res.classList.remove('min'); const n = QUESTS.find((q) => !q.ok(s)); hud.toast(n ? `Nächster Auftrag: ${n.text(s)}` : 'Alle Aufträge erledigt!', 3000); } });
 
   // ---------- Holz ----------
   const forestTrees = terrain.trees.list.filter((t) => t.forest || Math.hypot(t.x - V.x, t.z - V.z) < 70);
@@ -153,13 +157,18 @@ export function startGame(kit, o = {}) {
   kit.animals = animals;
 
   // ---------- Raumstation / Zukunft 1 ----------
+  let launching = false;
   interact.register({ id: 'raumstation', type: 'station', x: ST.x, z: ST.z, radius: 9, label: () => (s.unlocked.station ? 'Raumstation betreten' : 'Raumstation (gesperrt)'),
     onInteract: () => {
       if (!s.unlocked.station) { hud.toast(map.lockedHint, 3000); return; }
-      if (!s.visited.station) { s.visited.station = true; save(); }
-      unlockFuture(); hud.toast('Zukunft 1 ist jetzt auf der Karte freigeschaltet!', 3500); refresh();
+      if (launching) return; launching = true;
+      playLaunchCutscene(() => { launching = false; if (!s.visited.station) { s.visited.station = true; save(); }
+        unlockFuture(); hud.toast('Zukunft 1 ist jetzt auf der Karte freigeschaltet!', 3500); refresh(); });
     } });
-  function checkUnlock() { if (!s.unlocked.station && s.upg.length >= 2) { s.unlocked.station = true; save(); applyUnlocks(); hud.toast('Die Raumstation ist freigeschaltet!', 3500); o.onUnlock && o.onUnlock('raumstation'); } }
+  function checkUnlock() { if (!s.unlocked.station && launchReady(s)) { s.unlocked.station = true; save(); applyUnlocks(); hud.toast('Das Raumschiff ist startklar!', 3500); o.onUnlock && o.onUnlock('raumstation'); } refresh(); }
+  // Start-Zwischensequenz: Einsprungpunkt für die spätere Comic-Sequenz (Inhalt folgt). Jetzt: kurzes Ein- und Ausblenden.
+  function playLaunchCutscene(done) { const f = (o.playLaunchCutscene || kit.playLaunchCutscene || defaultLaunchFade); f(done); }
+  kit.playLaunchCutscene = kit.playLaunchCutscene || null;
   function unlockFuture() { if (!s.unlocked.future) { s.unlocked.future = true; save(); o.onUnlock && o.onUnlock('zukunft1'); } applyUnlocks(); }
   function applyUnlocks() {
     if (s.unlocked.station) { map.unlockMarker('raumstation'); field.visible = false; }
@@ -172,7 +181,7 @@ export function startGame(kit, o = {}) {
   res.addEventListener('click', (e) => { if (e.target.closest('button')) { res.classList.toggle('min'); refresh(); } });
   function refresh() {
     res.innerHTML = `<div class="row"><span data-res="holz">${RES_ICON.holz}<b>${s.res.holz}</b></span><span data-res="gold" title="Gold-Münzen">${RES_ICON.gold}<b>${s.res.gold}</b></span><span data-res="fell">${RES_ICON.fell}<b>${s.res.fell}</b></span><span data-res="federn">${RES_ICON.federn}<b>${s.res.federn}</b></span></div><div class="row"><span>Ausrüstung <b>${s.upg.length}/${UPG.length}</b></span></div>
-      <ul>${QUESTS.map((q) => `<li class="${q.ok(s) ? 'done' : ''}">${q.text}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
+      <ul>${QUESTS.map((q) => `<li class="${q.ok(s) ? 'done' : ''}" data-q="${q.id}">${q.text(s)}</li>`).join('')}</ul><button type="button">Aufträge ${res.classList.contains('min') ? 'zeigen' : 'ausblenden'}</button>`;
   }
   refresh();
 
@@ -188,7 +197,7 @@ export function startGame(kit, o = {}) {
   // Bereiche, die frei bleiben (für Zusatzfiguren): Start, Händler, Tafel, Feuer, Aussichtspunkt, Raumstation
   const keepOut = [{ x: kit.player.position.x, z: kit.player.position.z, r: 7 }, { x: T0.x, z: T0.z + 1, r: 7 }, { x: B0.x, z: B0.z, r: 5 }, { x: V.x, z: V.z + 3, r: 5 },
     { x: VP.x, z: VP.z, r: 7.5 }, { x: ST.x, z: ST.z, r: 12 }];
-  const api = { keepOut, state: () => s, refresh, openShop, closeShop, shop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
+  const api = { keepOut, launchReady: () => launchReady(s), progress: () => prog(s), checkUnlock, playLaunchCutscene, state: () => s, refresh, openShop, closeShop, shop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
     give(h, f, g = 0, fe = 0) { s.res.holz += h; s.res.fell += f; s.res.gold += g; s.res.federn += fe; save(); refresh(); }, upgrades: UPG, quests: QUESTS };
   if (kit.input && new URLSearchParams(location.search).has('test')) window.__ugame = api;
   return api;
@@ -224,4 +233,11 @@ function makeFlames() {
     pg.attributes.position.needsUpdate = true;
   };
   return g;
+}
+
+/** Standard-Übergang beim Raumschiffstart: kurz abblenden, Ziel setzen, wieder aufblenden. */
+function defaultLaunchFade(done) {
+  const el = document.createElement('div'); el.className = 'ug-fade'; el.style.cssText = 'position:fixed;inset:0;z-index:60;background:#000;opacity:0;transition:opacity .6s;pointer-events:auto';
+  document.body.appendChild(el); requestAnimationFrame(() => { el.style.opacity = '1'; });
+  setTimeout(() => { done(); el.style.opacity = '0'; setTimeout(() => el.remove(), 700); }, 700);
 }
