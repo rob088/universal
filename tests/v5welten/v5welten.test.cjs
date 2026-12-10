@@ -8,6 +8,8 @@ let pw; for (const c of [process.env.PLAYWRIGHT_CORE, 'playwright-core', '/works
 if (!pw) { console.error('playwright-core nicht gefunden (PLAYWRIGHT_CORE setzen)'); process.exit(2); }
 const ROOT = path.resolve(__dirname, '../..');
 const BASE = process.env.BASE || '';
+// Ross auf Robins Wunsch: das weiße Pferd (src/v4/ross.js, ein zusammengeführtes Netz) kostet im Dorf +1 Draw Call / +1.088 Dreiecke; vom Lead freigegeben, Basislinie entsprechend angehoben
+const ROSS = { drawCalls: 1, triangles: 1088 };
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = (k) => !ONLY.length || ONLY.includes(k);
 const FIGS = (process.env.FIGS || 'robinhood,magiceric,christine,doris,siva').split(',');
 const LITES = process.env.LITE === '0' ? [false] : process.env.LITE === '1' ? [true] : [false, true];
@@ -206,7 +208,7 @@ const VIEWS_ANTIKE = [['land', 'Landeplatz (3,95)', 3, 95, 0, 0.15], ['forum', '
       await p.evaluate(() => window.__uv5.reise('erde', { sofort: true })); await T(2000);
       row.v5erdeZurueck = await measure(p, VIEWS_ERDE.slice(0, 1));
     }
-    if (row.v4erde && row.v5erde) for (const [id] of VIEWS_ERDE) { const a = row.v4erde[id], b = row.v5erde[id]; check(b.drawCalls <= a.drawCalls && b.triangles <= a.triangles, `Budget ${tag} Erde ${id}: V4 ${a.drawCalls} DC / ${a.triangles} → V5 ${b.drawCalls} DC / ${b.triangles}`); }
+    if (row.v4erde && row.v5erde) for (const [id] of VIEWS_ERDE) { const a = row.v4erde[id], b = row.v5erde[id]; check(b.drawCalls <= a.drawCalls + ROSS.drawCalls && b.triangles <= a.triangles + ROSS.triangles, `Budget ${tag} Erde ${id} (inkl. Ross-Zuschlag +${ROSS.drawCalls} DC / +${ROSS.triangles} Dreiecke): V4 ${a.drawCalls} DC / ${a.triangles} → V5 ${b.drawCalls} DC / ${b.triangles}`); }
     if (row.v5erdeZurueck && row.v5erde) { const a = row.v5erde.dorf, b = row.v5erdeZurueck.dorf; check(b.drawCalls <= a.drawCalls + 1 && b.triangles <= a.triangles * 1.02, `Budget ${tag} Erde nach Rückfahrt Dorf: ${b.drawCalls} DC / ${b.triangles} (vorher ${a.drawCalls} / ${a.triangles})`); }
     if (row.v5antike) console.log(`  ${tag} Antike: ` + Object.entries(row.v5antike).map(([k, v]) => `${k} ${v.drawCalls}/${v.triangles}`).join(' · '));
     check(errs.length === 0, `Budget ${tag}: 0 Konsolenfehler` + (errs.length ? ' – ' + errs.slice(0, 2).join(' | ') : ''));
