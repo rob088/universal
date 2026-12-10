@@ -73,14 +73,18 @@ fi
 
 # 5b) Sperrnamen (Spiele, Marken, gesperrte Namen) in Seite, Quellcode, Kommentaren und Dateinamen.
 #     Muster zusammengesetzt, damit dieses Skript sich nicht selbst meldet.
-#     Freigegeben (Robin, 10.12.2026): Magic Eric, Christine Fee, Robin Hood, Doris, Simon. Alle anderen Personennamen bleiben gesperrt.
+#     Freigegeben (Robin, 10.12.2026): Magic Eric, Christine Fee, Robin Hood, Doris, Simon, Siva, Maya. Alle anderen Personennamen bleiben gesperrt.
 #     Einzelwörter nur mit Wortgrenzen (kein Treffer in fremden Wörtern); Mehrwort-Namen als Teilstring.
-PAT_PHRASE='Lower '"Decks"'|Star '"Trek"'|Empire '"Earth"'|Age of '"Empires"'|League of '"Legends"'|Assas'"sin"'|Ubi'"soft"'|Universal '"Solutions"'|Brand '"Solutions"'|Seven '"Havens"'|Rick '"and Morty"'|Rick '"und Morty"'|Summer '"Smith"
-PAT_WORD='Kha'"li"'|Lev'"ent"'|La'"ra"'|Ste'"lla"'|Ava'"tar"'|Pa'"vi"'|Ni'"sha"'|Kor'"ra"'|Mor'"ty"
+PAT_PHRASE='Lower '"De"'cks|Star '"Tr"'ek|Empire '"Ea"'rth|Age of '"Emp"'ires|League of '"Leg"'ends|Assas'"sin"'|Ubi'"soft"'|Universal '"Solu"'tions|Brand '"Solu"'tions|Seven '"Hav"'ens|Rick '"and Mor"'ty|Rick '"und Mor"'ty|Summer '"Sm"'ith|Air'"ben"'der|Ava'"tar"'in|Meister(in)? (aller|der) vier '"Ele"'mente|Freund des '"Was"'sers|(^|[^[:alnum:]_])den '"Drei"'en($|[^[:alnum:]_])|Ägäis-'"Kapi"'tän'
+PAT_WORD='Kha'"li"'|Lev'"ent"'|La'"ra"'|Ste'"lla"'|Ava'"tar"'|Pa'"vi"'|Ni'"sha"'|Kor'"ra"'|Mor'"ty"'|Jo'"rin"'|Tes'"sa"'|Be'"ro"'|Mi'"rel"'|Salz'"lerche"'|Fa'"ye"'|Rag'"nar"'|Barba'"rossa"
 PAT_BLOCK="${PAT_PHRASE}|(^|[^[:alnum:]_])(${PAT_WORD})($|[^[:alnum:]_])"
 bhits=$(find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o -path ./legacy -prune -o -path ./node_modules -prune -o -type f \( -name '*.html' -o -name '*.js' -o -name '*.json' -o -name '*.md' -o -name '*.txt' -o -name '*.sh' -o -name '*.webmanifest' \) -print0 \
   | while IFS= read -r -d '' f; do grep -nIiE "$PAT_BLOCK" "$f" 2>/dev/null | sed "s#^#${f}:#"; done | grep -v '^./scripts/check.sh' | grep -v 'THIRD-PARTY.txt.*Nur Stilvorbild' || true)
 if [ -n "$bhits" ]; then bad "Sperrnamen gefunden:"; echo "$bhits" | sed 's/^/      /'; else ok "keine Sperrnamen (Spiele, Marken, gesperrte Namen)"; fi
+# 5c) V7: repo-weite Suche über alle versionierten Dateien (auch tests/ und Doku) mit der vollständigen Sperrliste
+if command -v node >/dev/null 2>&1 && [ -d .git ]; then
+  if sout=$(node tests/v7/sperr-scan.cjs . 2>&1); then ok "$(printf '%s\n' "$sout" | tail -1)"; else bad "Sperrbegriffe im Repo:"; printf '%s\n' "$sout" | sed 's/^/      /'; fi
+fi
 if find . -path ./.git -prune -o -path ./_site -prune -o -path ./tests -prune -o -path ./legacy -prune -o -type f -print | grep -iE "$PAT_BLOCK" >/dev/null; then bad "Sperrname im Dateinamen"; else ok "keine Sperrnamen in Dateinamen"; fi
 # Der Name "Erik" ist falsch geschrieben (richtig: Eric).
 if grep -rnIiE "(^|[^[:alnum:]_])Er"'ik($|[^[:alnum:]_])' --exclude-dir=.git --exclude-dir=_site --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=legacy --exclude-dir=tests --exclude=check.sh . | grep -q .; then bad 'falsche Schreibweise des Namens "Eric" gefunden'; else ok 'Schreibweise "Eric" (keine Altform)'; fi

@@ -37,9 +37,9 @@
     },
     "simon": {
       "name": "Simon",
-      "titel": "Freund des Wassers",
-      "speaker": "Simon · Freund des Wassers",
-      "rolle": "Freund des Wassers; immer am Hafen und an Bord dabei, nicht Teil der drei Gefährten. Entfällt, wenn der Spieler Simon spielt."
+      "titel": "",
+      "speaker": "Simon",
+      "rolle": "Startkarte; nicht Teil einer festen Gruppe. Entfällt, wenn der Spieler Simon spielt."
     }
   },
   "ablauf": {
@@ -118,7 +118,7 @@
       ]
     },
     "auswahl": "Weiche im Dialog nach state.figure (Bedingungen figure)",
-    "simon": "Simon gehört nicht zu den drei Gefährten. Er ist als „Freund des Wassers“ immer am Hafen und an Bord dabei (Einwurf vor der Gefährten-Liste, ansprechbar). Ausnahme: Spielt der Spieler Simon, entfallen seine Einwürfe und Gespräche (Weiche figure = simon)."
+    "simon": "Simon ist eine Startkarte und macht sein eigenes Ding (Robin, 10.12.2026). Spielt der Spieler Simon, entfallen seine Einwürfe und Gespräche (Weiche figure = simon)."
   },
   "v6_inseln": {
     "datei": "vorschlaege/v6-reise-inseln.json",

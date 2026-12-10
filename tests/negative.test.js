@@ -3,7 +3,27 @@
 'use strict';
 const { spawnSync } = require('child_process'), path = require('path');
 const root = path.join(__dirname, '..'), F = path.join(__dirname, 'fixtures');
-const site = (d) => [path.join(__dirname, 'site-checks.js'), path.join(F, d)];
+const fs = require('fs'), os = require('os');
+// V7: Fixtures enthalten keine gesperrten Wörter mehr im Klartext (Repo-weite Sperrsuche). Platzhalter werden zur Laufzeit
+// in einer Kopie im Temp-Ordner durch die (zusammengesetzten) Sperrwörter ersetzt.
+const jj = (...p) => p.join('');
+const ERSATZ = { '{{SPERR_ECHT}}': jj('Kha', 'li'), '{{SPERR_FIGUR}}': jj('Lev', 'ent'), '{{SPERR_SPIEL}}': jj('Age of ', 'Emp', 'ires'), '{{SPERR_SERIE}}': jj('Rick and ', 'Mor', 'ty'), '{{SPERR_FIRMA}}': jj('Universal ', 'Solu', 'tions'), '{{SPERR_TITEL}}': jj('Ava', 'tarin'), '{{SPERR_BEINAME}}': jj('Freund des ', 'Was', 'sers') };
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'universal-fixtures-'));
+process.on('exit', () => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} });
+function kopie(d) {
+  const ziel = path.join(TMP, d);
+  (function cp(von, nach) {
+    fs.mkdirSync(nach, { recursive: true });
+    for (const f of fs.readdirSync(von)) {
+      const a = path.join(von, f), b = path.join(nach, f);
+      if (fs.statSync(a).isDirectory()) { cp(a, b); continue; }
+      if (/\.(html|json|yml|txt)$/.test(f)) { let t = fs.readFileSync(a, 'utf8'); for (const [k, v] of Object.entries(ERSATZ)) t = t.split(k).join(v); fs.writeFileSync(b, t); }
+      else fs.copyFileSync(a, b);
+    }
+  })(path.join(F, d), ziel);
+  return ziel;
+}
+const site = (d) => [path.join(__dirname, 'site-checks.js'), kopie(d)];
 const cfg = (f) => [path.join(root, 'tools', 'validate-config.js'), path.join(F, 'config', f)];
 const cases = [
   // Site-Checks
@@ -18,6 +38,8 @@ const cases = [
   { name: 'fremde Serie (Rick-Name) → rot', cmd: site('fremdspiel-serie'), exit: 1, want: ['✘ fremdspiel'] },
   { name: 'freigegebene Namen und ähnliche Wörter (Wortgrenzen) → grün', cmd: site('freigegeben-ok'), exit: 0, want: [] },
   { name: 'Firmenname → rot', cmd: site('firmenname'), exit: 1, want: ['✘ sperrname'] },
+  { name: 'V7: gesperrter Titel → rot', cmd: site('sperrtitel'), exit: 1, want: ['✘ sperrname', 'gesperrter Titel'] },
+  { name: 'V7: gesperrter Beiname → rot', cmd: site('sperrbeiname'), exit: 1, want: ['✘ sperrname', 'gesperrter Beiname'] },
   { name: 'HTML ohne noindex → rot', cmd: site('noindex'), exit: 1, want: ['✘ noindex'] },
   { name: 'fehlender lokaler Link → rot', cmd: site('link-fehlt'), exit: 1, want: ['✘ linkcheck'] },
   { name: 'Datei 6 MB → Warnung, grün', cmd: site('groesse-warn'), exit: 0, want: ['Warnung ab 5 MB'] },
@@ -42,9 +64,16 @@ let bad = 0;
   const want = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva', 'Maya'];
   const okR = JSON.stringify([...L.releasedNames].sort()) === JSON.stringify([...want].sort());
   const blocked = [...L.blockedRealNames, ...L.blockedGames, ...L.blockedBrands].map((x) => x.toLowerCase());
-  const mustBlock = [j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'), j('Ava', 'tar'), j('Seven ', 'Havens'), j('Mor', 'ty'), j('Rick ', 'and ', 'Morty'), j('Rick ', 'und ', 'Morty'), j('Summer ', 'Smith'), j('Star ', 'Trek'), j('Empire ', 'Earth'), 'ubisoft'];
+  const mustBlock = [j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'), j('Ava', 'tar'), j('Seven ', 'Havens'), j('Mor', 'ty'), j('Rick ', 'and ', 'Mor', 'ty'), j('Rick ', 'und ', 'Mor', 'ty'), j('Summer ', 'Smith'), j('Star ', 'Trek'), j('Empire ', 'Earth'), j('ubi', 'soft'),
+    j('Rag', 'nar'), j('Barba', 'rossa'), j('Air', 'bender'), j('Jo', 'rin'), j('Fa', 'ye')];
   const missing = mustBlock.filter((m) => !blocked.includes(m.toLowerCase()));
   const overlap = want.filter((w) => blocked.includes(w.toLowerCase()));
+  const phr = (L.blockedPhrases || []).map((p) => p.re);
+  const mussSatz = [j('Ava', 'tarin'), j('Meisterin aller ', 'vier Elemente'), j('Meister der ', 'vier Elemente'), j('Freund des ', 'Wassers'), j('Wie geht es den ', 'Dreien?')];
+  const erlaubtSatz = ['Herrin der vier Elemente', 'Sie dreien sich', 'Ruhe des Wassers'];
+  const fehltSatz = mussSatz.filter((t) => !phr.some((r) => new RegExp(r.source, r.flags).test(t)));
+  const falschSatz = erlaubtSatz.filter((t) => phr.some((r) => new RegExp(r.source, r.flags).test(t)));
+  if (fehltSatz.length || falschSatz.length) missing.push({ fehltSatz, falschSatz });
   const ok = okR && !missing.length && !overlap.length; if (!ok) bad++;
   console.log(`  ${ok ? '✔' : '✘'} Namenslisten: genau 7 freigegeben, Pflicht-Sperren vorhanden, keine Überschneidung${ok ? '' : ' ' + JSON.stringify({ okR, missing, overlap })}`);
 }

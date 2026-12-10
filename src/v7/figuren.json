@@ -1,0 +1,32 @@
+{
+  "_hinweis": "V7 · Figuren und Elemente (Comic-2D). Zuordnung laut Robin (10.12.2026) aus src/v6/figuren.json (Branch v6) und Shivas Specs-Doc. Werte mit _konfig sind neutrale Standardwerte, bis Robin entscheidet.",
+  "elemente": {
+    "erde":   { "name": "Erde",   "farbe": "#b0793a", "hell": "#e0b070", "taste": "1", "faehigkeit": "erdwand",     "faehigkeitName": "Erdwand",     "abklingSek": 1.2 },
+    "wasser": { "name": "Wasser", "farbe": "#2f8fd8", "hell": "#9fd8ff", "taste": "2", "faehigkeit": "wasserstrahl", "faehigkeitName": "Wasserstrahl", "abklingSek": 0.9 },
+    "feuer":  { "name": "Feuer",  "farbe": "#f0602a", "hell": "#ffd25a", "taste": "3", "faehigkeit": "feuerstoss",   "faehigkeitName": "Feuerstoß",   "abklingSek": 0.8 },
+    "luft":   { "name": "Luft",   "farbe": "#7fc8c8", "hell": "#e8fbfb", "taste": "4", "faehigkeit": "windstoss",    "faehigkeitName": "Windstoß",    "abklingSek": 0.7 }
+  },
+  "_konfig_abkling": "Abklingzeiten in Sekunden: neutraler Standard, damit die Steuerung gut kontrollierbar bleibt.",
+  "startkarten": ["doris", "robinhood", "simon", "christine", "magiceric", "maya"],
+  "figuren": {
+    "doris":     { "name": "Doris",         "rolle": "Späherin", "elemente": ["erde", "wasser"], "stufe": 1, "quelleRolle": "Shiva-Specs 2.3" },
+    "robinhood": { "name": "Robin Hood",    "rolle": "Jäger",    "elemente": ["luft"],           "stufe": 1, "quelleRolle": "Shiva-Specs 2.4" },
+    "simon":     { "name": "Simon",         "rolle": "",         "elemente": ["luft", "feuer"],  "stufe": 1, "eigenstaendig": true, "_rolle": "Beiname gestrichen (Robin, 10.12.2026), kein Ersatz." },
+    "christine": { "name": "Christine Fee", "rolle": "Heilerin", "elemente": ["erde"],           "stufe": 1, "paar": "magiceric", "quelleRolle": "Shiva-Specs 2.6" },
+    "magiceric": { "name": "Magic Eric",    "rolle": "",         "elemente": ["erde"],           "stufe": 1, "paar": "christine" },
+    "maya":      { "name": "Maya",          "rolle": "Herrin der vier Elemente", "elemente": ["erde", "wasser", "feuer", "luft"], "stufe": 1, "begleiter": "katze", "quelleRolle": "Robin, 10.12.2026, 10:16" },
+    "siva":      { "name": "Siva",          "rolle": "",         "elemente": ["erde"],           "stufe": 1, "begleiterin": true, "startkarte": false, "_rolle": "Rolle widersprüchlich (Specs: Händlerin/Verhandlerin, figuren.json v6: Geschäftsmann): offen, mit Robin klären, deshalb leer." }
+  },
+  "bendetNicht": ["katze", "kapitaen", "sokrates"],
+  "team": {
+    "_regel": "Kein PvP, kein Treffer auf Verbündete (Robin, 10.12.2026, 10:07). Bändigen trifft nur Monster. Keine Kombo-Werte (Robin, 10:16).",
+    "ziele": ["monster"],
+    "freundTreffer": false,
+    "schadenBasis": 1
+  },
+  "monster": { "_hinweis": "Platzhalter aus eigenen Grundformen (kein Blut). Werte aus figuren.json v6.", "leben": 6, "anzahlJeWelt": 3, "wiederSekunden": 30 },
+  "beziehungen": {
+    "_regel": "Alle Figuren sind Freunde, reden frei miteinander oder laufen unabhängig. Keine feste Gruppe, keine Geschichte. Einzige feste Bindung: Magic Eric und Christine Fee als Paar (Robin, 10.12.2026, 10:18).",
+    "paare": [["magiceric", "christine"]]
+  }
+}

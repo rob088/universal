@@ -58,7 +58,7 @@
       ]
     },
     "simon_crew_dabei": {
-      "text": "Simon, der Freund des Wassers, wartet am Wasser beim Anleger.",
+      "text": "Simon wartet am Wasser beim Anleger.",
       "options": [
         {
           "text": "Simon fragen",
@@ -154,7 +154,7 @@
       ]
     },
     "simon_abschied_dabei": {
-      "text": "Simon, der Freund des Wassers, steht am Ufer und schaut aufs Wasser.",
+      "text": "Simon steht am Ufer und schaut aufs Wasser.",
       "options": [
         {
           "text": "Simon fragen",
@@ -250,7 +250,7 @@
       ]
     },
     "simon_heim": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Das Wasser hat uns hin- und zurückgetragen. Es kennt den Weg, auch wenn wir ihn vergessen.",
       "options": [
         {

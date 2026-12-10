@@ -114,7 +114,7 @@
       ]
     },
     "ank_simon": {
-      "speaker": "Simon · Freund des Wassers",
+      "speaker": "Simon",
       "text": "Ich bleibe am Anleger und schaue aufs Wasser. Das Meer hier ist klar. Wenn du Fragen zum Wasser hast, frag mich.",
       "options": [
         {
@@ -128,7 +128,7 @@
       ]
     },
     "simon_dabei": {
-      "text": "Am Anleger bleibt Simon, der Freund des Wassers, bei den Wellen stehen.",
+      "text": "Am Anleger bleibt Simon bei den Wellen stehen.",
       "options": [
         {
           "text": "Simon fragen",

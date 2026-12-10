@@ -5,6 +5,7 @@
 #   2. Site-Checks im angegebenen Verzeichnis (Leak, Preis, Zahlung, Meeting-Links, Sperrnamen, fremde Spiele,
 #      noindex, Größen, lokale Links, ages.json im Verzeichnis)
 #   3. Negativtests (Fixtures müssen rot/grün wie erwartet sein)
+#   4. V7-Tests (Regeln, Dialog, Inhalt, Schrift, Sperrsuche über das ganze Repo)
 # Exit 0 = keine Fehler (Warnungen erlaubt), 1 = Fehler, 2 = Aufrufproblem
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -27,6 +28,8 @@ else
 fi
 step "Site-Checks: $SITE" node tests/site-checks.js "$SITE" "$@"
 step "Negativtests (Fixtures)" node tests/negative.test.js
+# V7: Regeln, Dialog-Ablauf, Inhalt/Paket, Schrift und repo-weite Sperrsuche (Node, ohne Browser)
+step "V7-Tests (tests/v7)" node --test tests/v7/regeln.test.mjs tests/v7/dialog.test.mjs tests/v7/inhalt.test.mjs
 echo
 if [ $fail = 0 ]; then echo "ALLE PRÜFUNGEN GRÜN"; else echo "PRÜFUNGEN MIT FEHLERN"; fi
 exit $fail

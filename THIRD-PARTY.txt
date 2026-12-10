@@ -1,102 +1,19 @@
-Universal Erde (Prototyp) - Fremdbestandteile, Quellen und Lizenzen
-=====================================================================
-Stand: 10.12.2026. Jedes 3D-Modell im Ordner models/ ist hier mit Quelle und Lizenz aufgefuehrt.
+Universal V7 (Prototyp) - Fremdbestandteile, Quellen und Lizenzen
+==================================================================
+Stand: 10.12.2026.
 Keine Assets, Namen, Logos, Sounds oder UI-Grafiken aus fremden Spielen.
+Figuren, Welt, Gebaeude und Effekte sind eigener Code (Canvas2D), aus einfachen Formen gezeichnet.
 Die Figuren (Robin Hood, Magic Eric, Christine Fee usw.) sind Spielfiguren; die Figurennamen sind von Robin freigegeben.
 
-3D-Modelle
-----------
-models/rogue_hooded.glb  - Figur "Rogue (Hooded)"
-models/rogue.glb         - Figur "Rogue"
-models/mage.glb          - Figur "Mage"
-models/knight.glb        - Figur "Knight"
-models/anims.glb         - Animationen (Idle, Gehen, Rennen, Springen, Jubeln, Benutzen), gekuerzt
-  Quelle:  KayKit - Adventurers Character Pack 1.0, Kay Lousberg
-           https://kaylousberg.itch.io/kaykit-adventurers
-           https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
-  Lizenz:  CC0 1.0 Universal (gemeinfrei), https://creativecommons.org/publicdomain/zero/1.0/
-  Volltext: models/LICENSE-KayKit-Adventurers-CC0.txt
-  Aenderungen: Hilfsobjekte und ungenutzte Animationen entfernt, Dateien verkleinert.
+Schrift
+-------
+assets/fonts/philosopher-400.woff2  - Philosopher Regular (Teilmenge Latein)
+assets/fonts/philosopher-700.woff2  - Philosopher Bold (Teilmenge Latein)
+  Quelle:  The Philosopher Project Authors, https://github.com/alexeiva/philosopher
+           woff2 aus dem npm-Paket @fontsource/philosopher 5.3.1
+  Lizenz:  SIL Open Font License 1.1, Volltext assets/fonts/OFL.txt
+  Einbindung: lokal per @font-face in index.html, keine externe Anfrage.
 
-models/tex_magic.png, models/tex_holy.png
-  Eigene Umfaerbung der KayKit-Farbpalette (Grundlage CC0, s. o.).
-
-Eigener Code (Fluegel-Rig, Effekte, Welt, Bauten, Oberflaeche)
-  Aus einfachen Formen im Code erzeugt, kein Fremdmaterial.
-
-V2 - realistische Figuren (Ordner models/v2/)
----------------------------------------------
-models/v2/male_ranger.glb, female_ranger.glb, male_peasant.glb, female_peasant.glb
-  Kleidung (Kapuzen-Kutte/Leder "Ranger", Alltagskleidung "Peasant"), geriggt
-  Quelle:  Quaternius - Modular Character Outfits - Fantasy (Standard, kostenlos), v2.1
-           https://quaternius.com/packs/modularcharacteroutfitsfantasy.html
-           https://quaternius.itch.io/modular-character-outfits-fantasy
-  Lizenz:  CC0 1.0 Universal, Volltext models/v2/LICENSE-Quaternius-Outfits-Fantasy-CC0.txt
-models/v2/head_male.glb, head_female.glb, hair_*.glb, eyebrows_*.glb
-  Koepfe (aus den Grundkoerpern herausgetrennt), Frisuren, Augenbrauen. Generische Gesichter,
-  keine echten Personen, keine Fotos als Vorlage.
-  Quelle:  Quaternius - Universal Base Characters (Standard, kostenlos)
-           https://quaternius.com/packs/universalbasecharacters.html
-           https://quaternius.itch.io/universal-base-characters
-  Lizenz:  CC0 1.0 Universal, Volltext models/v2/LICENSE-Quaternius-Base-Characters-CC0.txt
-models/v2/anims_h.glb
-  Animationen (Stehen, Gehen, Laufen, Rennen, Springen, Interagieren, Zielen, Schiessen, Zaubern, Hacken u. a.), gekuerzt
-  Quelle:  Quaternius - Universal Animation Library (Standard, kostenlos)
-           https://quaternius.com/packs/universalanimationlibrary.html
-           https://quaternius.itch.io/universal-animation-library
-  Lizenz:  CC0 1.0 Universal, Volltext models/v2/LICENSE-Quaternius-Animation-Library-CC0.txt
-models/v2/*.jpg (Texturen)
-  Aus den obigen Paketen verkleinert; ranger_black.jpg und ranger_white.jpg sind eigene Umfaerbungen (Grundlage CC0).
-  Aenderungen allgemein: verkleinert, quantisiert, ungenutzte Teile/Animationen entfernt.
-
-Im Code gebaut (kein Fremdmaterial): Bogen, Koecher, Stab, gefiederte Fluegel mit Rig, Effekte.
-
-V2 - offene Welt (src/tech/, eigener Code von Prime, 10.12.2026)
------------------------------------------------------------------
-Landschaft (Hoehenkarte aus Rauschen), Baeume, Felsen, Tiere, Dorf, Haendlerstand, Station (in V6 entfernt),
-Kristalle, Himmel, Karten- und Kartensymbole, Kamera, Steuerung (Tippen/Halten, Joystick, Tastatur, Maus),
-Interaktion, Bogen-Pfeile: alles im Code aus Grundformen erzeugt, keine fremden Modelle, Texturen,
-Schriften oder Grafiken. Nur Stilvorbild Open-World-Spiele allgemein, keine Namen, Logos oder Oberflaechen daraus.
-Idee Tippen = hinlaufen + Joystick angelehnt an Toolbots Kreta-App (Universal App, eigener Code im selben Projekt).
-
-V2.1 - Tiere, Waldbaeume, Gras, Farn, Feuerstelle (Ordner models/v21/)
------------------------------------------------------------------------
-reh.glb, hase.glb, kraehe.glb (animiert), fichte.glb, kiefer.glb, buche.glb, birke.glb, gras.glb, farn.glb, feuerstelle.glb
-  Quelle:  tevy, https://tevy.dev/models ("All assets are CC0 1.0"), je Version v1, Detailstufe LOD2, unveraendert
-  Lizenz:  CC0 1.0 Universal, Einzelnachweis mit Adressen je Datei: models/v21/LICENSE-tevy-CC0.txt
-Eigener Code V2.1 (src/tech/): Wind-Shader, Pflanzen-Verteilung, Tier-Verhalten, Haendler-Bildschirm mit 3D-Vorschau,
-Flammen-Shader, Vorschau-Modelle (Axt, Bogen, Federumhang). Nur allgemeiner Stil offener Rollenspiele, keine Namen,
-Logos, Oberflaechen oder Dateien aus fremden Spielen.
-
-V3 - Gottheiten-Figuren (src/js/deities.js, Quelle: Shiva, eigener Code)
-----------------------------------------------------------------------
-13 Nichtspielerfiguren (Robe, Schärpe, Heiligenschein, Attribute im Code gebaut) auf denselben CC0-Körpern, -Köpfen und
--Animationen wie die Spielfiguren (models/v2/, Quaternius, Lizenzdateien dort). Keine neuen Fremddateien.
-
-V3.1 - Antike (src/js/antike-city.js, src/tech/antike*.js, src/tech/travel.js, src/dialog/)
------------------------------------------------------------------------------------------
-Keine neuen Fremddateien, keine Modelle, Texturen, Schriften oder Sounds. Neue CC0-Assets: keine.
-antike-city.js: Stadt (Forum, Säulenhalle, Tempel, Rundtempel, Häuser, Tor, Mauer), eigener Code von Toolbot, prozedural.
-antike.js / antike-terrain.js: Gelände, Küste, Olivenbäume, Marmorblöcke, Marktstand, Fluggerät (in V6 entfernt), Schreine - eigener Code (Ara);
-  Formideen für Olivenbaum, Küste und Marktstand aus der Kreta-App im selben Projekt (eigener Code), neu geschrieben.
-travel.js: Flug-Animation in HTML/CSS, Fluggerät (in V6 entfernt)-Symbol selbst gezeichnet (SVG).
-src/dialog/ (dialog.js, dialog.css, forum-tree.js, chakras.js): eigener Code und eigene Texte von Shiva.
-
-Software
---------
-three.js 0.160.0 KTX2Loader, WorkerPool (in main.js eingebaut)
-  Quelle:  https://github.com/mrdoob/three.js (examples/jsm)   Lizenz: MIT
-ktx-parse und zstddec (in main.js eingebaut, ueber three.js examples/jsm/libs)
-  Quelle:  https://github.com/donmccurdy/KTX-Parse, https://github.com/donmccurdy/zstddec   Lizenz: MIT, Copyright Don McCurdy
-meshoptimizer Decoder (in main.js eingebaut, ueber three.js examples/jsm/libs/meshopt_decoder.module.js)
-  Quelle:  https://github.com/zeux/meshoptimizer   Lizenz: MIT, Copyright Arseny Kapoulkine
-Basis Universal Transcoder (vendor/basis/basis_transcoder.js, .wasm, aus three.js 0.160.0 examples/jsm/libs/basis)
-  Quelle:  https://github.com/BinomialLLC/basis_universal   Lizenz: Apache License 2.0, Copyright Binomial LLC
-three.js 0.160.0 (vendor/three.module.min.js; GLTFLoader, SkeletonUtils, BufferGeometryUtils
-in main.js/js/ eingebaut)
-  Quelle:  https://threejs.org, https://github.com/mrdoob/three.js
-  Lizenz:  MIT, Copyright 2010-2023 three.js authors
-
-V4 - Hirsch und Haendler (assets/hirsch.glb, assets/haendler.glb)
-  Quelle:  Quaternius - "Deer" (Ultimate Animated Animal Pack), https://poly.pizza/m/T6Cs7tmMHJ ; "Farmer" (Ultimate Modular Men Pack), https://poly.pizza/m/7pn3R6hPvE
-  Lizenz:  CC0 1.0 Universal, Nachweis assets/LIZENZEN.txt
+Werkzeuge (nicht im Paket)
+--------------------------
+esbuild 0.20.2 (MIT) baut main.js.

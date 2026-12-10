@@ -85,6 +85,7 @@ for (const f of files) {
     if (ident && /stripe|checkout/.test(word)) W('zahlung', `${name}:${h.line}: „${h.text}“ nur als JS-Bezeichner (vermutlich „Streifen“), bitte kurz ansehen`);
     else E('zahlung', `${name}:${h.line}: ${h.name} „${h.text}“`);
   }
+  report('sperrname', scan(txt, L.blockedPhrases || []));
   report('meeting', scan(txt, L.meetingHosts.map((h) => ({ name: 'Meeting-Link', re: new RegExp(h.replace(/\./g, '\\.'), 'gi') }))));
 
   // Sperrnamen im Inhalt und im Dateinamen
