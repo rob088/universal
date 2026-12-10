@@ -107,7 +107,15 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await T(500);
     check(await p.evaluate(() => !document.querySelector('.uvt-prompt').hidden && /Händler/.test(document.querySelector('.uvt-prompt').textContent)), 'Interaktion: Hinweis „E · Mit dem Händler handeln“');
     await p.screenshot({ path: SHOTS + 'desktop-haendler.png' });
-    await p.keyboard.press('KeyE'); await T(1500);
+    await p.keyboard.press('KeyE'); await T(1200);
+    // V3.2: E öffnet zuerst das Gespräch (Gesprächsbaum), „Ausrüstung ansehen“ öffnet den Händler-Bildschirm
+    check(await p.evaluate(() => { const d = document.querySelector('.udlg'); return !!d && !d.hidden && /Händler/.test(document.querySelector('.udlg-speaker').textContent); }), 'E öffnet das Gespräch mit dem Händler');
+    // Weg im Gesprächsbaum: „Was hast du im Angebot?“ → „Zeig mir deine Ausrüstung.“ → „Ausrüstung ansehen.“
+    for (let i = 0; i < 5 && !(await p.evaluate(() => !document.querySelector('.ug-shop').hidden)); i++) {
+      await p.evaluate(() => { const b = [...document.querySelectorAll('.udlg-opt')].find((x) => /im Angebot|Zeig mir deine Ausrüstung|Ausrüstung ansehen/.test(x.textContent)); if (b) b.click(); });
+      await T(900);
+    }
+    await T(800);
     check(await p.evaluate(() => { const e = document.querySelector('.ug-shop'); return !e.hidden && e.classList.contains('on') && document.body.classList.contains('ug-shop-open'); }), 'E öffnet den Händler (3D-Ausrüstung)');
     check(await p.evaluate(() => window.__ugame.shop.el.querySelectorAll('.card').length === 4 && !!document.querySelector('.ug-shop canvas')), 'Händler: 4 Aufwertungen + 3D-Vorschau');
     await p.click('.ug-shop .card[data-id="bogen"]'); await T(1800);
@@ -166,7 +174,9 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.screenshot({ path: SHOTS + 'desktop-ship-flug.png' });
     await p.evaluate(() => { const z = window.__uvt.terrain.zones.hunting; window.__ugame.ship.pos.set(z.x, 30, z.z + 20); window.__uvt.cam.first = true; window.__uvt.cam.yaw = 2.4; }); await T(2500);
     await p.screenshot({ path: SHOTS + 'desktop-ship-antike-aktion.png' });
-    check(await p.evaluate(() => typeof window.travelToAntike === 'undefined'), 'Antike-Hook: window.travelToAntike ist (noch) nicht definiert');
+    check(await p.evaluate(() => typeof window.travelToAntike === 'function'), 'Antike-Hook: window.travelToAntike ist angehängt (V3.2)');
+    // Platzhalter-Weg prüfen: echten Hook kurz abhängen (sonst würde die Seite in die Antike wechseln)
+    await p.evaluate(() => { window.__realTravel = window.travelToAntike; delete window.travelToAntike; });
     const before = await p.evaluate(() => { const v = window.__ugame.ship.pos; return { x: v.x, z: v.z }; });
     await p.click('.ug-ship .go'); await T(1400);
     check(await p.evaluate(() => window.__ugame.ship.state === 'warp' && !!document.querySelector('.ug-warp') && document.body.classList.contains('ug-warping')), 'Nach Antike fliegen: Flug-Animation läuft (Schiff beschleunigt, Sternenstrahlen, Abblenden)');
@@ -179,12 +189,13 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     const after = await p.evaluate(() => { const v = window.__ugame.ship.pos, k = window.__uvt; return { x: v.x, z: v.z, d: Math.hypot(k.player.position.x - v.x, k.player.position.z - v.z) }; });
     check(dist(before, after) < 70 && after.d > 3 && after.d < 9, `Landung: Schiff nahe der Flugposition (${dist(before, after).toFixed(1)} m), Figur steigt daneben aus (${after.d.toFixed(1)} m)`);
     check(await p.evaluate(() => { const m = window.__uvt.map.markers.get('raumschiff'), v = window.__ugame.ship.pos; return Math.hypot(m.x - v.x, m.z - v.z) < 0.01 && !document.querySelector('.uvt-prompt').hidden; }), 'Landung: Karte und Einsteigen-Hinweis folgen dem geparkten Schiff');
-    await p.evaluate(() => { window.__antikeCalls = 0; window.travelToAntike = () => { window.__antikeCalls++; return new Promise(() => {}); }; });
+    // alter Hinweis „Antike kommt bald“ bleibt sonst als Text im (ausgeblendeten) Toast stehen -> vorher leeren
+    await p.evaluate(() => { window.__antikeCalls = 0; window.travelToAntike = () => { window.__antikeCalls++; return new Promise(() => {}); }; document.querySelector('.uvt-toast').textContent = ''; });
     await p.waitForFunction(() => !document.querySelector('.uvt-prompt').hidden, null, { timeout: 20000 }).catch(() => {}); await T(300);
     await p.keyboard.press('KeyE'); await p.waitForFunction(() => window.__ugame.ship.state === 'flying', null, { timeout: 90000 }).catch(() => {});
     await p.keyboard.press('KeyN');
     await p.waitForFunction(() => window.__antikeCalls > 0, null, { timeout: 60000 }).catch(() => {});
-    check(await p.evaluate(() => window.__antikeCalls === 1 && window.__ugame.ship.state === 'warpwait' && !/Antike kommt bald/.test(document.querySelector('.uvt-toast').textContent)), 'Mit Antike-Modul: N ruft window.travelToAntike() genau einmal auf (kein Platzhalter)');
+    check(await p.evaluate(() => window.__antikeCalls === 1 && window.__ugame.ship.state === 'warpwait' && !/Antike kommt bald/.test(document.querySelector('.uvt-toast').textContent)), 'Mit Antike-Modul: N ruft window.travelToAntike() genau einmal auf (kein Platzhalter) ' + JSON.stringify(await p.evaluate(() => [window.__antikeCalls, window.__ugame.ship.state, document.querySelector('.uvt-toast').textContent])));
     await p.evaluate(() => { window.__ugame.ship._reset(); window.travelToAntike = () => Promise.resolve(false); });
     await p.waitForFunction(() => !document.querySelector('.ug-warp'), null, { timeout: 10000 }).catch(() => {});
     check(await p.evaluate(() => window.__ugame.ship.state === 'flying' && !document.querySelector('.ug-warp')), 'Testzugriff: Flug wieder aufnehmbar');
@@ -205,8 +216,11 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.click('.uvt-bow'); await T(400);
     check(await p.evaluate(() => { const b = document.querySelector('.uvt-bow'); return window.__uvt.bowMode && b.classList.contains('active') && document.body.classList.contains('uvt-bow-on') && getComputedStyle(b).animationName === 'uvtGlow'; }), 'Bogen-Knopf: Bogen gewählt, Knopf leuchtet');
     check(await p.evaluate(() => { let n = 0; window.__uvt.player.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0 && o.material.emissiveIntensity > 0.2) n++; }); return n > 0; }), 'Bogen an der Figur leuchtet');
-    const tgt = await placeAnimal(p, 'reh', 16); await T(300);
-    await p.mouse.click(tgt.x, tgt.y); await T(2500);
+    // deterministisch: Tiere eingefroren, Kamera ruhig; Bildschirmposition direkt vor dem Klick neu berechnen
+    let tgt = await placeAnimal(p, 'reh', 16); await T(600);
+    tgt = { ...tgt, ...(await p.evaluate((id) => { const k = window.__uvt, a = k.animals.list.find((x) => x.id === id); k.camera.updateMatrixWorld(); const v = a.g.position.clone(); v.y += a.K.y * a.K.scale; v.project(k.camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; }, tgt.id)) };
+    await p.mouse.click(tgt.x, tgt.y);
+    await p.waitForFunction((id) => !window.__uvt.animals.list.find((a) => a.id === id).alive, tgt.id, { timeout: 15000 }).catch(() => {});
     check(!(await animalAlive(p, tgt.id)), 'Bogen-Modus: Klick auf ein Reh = Treffer');
     await p.screenshot({ path: SHOTS + 'desktop-bogen.png' });
     const f0 = await p.evaluate(() => window.__ugame.state().res.fell);
