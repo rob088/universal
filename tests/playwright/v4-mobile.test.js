@@ -100,14 +100,14 @@ const UI_SEL = '.uvt-toast, .uvt-mini, .uvt-wp, .uvt-acts, .uvt-prompt, .uvt-key
     const ctx = await browser.newContext(opts); const p = await ctx.newPage(); const errs = [];
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errs.push(m.text()); });
     p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
-    await p.addInitScript(() => { try { localStorage.setItem('universal-welt', 'antike'); } catch (_) { /* */ } });
-    await p.goto(url('test=1'));
-    await p.waitForFunction(() => window.__uvt && window.__uantike && window.__uvt.stats().frames > 5, null, { timeout: 180000 });
-    await p.evaluate(() => { const k = window.__uvt; k.controller.stop(); k.controller.teleport(0, 30); k.cam.yaw = 0; k.cam.pitch = 0.15; k.cam.first = true; });
+    // V6: Antike über die Weltwahl (?start=antike), nicht mehr als eigene Startwelt
+    await p.goto(url('test=1&start=antike'));
+    await p.waitForFunction(() => window.__uvt && window.__uvt.welt === 'antike' && window.__uvt.stats().frames > 5, null, { timeout: 180000 });
+    await p.evaluate(() => { const k = window.__uvt; k.controller.stop(); k.cam.yaw = 0; k.cam.pitch = 0.15; k.cam.first = true; });
     await T(6000);
     const st = await p.evaluate(() => window.__uvt.stats()); budget[name] = st;
-    // Hochformat = Lead-Budget (40 820 / 36). Querformat sieht mehr Stadt; Referenz c14fbd7 misst dort 40 980 / 42, V4 darf nicht darüber liegen.
-    const land = /quer/.test(name), maxT = land ? 40980 : 40820, maxC = land ? 42 : 36;
+    // V6-Budget Leichtmodus (Robin): höchstens 60 000 Dreiecke; Aufrufe wie bisher höchstens 42 (Ziel etwa 25).
+    const maxT = 60000, maxC = 42;
     check(st.lite && st.triangles <= maxT && st.drawCalls <= maxC, `${name}: Antike Leichtmodus im Budget (${st.triangles} Dreiecke ≤ ${maxT}, ${st.drawCalls} Aufrufe ≤ ${maxC})`);
     await p.screenshot({ path: SHOTS + 'mobile-' + name + '-antike.png' });
     check(errs.length === 0, `${name}: Antike ohne Konsolenfehler ` + JSON.stringify(errs.slice(0, 3)));

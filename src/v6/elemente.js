@@ -15,7 +15,8 @@ const CSS = `
 .v6rad button[disabled]{opacity:.35;cursor:default}.v6rad button.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
 .v6rad button small{display:block;font-size:11px;opacity:.7}
 .uvt-acts .v6-btn{min-width:44px;height:44px;border-radius:20px;padding:0 12px;font-size:12px}
-@media (max-height:500px){.uvt-acts{flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc(100vh - var(--sab,0px) - var(--sat,0px) - 140px)}.uvt-toast{max-width:34vw}}
+.v6-acts{display:flex;gap:6px}.v6-acts[hidden]{display:none}
+@media (max-height:500px){.uvt-acts .v6-acts{position:absolute;right:calc(100% + 8px);top:0}.uvt-toast{max-width:28vw}}
 `;
 const POS = [[50, 16], [84, 50], [50, 84], [16, 50]]; // oben, rechts, unten, links (Prozent)
 
@@ -107,7 +108,7 @@ export function createElemente(kit, o) {
   addEventListener('blur', () => { qHalten = false; rad.hidden = true; });
   rad.addEventListener('click', (e) => { const b = e.target.closest('[data-el]'); if (b && !b.disabled) { waehle(b.dataset.el); rad.hidden = true; } });
   // Touch/Maus: Knöpfe „Element“ (Rad) und „Wirken“
-  const btnRow = document.createElement('div'); btnRow.className = 'v6-acts'; btnRow.hidden = true; btnRow.style.display = 'contents';
+  const btnRow = document.createElement('div'); btnRow.className = 'v6-acts'; btnRow.hidden = true;
   btnRow.innerHTML = '<button type="button" class="uvt-glass v6-btn" data-v6="rad" aria-label="Elementrad">Element</button><button type="button" class="uvt-glass v6-btn" data-v6="wirken" aria-label="Element wirken">Wirken</button>';
   const acts = document.querySelector('.uvt-acts'); if (acts) acts.appendChild(btnRow);
   btnRow.addEventListener('click', (e) => { const b = e.target.closest('[data-v6]'); if (!b) return; if (b.dataset.v6 === 'rad') { rad.hidden = !rad.hidden; zeichnen(); } else wirken(); });

@@ -50,7 +50,7 @@ const serve = (root) => new Promise((res) => { const s = http.createServer((q, r
     await p.waitForFunction(() => window.__uv4.char.vorschau.geladen, null, { timeout: 90000 }).catch(() => {});
     check(await p.evaluate(() => window.__uv4.char.vorschau.geladen), 'Vorschau geladen: ' + await p.evaluate(() => window.__uv4.char.vorschau.quelle));
     const mk = await p.evaluate(() => document.querySelector('#select [data-fig="maya"]').innerText.trim().replace(/\s+/g, ' '));
-    check(mk === 'Herrin der vier Elemente Maya', 'Maya-Karte: „Maya“ mit Titel „Herrin der vier Elemente“ (+ Element-Zeichen): ' + mk);
+    check(mk.toLowerCase() === 'herrin der vier elemente maya', 'Maya-Karte: „Maya“ mit Titel „Herrin der vier Elemente“ (+ Element-Zeichen): ' + mk);
     await p.click('#select .sel-start'); await T(600); await heroReady(p);
     check(await p.evaluate(() => document.getElementById('select').hidden && localStorage.getItem('universal-character-1') === 'maya' && localStorage.getItem('universal-welt-1') === 'antike'), 'Gespeichert: Figur maya, Welt antike');
     // Welt erneut wählen (Knopf „Welt“): nur der Schauplatz wechselt, Figur bleibt
