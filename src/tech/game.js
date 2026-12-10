@@ -185,7 +185,10 @@ export function startGame(kit, o = {}) {
     if (future.visible) future.children.forEach((c, i) => { c.rotation.y += dt * (0.3 + i * 0.05); });
   });
 
-  const api = { state: () => s, refresh, openShop, closeShop, shop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
+  // Bereiche, die frei bleiben (für Zusatzfiguren): Start, Händler, Tafel, Feuer, Aussichtspunkt, Raumstation
+  const keepOut = [{ x: kit.player.position.x, z: kit.player.position.z, r: 7 }, { x: T0.x, z: T0.z + 1, r: 7 }, { x: B0.x, z: B0.z, r: 5 }, { x: V.x, z: V.z + 3, r: 5 },
+    { x: VP.x, z: VP.z, r: 7.5 }, { x: ST.x, z: ST.z, r: 12 }];
+  const api = { keepOut, state: () => s, refresh, openShop, closeShop, shop, animals, trader, unlockFuture, reset() { localStorage.removeItem(SAVE); location.reload(); },
     give(h, f, g = 0, fe = 0) { s.res.holz += h; s.res.fell += f; s.res.gold += g; s.res.federn += fe; save(); refresh(); }, upgrades: UPG, quests: QUESTS };
   if (kit.input && new URLSearchParams(location.search).has('test')) window.__ugame = api;
   return api;

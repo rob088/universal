@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createGameKit, Q } from './tech/index.js';
 import { startGame } from './tech/game.js';
+import { createDeityWorld } from './tech/deityworld.js';
 import { Figure, Q as CQ, setEnv } from './js/chars.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,6 +15,7 @@ try { kit = createGameKit({ canvas: $('game') }); }
 catch (e) { $('nogl').style.display = 'flex'; $('loading').style.display = 'none'; throw e; }
 CQ.lite = Q.lite;
 
+let envTex = null;
 // Umgebungslicht für die Figuren-Materialien (Himmelsverlauf als Reflexion, einmalig)
 try {
   const es = new THREE.Scene();
@@ -21,7 +23,7 @@ try {
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = mix(vec3(0.32,0.27,0.2), vec3(0.75,0.85,1.0), smoothstep(-0.2,0.6,h)); c += vec3(1.0,0.85,0.6) * pow(max(0.0, dot(normalize(vP), normalize(vec3(0.5,0.6,0.4)))), 24.0) * 2.0; gl_FragColor = vec4(c,1.0); }' }));
   es.add(sky);
-  const pm = new THREE.PMREMGenerator(kit.renderer); setEnv(pm.fromScene(es, 0.02).texture); pm.dispose();
+  const pm = new THREE.PMREMGenerator(kit.renderer); envTex = pm.fromScene(es, 0.02).texture; setEnv(envTex); pm.dispose();
 } catch (_) { /* ohne Reflexion */ }
 
 // Spielfigur: Platzhalter sofort, echte Figur wird nachgeladen
@@ -73,6 +75,10 @@ const game = startGame(kit, {
   // Vorschau der Lederrüstung im Händler-Bildschirm: die eigene Figur in neuer Kleidung
   preview: (id) => id === 'ruestung' ? (async () => { const f = new Figure(); await f.set({ figure: look.figure, style: 'ruestung', color: look.color, hood: true }); f.group.userData.update = (dt) => f.update(dt, 0, false); return f.group; })() : null,
 });
+
+// Gottheiten: 13 Nichtspielerfiguren, nur in der Nähe geladen
+const deities = createDeityWorld(kit, { env: envTex, keepOut: game.keepOut });
+if (params.has('test')) window.__udeities = deities;
 
 // Figurwahl
 const sel = $('select');

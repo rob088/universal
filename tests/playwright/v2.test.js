@@ -18,7 +18,7 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });
     const t0 = Date.now();
     await page.goto(url(q));
-    await page.waitForFunction(() => window.__uvt && window.__ugame && window.__uvt.stats().frames > 5, null, { timeout: 90000 });
+    await page.waitForFunction(() => window.__uvt && window.__ugame && window.__udeities && window.__uvt.stats().frames > 5, null, { timeout: 90000 });
     // Figurwahl (nur in der Seite, nicht in der Demo)
     if (await page.evaluate(() => { const s = document.getElementById('select'); return !!s && !s.hidden; })) {
       if (!SHOTS_SELECT_DONE) { await page.screenshot({ path: SHOTS + (opts.hasTouch ? 'iphone' : 'desktop') + '-figurwahl.png' }); }
@@ -255,6 +255,88 @@ const url = (q) => URL0 + (URL0.includes('?') ? '&' : '?') + q;
     await p.screenshot({ path: SHOTS + 'iphone-joystick.png' });
     perfStats.phone = await p.evaluate(() => window.__uvt.stats());
     check(errs.length === 0, 'iPhone: keine Konsolenfehler ' + (errs.length ? JSON.stringify(errs.slice(0, 5)) : ''));
+    await ctx.close();
+  }
+
+  // ======================= Gottheiten (V2.2) =======================
+  const dstate = (p) => p.evaluate(() => { const D = window.__udeities; return { loaded: D.list.filter((d) => d.state === 'da').map((d) => d.id), busy: D.list.filter((d) => d.state === 'laedt').length, n: D.list.length, fps: window.__uvt.stats().fps }; });
+  const waitLoaded = (p, id, ms = 90000) => p.waitForFunction((id) => window.__udeities.list.find((d) => d.id === id).state === 'da', id, { timeout: ms }).then(() => true).catch(() => false);
+  const faceDot = (p, id, c) => p.evaluate(([id, c]) => { const d = window.__udeities.list.find((x) => x.id === id), V = new window.__uvt.THREE.Vector3(0, 0, 1).applyQuaternion(d.g.quaternion), dx = c.x - d.x, dz = c.z - d.z, L = Math.hypot(dx, dz); return (V.x * dx + V.z * dz) / L; }, [id, c]);
+  {
+    const { ctx, page: p, errs } = await open({ viewport: { width: 1280, height: 800 } }, 'test=1&lite=0');
+    const info = await p.evaluate(() => { const D = window.__udeities, k = window.__uvt, g = window.__ugame, tr = g.trader.group.position;
+      return { n: D.list.length, defs: D.defs.length, sites: [...new Set(D.list.map((d) => d.site))], keep: g.keepOut.map((q) => Math.min(...D.list.map((d) => Math.hypot(d.x - q.x, d.z - q.z) - q.r))).filter((m) => m < 0).length,
+        trader: Math.min(...D.list.map((d) => Math.hypot(d.x - tr.x, d.z - tr.z))), markers: [...k.map.markers.values()].filter((m) => m.type === 'gottheit').length,
+        inTrees: D.list.filter((d) => k.terrain.trees.list.some((t) => t.alive && Math.hypot(t.x - d.x, t.z - d.z) < 1.5)).length, names: D.list.map((d) => d.def.name).sort().join(','),
+        zones: D.list.every((d) => !k.terrain.inZone(d.x, d.z, 'future1', 1.2) && Math.abs(d.x) < 240 && Math.abs(d.z) < 240) }; });
+    check(info.n === 13 && info.defs === 13, 'Gottheiten: 13 Figuren als NPCs angelegt');
+    check(info.sites.length === 5, 'Gottheiten: verteilt auf 5 Orte ' + info.sites.join(', '));
+    check(info.keep === 0 && info.trader > 8, `Gottheiten: blockieren weder Händler (${info.trader.toFixed(1)} m) noch Start, Tafel, Feuer, Aussichtspunkt, Raumstation`);
+    check(info.inTrees === 0 && info.zones, 'Gottheiten: stehen nicht in Bäumen, nicht im verborgenen Gebiet');
+    check(info.markers === 5, 'Karte: Kategorie „Gottheiten“ mit 5 Markern');
+    check(!/Solutions|Holding|CEO|CFO/.test(await p.evaluate(() => JSON.stringify(window.__udeities.list.map((d) => d.def)))), 'Gottheiten: Texte ohne Firmen- oder Markennamen');
+    // Spielfigur nicht spielbar: die Figurwahl bietet sie nicht an
+    check(await p.evaluate(() => ![...document.querySelectorAll('[data-fig]')].some((e) => /vairocana|akshobhya|amitabha|tara|manjushri|jambhala|vasudhara|vajrapani|avalokiteshvara|mahakala|prajna|ratna|amogha/i.test(e.dataset.fig))), 'Gottheiten: nicht spielbar (nicht in der Figurwahl)');
+    // Laden nach Entfernung: am Start nur Dorf-Figuren
+    await T(3000);
+    let st = await dstate(p);
+    check(st.loaded.every((id) => ['ratnasambhava', 'amoghasiddhi', 'jambhala', 'vasudhara'].includes(id)) && st.loaded.length + st.busy <= 6, `Laden nach Nähe: am Start nur Dorf-Figuren (${st.loaded.length} geladen)`);
+    await tp(p, 0, 20, 0); await p.evaluate(() => { window.__uvt.cam.pitch = 0.15; });
+    check(await waitLoaded(p, 'jambhala') && await waitLoaded(p, 'amoghasiddhi'), 'Dorf-Figuren erscheinen in der Nähe');
+    check((await faceDot(p, 'jambhala', { x: 0, z: 18 })) > 0.99 && (await faceDot(p, 'amoghasiddhi', { x: 0, z: 18 })) > 0.99, 'Blickrichtung: Figuren blicken zur Mitte des Platzes');
+    // Info per E
+    const jam = await p.evaluate(() => { const d = window.__udeities.list.find((x) => x.id === 'jambhala'); return { x: d.x, z: d.z }; });
+    await tp(p, jam.x + 2, jam.z + 0.5, 0); await T(600);
+    check(await p.evaluate(() => /Jambhala/.test(document.querySelector('.uvt-prompt').textContent) && !document.querySelector('.uvt-prompt').hidden), 'Hinweis „E · Jambhala · Wohlstand“ in der Nähe');
+    await p.keyboard.press('KeyE'); await T(400);
+    check(await p.evaluate(() => /Jambhala/.test(document.querySelector('.uvt-toast').textContent)), 'E zeigt Name und kurze Info');
+    await p.evaluate(() => { const k = window.__uvt; k.cam.yaw = 3.4; k.cam.pitch = 0.1; k.cam.first = true; }); await T(1500);
+    await p.screenshot({ path: SHOTS + 'desktop-gottheiten-dorf.png' });
+    // Entladen und Laden an anderer Stelle: Raumstation
+    const ST = await p.evaluate(() => window.__uvt.terrain.zones.station);
+    await tp(p, ST.x + 24, ST.z - 4, 4.7); await T(500);
+    check(await waitLoaded(p, 'akshobhya', 120000), 'Raumstation: Gottheiten laden beim Näherkommen');
+    st = await dstate(p);
+    check(!st.loaded.includes('jambhala') && st.loaded.length <= 6, `Dorf-Figuren sind wieder entladen (${st.loaded.length} geladen)`);
+    check((await faceDot(p, 'akshobhya', ST)) > 0.99, 'Blickrichtung: Raumstation-Figuren blicken zur Anlage');
+    await p.evaluate(() => { const k = window.__uvt, d = window.__udeities.list.find((x) => x.id === 'manjushri'); k.cam.yaw = Math.atan2(-(d.x - k.player.position.x), -(d.z - k.player.position.z)); k.cam.pitch = 0.12; }); await T(2500);
+    await p.screenshot({ path: SHOTS + 'desktop-gottheiten-station.png' });
+    await p.keyboard.press('KeyM'); await T(400);
+    check(await p.evaluate(() => [...document.querySelectorAll('.uvt-mk')].some((e) => e.dataset.type === 'gottheit')), 'Karte zeigt Gottheiten-Marker');
+    await p.screenshot({ path: SHOTS + 'desktop-karte-gottheiten.png' });
+    check(errs.length === 0, 'Gottheiten Desktop: keine Konsolenfehler ' + JSON.stringify(errs.slice(0, 3)));
+    await ctx.close();
+  }
+  {
+    const dev = { ...devices['iPhone 13'] }; delete dev.defaultBrowserType;
+    const { ctx, page: p, errs } = await open(dev, 'test=1');
+    await T(4000);
+    let st = await dstate(p), max = st.loaded.length + st.busy;
+    check(await p.evaluate(() => window.__uvt.Q.lite || matchMedia('(pointer: coarse)').matches), 'iPhone: Leichtmodus bzw. Handy erkannt');
+    check(max <= 3, `iPhone: höchstens 3 Gottheiten gleichzeitig geladen (${max} von ${st.n})`);
+    await p.screenshot({ path: SHOTS + 'iphone-gottheiten-start.png' });
+    const ov = await overlaps(p, UI_SEL);
+    check(ov.length === 0, 'iPhone: keine Überlappung mit Gottheiten-Ansicht ' + JSON.stringify(ov));
+    // Laufen durchs Dorf: nie mehr als 3
+    await tp(p, 0, 14, 0); await p.evaluate(() => { window.__uvt.cam.pitch = 0.15; });
+    check(await waitLoaded(p, 'amoghasiddhi', 120000), 'iPhone: Dorf-Figur erscheint in der Nähe');
+    for (let i = 0; i < 6; i++) { await T(1500); st = await dstate(p); max = Math.max(max, st.loaded.length + st.busy); }
+    check(max <= 3, `iPhone: Obergrenze bleibt bei 3 (Maximum ${max})`);
+    await p.evaluate(() => { const k = window.__uvt; k.cam.yaw = 3.14; }); 
+    const am = await p.evaluate(() => { const d = window.__udeities.list.find((x) => x.id === 'amoghasiddhi'); return { x: d.x, z: d.z }; });
+    await tp(p, am.x - 5, am.z + 7, 0); await p.evaluate((a) => { const k = window.__uvt; k.cam.yaw = Math.atan2(-(a.x - k.player.position.x), -(a.z - k.player.position.z)); k.cam.pitch = 0.12; }, am); await T(2500);
+    await p.screenshot({ path: SHOTS + 'iphone-gottheiten.png' });
+    // weit weg: alles entladen
+    await tp(p, 150, -150, 0); await T(2500); await p.evaluate(() => { window.__uvt.cam.pitch = 0.15; });
+    st = await dstate(p);
+    check(st.loaded.length === 0, `iPhone: fern von allen Gottheiten ist nichts geladen (${st.loaded.length})`);
+    // Ostwiese: lädt nach Nähe
+    await tp(p, 52, 30, 1.2); await T(500);
+    check(await waitLoaded(p, 'amitabha', 120000), 'iPhone: Ostwiese – Figur lädt erst in der Nähe');
+    st = await dstate(p); check(st.loaded.length <= 3, 'iPhone: weiterhin höchstens 3 geladen');
+    perfStats.phoneDeities = await p.evaluate(() => window.__uvt.stats());
+    check(perfStats.phoneDeities.triangles < 330000 && perfStats.phoneDeities.drawCalls < 150, `iPhone: Dreiecke/Aufrufe im Rahmen (${perfStats.phoneDeities.triangles} / ${perfStats.phoneDeities.drawCalls})`);
+    check(errs.length === 0, 'Gottheiten iPhone: keine Konsolenfehler ' + JSON.stringify(errs.slice(0, 3)));
     await ctx.close();
   }
   // Leichtmodus-Zahlen
