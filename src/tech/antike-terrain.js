@@ -23,6 +23,54 @@ export const ANTIKE_ZONES = {
 };
 export const SEA_LEVEL = 0;
 
+/**
+ * Sichtfeld-Auswahl für das Gelände (V6-Budget): Das Gelände bleibt EIN Netz und EINE Zeichnung. Vor jedem Bild (Scene.onBeforeRender, also mit
+ * der Kamera dieses Bildes, ohne Verzögerung) werden nur die Zellen in den Index geschrieben, deren Hüllkugel im Sichtkegel liegt.
+ * Nichts Sichtbares ändert sich; Zellen außerhalb des Bildes werden nicht mehr an die Grafikkarte geschickt. Leichtmodus: aus.
+ */
+const SCENE_HOOKS = new WeakMap();
+function makeCellCull(THREE, { seg, n, step, half, H, fullIdx, geo, mesh }) {
+  const cells = seg * seg, cx = new Float32Array(cells), cy = new Float32Array(cells), cz = new Float32Array(cells), cr = new Float32Array(cells);
+  for (let j = 0, k = 0; j < seg; j++) for (let i = 0; i < seg; i++, k++) {
+    const a = H[j * n + i], b = H[j * n + i + 1], c = H[(j + 1) * n + i], d = H[(j + 1) * n + i + 1];
+    const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+    cx[k] = -half + (i + 0.5) * step; cz[k] = -half + (j + 0.5) * step; cy[k] = (lo + hi) / 2;
+    cr[k] = Math.sqrt(2 * (step / 2) * (step / 2) + ((hi - lo) / 2) * ((hi - lo) / 2)) + 0.05;
+  }
+  const out = new THREE.BufferAttribute(new fullIdx.constructor(fullIdx.length), 1); out.setUsage(THREE.DynamicDrawUsage);
+  const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), last = new Float64Array(16);
+  let on = false;
+  function run(camera) {
+    if (!on) return;
+    for (let p = mesh; p; p = p.parent) if (!p.visible) return;
+    mesh.updateWorldMatrix(true, false);
+    pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld); // Gelände-Raum -> Bild
+    const e = pm.elements; let same = geo.index === out;
+    for (let q = 0; q < 16; q++) { if (last[q] !== e[q]) same = false; last[q] = e[q]; }
+    if (same) return;
+    frustum.setFromProjectionMatrix(pm);
+    const pl = frustum.planes, dst = out.array; let t = 0;
+    for (let k = 0; k < cells; k++) {
+      const x = cx[k], y = cy[k], z = cz[k], r = cr[k]; let ok = true;
+      for (let q = 0; q < 6; q++) { const P = pl[q], nn = P.normal; if (nn.x * x + nn.y * y + nn.z * z + P.constant < -r) { ok = false; break; } }
+      if (!ok) continue;
+      const s0 = k * 6; dst[t] = fullIdx[s0]; dst[t + 1] = fullIdx[s0 + 1]; dst[t + 2] = fullIdx[s0 + 2]; dst[t + 3] = fullIdx[s0 + 3]; dst[t + 4] = fullIdx[s0 + 4]; dst[t + 5] = fullIdx[s0 + 5]; t += 6;
+    }
+    out.needsUpdate = true; geo.setIndex(out); geo.setDrawRange(0, t);
+  }
+  return {
+    enable(v) {
+      on = !!v; last.fill(0);
+      if (!on) { geo.setDrawRange(0, Infinity); }
+    },
+    attach(scene) {
+      if (!scene || SCENE_HOOKS.has(scene)) { const h = scene && SCENE_HOOKS.get(scene); if (h && !h.list.includes(run)) h.list.push(run); return; }
+      const prev = scene.onBeforeRender, list = [run]; SCENE_HOOKS.set(scene, { list });
+      scene.onBeforeRender = function (renderer, sc, camera, rt) { prev.call(this, renderer, sc, camera, rt); if (camera && camera.isCamera) for (const f of list) f(camera); };
+    },
+  };
+}
+
 /** @param {{lite?:boolean, size?:number, seed?:number}} o */
 export function createAntikeTerrain(o = {}) {
   const size = o.size ?? 360, half = size / 2, seed = o.seed ?? 21, Z = ANTIKE_ZONES;
@@ -93,6 +141,10 @@ export function createAntikeTerrain(o = {}) {
   const fullIndex = new THREE.BufferAttribute(idx, 1), liteIndex = new THREE.BufferAttribute(idxLite, 1);
   geo.setIndex(o.lite ? liteIndex : fullIndex); geo.computeVertexNormals(); geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); mesh.receiveShadow = true; mesh.name = 'terrain';
+  // Sichtfeld-Auswahl (Desktop): je Frame nur die Zellen des Geländes in den Index, die im Sichtkegel der Kamera liegen (eine Zeichnung, gleiches Bild).
+  const cull = makeCellCull(THREE, { seg, n, step, half, H, fullIdx: idx, geo, mesh });
+  mesh.onBeforeRender = (r, scene) => cull.attach(scene);
+  cull.enable(!o.lite);
   const group = new THREE.Group(); group.add(mesh);
   // Meer: eine große Fläche auf Meereshöhe (wenige Dreiecke)
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(size * 2.2, size * 2.2).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#3f8fb5', transparent: true, opacity: 0.86 }));
@@ -100,7 +152,7 @@ export function createAntikeTerrain(o = {}) {
 
   // Schnittstelle wie terrain.js (keine Wald-Bäume in der Antike; Olivenbäume setzt das Spielmodul)
   const trees = { group: new THREE.Group(), list: [], rocks: [], setTreeAlive() {}, setNear() {}, near: () => [], crownMats: [], onChange: null };
-  function setDetail(lite) { geo.setIndex(lite ? liteIndex : fullIndex); geo.computeVertexNormals(); }
+  function setDetail(lite) { cull.enable(false); geo.setIndex(lite ? liteIndex : fullIndex); geo.computeVertexNormals(); cull.enable(!lite); }
   return { group, mesh, sea, getHeightAt, meshHeight, normalAt, heightRaw, colorAt, zones: Z, size, half, inZone, trees, setDetail, seaK,
     setOverlay(f) { overlay = f; }, getOverlay: () => overlay, isWater: (x, z) => meshHeight(x, z) < SEA_LEVEL + 0.35 };
 }
