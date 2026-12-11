@@ -1,6 +1,7 @@
 // V8 · Kampf- und Fortschrittsregeln als reine Rechnung (kein DOM): Gegnerarten mit Element-Schwäche, Schaden,
 // Erfahrung (EP), Stufen, Herzen und Element-Ausbau. Wird im Spiel und in den Node-Tests (tests/v8) benutzt.
 // Familienfreundlich: Gegner „puffen“ weg (Rauchwolke), kein Blut, kein PvP, kein Treffer auf Verbündete.
+import { GEGNER9 } from '../v9/regeln9.js';
 export const ELEMENTE8 = ['erde', 'wasser', 'feuer', 'luft'];
 
 /** Wer schlägt wen (Kreis): Wasser löscht Feuer, Feuer zerstreut Luft, Luft trägt Erde ab, Erde staut Wasser. */
@@ -20,7 +21,7 @@ export const BOSSE = {
   sturmkoloss: { name: 'Sturmkoloss', element: 'luft',  leben: 30, farbe: '#b8ecea', dunkel: '#3f8a86', tempo: 1.7, boss: true },
   glutkoloss:  { name: 'Glutkoloss',  element: 'feuer', leben: 36, farbe: '#ff8a4a', dunkel: '#b0431c', tempo: 1.6, boss: true },
 };
-export const artVon = (typ) => GEGNER[typ] || BOSSE[typ] || null;
+export const artVon = (typ) => GEGNER[typ] || GEGNER9[typ] || BOSSE[typ] || null; // V9: neue Arten in GEGNER9
 export const lebenVon = (typ, welt) => { const a = artVon(typ); if (!a) return 0; return a.boss ? a.leben : a.leben + (welt === 'antike' ? 2 : 0); };
 
 /** Grundschaden je Stufe: 2, ab Stufe 3 → 3, ab Stufe 5 → 4 … */

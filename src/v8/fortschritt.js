@@ -36,10 +36,10 @@ export const AUFTRAEGE = {
 const neuerStand = () => ({ v: 1, ep: 0, welten: {}, statistik: { besiegt: 0, staerke: 0, niederlagen: 0, funde: 0, bosse: 0 } });
 const neueKette = (jetzt) => ({ schritt: 0, zaehler: 0, fertig: false, start: jetzt, ende: null, besiegt: 0, niederlagen: 0, funde: 0, epStart: 0 });
 
-export function createFortschritt(speicher, uhr = () => Date.now()) {
-  const lies = () => { try { const d = JSON.parse((speicher && speicher.getItem(SCHLUESSEL_V8.stand)) || 'null'); return d && d.v === 1 ? { ...neuerStand(), ...d, statistik: { ...neuerStand().statistik, ...(d.statistik || {}) } } : neuerStand(); } catch (_) { return neuerStand(); } };
+export function createFortschritt(speicher, uhr = () => Date.now(), schluessel = SCHLUESSEL_V8.stand) { // V9: eigener Schlüssel möglich
+  const lies = () => { try { const d = JSON.parse((speicher && speicher.getItem(schluessel)) || 'null'); return d && d.v === 1 ? { ...neuerStand(), ...d, statistik: { ...neuerStand().statistik, ...(d.statistik || {}) } } : neuerStand(); } catch (_) { return neuerStand(); } };
   let s = lies();
-  const schreib = () => { try { speicher && speicher.setItem(SCHLUESSEL_V8.stand, JSON.stringify(s)); } catch (_) { /* gesperrt */ } };
+  const schreib = () => { try { speicher && speicher.setItem(schluessel, JSON.stringify(s)); } catch (_) { /* gesperrt */ } };
   const kette = (w) => { if (!AUFTRAEGE[w]) return null; if (!s.welten[w]) { s.welten[w] = neueKette(uhr()); s.welten[w].epStart = s.ep; } return s.welten[w]; };
   const api = {
     get ep() { return s.ep; },

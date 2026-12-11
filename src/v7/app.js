@@ -1,4 +1,4 @@
-// V8 (auf V7-Basis) · Start: Weltwahl (Moderne/Antike) → Figurwahl mit Comic-Karten → Spiel. Oberfläche (HUD, Touch) und Spielschleife.
+// V9 (auf V7/V8-Basis; große Welt, Siedlung, Epochen, Helfer, Wellen) · Start: Weltwahl (Moderne/Antike) → Figurwahl mit Comic-Karten → Spiel. Oberfläche (HUD, Touch) und Spielschleife.
 // Spielstand lokal (src/save, Cloud-Adapter bleibt aus), Google-Anmeldung und Sprechtaste bleiben aus, bis sie eingerichtet sind.
 import css from './stil.css';
 import { createSpiel } from './spiel.js';
@@ -15,7 +15,8 @@ import { SCHLUESSEL } from '../save/start.js';
 import { createVoice } from '../net/voice/index.js';
 import CS from '../dialogues/data/character-select.json' with { type: 'json' };
 import { createAbenteuer } from '../v8/abenteuer.js';
-import { SCHLUESSEL_V8 } from '../v8/fortschritt.js';
+import { createStrategie } from '../v9/strategie.js';
+import { SCHLUESSEL_V9, migriereV8 } from '../v9/reich.js';
 
 const WELTEN = [
   { id: 'moderne', titel: 'Moderne', zeile: 'Erde, Dorf, Hafen' },
@@ -42,7 +43,9 @@ export function starteV7() {
   const merke = (welt, figur) => { try { localStorage.setItem(SCHLUESSEL.welt, welt === 'moderne' ? 'erde' : welt); localStorage.setItem(SCHLUESSEL.figur, figur); } catch (_) { /* gesperrt */ } events.emit('welt:wandel', { welt }); };
 
   const sicher = (() => { try { const k = '__v7probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (_) { return null; } })();
-  const spiel = createSpiel(canvas, { speicher: sicher, entdeckenSchluessel: SCHLUESSEL_V8.entdeckt, lite: params.get('lite') === '1' });
+  migriereV8(sicher); // V9: V8-Fortschritt (EP, Aufträge, Entdecktes) einmalig übernehmen, V8-Schlüssel bleiben stehen
+  const spiel = createSpiel(canvas, { speicher: sicher, entdeckenSchluessel: SCHLUESSEL_V9.entdeckt, lite: params.get('lite') === '1' });
+  let v9 = null; // V9-Aufbau (siehe unten)
   const ein = createEingabe(window);
   const flaeche = h('div', 'v7-flaeche'); root.appendChild(flaeche); ein.flaeche(flaeche);
   root.appendChild(h('div', 'v7-rahmen'));
@@ -58,7 +61,7 @@ export function starteV7() {
   const elBox = h('div', 'v7-elemente'); hud.appendChild(elBox);
   const reden = h('button', 'v7-knopf v7-reden', 'Reden'); reden.type = 'button'; reden.hidden = true; hud.appendChild(reden);
   if (geraet === 'handy') document.body.classList.add('v7-touch');
-  const hilfe = h('div', 'v7-hilfe', geraet === 'handy' ? 'Links ziehen: laufen · Knöpfe: Element und Reden' : 'WASD/Pfeile: laufen · 1–4: Element · E: reden · Q: Aufträge'); hud.appendChild(hilfe);
+  const hilfe = h('div', 'v7-hilfe', geraet === 'handy' ? 'Links ziehen: laufen · Knöpfe: Element, Ausweichen, Sammeln' : 'WASD/Pfeile: laufen · 1–4: Element · Leertaste: ausweichen · F: sammeln · B: Siedlung · E: reden · Q: Aufträge'); hud.appendChild(hilfe);
   // Erkunden: Mini-Karte, Zähler, Gruppe, Hinweis bei Entdeckungen (V7-Ausbau)
   const mini = h('button', 'v7-mini', '<canvas></canvas><span class="v7-zaehler"></span>'); mini.type = 'button'; mini.setAttribute('aria-label', 'Karte öffnen (M)'); hud.appendChild(mini);
   const gruppeEl = h('div', 'v7-gruppe'); hud.appendChild(gruppeEl);
@@ -89,9 +92,10 @@ export function starteV7() {
   function zeichneMini() {
     if (!spiel.welt) return; const cv = mini.querySelector('canvas'); const r = cv.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1);
     const W = Math.round(r.width * d), H = Math.round(r.height * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const x = cv.getContext('2d'); const s = Math.min(W / spiel.welt.w, H / spiel.welt.h);
+    const x = cv.getContext('2d'); const s = W / 72; // V9: Ausschnitt (72 Kacheln breit) um die Spielfigur statt der ganzen großen Welt
+    const px = spiel.spieler.x / T, py = spiel.spieler.y / T; const ox = Math.min(0, Math.max(W - spiel.welt.w * s, W / 2 - px * s)), oy = Math.min(0, Math.max(H - spiel.welt.h * s, H / 2 - py * s));
     x.fillStyle = '#2f86c8'; x.fillRect(0, 0, W, H);
-    zeichneKarte(x, { grund: holeGrund(), welt: spiel.welt, s, ox: (W - spiel.welt.w * s) / 2, oy: (H - spiel.welt.h * s) / 2, spieler: spiel.spieler, figuren: figurPunkte(), ent: spiel.ent, dpr: d, sicht: spiel.sicht() });
+    zeichneKarte(x, { grund: holeGrund(), welt: spiel.welt, s, ox, oy, spieler: spiel.spieler, figuren: figurPunkte(), ent: spiel.ent, dpr: d, sicht: spiel.sicht(), ...(v9 ? v9.kartenOpts(false) : {}) });
   }
   function zaehlerText() { const z = spiel.ent.zaehler(); return `Orte ${z.orte}/${z.orteGesamt} · Funde ${z.funde}/${z.fundeGesamt}`; }
   function zeigeZaehler() { mini.querySelector('.v7-zaehler').textContent = zaehlerText(); gross.querySelector('.v7-karte-zahl').textContent = zaehlerText(); }
@@ -100,8 +104,9 @@ export function starteV7() {
     requestAnimationFrame(() => {
       const cv = gross.querySelector('canvas'); const r = cv.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
       const x = cv.getContext('2d'); const s = Math.min(cv.width / spiel.welt.w, cv.height / spiel.welt.h); x.fillStyle = '#2f86c8'; x.fillRect(0, 0, cv.width, cv.height);
-      zeichneKarte(x, { grund: holeGrund(), welt: spiel.welt, s, ox: (cv.width - spiel.welt.w * s) / 2, oy: (cv.height - spiel.welt.h * s) / 2, spieler: spiel.spieler, figuren: figurPunkte(), ent: spiel.ent, dpr: d, voll: true });
+      zeichneKarte(x, { grund: holeGrund(), welt: spiel.welt, s, ox: (cv.width - spiel.welt.w * s) / 2, oy: (cv.height - spiel.welt.h * s) / 2, spieler: spiel.spieler, figuren: figurPunkte(), ent: spiel.ent, dpr: d, voll: true, ...(v9 ? v9.kartenOpts(true) : {}) });
     });
+    if (v9) v9.karteReise(gross, karteZu); // V9: Schnellreise zu aktivierten Reisesteinen
   }
   function karteZu() { if (gross.hidden) return; gross.hidden = true; spiel.pausiert = false; ein.an = true; }
   mini.addEventListener('click', (e) => { e.stopPropagation(); karteAuf(); });
@@ -142,14 +147,14 @@ export function starteV7() {
   ein.onReden = sprich; ein.onElement = (e) => spiel.wirke(e);
   ein.onZahl = (z) => blase.zahl(z);
   ein.onEsc = () => { if (!gross.hidden) karteZu(); else if (chatF.offen) chatF.zu(); else if (blase.offen) blase.zu(); };
-  ein.onKarte = () => { if (ab8.offen) return; if (gross.hidden) karteAuf(); else karteZu(); };
+  ein.onKarte = () => { if (ab8.offen || (v9 && v9.offen)) return; if (gross.hidden) karteAuf(); else karteZu(); };
   function reise(ziel) {
     wechsel.classList.add('zu');
-    chatF.zu(); setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); ab8.betreten(ziel); zeigeZaehler(); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
+    chatF.zu(); setTimeout(() => { spiel.ladeWelt(ziel, 'anleger'); ab8.betreten(ziel); v9.betreten(); zeigeZaehler(); stand.aendern({ welt: ziel }); merke(ziel, spiel.figur); wechsel.classList.remove('zu'); }, 480);
   }
 
   // ---------- V8: Abenteuer (Aufträge, Kampf, Stufen) ----------
-  const ab8 = createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher: sicher, melde, reise, test: params.has('test') });
+  const ab8 = createAbenteuer({ root, hud, wer, acts, spiel, ein, speicher: sicher, melde, reise, test: params.has('test'), schluessel: SCHLUESSEL_V9 });
 
   // ---------- Sprechtaste (aus, bis voice.json eingeschaltet ist) ----------
   createVoice({ events: { emit() {} }, input: { get enabled() { return ein.an; } } }, { kanal: { send() {} } });
@@ -160,6 +165,8 @@ export function starteV7() {
   const fWahl = h('div', 'v7-start v7-raster'); fWahl.style.setProperty('--c', '#ffcf3f'); fWahl.hidden = true;
   fWahl.innerHTML = `<h1 class="v7-held">${CS.ui.titel}</h1><p class="v7-unter">${CS.ui.frage}</p><div class="v7-karten"></div><div class="v7-start-fuss"><button type="button" class="v7-knopf" data-a="zurueck">Welt</button><button type="button" class="v7-knopf v7-los" data-a="los" disabled>${CS.ui.bestaetigen}</button></div>`;
   root.append(wWahl, fWahl);
+  // ---------- V9: Aufbau, Siedlung, Epochen, Helfer, Wellen, Schnellreise, V10-Vorschau ----------
+  v9 = createStrategie({ root, hud, spiel, ein, speicher: sicher, melde, ab8, wechsel, test: params.has('test'), lite: params.get('lite') === '1', startBox: wWahl });
   const alt = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const wAlt = alt(SCHLUESSEL.welt) === 'erde' ? 'moderne' : alt(SCHLUESSEL.welt);
   let gewWelt = [stand.stand.welt, wAlt].find((w) => WELTEN.some((x) => x.id === w)) || null;
@@ -202,7 +209,7 @@ export function starteV7() {
   function starten() {
     if (!gewWelt || !gewFigur) return;
     fWahl.hidden = true; wWahl.hidden = true; hud.hidden = false;
-    chatF.zu(); karteZu(); spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur); ab8.betreten(gewWelt); zeigeZaehler();
+    chatF.zu(); karteZu(); spiel.setzeFigur(gewFigur); spiel.ladeWelt(gewWelt, 'start'); hudFuerFigur(gewFigur); ab8.betreten(gewWelt); v9.betreten(); zeigeZaehler();
     merke(gewWelt, gewFigur);
     stand.aendern({ welt: gewWelt, figur: gewFigur, elemente: Object.fromEntries(elementeVon(gewFigur).map((e) => [e, 1])) });
     spiel.pausiert = false; ein.an = true; setTimeout(() => hilfe.classList.add('weg'), 9000);
@@ -218,7 +225,7 @@ export function starteV7() {
   function schleife(t) {
     const dt = Math.min(0.05, (t - letzt) / 1000); letzt = t; n++; acc += dt; if (acc >= 1) { spiel.setFps(Math.round(n / acc)); n = 0; acc = 0; }
     if (!hud.hidden || spiel.welt) {
-      spiel.update(dt, ein.richtung()); if (spiel.welt && !hud.hidden) ab8.tick(dt); spiel.zeichne(); blase.update(dt, innerWidth, innerHeight);
+      spiel.update(dt, ein.richtung()); if (spiel.welt && !hud.hidden) { ab8.tick(dt); v9.tick(dt); } spiel.zeichne(); blase.update(dt, innerWidth, innerHeight);
       reden.hidden = !spiel.naechster || blase.offen || chatF.offen || hud.hidden;
       if (n % 4 === 0 && !hud.hidden) zeichneMini();
       for (const [e, k] of Object.entries(elKnoepfe)) k.querySelector('.v7-ab').style.setProperty('--a', spiel.ab.anteil(e, spiel.zeit).toFixed(3));

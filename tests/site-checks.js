@@ -76,7 +76,7 @@ for (const f of files) {
     E('leak', `${name}:${h.line}: ${h.name} „${h.text}“`);
   }
   report('leak', scan(txt, L.secretPatterns));
-  report('preis', scan(txt, L.pricePatterns));
+  report('preis', scan(L.ohnePreisAusnahme(txt), L.pricePatterns)); // V9: nur die V10-Vorschau-Zeile ist ausgenommen
   for (const h of scan(payTxt, L.paymentPatterns)) {
     const line = txt.split('\n')[h.line - 1] || '';
     const word = h.text.toLowerCase();
