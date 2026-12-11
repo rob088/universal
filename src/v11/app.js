@@ -294,3 +294,64 @@ export function starteV11() {
     auftragZeile.textContent = auftragText();
     kamera.x = ship.x; kamera.y = ship.y;
   }
+
+  // ---------- Zeichnen ----------
+  function sternHintergrund(cx, cy, nacht) {
+    ctx.fillStyle = nacht ? '#03050c' : '#070c1c'; ctx.fillRect(0, 0, W, H);
+    for (const s of sterne) { const px = ((s.x - cx * 0.5) % W + W) % W, py = ((s.y - cy * 0.5) % H + H) % H; ctx.globalAlpha = 0.45 + 0.4 * Math.sin(t * 1.5 + s.p); ctx.fillStyle = '#fff'; ctx.fillRect(px, py, s.r, s.r); }
+    ctx.globalAlpha = 1;
+  }
+  function zeichneRaum() {
+    sternHintergrund(kamera.x, kamera.y, !stand.tag);
+    ctx.save(); ctx.translate(W / 2 - kamera.x, H / 2 - kamera.y);
+    for (const p of R.PLANETEN) { if (Math.abs(p.x - kamera.x) < W / 2 + p.r * 2 && Math.abs(p.y - kamera.y) < H / 2 + p.r * 2) { planetMalen(ctx, p, p.x, p.y, t); ctx.font = '700 20px Philosopher, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(p.name, p.x, p.y + p.r + 30); } }
+    for (const a of asteroiden) { ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.w); ctx.fillStyle = '#8b8575'; ctx.strokeStyle = '#14121c'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < 7; i++) { const w = i / 7 * Math.PI * 2, r = a.r * (0.8 + 0.2 * Math.sin(i * 2.3 + a.r)); ctx.lineTo(Math.cos(w) * r, Math.sin(w) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    for (const o of objekte) { if (o.art === 'kristall') { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(t); ctx.fillStyle = '#7fe0ff'; ctx.strokeStyle = '#14121c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(10, 0); ctx.lineTo(0, 14); ctx.lineTo(-10, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      else { ctx.strokeStyle = o === objekte[0] ? '#ffe14a' : 'rgba(255,225,74,.4)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(o.x, o.y, 36, 0, Math.PI * 2); ctx.stroke(); } }
+    ctx.fillStyle = '#ffe14a'; for (const s of schuesse) { ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill(); }
+    schiff(ctx, ship.x, ship.y, ship.w, !gelandet && (taste('w', 'arrowup') || (joy.an && Math.hypot(joy.x, joy.y) > 0.2)), t);
+    ctx.restore();
+    // Zielpfeil am Rand
+    const z = zielPunkt();
+    if (z) { const dx = z.x - ship.x, dy = z.y - ship.y, d = Math.hypot(dx, dy); if (d > Math.min(W, H) * 0.4) { const w = Math.atan2(dy, dx), r = Math.min(W, H) * 0.38; ctx.save(); ctx.translate(W / 2 + Math.cos(w) * r, H / 2 + Math.sin(w) * r); ctx.rotate(w); ctx.fillStyle = '#ffe14a'; ctx.strokeStyle = '#14121c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -11); ctx.lineTo(-10, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+    cockpitRahmen(ctx, W, H, t, !stand.tag);
+  }
+  function zeichneDeck() {
+    const nacht = !stand.tag, boden = H * 0.74, sk = Math.min(1.6, Math.max(0.8, H / 560));
+    const kx = Math.max(0, Math.min(deck.breite * sk - W, deck.x * sk - W / 2));
+    ctx.fillStyle = nacht ? '#161a2b' : '#2a3350'; ctx.fillRect(0, 0, W, boden);
+    ctx.fillStyle = nacht ? '#10131f' : '#1f2640'; ctx.fillRect(0, boden, W, H - boden);
+    ctx.fillStyle = '#14121c'; ctx.fillRect(0, boden - 3, W, 6);
+    ctx.save(); ctx.translate(-kx, 0);
+    // Fenster mit Sternen
+    for (let i = 0; i < 6; i++) { const fx = (120 + i * 300) * sk, fy = boden * 0.14, fw = 190 * sk, fh = boden * 0.34; ctx.fillStyle = '#050813'; ctx.fillRect(fx, fy, fw, fh);
+      ctx.fillStyle = '#fff'; for (let k = 0; k < 9; k++) ctx.fillRect(fx + ((k * 53 + i * 17) % 100) / 100 * fw, fy + ((k * 31 + i * 7) % 100) / 100 * fh, 2, 2);
+      ctx.strokeStyle = '#14121c'; ctx.lineWidth = 4; ctx.strokeRect(fx, fy, fw, fh); }
+    for (const s of stationen()) { const sx = s.x * sk, bw = 120 * sk, bh = 110 * sk; ctx.fillStyle = s.farbe; ctx.strokeStyle = '#14121c'; ctx.lineWidth = 4; ctx.fillRect(sx - bw / 2, boden - bh, bw, bh); ctx.strokeRect(sx - bw / 2, boden - bh, bw, bh);
+      ctx.fillStyle = '#14121c'; ctx.font = `700 ${Math.round(18 * sk)}px Philosopher, serif`; ctx.textAlign = 'center'; ctx.fillText(s.name, sx, boden - bh / 2 + 6); }
+    const fx = deck.x * sk, fy = boden + (H - boden) * 0.45;
+    figur(ctx, stand.figur, fx, fy, 1.15 * sk, deck.phase, deck.dir);
+    sivaHolo(ctx, fx - deck.dir * 70 * sk, fy - 130 * sk, t, sk);
+    ctx.restore();
+    cockpitRahmen(ctx, W, H, t, nacht);
+  }
+  function zeichneStart() {
+    sternHintergrund(t * 20, t * 8, false);
+    const x = W * 0.5 + Math.cos(t * 0.3) * W * 0.25, y = H * 0.3 + Math.sin(t * 0.4) * 30;
+    schiff(ctx, x, y, Math.PI / 2 + Math.sin(t * 0.3) * 0.2, true, t, 1.4);
+  }
+  function zeichne() { if (szene === 'raum' && stand) zeichneRaum(); else if (szene === 'deck' && stand) zeichneDeck(); else zeichneStart(); }
+
+  // ---------- Hauptschleife ----------
+  sterne = Array.from({ length: 200 }, () => ({ x: zufall(0, 3000), y: zufall(0, 3000), r: zufall(0.5, 2), p: zufall(0, 6) }));
+  let letzte = performance.now();
+  function schleife(jetzt) {
+    const dt = Math.min(0.05, (jetzt - letzte) / 1000); letzte = jetzt; t += dt;
+    try { update(dt); zeichne(); } catch (e) { console.error(e); }
+    requestAnimationFrame(schleife);
+  }
+  startBildschirm();
+  requestAnimationFrame(schleife);
+  const url = new URLSearchParams(location.search);
+  if (url.has('test')) window.__v11 = { get stand() { return stand; }, get szene() { return szene; } };
+}
