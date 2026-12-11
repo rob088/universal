@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1020">
+<title>Universal V12 · 3D-Welt</title>
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="modulepreload" href="./js/app.js">
+<style>
+  @font-face { font-family: "Philosopher"; font-weight: 400; font-display: swap; src: url("../assets/fonts/philosopher-400.woff2") format("woff2"); }
+  @font-face { font-family: "Philosopher"; font-weight: 700 900; font-display: swap; src: url("../assets/fonts/philosopher-700.woff2") format("woff2"); }
+  :root { --gold: #c9a75a; --rand: rgba(255,255,255,.16); --grund: rgba(8,10,24,.78); --txt2: #c8c8d0; --ui: 1; }
+  html.kids { --ui: 1.2; --gold: #ffb84d; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; background: #0b1020; color: #eef0f4; font-family: "Philosopher", serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #welt, #flaeche2d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #flaeche2d { display: none; } html.modus-2d #flaeche2d { display: block; } html.modus-2d #welt { display: none; }
+  .leiste { position: fixed; z-index: 20; display: flex; gap: 6px; align-items: center; }
+  #oben { top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px; background: var(--grund); border-bottom: 1px solid var(--gold); font-size: calc(13px * var(--ui)); justify-content: space-between; }
+  #oben b { letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  .marke { padding: 2px 8px; border: 1px solid var(--rand); border-radius: 10px; color: var(--txt2); }
+  #menue { top: calc(env(safe-area-inset-top, 0px) + 40px); left: 8px; flex-direction: column; align-items: stretch; }
+  button { font: inherit; color: #eef0f4; background: var(--grund); border: 1px solid var(--rand); border-radius: 10px; padding: calc(7px * var(--ui)) calc(11px * var(--ui)); font-size: calc(14px * var(--ui)); cursor: pointer; }
+  button:hover, button.an { border-color: var(--gold); color: var(--gold); }
+  #hinweis { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); max-width: 94vw; padding: 6px 12px; border-radius: 10px; background: var(--grund); color: var(--txt2); font-size: calc(13px * var(--ui)); text-align: center; pointer-events: none; }
+  #aktion { position: fixed; z-index: 21; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 52px); padding: 8px 16px; border-radius: 12px; background: rgba(201,167,90,.92); color: #141420; font-weight: 700; font-size: calc(16px * var(--ui)); pointer-events: none; }
+  #info { position: fixed; z-index: 20; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 44px); padding: 8px 12px; border-radius: 10px; background: var(--grund); border: 1px solid var(--rand); font-size: calc(14px * var(--ui)); white-space: pre-line; text-align: right; }
+  #meldung { position: fixed; z-index: 30; left: 50%; top: 22%; transform: translateX(-50%); padding: 12px 20px; border-radius: 14px; background: rgba(12,16,38,.94); border: 1px solid var(--gold); font-size: calc(17px * var(--ui)); max-width: 90vw; text-align: center; }
+  #panel { position: fixed; z-index: 25; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 50px); width: min(360px, 92vw); max-height: 70vh; overflow: auto; padding: 12px 14px; border-radius: 14px; background: rgba(10,13,32,.92); border: 1px solid var(--gold); font-size: calc(14px * var(--ui)); }
+  #panel h2 { margin: 0 0 8px; font-size: calc(18px * var(--ui)); color: var(--gold); }
+  #panel .zeile { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 5px 0; }
+  #panel .zeile span { flex: 1; text-align: center; }
+  #panel .knoepfe { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  #panel canvas { width: 100%; border-radius: 10px; background: #050816; }
+  #laden { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: #0b1020; color: var(--txt2); font-size: 16px; transition: opacity .35s; }
+  #laden.weg { opacity: 0; pointer-events: none; }
+  #touch { position: fixed; z-index: 19; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); display: none; grid-template-columns: repeat(3, 52px); gap: 6px; }
+  #touch-rechts { position: fixed; z-index: 19; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 48px); display: none; gap: 6px; }
+  #touch button, #touch-rechts button { width: 52px; height: 52px; padding: 0; font-size: 20px; }
+  @media (pointer: coarse) { #touch { display: grid; } #touch-rechts { display: flex; } #menue { flex-direction: row; flex-wrap: wrap; right: 8px; } }
+  html.modus-2d #touch, html.modus-2d #touch-rechts { display: none; }
+</style>
+<script>
+  // Haken für Aras 3D-Figuren schon vor dem Laden verfügbar: window.UniV12.setCharacterBuilder(fn)
+  window.UniV12 = { setCharacterBuilder(fn) { window.UniV12._wartenderBauer = fn; return true; } };
+</script>
+</head>
+<body>
+<canvas id="welt"></canvas>
+<canvas id="flaeche2d"></canvas>
+<div id="oben" class="leiste"><span><b>Universal V12</b> · <span id="szenen-titel">3D-Welt</span></span><span class="leiste" style="position:static"><span class="marke" id="edition">Standard-Edition</span><button id="qualitaet" type="button">Grafik</button><a href="../" style="color:var(--txt2);font-size:.9em">Zu V11</a></span></div>
+<nav id="menue" class="leiste" aria-label="Orte">
+  <button type="button" data-szene="hub">Raumhafen</button>
+  <button type="button" data-szene="flug">Raumflug</button>
+  <button type="button" data-szene="haus">Haus</button>
+  <button type="button" data-szene="garderobe">Outfits</button>
+  <button type="button" data-szene="garage">Garagen</button>
+  <button type="button" data-szene="stadt">Heidelberg</button>
+</nav>
+<div id="info" hidden></div>
+<div id="aktion" hidden></div>
+<div id="meldung" hidden></div>
+<div id="panel" hidden></div>
+<div id="hinweis"></div>
+<div id="touch" aria-hidden="true">
+  <span></span><button type="button" data-taste="w">▲</button><span></span>
+  <button type="button" data-taste="a">◀</button><button type="button" data-taste="s">▼</button><button type="button" data-taste="d">▶</button>
+</div>
+<div id="touch-rechts" aria-hidden="true"><button type="button" data-taste="Shift">⇧</button><button type="button" data-taste=" ">⤒</button><button type="button" id="t-aktion" hidden>E</button></div>
+<div id="laden">Lade Welt …</div>
+<noscript><div style="position:fixed;inset:0;z-index:70;background:#0b1020;padding:40px;text-align:center">Bitte aktiviere JavaScript.</div></noscript>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
