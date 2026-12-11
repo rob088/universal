@@ -1,0 +1,39 @@
+:root { --u: 1; --ink: #14121c; --gold: #ffe14a; --panel: rgba(16,18,34,.94); }
+#v11 { position: fixed; inset: 0; font-family: "Philosopher", serif; color: #eef0f4; }
+#v11 button { font: 700 calc(16px * var(--u)) "Philosopher", serif; color: var(--ink); background: var(--gold); border: 3px solid var(--ink); border-radius: 12px; padding: calc(9px * var(--u)) calc(16px * var(--u)); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; touch-action: manipulation; }
+#v11 button.zweit { background: #e9ecf5; } #v11 button:disabled { opacity: .45; cursor: default; }
+#v11 button:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.v11-ebene { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 30; background: rgba(5,7,18,.6); padding: 16px; }
+.v11-ebene[hidden], .v11-hud[hidden], .v11-touch[hidden] { display: none !important; }
+.v11-karte { background: var(--panel); border: 3px solid var(--gold); border-radius: 18px; padding: calc(18px * var(--u)); max-width: min(560px, 94vw); max-height: 86vh; overflow: auto; box-shadow: 6px 6px 0 #000; font-size: calc(16px * var(--u)); line-height: 1.4; }
+.v11-karte h1 { margin: 0 0 4px; font-size: calc(34px * var(--u)); color: var(--gold); letter-spacing: .04em; }
+.v11-karte h2 { margin: 0 0 8px; font-size: calc(22px * var(--u)); color: var(--gold); }
+.v11-karte p { margin: 6px 0; } .v11-klein { font-size: .85em; color: #c8c8d0; }
+.v11-reihe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.v11-spalte { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.v11-wahl { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.v11-wahl > div { background: #1d2140; border: 3px solid #3a3f66; border-radius: 14px; padding: 8px; text-align: center; cursor: pointer; }
+.v11-wahl > div.an { border-color: var(--gold); }
+.v11-tasten td { padding: 2px 8px; } .v11-tasten kbd { background: #e9ecf5; color: var(--ink); border-radius: 5px; padding: 1px 6px; font-family: inherit; font-weight: 700; }
+.v11-hud { position: fixed; top: calc(var(--sat) + 26px); left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; padding: 6px 12px; z-index: 20; pointer-events: none; }
+.v11-chips { display: flex; flex-wrap: wrap; gap: 6px; } .v11-chip { background: rgba(10,12,26,.82); border: 2px solid #3a3f66; border-radius: 999px; padding: 3px 10px; font-size: calc(14px * var(--u)); white-space: nowrap; }
+.v11-chip b { color: var(--gold); }
+.v11-hud .v11-knopfe { pointer-events: auto; display: flex; gap: 6px; }
+.v11-hud .v11-knopfe button { padding: calc(5px * var(--u)) calc(10px * var(--u)); font-size: calc(14px * var(--u)); }
+.v11-auftrag { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--sat) + 70px); z-index: 19; background: rgba(10,12,26,.82); border: 2px solid var(--gold); border-radius: 10px; padding: 4px 12px; font-size: calc(14px * var(--u)); max-width: 86vw; text-align: center; pointer-events: none; }
+.v11-auftrag:empty { display: none; }
+.v11-toast { position: fixed; left: 50%; bottom: calc(var(--sab) + 120px); transform: translateX(-50%); z-index: 40; background: var(--gold); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 6px 14px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); pointer-events: none; transition: opacity .3s; max-width: 90vw; text-align: center; }
+.v11-hinweis { position: fixed; left: 50%; bottom: calc(var(--sab) + 70px); transform: translateX(-50%); z-index: 18; background: rgba(10,12,26,.85); border: 2px solid #6bc8ff; border-radius: 10px; padding: 4px 12px; pointer-events: none; font-size: calc(15px * var(--u)); }
+.v11-hinweis:empty { display: none; }
+.v11-touch { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+.v11-stick { position: absolute; left: 0; top: 30%; bottom: 0; width: 50%; pointer-events: auto; }
+.v11-stick-basis { position: absolute; width: calc(120px * var(--u)); height: calc(120px * var(--u)); margin: calc(-60px * var(--u)) 0 0 calc(-60px * var(--u)); border-radius: 50%; border: 3px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); left: 90px; bottom: 40px; }
+.v11-stick-knopf { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,225,74,.8); border: 3px solid var(--ink); left: 50%; top: 50%; }
+.v11-tk { position: absolute; right: calc(var(--sar) + 14px); bottom: calc(var(--sab) + 40px); display: flex; flex-direction: column; gap: 10px; align-items: flex-end; pointer-events: auto; }
+.v11-tk button { min-width: calc(92px * var(--u)); min-height: calc(52px * var(--u)); }
+.v11-pfeile { position: absolute; left: 16px; bottom: calc(var(--sab) + 40px); display: flex; gap: 12px; pointer-events: auto; }
+.v11-pfeile button { width: calc(72px * var(--u)); height: calc(64px * var(--u)); font-size: calc(26px * var(--u)) !important; }
+.v11-dialog-wer { color: #6bc8ff; font-weight: 700; }
+.v11-laden-zeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #3a3f66; padding: 6px 0; }
+.v11-start-bild { display: block; margin: 0 auto; }
+@media (max-height: 460px) { .v11-hud { top: calc(var(--sat) + 22px); } .v11-auftrag { top: calc(var(--sat) + 58px); } .v11-karte h1 { font-size: calc(26px * var(--u)); } }
