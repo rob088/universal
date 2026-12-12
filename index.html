@@ -514,7 +514,8 @@ const DEFAULT_SAVE=()=>({
  settings:{minimap:true,weather:true,dayNight:true,ads:true},
  shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
- stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false
+ stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false,
+ events:{market:0,marketDone:false,geminids:0,geminidsDone:false}
 });
 let S=DEFAULT_SAVE();
 function sanitizeSave(raw){
@@ -535,6 +536,12 @@ function sanitizeSave(raw){
    size:num(c.size,1,0.8,1.25)};
  }
  out.coins=num(raw.coins,d.coins,0,999999);out.storySeen=!!raw.storySeen;
+ if(raw.events&&typeof raw.events==='object'){
+  out.events.market=Math.round(num(raw.events.market,0,0,4));
+  out.events.marketDone=!!raw.events.marketDone;
+  out.events.geminids=Math.round(num(raw.events.geminids,0,0,8));
+  out.events.geminidsDone=!!raw.events.geminidsDone;
+ }
  out.chakra=Math.round(num(raw.chakra,1,1,7));
  out.energy=num(raw.energy,100,0,100);
  out.missionIdx=Math.round(num(raw.missionIdx,0,0,99));
@@ -654,7 +661,9 @@ const QUESTS=[
  {id:'q_car',title:'Stadtfahrt',desc:'Fahre einmal mit dem Auto durch Heidelberg.',goal:1,reward:40,kind:'car'},
  {id:'q_meditate',title:'Innere Ruhe',desc:'Meditiere 10 Sekunden (Taste C oder Menü).',goal:10,reward:50,kind:'meditate'},
  {id:'q_cast',title:'Element-Übung',desc:'Wirke 12 Elemente.',goal:12,reward:55,kind:'cast'},
- {id:'q_fly',title:'Zu den Sternen',desc:'Fliege einmal mit dem Raumschiff.',goal:1,reward:120,kind:'fly'}
+ {id:'q_fly',title:'Zu den Sternen',desc:'Fliege einmal mit dem Raumschiff.',goal:1,reward:120,kind:'fly'},
+ {id:'q_market',title:'Weihnachtsmarkt-Auftrag',desc:'Hilf Lena, Mara und Nikos: Kerzen und Gewürze für den Markt-Abend.',goal:4,reward:0,kind:'market'},
+ {id:'q_geminiden',title:'Geminiden-Nacht',desc:'Sammle 8 Sternschnuppen-Splitter in der Nacht vom 13. auf den 14. Dezember.',goal:8,reward:0,kind:'geminid'}
 ];
 const GOODS=[
  {id:'nahrung',name:'Nahrung',base:6},{id:'holz',name:'Holz',base:8},
@@ -5647,6 +5656,171 @@ rain.visible=false;scene.add(rain);
  addCrystal('hd1',-52,-24);addCrystal('hd2',8,42,4.6);addCrystal('hd3',-6,72);
  addNode('nahrung',-24,58);addNode('holz',-60,30);addNode('stein',64,-22);
 }
+
+/* ---------- Weihnachtsmarkt Heidelberg + Geminiden ---------- */
+const ICE_RINK={x:34,z:36,rx:9.5,rz:6.6};
+function onIce(x,z){const dx=(x-ICE_RINK.x)/ICE_RINK.rx,dz=(z-ICE_RINK.z)/ICE_RINK.rz;return dx*dx+dz*dz<1;}
+const marketLights=[];
+function lightChain(x1,y1,z1,x2,y2,z2,n=9){
+ for(let i=0;i<=n;i++){const t=i/n;
+  const sag=Math.sin(t*Math.PI)*-0.55;
+  addSphere(scene,x1+(x2-x1)*t,y1+(y2-y1)*t+sag,z1+(z2-z1)*t,0.11,
+   [0xffd98a,0xff9d7a,0xa5f3fc,0xf6dd8f][i%4],{e:1.1,shadow:false});}
+}
+function marketStall(x,z,rotY,name,item,roofColor){
+ const y=groundH(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;scene.add(g);
+ addBox(g,0,1.05,0,3.4,2.1,2.0,0x7a5230,{collide:false});
+ addBox(g,0,1.25,1.06,3.2,0.16,0.5,0x9a6a3d);
+ addBox(g,0,0.75,1.02,3.0,0.85,0.1,0x5f3d22,{shadow:false});
+ const roof=addCone(g,0,2.85,0,2.9,1.5,roofColor,{seg:4});
+ roof.rotation.y=Math.PI/4;roof.scale.set(1.25,1,0.82);
+ addBox(g,0,3.62,0,3.6,0.1,0.24,0xffffff,{shadow:false});
+ for(const sx of[-1.45,1.45])addCyl(g,sx,1.5,1.0,0.07,0.07,3.0,0x5f3d22);
+ for(let i=0;i<7;i++)addSphere(g,-1.5+i*0.5,2.32-Math.sin(i/6*Math.PI)*0.28,1.18,0.1,
+  [0xffd98a,0xff9d7a,0xa5f3fc][i%3],{e:1.2,shadow:false});
+ for(let i=0;i<5;i++)addSphere(g,-1.2+i*0.6,1.55,1.12,0.17,[0xd97706,0xb45309,0xf6dd8f,0x9a3412,0xe8c15a][i],{shadow:false});
+ const pl=new THREE.PointLight(0xffc98a,0,15,1.6);pl.position.set(x,y+2.6,z);scene.add(pl);marketLights.push(pl);
+ colliders.push({x1:x-1.8,x2:x+1.8,z1:z-1.3,z2:z+1.3,top:y+2.4});
+ addInteract(x,z,4.6,name,()=>marketStallTalk(name,item));
+ return g;
+}
+function snowPine(x,z,s=1){
+ const y=groundH(x,z),g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+ addCyl(g,0,0.9*s,0,0.2*s,0.28*s,1.8*s,0x5f4630);
+ addCone(g,0,2.9*s,0,1.75*s,4.2*s,0x1e5c38);
+ addCone(g,0,4.4*s,0,1.3*s,3.2*s,0x256b42);
+ addCone(g,0,3.55*s,0,1.35*s,0.5*s,0xf4f8ff,{shadow:false});
+ addCone(g,0,5.15*s,0,0.95*s,0.45*s,0xf4f8ff,{shadow:false});
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+  addSphere(g,Math.cos(a)*1.15*s,(2.4+(i%3)*0.8)*s,Math.sin(a)*1.15*s,0.1,
+   [0xffd98a,0xff9d7a,0xa5f3fc][i%3],{e:1.1,shadow:false});}
+ colliders.push({x1:x-0.35*s,x2:x+0.35*s,z1:z-0.35*s,z2:z+0.35*s,top:y+2*s});
+ return g;
+}
+{
+ /* Stände rund um den Marktplatz + großer Tannenbaum */
+ marketStall(-3,-4,0.5,'Sternenpunsch bei Lena','Sternenpunsch',0x8a3324);
+ marketStall(6,-6,0,'Lebkuchenhaus Mara','Lebkuchen',0x6e4258);
+ marketStall(15,-3,-0.5,'Kerzen & Sterne','Bienenwachskerze',0x14532d);
+ marketStall(-5,8,1.2,'Heiße Maronen','Maronen',0x7c4a3a);
+ marketStall(17,9,-1.1,'Holzspielzeug am Schloss','Holzkreisel',0x334155);
+ marketStall(0,16,2.6,'Waffeln am Brunnen','Waffel',0x9a4a38);
+ const ty=groundH(6,6);
+ snowPine(6,12.5,1.9);
+ addSphere(scene,6,ty+11.6,12.5,0.42,0xf6dd8f,{e:1.4,shadow:false});
+ groundText(scene,'Weihnachtsmarkt',6,ty+9.5,6,0.95,'#ffe9a8');
+ addDiscovery('weihnachtsmarkt','Weihnachtsmarkt Marktplatz',6,6,15);
+ lightChain(-3,groundH(-3,-4)+3.6,-4,6,groundH(6,-6)+3.6,-6);
+ lightChain(6,groundH(6,-6)+3.6,-6,15,groundH(15,-3)+3.6,-3);
+ lightChain(-5,groundH(-5,8)+3.6,8,6,ty+8.5,12.5);
+ lightChain(17,groundH(17,9)+3.6,9,6,ty+8.5,12.5);
+ /* Winterwäldchen am Kornmarkt */
+ const kx=-26,kz=36;
+ addCyl(scene,kx,groundH(kx,kz)+0.05,kz,12,12.6,0.22,0xeef4fb,{seg:26,platform:true});
+ for(const [px,pz,ps] of [[-32,30,1.2],[-27,28,1.5],[-21,31,1.1],[-33,38,1.4],[-26,39,1.7],[-19,38,1.25],[-30,45,1.15],[-22,45,1.35],[-26,33,0.95]])
+  snowPine(px,pz,ps);
+ for(const [lx,lz] of [[-26,30],[-20,42],[-32,42]])lamp(scene,lx,lz);
+ lightChain(-32,groundH(-32,30)+5.6,30,-21,groundH(-21,31)+5.2,31,11);
+ lightChain(-33,groundH(-33,38)+6.4,38,-19,groundH(-19,38)+5.8,38,11);
+ groundText(scene,'Kornmarkt · Winterwäldchen',kx,groundH(kx,kz)+8.6,kz,0.9,'#dbeafe');
+ addDiscovery('kornmarkt','Winterwäldchen am Kornmarkt',kx,kz,15);
+ /* Eisbahn am Karlsplatz */
+ const iy=groundH(ICE_RINK.x,ICE_RINK.z);
+ const ice=addCyl(scene,ICE_RINK.x,iy+0.1,ICE_RINK.z,ICE_RINK.rx,ICE_RINK.rx,0.2,0xbfe3f5,{seg:32,platform:true});
+ ice.scale.z=ICE_RINK.rz/ICE_RINK.rx;
+ const rim=addCyl(scene,ICE_RINK.x,iy+0.28,ICE_RINK.z,ICE_RINK.rx+0.45,ICE_RINK.rx+0.45,0.34,0x8a6844,{seg:32});
+ rim.scale.z=(ICE_RINK.rz+0.45)/(ICE_RINK.rx+0.45);
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;
+  const lx=ICE_RINK.x+Math.cos(a)*(ICE_RINK.rx+1.3),lz=ICE_RINK.z+Math.sin(a)*(ICE_RINK.rz+1.3);
+  lamp(scene,lx,lz);
+  addSphere(scene,lx,groundH(lx,lz)+3.9,lz,0.14,0xa5f3fc,{e:1.1,shadow:false});}
+ snowPine(24,44,1.2);snowPine(45,44,1.35);snowPine(45,28,1.1);
+ groundText(scene,'Karlsplatz · Eisbahn',ICE_RINK.x,iy+7.6,ICE_RINK.z,0.9,'#bae6fd');
+ addDiscovery('eisbahn','Eisbahn am Karlsplatz',ICE_RINK.x,ICE_RINK.z,14);
+ const il=new THREE.PointLight(0xbfdbfe,0,26,1.4);il.position.set(ICE_RINK.x,iy+6,ICE_RINK.z);
+ scene.add(il);marketLights.push(il);
+}
+/* Schnee über Heidelberg */
+const snowGeo=new THREE.BufferGeometry();
+{const pts=[];for(let i=0;i<650;i++)pts.push((Math.random()-0.5)*95,Math.random()*40,(Math.random()-0.5)*95);
+ snowGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));}
+const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:0.22,transparent:true,opacity:0.9}));
+snow.visible=false;scene.add(snow);
+/* Geminiden: Meteorregen + Sternschnuppen-Splitter */
+const geminids={forced:null,active:false,spawnT:0,meteors:[],shards:[]};
+function geminidsDateActive(now=new Date()){
+ const m=now.getMonth(),d=now.getDate(),h=now.getHours();
+ return m===11&&((d===13&&h>=16)||(d===14&&h<7));
+}
+function geminidsOn(){return geminids.forced!==null?geminids.forced:geminidsDateActive();}
+function setGeminids(on){
+ geminids.forced=on===null||on===undefined?null:!!on;
+ if(geminids.forced)toast('Geminiden-Nacht: Sternschnuppen über Heidelberg und dem Aussichtsdeck ✦',4200);
+ return geminidsOn();
+}
+function spawnMeteor(){
+ const deck=player.zone==='deck';
+ const cx=deck?DX:player.x,cz=deck?DZ:player.z,cy=deck?DECK_Y:player.y;
+ const sx=cx+(Math.random()-0.5)*260,sy=cy+95+Math.random()*55,sz=cz-120-Math.random()*80;
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-9,3.4,2.5],3));
+ const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xfff3c4,transparent:true,opacity:0.95}));
+ line.position.set(sx,sy,sz);scene.add(line);
+ const head=addSphere(scene,sx,sy,sz,0.55,0xfff3c4,{e:1.5,shadow:false});
+ geminids.meteors.push({line,head,vx:52+Math.random()*26,vy:-19-Math.random()*8,vz:13,life:1.5+Math.random()});
+}
+function spawnShard(){
+ if(geminids.shards.length>=7)return;
+ const deck=player.zone==='deck';
+ const a=Math.random()*Math.PI*2,d=7+Math.random()*17;
+ const x=(deck?DX:6)+Math.cos(a)*d,z=(deck?DZ:8)+Math.sin(a)*d;
+ const y=deck?DECK_Y+1.1:Math.max(groundH(x,z),0)+1.1;
+ const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),
+  new THREE.MeshLambertMaterial({color:0xf6dd8f,emissive:0xf6dd8f,emissiveIntensity:1.1}));
+ m.position.set(x,y,z);m.userData={baseY:y};scene.add(m);geminids.shards.push(m);
+}
+function updateWinterAndGeminids(dt,dayF){
+ const nearHd=player.zone==='world'&&dist2d(player.x,player.z,0,10)<105;
+ snow.visible=nearHd;
+ if(snow.visible){
+  snow.position.set(player.x,player.y+3,player.z);
+  const pos=snowGeo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   let y=pos.getY(i)-dt*(2.1+(i%5)*0.35);if(y<0)y=40;
+   pos.setY(i,y);pos.setX(i,pos.getX(i)+Math.sin(performance.now()/900+i)*dt*0.55);
+  }
+  pos.needsUpdate=true;
+ }
+ const warm=clamp(1.15-dayF,0.12,1);
+ for(const pl of marketLights)pl.intensity=warm*22;
+ const on=geminidsOn()&&(player.zone==='deck'||nearHd);
+ geminids.active=on;
+ if(on){
+  geminids.spawnT-=dt;
+  if(geminids.spawnT<=0){geminids.spawnT=0.34+Math.random()*0.7;spawnMeteor();
+   if(Math.random()<0.4)spawnShard();}
+ }
+ for(let i=geminids.meteors.length-1;i>=0;i--){const mt=geminids.meteors[i];
+  mt.life-=dt;mt.line.position.x+=mt.vx*dt;mt.line.position.y+=mt.vy*dt;mt.line.position.z+=mt.vz*dt;
+  mt.head.position.copy(mt.line.position);
+  mt.line.material.opacity=Math.max(0,Math.min(0.95,mt.life));
+  if(mt.life<=0){scene.remove(mt.line);scene.remove(mt.head);geminids.meteors.splice(i,1);}}
+ for(let i=geminids.shards.length-1;i>=0;i--){const m=geminids.shards[i];
+  m.rotation.y+=dt*2.6;m.position.y=m.userData.baseY+Math.sin(performance.now()/420+i)*0.16;
+  if(player.mode==='walk'&&dist2d(player.x,player.z,m.position.x,m.position.z)<2.1&&
+     Math.abs(player.y+1.1-m.position.y)<2.6){
+   scene.remove(m);geminids.shards.splice(i,1);
+   burst(m.position.x,m.position.y,m.position.z,0xf6dd8f,24,3.8);
+   S.events.geminids=Math.min(8,(S.events.geminids||0)+1);
+   questEvent('geminid');
+   if(S.events.geminids>=8&&!S.events.geminidsDone){
+    S.events.geminidsDone=true;addCoins(100,'Geminiden-Sammelauftrag');
+    toast('Sammelauftrag geschafft: 8 Sternschnuppen-Splitter · +100 Coins',4600);
+   }else toast('Sternschnuppen-Splitter '+S.events.geminids+' / 8');
+   save();
+  }}
+}
+
 /* ---------- Athen ---------- */
 {
  /* Akropolis + Parthenon */
@@ -6459,6 +6633,7 @@ addNpc('simon',-10,68,3.0);
 addNpc('siva',39,-23,2.4);
 addNpc('laura',60,-24,-2.2);
 addNpc('robin_adult',2,16,3.0);
+addNpc('christine_fee',-1.2,-1.2,2.6,{name:'Lena'});
 addNpc('doris',14,18,-0.8,{name:'Händlerin Mara'});
 addNpc('simon',294,-8,2.8,{name:'Händler Nikos'});
 addNpc('robin',250,26,-2.2,{name:'Händlerin Eleni'});
@@ -6909,8 +7084,9 @@ function registerInteractions(){
  addInteract(2,16,4.4,'Sprechen: Robin',()=>openRobinDialog());
  addInteract(39,-23,4.4,'Sprechen: Siva',()=>openNpcDialog('Siva',
   '„Handeln heißt: Wert erkennen, bevor andere ihn sehen. Drei Aufträge und 120 Coins – dann gehören dir die Sterne.“'));
- addInteract(14,18,4,'Händlerin Mara',()=>openTrader('mara','Händlerin Mara · Heidelberg'));
- addInteract(294,-8,4,'Händler Nikos',()=>openTrader('nikos','Händler Nikos · Athen'));
+ addInteract(-1.2,-1.2,4.4,'Sprechen: Lena · Weihnachtsmarkt',()=>marketTalk('lena'));
+ addInteract(14,18,4,'Händlerin Mara',()=>marketTalk('mara'));
+ addInteract(294,-8,4,'Händler Nikos',()=>marketTalk('nikos'));
  addInteract(250,26,4,'Händlerin Eleni',()=>openTrader('eleni','Händlerin Eleni · Piräus'));
  addInteract(18,6,4.4,'Kleidungsgeschäft',()=>openOutfits('Heidelberg'));
  addInteract(310,2,4.4,'Kleidungsgeschäft',()=>openOutfits('Athen'));
@@ -7211,7 +7387,8 @@ function openMenu(){
   ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
   ['♟','Konto','Profil & Spielstand-Code','account'],
   ['⚙','Einstellungen','Minimap, Wetter, Tag & Nacht','settings'],
-  ['☯','Meditation',player.meditating?'Beenden':'Energie sammeln (C)','meditate']
+  ['☯','Meditation',player.meditating?'Beenden':'Energie sammeln (C)','meditate'],
+  ['✦','Sternkarte','Geminiden · Radiant Zwillinge · Phaethon','starchart']
  ];
  openSheet('Menü','<p class="muted">Alles an einem Ort – die Welt bleibt ruhig.</p><div class="menuGrid">'+
   tiles.map(t=>'<button type="button" class="menuTile" data-act="'+t[3]+'"><span class="ic">'+t[0]+
@@ -7448,6 +7625,52 @@ function openNpcDialog(name,text){
  const npc=NPCS.find(n=>n.name===name);
  if(npc)npc.fig.waveT=1.6;
 }
+
+function marketStallTalk(name,item){
+ openSheet(name,'<p>Warme Lichter, Tannenduft und '+esc(item)+' für 8 Coins. '+
+  'Der Weihnachtsmarkt gehört ganz Heidelberg – nur Coins, keine echten Preise.</p>'+
+  '<p><button class="pillBtn" data-act="marketBuy" data-id="'+esc(item)+'">'
+  +esc(item)+' · 8 Coins</button> <button class="pillBtn plain" data-act="close">Weiter bummeln</button></p>');
+}
+function marketTalk(who){
+ const step=S.events.market||0;
+ if(who==='lena'){
+  if(step===0){S.events.market=1;save();
+   openNpcDialog('Lena · Sternenpunsch','„Du kommst wie gerufen! Für den großen Markt-Abend fehlen mir Bienenwachskerzen von Mara und Wintergewürze von Nikos in Athen. Holst du sie? Belohnung: 120 Coins – und der erste Punsch geht aufs Haus.“');}
+  else if(step===3){S.events.market=4;S.events.marketDone=true;questEvent('market',4);save();
+   addCoins(120,'Markt-Auftrag');
+   openNpcDialog('Lena · Sternenpunsch','„Kerzen von Mara, Gewürze von Nikos – der Markt leuchtet! Danke dir. 120 Coins und ein warmer Sternenpunsch für dich.“');}
+  else if(step>=4)openNpcDialog('Lena · Sternenpunsch','„Der Weihnachtsmarkt strahlt. Frohe Weihnachten in Heidelberg!“');
+  else openNpcDialog('Lena · Sternenpunsch',step===1?
+   '„Mara steht gleich hier am Marktplatz, östlich von mir. Sie hat die Bienenwachskerzen.“':
+   '„Nikos wartet an der Agora in Athen. Segle von hier nach Piräus – die Gewürze duften schon.“');
+ }else if(who==='mara'){
+  if(step===1){S.events.market=2;save();
+   openNpcDialog('Händlerin Mara','„Lena schickt dich? Hier, Bienenwachskerzen für ihren Stand. Jetzt fehlen nur Nikos’ Wintergewürze aus Athen – er steht an der Agora.“');}
+  else openTrader('mara','Händlerin Mara · Heidelberg');
+ }else if(who==='nikos'){
+  if(step===2){S.events.market=3;save();
+   openNpcDialog('Händler Nikos','„Für Lenas Weihnachtsmarkt? Nimm Zimt, Nelken und Sternanis – Grüße nach Heidelberg! Bring alles zu Lena an den Marktplatz.“');}
+  else openTrader('nikos','Händler Nikos · Athen');
+ }
+}
+function openStarChart(){
+ const on=geminidsOn();
+ openSheet('Sternkarte · Geminiden',
+  '<div class="missionCard"><div class="shopDeal">Nacht vom 13. auf den 14. Dezember</div>'+
+  '<div class="t">✦ Geminiden-Meteorregen</div>'+
+  '<p>Der Radiant der Geminiden liegt im Sternbild <b>Zwillinge</b> – von dort scheinen die '+
+  'Sternschnuppen auszustrahlen. Ihr Ursprungskörper ist der Asteroid <b>Phaethon</b>, '+
+  'der der Sonne näher kommt als fast jeder andere Asteroid.</p>'+
+  '<p>Im Spiel siehst du den Meteorregen in dieser Nacht über Heidelberg und auf dem '+
+  'Aussichtsdeck der Universal One. Sammle 8 Sternschnuppen-Splitter für 100 Coins.</p>'+
+  '<div class="muted">Status: '+(on?'gerade aktiv ✦':'gerade nicht aktiv')+
+  ' · Splitter: '+(S.events.geminids||0)+' / 8'+(S.events.geminidsDone?' · Auftrag geschafft ✓':'')+'</div></div>'+
+  '<div class="rowItem"><div class="grow"><div class="t">Weihnachtsmarkt Heidelberg</div>'+
+  '<div class="d">Stände am Marktplatz, Winterwäldchen am Kornmarkt, Eisbahn am Karlsplatz. '+
+  'Markt-Auftrag bei Lena, Mara und Nikos: '+(S.events.marketDone?'geschafft ✓':'Schritt '+(S.events.market||0)+' / 4')+'</div></div>'+
+  '<button class="pillBtn" data-act="goto" data-id="heidelberg">Nach Heidelberg</button></div>');
+}
 function openEricDialog(){
  const eric=NPCS.find(n=>n.id==='magic_eric');
  if(eric)eric.fig.waveT=1.8;
@@ -7603,6 +7826,9 @@ function drawMap(cv,mini=false){
  dot(322,-62,'#f6dd8f',mini?3:5,'Akropolis');
  dot(-268,-182,'#84cc16',mini?3:5,'Seven Refuges');
  dot(64,-28,'#22d3ee',mini?2.6:4.5,'Access Point');
+ dot(6,6,'#ffd98a',mini?3:5.5,'Weihnachtsmarkt');
+ dot(-26,36,'#dbeafe',mini?2.6:4.5,'Kornmarkt');
+ dot(34,36,'#bae6fd',mini?2.6:4.5,'Eisbahn Karlsplatz');
  const m=currentMission();
  if(m.target&&player.zone==='world'){
   const x=tr.x(m.target.x),y=tr.z(m.target.z),pulse=8+Math.sin(performance.now()/280)*2.4;
@@ -7657,6 +7883,8 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='chars')openChars();
  else if(act==='mission')openMission();
  else if(act==='quests')openQuests();
+ else if(act==='starchart')openStarChart();
+ else if(act==='marketBuy'){if(spendCoins(8)){G.energy=clamp(G.energy+35,0,100);toast(id+' genossen · Energie +35');}closeSheet();}
  else if(act==='city')openCity();
  else if(act==='ship')openShip();
  else if(act==='traders')openTraders();
@@ -8016,12 +8244,20 @@ function updatePlayer(dt){
    let diff=((ang-player.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
    player.heading+=diff*Math.min(1,dt*11);
    const inWater=player.zone==='world'&&groundH(player.x,player.z)<-0.7;
-   const target=(run?7.5:4.2)*iv.mag*(player.swimming?0.55:inWater?0.45:1);
-   player.speed=lerp(player.speed,target,Math.min(1,dt*9));
+   const ice=player.zone==='world'&&onIce(player.x,player.z);
+   const target=(run?7.5:4.2)*iv.mag*(player.swimming?0.55:inWater?0.45:ice?1.5:1);
+   player.speed=lerp(player.speed,target,Math.min(1,dt*(ice?2.1:9)));
+   if(ice&&player.speed>5.5&&Math.random()<dt*9)burst(player.x,player.y+0.25,player.z,0xdff3ff,5,1.4);
    let nx=player.x+Math.sin(player.heading)*player.speed*dt;
    let nz=player.z+Math.cos(player.heading)*player.speed*dt;
    [nx,nz]=collide(nx,nz);
    player.x=nx;player.z=nz;
+  }else if(player.zone==='world'&&onIce(player.x,player.z)&&player.speed>0.35){
+   /* Schlittschuh-Gleiten: langsam auslaufen statt hart stoppen */
+   player.speed=lerp(player.speed,0,Math.min(1,dt*0.75));
+   let gx=player.x+Math.sin(player.heading)*player.speed*dt;
+   let gz=player.z+Math.cos(player.heading)*player.speed*dt;
+   [gx,gz]=collide(gx,gz);player.x=gx;player.z=gz;
   }else player.speed=lerp(player.speed,0,Math.min(1,dt*10));
   /* Schwimmen & Tauchen */
   const deepWater=player.zone==='world'&&groundH(player.x,player.z)<-1.25;
@@ -8365,6 +8601,7 @@ function updateSystems(dt){
   }
   pos.needsUpdate=true;
  }
+ updateWinterAndGeminids(dt,dayF);
 }
 let hudT=0,savePosT=0;
 function updateHud(dt){
@@ -8435,6 +8672,9 @@ function getState(){
   crystals:S.crystals.length,era:ERAS[S.city.era],
   waypoint:S.waypoint,started:G.started,selectOpen:G.selectOpen,
   resources:{...S.resources},swimming:!!player.swimming,diving:!!player.diving,air:Math.round(player.air),
+  events:{market:S.events.market,marketDone:!!S.events.marketDone,
+   geminids:S.events.geminids,geminidsDone:!!S.events.geminidsDone,
+   geminidsActive:geminids.active,onIce:player.zone==='world'&&onIce(player.x,player.z)},
   shop:{weapons:[...S.shop.weapons],runes:[...S.shop.runes],companions:[...S.shop.companions],
    companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
@@ -8501,6 +8741,9 @@ window.__U17={
  openShop:()=>{openShop();return getState();},
  setCompanion:id=>{if(!S.shop.companions.includes(id))S.shop.companions.push(id);
   S.shop.companion=id;save();refreshCompanion();return getState();},
+ geminids:on=>{setGeminids(on);return getState();},
+ openStarChart:()=>{openStarChart();return getState();},
+ marketTalk:who=>{marketTalk(who||'lena');return getState();},
  closePanel:()=>{closeSheet();return getState();}
 };
 window.__U14=window.__U17;window.__U15=window.__U17;window.__U16=window.__U17;
