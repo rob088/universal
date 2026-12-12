@@ -262,7 +262,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
   <div id="selAbility"></div>
  </div>
  <div id="customPanel" class="glass">
-  <h3>Eigener Charakter</h3>
+  <h3 id="editorTitle">Charakter anpassen</h3>
   <div class="fRow"><label for="ccName">Name</label><input id="ccName" type="text" maxlength="24"></div>
   <div class="fRow"><label for="ccModel">Modell-Basis</label><select id="ccModel">
    <option value="mage">Magier</option><option value="rogue">Wanderer</option>
@@ -280,10 +280,27 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
    <option value="raumschiff">Raumschiff</option><option value="festlich">Festlich</option></select></div>
   <div class="fRow"><label for="ccAbility">Q-Fähigkeit</label><select id="ccAbility"></select></div>
   <div class="fRow"><label for="ccSize">Größe</label><input id="ccSize" type="range" min="85" max="115" value="100"></div>
+  <div class="fRow"><label for="ccSkin">Hautfarbe</label><input id="ccSkin" type="color">
+   <label for="ccHairColor" style="flex:0 0 auto">Haarfarbe</label><input id="ccHairColor" type="color"></div>
+  <div class="fRow"><label for="ccHairStyle">Haarstil</label><select id="ccHairStyle">
+   <option value="original">Original</option><option value="lang">Lang</option>
+   <option value="kurz">Kurz</option><option value="kapuze">Kapuze</option>
+   <option value="hut">Hut</option><option value="keine">Keine</option></select></div>
+  <div class="fRow"><label for="ccBuild">Statur</label><select id="ccBuild">
+   <option value="schlank">Schlank</option><option value="normal">Normal</option>
+   <option value="kraeftig">Kräftig</option></select></div>
+  <div class="fRow"><label for="ccPropOn">Prop</label><select id="ccPropOn">
+   <option value="an">An</option><option value="aus">Aus</option></select>
+   <label for="ccVariant" style="flex:0 0 auto">Outfit</label><select id="ccVariant">
+   <option value="original">Original</option><option value="hell">Hell</option>
+   <option value="dunkel">Dunkel</option><option value="festlich">Festlich</option></select></div>
+  <div class="fRow"><button id="editorReset" class="ghostBtn" type="button" style="flex:1">Zurücksetzen</button>
+   <button id="editorClose" class="ghostBtn" type="button" style="flex:1">Fertig</button></div>
  </div>
  <div id="selCards"></div>
  <div id="selFoot">
-  <button id="selCustomBtn" class="ghostBtn" type="button">Eigener Charakter</button>
+  <button id="selEditBtn" class="ghostBtn" type="button">Anpassen</button>
+  <button id="selCustomBtn" class="ghostBtn" type="button">Eigener</button>
   <button id="selStart" class="bigBtn" type="button">Los geht's</button>
  </div>
 </section>
@@ -499,7 +516,9 @@ const SAVE_KEY='u_v17n_save';
 const DEFAULT_SAVE=()=>({
  character:'magic_eric',
  custom:{name:'Mein Charakter',model:'rogue',color:'#7c3aed',accent:'#e8c15a',
-  accessory:'staff',outfit:'alltag',ability:'magic_eric',size:1},
+  accessory:'staff',outfit:'alltag',ability:'magic_eric',size:1,
+  skin:'#e9b98d',hairColor:'#4a3220',hairStyle:'kurz',build:'normal',propOn:true,variant:'original'},
+ looks:{},
  coins:80,chakra:1,energy:100,
  missionIdx:0,missionCount:0,missionsDone:0,
  quests:{},discoveries:[],crystals:[],
@@ -530,7 +549,23 @@ function sanitizeSave(raw){
    accent:/^#[0-9a-f]{6}$/i.test(c.accent||'')?c.accent:d.custom.accent,
    accessory:str(c.accessory,'staff'),outfit:str(c.outfit,'alltag'),
    ability:ABILITIES[c.ability]?c.ability:'magic_eric',
-   size:num(c.size,1,0.8,1.25)};
+   size:num(c.size,1,0.8,1.25),
+   skin:/^#[0-9a-f]{6}$/i.test(c.skin||'')?c.skin:d.custom.skin,
+   hairColor:/^#[0-9a-f]{6}$/i.test(c.hairColor||'')?c.hairColor:d.custom.hairColor,
+   hairStyle:['original','lang','kurz','kapuze','hut','keine'].includes(c.hairStyle)?c.hairStyle:'kurz',
+   build:['schlank','normal','kraeftig'].includes(c.build)?c.build:'normal',
+   propOn:c.propOn!==false,
+   variant:['original','hell','dunkel','festlich'].includes(c.variant)?c.variant:'original'};
+ }
+ if(raw.looks&&typeof raw.looks==='object'){
+  for(const id of CHAR_ORDER){const L=raw.looks[id];if(!L||typeof L!=='object')continue;
+   const hex=(v,f)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:f;
+   out.looks[id]={skin:hex(L.skin,'#e9b98d'),hairColor:hex(L.hairColor,'#4a3220'),
+    hairStyle:['original','lang','kurz','kapuze','hut','keine'].includes(L.hairStyle)?L.hairStyle:'original',
+    cloth:hex(L.cloth,'#445577'),accent:hex(L.accent,'#e8c15a'),
+    build:['schlank','normal','kraeftig'].includes(L.build)?L.build:'normal',
+    size:num(L.size,1,0.8,1.25),propOn:L.propOn!==false,
+    variant:['original','hell','dunkel','festlich'].includes(L.variant)?L.variant:'original'};}
  }
  out.coins=num(raw.coins,d.coins,0,999999);out.storySeen=!!raw.storySeen;
  if(raw.events&&typeof raw.events==='object'){
@@ -6500,13 +6535,32 @@ function profileOf(id){
   return{name:c.name,model:c.model,tex:null,color:new THREE.Color(c.color).getHex(),
    css:c.color,tint:new THREE.Color(c.color).lerp(new THREE.Color(0xffffff),0.22).getHex(),
    accent:new THREE.Color(c.accent).getHex(),role:'Eigener Charakter · '+c.outfit,
-   prop:c.accessory,burst:new THREE.Color(c.accent).getHex(),abilityId:c.ability,size:c.size};
+   prop:c.propOn===false?'none':c.accessory,burst:new THREE.Color(c.accent).getHex(),
+   abilityId:c.ability,size:c.size,skin:new THREE.Color(c.skin||'#e9b98d').getHex(),
+   hair:new THREE.Color(c.hairColor||'#4a3220').getHex(),hairStyle:c.hairStyle||'kurz',
+   build:c.build||'normal',variant:c.variant||'original'};
  }
  const p=PROFILES[id];
  const outfit=OUTFITS.find(o=>o.id===S.outfit);
- const tint=outfit&&outfit.tint?
+ let tint=outfit&&outfit.tint?
   new THREE.Color(p.tint).lerp(new THREE.Color(outfit.tint),0.55).getHex():p.tint;
- return{...p,tint,accent:p.burst,abilityId:p.ability||id,size:p.size||1};
+ const base={...p,tint,accent:p.burst,abilityId:p.ability||id,size:p.size||1,
+  skin:0xe9b98d,hairStyle:'original',build:'normal',variant:'original'};
+ const L=S.looks&&S.looks[id];
+ if(!L)return base;
+ /* Angepasster Look: Kleidung/Akzent/Haut/Haar/Statur/Prop/Outfit-Variante */
+ return{...base,color:new THREE.Color(L.cloth).getHex(),css:L.cloth,
+  tint:new THREE.Color(L.cloth).lerp(new THREE.Color(0xffffff),0.3).getHex(),
+  accent:new THREE.Color(L.accent).getHex(),burst:new THREE.Color(L.accent).getHex(),
+  skin:new THREE.Color(L.skin).getHex(),hair:new THREE.Color(L.hairColor).getHex(),
+  hairStyle:L.hairStyle,build:L.build,variant:L.variant,
+  size:(p.size||1)*(L.size||1),prop:L.propOn===false?'none':p.prop};
+}
+function defaultLook(id){
+ const p=PROFILES[id];
+ const hex=h=>'#'+new THREE.Color(h).getHexString();
+ return{skin:'#e9b98d',hairColor:hex(p.hair||0x4a3220),hairStyle:'original',
+  cloth:hex(p.color),accent:hex(p.burst),build:'normal',size:1,propOn:true,variant:'original'};
 }
 function buildProp(type,color,accent){
  const g=new THREE.Group();const parts={};
@@ -6616,12 +6670,15 @@ function buildProp(type,color,accent){
 function figurePalette(p){
  const C=h=>new THREE.Color(h);
  let main=C(p.color).lerp(C(p.tint||p.color),0.38);
- if(p.style==='dress')main=C(0xf7f1e3);
- if(p.style==='suit')main=C(0x1b2a4a);
+ if(p.style==='dress'&&!p.variant||p.style==='dress'&&p.variant==='original')main=C(0xf7f1e3);
+ if(p.style==='suit'&&(!p.variant||p.variant==='original'))main=C(0x1b2a4a);
+ if(p.variant==='hell')main=main.lerp(C(0xffffff),0.38);
+ if(p.variant==='dunkel')main=main.multiplyScalar(0.55);
+ if(p.variant==='festlich')main=main.lerp(C(0xe8c15a),0.28);
  const dark=main.clone().multiplyScalar(0.52);
  const light=main.clone().lerp(C(0xffffff),0.32);
  return{main:main.getHex(),dark:dark.getHex(),light:light.getHex(),
-  accent:p.accent||p.burst||0xfbbf24,skin:0xe9b98d,hair:p.hair||0x4a3220,
+  accent:p.variant==='festlich'?0xe8c15a:(p.accent||p.burst||0xfbbf24),skin:p.skin||0xe9b98d,hair:p.hair||0x4a3220,
   boots:0x38271a,legs:p.style==='dress'?0xf1e6d2:dark.getHex()};
 }
 function paintFigure(model,p){
@@ -6633,6 +6690,7 @@ function paintFigure(model,p){
   o.castShadow=!LITE;o.frustumCulled=false;
   const n=(o.name||'').toLowerCase();
   if(['dress','gown','suit'].includes(p.style)&&/hat|helmet|hood|cape/.test(n))o.visible=false;
+  if(['lang','kurz','keine','hut'].includes(p.hairStyle)&&/hat|helmet|hood/.test(n))o.visible=false;
   let c=pal.main;
   if(/cape/.test(n))c=pal.dark;
   else if(/hat|helmet|hood/.test(n))c=pal.main;
@@ -6675,8 +6733,9 @@ class Figure{
    const model=g.scene;
    paintFigure(model,this.prof);
    const sz=this.prof.size||1;
-   if(this.prof.adult)model.scale.set(sz*0.86,sz*1.1,sz*0.86);
-   else model.scale.setScalar(sz);
+   const bw=this.prof.build==='schlank'?0.82:this.prof.build==='kraeftig'?1.24:1;
+   if(this.prof.adult)model.scale.set(sz*0.86*bw,sz*1.1,sz*0.86*bw);
+   else model.scale.set(sz*bw,sz,sz*bw);
    /* Fuesse exakt auf Boden: Bounding-Box-Unterkante auf y=0 */
    model.updateMatrixWorld(true);
    /* Boden-Kontakt: NUR Beine messen - Umhang-Geometrie haengt unter den Fuessen
@@ -6700,6 +6759,7 @@ class Figure{
    }
    this.attachProp(model);
    this.buildAdultOverlay();
+   this.buildHairOverlay();
    this.modelLoaded=true;
    this.play('idle',0);
   }catch(e){
@@ -6732,11 +6792,12 @@ class Figure{
   const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
   const add=(geo,c,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,M(c));
    m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=!LITE;g.add(m);return m;};
-  /* Haar: Volumen + Locken/Zopf */
+  /* Haar: Volumen + Locken/Zopf (nur Original/lang/kurz) */
   const hair=p.hair||0xd9b36a;
-  const cap=add(new THREE.SphereGeometry(0.31,16,12),hair,0,2.24,-0.13);
-  cap.scale.set(1.02,0.88,0.95);
-  if(p.style==='dress'||p.style==='gown'){
+  const showHair=!p.hairStyle||['original','lang','kurz'].includes(p.hairStyle);
+  if(showHair){const cap=add(new THREE.SphereGeometry(0.31,16,12),hair,0,2.24,-0.13);
+  cap.scale.set(1.02,0.88,0.95);}
+  if(showHair&&p.hairStyle!=='kurz'&&(p.style==='dress'||p.style==='gown')){
    for(let i=0;i<9;i++){
     const a=(i/8-0.5)*2.0;
     const curl=add(new THREE.SphereGeometry(0.14,10,8),hair,
@@ -6748,12 +6809,16 @@ class Figure{
     side.scale.set(0.75,2.0,0.75);
    }
    add(new THREE.TorusGeometry(0.27,0.032,8,22),0xe8c15a,0,2.38,-0.04,Math.PI/2.4);
-  }else{
+  }else if(showHair&&p.hairStyle==='lang'){
+   for(let i=0;i<7;i++){const a=(i/6-0.5)*1.8;
+    const curl=add(new THREE.SphereGeometry(0.13,10,8),hair,Math.sin(a)*0.34,1.9-Math.abs(i-3)*0.12,-0.3-Math.cos(a)*0.06);
+    curl.scale.set(0.8,1.9,0.8);}
+  }else if(showHair){
    const tail=add(new THREE.CylinderGeometry(0.09,0.13,0.72,8),hair,0,1.88,-0.36,0.35);
    tail.scale.set(1,1,0.8);
   }
   if(p.style==='dress'||p.style==='gown'){
-   const dress=p.style==='dress'?0xf7f1e3:0x9d2c4a;
+   const dress=(p.variant&&p.variant!=='original')?p.color:(p.style==='dress'?0xf7f1e3:0x9d2c4a);
    add(new THREE.CylinderGeometry(0.25,0.56,1.16,20,1,true),dress,0,0.74,0);
    add(new THREE.CylinderGeometry(0.27,0.3,0.58,16),dress,0,1.6,0);
    add(new THREE.TorusGeometry(0.27,0.04,8,20),0xe8c15a,0,1.33,0,Math.PI/2);
@@ -6776,11 +6841,42 @@ class Figure{
    add(new THREE.TorusGeometry(0.4,0.06,8,20),0xe8c15a,0,1.88,0,Math.PI/2);
   }
  }
+ buildHairOverlay(){
+  const p=this.prof,hs=p.hairStyle||'original';
+  if(hs==='original')return; /* Modell-/Erwachsenen-Haar bleibt */
+  if(p.adult&&['lang','kurz'].includes(hs))return; /* Erwachsenen-Overlay macht das Haar */
+  const g=new THREE.Group();const osz=p.size||1;
+  const bw=p.build==='schlank'?0.82:p.build==='kraeftig'?1.24:1;
+  g.scale.set(osz*bw,osz,osz*bw);this.root.add(g);this.hairOverlay=g;
+  const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
+  const add=(geo,c,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,M(c));
+   m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=!LITE;
+   m.frustumCulled=false;g.add(m);return m;};
+  const hair=p.hair||0x4a3220,hy=p.adult?2.24:1.98;
+  if(hs==='lang'||hs==='kurz'){
+   const cap=add(new THREE.SphereGeometry(0.34,16,12),hair,0,hy,-0.1);
+   cap.scale.set(1.02,0.9,0.98);
+   if(hs==='lang')for(let i=0;i<9;i++){const a=(i/8-0.5)*2.0;
+    const curl=add(new THREE.SphereGeometry(0.14,10,8),hair,
+     Math.sin(a)*0.38,hy-0.34-Math.abs(i-4)*0.13,-0.32-Math.cos(a)*0.07);
+    curl.scale.set(0.8,1.9,0.8);}
+  }else if(hs==='kapuze'){
+   const hood=add(new THREE.SphereGeometry(0.44,16,12,0,Math.PI*2,0,Math.PI*0.72),
+    p.color,0,hy+0.02,-0.08,0.35);
+   hood.scale.set(1,1.12,1.05);
+   add(new THREE.TorusGeometry(0.36,0.05,8,20),p.accent,0,hy-0.16,0.05,Math.PI/2.3);
+  }else if(hs==='hut'){
+   add(new THREE.CylinderGeometry(0.56,0.6,0.07,18),p.color,0,hy+0.16,0);
+   add(new THREE.CylinderGeometry(0.32,0.37,0.46,16),p.color,0,hy+0.4,0);
+   add(new THREE.TorusGeometry(0.36,0.045,8,20),p.accent,0,hy+0.2,0,Math.PI/2);
+  }
+  /* 'keine': kein Haar, Hut/Kapuze sind in paintFigure ausgeblendet */
+ }
  buildFallback(){
   this.fallback=true;this.modelLoaded=false;
   const c=this.prof.color;
   const body=addCyl(this.modelGroup,0,0.95,0,0.34,0.46,1.25,c);
-  addSphere(this.modelGroup,0,1.85,0,0.34,0xd6b79a);
+  addSphere(this.modelGroup,0,1.85,0,0.34,this.prof.skin||0xd6b79a);
   addCyl(this.modelGroup,-0.5,1.05,0,0.11,0.13,0.95,c).rotation.z=0.35;
   addCyl(this.modelGroup,0.5,1.05,0,0.11,0.13,0.95,c).rotation.z=-0.35;
   addCyl(this.modelGroup,-0.2,0.28,0,0.13,0.15,0.6,0x334155);
@@ -6966,7 +7062,7 @@ let selFig=null,selId=S.character,selRot=0.4,selDrag=null;
 const selCache={};
 async function showSelectFigure(id){
  selId=id;
- const key=id==='custom'?'custom:'+JSON.stringify(S.custom):id;
+ const key=id==='custom'?'custom:'+JSON.stringify(S.custom):id+':'+JSON.stringify((S.looks||{})[id]||null);
  document.querySelectorAll('.selCard').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
  const prof=profileOf(id);
  $('selNameText').textContent=prof.name;
@@ -6993,14 +7089,14 @@ function buildSelectCards(){
   b.type='button';b.className='selCard';b.dataset.id=id;
   b.innerHTML='<div class="dot" style="background:'+p.css+'"></div><div class="nm">'+p.name+
    '</div><div class="rl">'+ABILITIES[p.ability||id].name+'</div>';
-  b.onclick=()=>{showSelectFigure(id);};
+  b.onclick=()=>{showSelectFigure(id);syncEditorForm(id);};
   wrap.appendChild(b);
  }
  const b=document.createElement('button');
  b.type='button';b.className='selCard';b.dataset.id='custom';
  b.innerHTML='<div class="dot" style="background:linear-gradient(135deg,#7c3aed,#e8c15a)"></div>'+
   '<div class="nm">Eigener</div><div class="rl">Charakter</div>';
- b.onclick=()=>{showSelectFigure('custom');$('customPanel').classList.add('open');};
+ b.onclick=()=>{showSelectFigure('custom');syncEditorForm('custom');$('customPanel').classList.add('open');};
  wrap.appendChild(b);
  const abSel=$('ccAbility');abSel.innerHTML='';
  for(const id of CHAR_ORDER){
@@ -7008,21 +7104,56 @@ function buildSelectCards(){
   o.textContent=ABILITIES[PROFILES[id].ability||id].name+' ('+PROFILES[id].name+')';abSel.appendChild(o);
  }
 }
-function syncCustomForm(){
- const c=S.custom;
- $('ccName').value=c.name;$('ccModel').value=c.model;$('ccColor').value=c.color;
- $('ccAccent').value=c.accent;$('ccAccessory').value=c.accessory;
- $('ccOutfit').value=c.outfit;$('ccAbility').value=c.ability;
- $('ccSize').value=Math.round(c.size*100);
+function syncCustomForm(){syncEditorForm(selId);}
+function syncEditorForm(id){
+ const isCustom=id==='custom';
+ $('editorTitle').textContent=isCustom?'Eigener Charakter erstellen':'Anpassen: '+PROFILES[id].name;
+ $('ccName').disabled=!isCustom;$('ccModel').disabled=!isCustom;
+ $('ccAccessory').disabled=!isCustom;$('ccAbility').disabled=!isCustom;
+ $('ccOutfit').disabled=!isCustom;
+ if(isCustom){
+  const c=S.custom;
+  $('ccName').value=c.name;$('ccModel').value=c.model;$('ccColor').value=c.color;
+  $('ccAccent').value=c.accent;$('ccAccessory').value=c.accessory;
+  $('ccOutfit').value=c.outfit;$('ccAbility').value=c.ability;
+  $('ccSize').value=Math.round(c.size*100);
+  $('ccSkin').value=c.skin;$('ccHairColor').value=c.hairColor;
+  $('ccHairStyle').value=c.hairStyle;$('ccBuild').value=c.build;
+  $('ccPropOn').value=c.propOn===false?'aus':'an';$('ccVariant').value=c.variant;
+ }else{
+  const L=(S.looks&&S.looks[id])||defaultLook(id);
+  $('ccName').value=PROFILES[id].name;$('ccModel').value=PROFILES[id].model;
+  $('ccColor').value=L.cloth;$('ccAccent').value=L.accent;
+  $('ccAccessory').value=PROFILES[id].prop;$('ccAbility').value=PROFILES[id].ability||id;
+  $('ccSize').value=Math.round((L.size||1)*100);
+  $('ccSkin').value=L.skin;$('ccHairColor').value=L.hairColor;
+  $('ccHairStyle').value=L.hairStyle;$('ccBuild').value=L.build;
+  $('ccPropOn').value=L.propOn===false?'aus':'an';$('ccVariant').value=L.variant;
+ }
+}
+function invalidateSel(id){
+ for(const k of Object.keys(selCache))
+  if(k===id||k.startsWith(id+':')){selCache[k].dispose();delete selCache[k];}
 }
 function readCustomForm(){
- S.custom={name:$('ccName').value.trim().slice(0,24)||'Mein Charakter',
-  model:$('ccModel').value,color:$('ccColor').value,accent:$('ccAccent').value,
-  accessory:$('ccAccessory').value,outfit:$('ccOutfit').value,
-  ability:$('ccAbility').value,size:clamp(+$('ccSize').value/100,0.85,1.15)};
- save();
- for(const k of Object.keys(selCache))if(k.startsWith('custom:')){selCache[k].dispose();delete selCache[k];}
- showSelectFigure('custom');
+ const id=selId;
+ if(id==='custom'){
+  S.custom={name:$('ccName').value.trim().slice(0,24)||'Mein Charakter',
+   model:$('ccModel').value,color:$('ccColor').value,accent:$('ccAccent').value,
+   accessory:$('ccAccessory').value,outfit:$('ccOutfit').value,
+   ability:$('ccAbility').value,size:clamp(+$('ccSize').value/100,0.85,1.15),
+   skin:$('ccSkin').value,hairColor:$('ccHairColor').value,
+   hairStyle:$('ccHairStyle').value,build:$('ccBuild').value,
+   propOn:$('ccPropOn').value!=='aus',variant:$('ccVariant').value};
+ }else{
+  if(!S.looks)S.looks={};
+  S.looks[id]={skin:$('ccSkin').value,hairColor:$('ccHairColor').value,
+   hairStyle:$('ccHairStyle').value,cloth:$('ccColor').value,accent:$('ccAccent').value,
+   build:$('ccBuild').value,size:clamp(+$('ccSize').value/100,0.85,1.15),
+   propOn:$('ccPropOn').value!=='aus',variant:$('ccVariant').value};
+ }
+ save();invalidateSel(id);showSelectFigure(id);
+ if(player.fig&&player.id===id)setPlayerCharacter(id);
 }
 
 /* ---------- Laufzeit-Zustand ---------- */
@@ -8450,10 +8581,26 @@ addEventListener('pointermove',e=>{
 });
 addEventListener('pointerup',e=>{if(selDrag&&e.pointerId===selDrag.id)selDrag=null;});
 $('selCustomBtn').onclick=()=>{
- $('customPanel').classList.toggle('open');
- showSelectFigure('custom');
+ showSelectFigure('custom');syncEditorForm('custom');
+ $('customPanel').classList.add('open');
 };
-for(const id of['ccName','ccModel','ccColor','ccAccent','ccAccessory','ccOutfit','ccAbility','ccSize'])
+$('selEditBtn').onclick=()=>{
+ syncEditorForm(selId);
+ $('customPanel').classList.toggle('open');
+};
+$('editorClose').onclick=()=>$('customPanel').classList.remove('open');
+$('editorReset').onclick=()=>{
+ if(selId==='custom'){
+  S.custom={name:'Mein Charakter',model:'rogue',color:'#7c3aed',accent:'#e8c15a',
+   accessory:'staff',outfit:'alltag',ability:'magic_eric',size:1,
+   skin:'#e9b98d',hairColor:'#4a3220',hairStyle:'kurz',build:'normal',propOn:true,variant:'original'};
+ }else if(S.looks)delete S.looks[selId];
+ save();invalidateSel(selId);syncEditorForm(selId);showSelectFigure(selId);
+ if(player.fig&&player.id===selId)setPlayerCharacter(selId);
+ toast('Zurückgesetzt');
+};
+for(const id of['ccName','ccModel','ccColor','ccAccent','ccAccessory','ccOutfit','ccAbility','ccSize',
+ 'ccSkin','ccHairColor','ccHairStyle','ccBuild','ccPropOn','ccVariant'])
  $(id).addEventListener('change',readCustomForm);
 $('ccName').addEventListener('input',()=>{
  S.custom.name=$('ccName').value.trim().slice(0,24)||'Mein Charakter';
@@ -9026,6 +9173,7 @@ function getState(){
   campfires:campfires.map(f=>({name:f.name,x:f.x,z:f.z,scale:f.s,big:f.big})),
   music:{on:S.settings.music!==false,vol:S.settings.musicVol==null?0.35:S.settings.musicVol,
    mood:MUSIC.mood,playing:!!MUSIC.playing},
+  look:player.id==='custom'?{...S.custom}:{...((S.looks||{})[player.id]||defaultLook(player.id))},
   shop:{weapons:[...S.shop.weapons],runes:[...S.shop.runes],companions:[...S.shop.companions],
    companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
@@ -9098,6 +9246,14 @@ window.__U17={
  marketTalk:who=>{marketTalk(who||'lena');return getState();},
  setMusic:(on,vol)=>{if(on!=null)S.settings.music=!!on;
   if(vol!=null)S.settings.musicVol=clamp(+vol,0,1);save();applyMusicSettings();return getState();},
+ setLook:async(id,look)=>{
+  if(id==='custom')Object.assign(S.custom,look||{});
+  else{if(!S.looks)S.looks={};S.looks[id]={...defaultLook(id),...((S.looks||{})[id]||{}),...(look||{})};}
+  save();invalidateSel(id);
+  if(player.id===id)await setPlayerCharacter(id);
+  return getState();},
+ openEditor:id=>{showSelect();if(id)showSelectFigure(id);
+  syncEditorForm(id||selId);$('customPanel').classList.add('open');return getState();},
  closePanel:()=>{closeSheet();return getState();}
 };
 window.__U14=window.__U17;window.__U15=window.__U17;window.__U16=window.__U17;
