@@ -242,6 +242,13 @@ button{font:inherit;color:inherit;cursor:pointer}
  background:#c9daf5;transition:left .18s,background .18s}
 .switch.on{background:rgba(84,64,16,.75);border-color:var(--gold)}
 .switch.on::after{left:26px;background:var(--gold2)}
+.adTag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;
+ letter-spacing:.1em;text-transform:uppercase;color:#1c1405;background:linear-gradient(90deg,var(--gold2),#f0b64a)}
+.shopCard.ad{background:linear-gradient(160deg,rgba(120,84,16,.5),rgba(20,34,72,.6));border-color:rgba(246,221,143,.55)}
+.shopCard .price{font-size:19px;font-weight:820;color:var(--gold2);margin-top:6px}
+.shopNote{border:1px dashed rgba(246,221,143,.5);border-radius:14px;padding:11px 13px;color:#f6e7bd;
+ background:rgba(84,64,16,.28);font-size:13px;line-height:1.45;margin:10px 0}
+
 </style>
 </head>
 <body>
@@ -504,7 +511,8 @@ const DEFAULT_SAVE=()=>({
  ship:{unlocked:false,name:'Wellenläufer',hull:'#7c4a21',sail:'#f5e9c8',emblem:'✦',harbor:'hd'},
  car:{paint:'#2563eb',rims:'silber',spoiler:false,neon:'#22d3ee',plate:'HD-U 17'},
  outfit:'alltag',outfitsOwned:['alltag'],
- settings:{minimap:true,weather:true,dayNight:true},
+ settings:{minimap:true,weather:true,dayNight:true,ads:true},
+ shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
  stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false
 });
@@ -558,6 +566,15 @@ function sanitizeSave(raw){
  out.outfit=str(raw.outfit,'alltag');
  if(Array.isArray(raw.outfitsOwned))out.outfitsOwned=raw.outfitsOwned.filter(x=>typeof x==='string');
  if(raw.settings)for(const k of Object.keys(d.settings))out.settings[k]=raw.settings[k]!==false;
+ if(raw.shop&&typeof raw.shop==='object'){
+  const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,40):[];
+  out.shop.weapons=arr(raw.shop.weapons);out.shop.runes=arr(raw.shop.runes);
+  out.shop.companions=arr(raw.shop.companions);
+  out.shop.companion=typeof raw.shop.companion==='string'?raw.shop.companion:null;
+  out.shop.weapon=typeof raw.shop.weapon==='string'?raw.shop.weapon:null;
+  if(raw.shop.premium&&typeof raw.shop.premium==='object')
+   for(const k of Object.keys(raw.shop.premium))out.shop.premium[k]=!!raw.shop.premium[k];
+ }
  if(raw.pos&&Number.isFinite(raw.pos.x)&&Number.isFinite(raw.pos.z))
   out.pos={x:clamp(raw.pos.x,-900,900),z:clamp(raw.pos.z,-900,900),place:str(raw.pos.place,'heidelberg')};
  if(raw.waypoint&&Number.isFinite(raw.waypoint.x))out.waypoint={x:raw.waypoint.x,z:raw.waypoint.z};
@@ -662,8 +679,40 @@ const OUTFITS=[
  {id:'antike',name:'Antike',cost:80,tint:0xfde68a,desc:'Helles Gewand wie in Athen.'},
  {id:'moderne',name:'Moderne',cost:80,tint:0xe2e8f0,desc:'Schlicht und zeitgemäß.'},
  {id:'festlich',name:'Festlich',cost:140,tint:0xfbcfe8,desc:'Für besondere Abende.'},
- {id:'raumschiff',name:'Raumschiff',cost:160,tint:0xa5f3fc,desc:'Bereit für die Brücke.'}
+ {id:'raumschiff',name:'Raumschiff',cost:160,tint:0xa5f3fc,desc:'Bereit für die Brücke.'},
+ {id:'orden',name:'Ordenstracht',cost:200,tint:0x6a5fd0,desc:'Tiefviolett wie der Orden der Sieben Zufluchten.'},
+ {id:'sternenmantel',name:'Sternenmantel',cost:260,tint:0x93c5fd,desc:'Blau schimmernd für Nachtflüge.'},
+ {id:'goldfest',name:'Goldfest',cost:300,tint:0xf6dd8f,desc:'Goldenes Festgewand der Hüter.'}
 ];
+/* ---------- Werbung & Shop (Coins-Platzhalter, keine echten Zahlungen) ---------- */
+const PREMIUM_ADS=[
+ {id:'ship_design',icon:'⛵',name:'Schiff-Design Studio',coins:299,
+  desc:'Eigene Rumpf- und Segel-Designs, Embleme und Lackierungen für dein Schiff.'},
+ {id:'own_server',icon:'⌂',name:'Eigener Server · bis 10 Leute',coins:699,
+  desc:'Deine eigene Welt für dich und bis zu 9 Freunde – nur mit Einladung.'},
+ {id:'online_mode',icon:'◎',name:'Online-Modus',coins:499,
+  desc:'Gemeinsam segeln, bauen und zu den Planeten fliegen.'}
+];
+const WEAPONS=[
+ {id:'elementklinge',icon:'⚔',name:'Elementklinge',coins:180,speed:1.15,
+  desc:'Schnellere Element-Projektile. Nur gegen Umgebung und Monster – niemals gegen Spieler.'},
+ {id:'windbogen',icon:'➶',name:'Bogen des Windes',coins:240,speed:1.3,
+  desc:'Weiter, schneller, genauer. Nur gegen Umgebung und Monster – niemals gegen Spieler.'},
+ {id:'ordenshammer',icon:'⚒',name:'Ordenshammer',coins:320,speed:1.45,
+  desc:'Kraft des Ordens der Sieben Zufluchten. Nur gegen Umgebung und Monster.'}
+];
+const RUNES=[
+ {id:'rune_wasser',icon:'💧',name:'Wasser-Rune',coins:120,element:0,desc:'Wasser wirkt schneller und kostet weniger Energie.'},
+ {id:'rune_erde',icon:'◆',name:'Erd-Rune',coins:120,element:1,desc:'Erde wirkt schneller und kostet weniger Energie.'},
+ {id:'rune_feuer',icon:'🔥',name:'Feuer-Rune',coins:120,element:2,desc:'Feuer wirkt schneller und kostet weniger Energie.'},
+ {id:'rune_luft',icon:'≋',name:'Luft-Rune',coins:120,element:3,desc:'Luft wirkt schneller und kostet weniger Energie.'}
+];
+const COMPANIONS=[
+ {id:'lichtfuchs',icon:'✦',name:'Lichtfuchs',coins:250,color:0xf59e0b,desc:'Ein treuer Fuchs aus warmem Licht. Er folgt dir überallhin.'},
+ {id:'sterneneule',icon:'☾',name:'Sterneneule',coins:350,color:0x7dd3fc,desc:'Sie kreist über dir und kennt jeden Hafen.'},
+ {id:'sternendrache',icon:'◆',name:'Sternendrache',coins:500,color:0xa855f7,desc:'Klein, mutig und immer an deiner Seite – auch im Raumschiff.'}
+];
+
 
 /* Eingebetteter GLTFLoader (Three 0.160) + KayKit-Modelle (CC0, Base64) */
 const {AnimationClip,Bone,Box3,BufferAttribute,BufferGeometry,ClampToEdgeWrapping,Color,ColorManagement,DirectionalLight,DoubleSide,FileLoader,FrontSide,Group,ImageBitmapLoader,InstancedMesh,InterleavedBuffer,InterleavedBufferAttribute,Interpolant,InterpolateDiscrete,InterpolateLinear,Line,LineBasicMaterial,LineLoop,LineSegments,LinearFilter,LinearMipmapLinearFilter,LinearMipmapNearestFilter,LinearSRGBColorSpace,Loader,LoaderUtils,Material,MathUtils,Matrix4,Mesh,MeshBasicMaterial,MeshPhysicalMaterial,MeshStandardMaterial,MirroredRepeatWrapping,NearestFilter,NearestMipmapLinearFilter,NearestMipmapNearestFilter,NumberKeyframeTrack,Object3D,OrthographicCamera,PerspectiveCamera,PointLight,Points,PointsMaterial,PropertyBinding,Quaternion,QuaternionKeyframeTrack,RepeatWrapping,Skeleton,SkinnedMesh,Sphere,SpotLight,Texture,TextureLoader,TriangleFanDrawMode,TriangleStripDrawMode,Vector2,Vector3,VectorKeyframeTrack,SRGBColorSpace,InstancedBufferAttribute}=THREE;
@@ -6319,6 +6368,7 @@ addNpc('simon',IX-34,IZ-3,0.4,{name:'Ingenieur Tom',y:0});
 addNpc('doris',IX-17,IZ+9,3.1,{name:'Ärztin Sana',y:0});
 addNpc('robin',IX,IZ-6,0.2,{name:'Koch Ben',y:0});
 addNpc('siva',AX+6,AZ+4,2.6,{name:'Händler Zor',y:0});
+buildAdBoards();
 
 /* ---------- Auswahl-Bühne ---------- */
 const selScene=new THREE.Scene();
@@ -6495,7 +6545,8 @@ function updateMissionBeam(){
 /* ---------- Elemente, Combos, Q-Fähigkeiten ---------- */
 function spawnProjectile(element,angleOffset=0,speedFactor=1){
  const mult=currentMult();
- const speed=projectileSpeed(mult)*speedFactor;
+ const wpn=WEAPONS.find(w=>w.id===S.shop.weapon);
+ const speed=projectileSpeed(mult)*speedFactor*(wpn?wpn.speed:1);
  const dir=player.heading+angleOffset;
  const p=playerPos3();
  const mesh=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),
@@ -6530,9 +6581,11 @@ function castElement(element,free=false){
  if(!G.started||G.sheetOpen)return false;
  if(!free){
   if(G.cds[element]>0){toast(ELEMENTS[element].name+' lädt noch ('+G.cds[element].toFixed(1)+' s)');return false;}
-  const cost=castCost(currentMult());
+  let cost=castCost(currentMult());
+  const rune=RUNES.find(r=>r.element===element&&S.shop.runes.includes(r.id));
+  if(rune)cost*=0.85;
   if(G.energy<cost){toast('Nicht genug Energie – meditiere (C) oder warte kurz');return false;}
-  G.energy-=cost;G.cds[element]=1.2;
+  G.energy-=cost;G.cds[element]=rune?0.85:1.2;
  }
  G.lastElement=element;
  if(player.fig)player.fig.castT=0.55;
@@ -6874,6 +6927,143 @@ function buildElementButtons(){
  });
 }
 
+
+/* ---------- Werbung & Shop ---------- */
+function shopCardAd(a){
+ const owned=!!S.shop.premium[a.id];
+ return '<div class="shopCard ad"><div class="shopTop"><div class="shopIcon">'+a.icon+'</div>'+
+  '<div><span class="adTag">Werbung</span><div class="t">'+a.name+'</div>'+
+  '<div class="d">'+esc(a.desc)+'</div></div></div>'+
+  '<div class="price">'+a.coins+' Coins</div>'+
+  '<div class="d">Platzhalter-Preis in Spiel-Coins · bald verfügbar</div>'+
+  '<div class="shopBtns"><button class="pillBtn" data-act="buyPremium" data-id="'+a.id+'"'+
+  (owned?' disabled':(S.coins<a.coins?' disabled':''))+'>'+
+  (owned?'✓ Vorgemerkt':'Vormerken · '+a.coins+' Coins')+'</button></div></div>';
+}
+function shopCardItem(it,owned,active,act,btnLabel){
+ return '<div class="shopCard'+(active?' deal':'')+'"><div class="shopTop">'+
+  '<div class="shopIcon">'+it.icon+'</div><div><div class="t">'+it.name+'</div>'+
+  '<div class="d">'+esc(it.desc)+'</div></div>'+
+  (owned?'<span class="shopBadge">'+(active?'Aktiv':'Im Besitz')+'</span>':'')+'</div>'+
+  '<div class="shopBtns"><button class="pillBtn" data-act="'+act+'" data-id="'+it.id+'"'+
+  (!owned&&S.coins<it.coins?' disabled':'')+'>'+btnLabel+'</button></div></div>';
+}
+function openShop(){
+ openSheet('Shop & Werbung',
+  '<div class="shopHead"><p class="muted" style="margin:0">Waffen, Runen, Outfits und Begleiter – alles in Coins.</p>'+
+  '<span class="shopCoins">◉ '+fmt(S.coins)+' Coins</span></div>'+
+  '<h4>★ Werbung · Bald verfügbar</h4><div class="shopGrid">'+PREMIUM_ADS.map(shopCardAd).join('')+'</div>'+
+  '<div class="shopNote">Werbung · bald verfügbar, Bezahlung später geplant. Hier zahlst du nur mit '+
+  'Spiel-Coins als Platzhalter – es gibt keine echten Zahlungen, keine Wallet und keine Transaktionen. '+
+  'Eine Solana-Anbindung ist nur eine Zukunfts-Idee (siehe Konto).</div>'+
+  '<h4>⚔ Waffen</h4><div class="shopGrid">'+WEAPONS.map(w=>{
+   const owned=S.shop.weapons.includes(w.id),active=S.shop.weapon===w.id;
+   return shopCardItem(w,owned,active,'weapon',active?'✓ Ausgerüstet':owned?'Ausrüsten':'Freischalten · '+w.coins+' Coins');
+  }).join('')+'</div>'+
+  '<h4>◆ Runen · Element-Verstärker</h4><div class="shopGrid">'+RUNES.map(r=>{
+   const owned=S.shop.runes.includes(r.id);
+   return shopCardItem(r,owned,owned,'rune',owned?'✓ Aktiv':'Freischalten · '+r.coins+' Coins');
+  }).join('')+'</div>'+
+  '<h4>✦ Outfits</h4><div class="shopGrid">'+OUTFITS.map(o=>{
+   const owned=S.outfitsOwned.includes(o.id),active=S.outfit===o.id;
+   return shopCardItem({id:o.id,icon:'✦',name:o.name,desc:o.desc,coins:o.cost},owned,active,'outfit',
+    active?'✓ Getragen':owned?'Anziehen':'Freischalten · '+o.cost+' Coins');
+  }).join('')+'</div>'+
+  '<h4>☾ Begleiter</h4><div class="shopGrid">'+COMPANIONS.map(c=>{
+   const owned=S.shop.companions.includes(c.id),active=S.shop.companion===c.id;
+   return shopCardItem(c,owned,active,'companion',
+    active?'✓ An deiner Seite':owned?'Mitnehmen':'Freischalten · '+c.coins+' Coins');
+  }).join('')+'</div>'+
+  '<p class="muted">Werbetafeln in der Welt kannst du in den Einstellungen abschalten.</p>');
+}
+let companionMesh=null,companionId=null,weaponMesh=null,weaponId=null;
+function refreshCompanion(){
+ const id=S.shop.companion;
+ if(companionMesh&&companionId!==id){scene.remove(companionMesh);companionMesh=null;companionId=null;}
+ if(!id||companionMesh)return;
+ const def=COMPANIONS.find(c=>c.id===id);if(!def)return;
+ const g=new THREE.Group();
+ addSphere(g,0,0.42,0,0.34,def.color,{scale:[0.85,0.8,1.25],e:0.35});
+ addSphere(g,0,0.68,0.34,0.24,def.color,{e:0.35});
+ addCone(g,-0.14,0.95,0.3,0.09,0.3,def.color);
+ addCone(g,0.14,0.95,0.3,0.09,0.3,def.color);
+ addCone(g,0,0.55,-0.5,0.2,0.62,0xf6dd8f).rotation.x=-1.9;
+ addSphere(g,0,0.95,0,0.13,0xfff7d6,{e:1,shadow:false});
+ g.position.set(player.x+1.6,player.y,player.z+1.2);
+ scene.add(g);companionMesh=g;companionId=id;
+}
+function refreshWeapon(){
+ const id=S.shop.weapon;
+ if(weaponMesh&&weaponId!==id){scene.remove(weaponMesh);weaponMesh=null;weaponId=null;}
+ if(!id||weaponMesh)return;
+ const def=WEAPONS.find(w=>w.id===id);if(!def)return;
+ const g=new THREE.Group();
+ addCyl(g,0,0,0,0.035,0.045,1.15,0x8a5a33);
+ addSphere(g,0,0.68,0,0.14,0xf6dd8f,{e:0.9,shadow:false});
+ addBox(g,0,0.42,0,0.42,0.07,0.07,0xd9a83c);
+ g.rotation.z=0.5;scene.add(g);weaponMesh=g;weaponId=id;
+}
+function updateCompanion(dt,tNow){
+ refreshCompanion();refreshWeapon();
+ if(companionMesh){
+  const tx=player.x-Math.sin(player.heading)*1.7+Math.cos(player.heading)*1.1;
+  const tz=player.z-Math.cos(player.heading)*1.7-Math.sin(player.heading)*1.1;
+  const d=dist2d(companionMesh.position.x,companionMesh.position.z,tx,tz);
+  const k=d>14?1:Math.min(1,dt*(d>3?3.2:1.8));
+  companionMesh.position.x=lerp(companionMesh.position.x,tx,k);
+  companionMesh.position.z=lerp(companionMesh.position.z,tz,k);
+  const fly=companionId==='sterneneule'||companionId==='sternendrache';
+  const baseY=player.zone==='world'?groundH(companionMesh.position.x,companionMesh.position.z):player.y;
+  companionMesh.position.y=lerp(companionMesh.position.y,
+   baseY+(fly?1.9+Math.sin(tNow*3.1)*0.22:Math.abs(Math.sin(tNow*7))*0.09),Math.min(1,dt*5));
+  companionMesh.rotation.y=player.heading;
+ }
+ if(weaponMesh){
+  weaponMesh.position.set(player.x+Math.cos(player.heading)*0.62,
+   player.y+1.05+Math.sin(tNow*2.4)*0.05,player.z-Math.sin(player.heading)*0.62);
+  weaponMesh.rotation.y=player.heading;
+  weaponMesh.visible=player.mode==='walk';
+ }
+}
+/* Werbetafeln in der Welt – schön, ruhig, abschaltbar */
+const adBoards=[];
+function adBoard(x,z,rotY,title,lines,accent){
+ const y=groundH(x,z);const g=new THREE.Group();
+ g.position.set(x,y,z);g.rotation.y=rotY;scene.add(g);
+ addCyl(g,-1.7,1.5,0,0.09,0.11,3.0,0x4a3220);
+ addCyl(g,1.7,1.5,0,0.09,0.11,3.0,0x4a3220);
+ addBox(g,0,3.35,-0.07,4.5,2.5,0.14,0x2c4470);
+ addBox(g,0,4.68,-0.05,4.7,0.18,0.2,0xe8c15a,{e:0.35});
+ const cv=document.createElement('canvas');cv.width=640;cv.height=360;
+ const c=cv.getContext('2d');
+ const grad=c.createLinearGradient(0,0,0,360);
+ grad.addColorStop(0,'#16305e');grad.addColorStop(1,'#0a1a38');
+ c.fillStyle=grad;c.fillRect(0,0,640,360);
+ c.strokeStyle='#e8c15a';c.lineWidth=8;c.strokeRect(14,14,612,332);
+ c.fillStyle='#e8c15a';c.font='800 30px system-ui,sans-serif';c.textAlign='center';
+ c.fillText('★ WERBUNG ★',320,62);
+ c.fillStyle='#ffffff';c.font='800 46px system-ui,sans-serif';
+ c.fillText(title,320,128);
+ c.fillStyle=accent;c.font='700 34px system-ui,sans-serif';
+ lines.forEach((l,i)=>c.fillText(l,320,192+i*48));
+ c.fillStyle='#c9daf5';c.font='600 25px system-ui,sans-serif';
+ c.fillText('bald verfügbar · Coins-Platzhalter',320,332);
+ const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.42),
+  new THREE.MeshBasicMaterial({map:tex}));
+ face.position.set(0,3.35,0.02);g.add(face);
+ const back=face.clone();back.rotation.y=Math.PI;back.position.z=-0.16;g.add(back);
+ g.visible=S.settings.ads!==false;
+ adBoards.push(g);
+ addInteract(x,z,4.6,'Werbung ansehen · Shop',()=>openShop(),()=>S.settings.ads!==false);
+ return g;
+}
+function buildAdBoards(){
+ adBoard(20,27,-0.5,'Schiff-Design',['Studio für dein Schiff','299 Coins'],'#7dd3fc');
+ adBoard(46,-16,2.6,'Eigener Server',['bis zu 10 Leute','699 Coins'],'#f6dd8f');
+ adBoard(288,4,0.7,'Online-Modus',['gemeinsam segeln & fliegen','499 Coins'],'#a5f3fc');
+}
+
 /* ---------- Panels ---------- */
 let sheetMount=null;
 function openSheet(title,html,onMount){
@@ -6902,6 +7092,7 @@ function openMenu(){
   ['⌂','Stadt bauen',ERAS[S.city.era]+' · '+S.city.buildings.length+' Gebäude','city'],
   ['⛵','Schiff',S.ship.name+' · Design & Trimm','ship'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
+  ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
   ['♟','Konto','Profil & Spielstand-Code','account'],
   ['⚙','Einstellungen','Minimap, Wetter, Tag & Nacht','settings'],
   ['☯','Meditation',player.meditating?'Beenden':'Energie sammeln (C)','meditate']
@@ -7125,6 +7316,7 @@ function openSettings(){
   t('minimap','Minimap','Kleine runde Karte oben links.')+
   t('weather','Wetter','Regen und Windwechsel.')+
   t('dayNight','Tag & Nacht','Sonnenlauf und Sterne.')+
+  t('ads','Werbung','Werbetafeln in Heidelberg, Athen und am Raumhafen.')+
   '<h4>Steuerung</h4><p class="muted">Handy: linker Stick laufen, rechte Bildhälfte wischen = Kamera. '+
   'Desktop: WASD, Shift rennen, Leertaste springen, Q Fähigkeit, 1–4 Elemente, C Meditation, '+
   'F interagieren, M Karte, T Trimm, Esc schließen.</p>'+
@@ -7352,6 +7544,33 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='city')openCity();
  else if(act==='ship')openShip();
  else if(act==='traders')openTraders();
+ else if(act==='shop')openShop();
+ else if(act==='buyPremium'){
+  const a=PREMIUM_ADS.find(x=>x.id===id);
+  if(a&&!S.shop.premium[id]&&spendCoins(a.coins)){
+   S.shop.premium[id]=true;save();
+   toast('Vorgemerkt: '+a.name+' · bald verfügbar, Bezahlung später geplant',4600);
+  }
+  openShop();
+ }
+ else if(act==='weapon'){
+  const w=WEAPONS.find(x=>x.id===id);
+  if(w){if(!S.shop.weapons.includes(id)){if(!spendCoins(w.coins))return;S.shop.weapons.push(id);}
+   S.shop.weapon=id;save();toast('Waffe ausgerüstet: '+w.name);}
+  openShop();
+ }
+ else if(act==='rune'){
+  const r=RUNES.find(x=>x.id===id);
+  if(r&&!S.shop.runes.includes(id)&&spendCoins(r.coins)){
+   S.shop.runes.push(id);save();toast('Rune aktiv: '+r.name);}
+  openShop();
+ }
+ else if(act==='companion'){
+  const c=COMPANIONS.find(x=>x.id===id);
+  if(c){if(!S.shop.companions.includes(id)){if(!spendCoins(c.coins))return;S.shop.companions.push(id);}
+   S.shop.companion=id;save();toast(c.name+' begleitet dich jetzt');}
+  openShop();
+ }
  else if(act==='trader')openTrader(id,btn.dataset.title);
  else if(act==='account')openAccount();
  else if(act==='settings')openSettings();
@@ -7427,7 +7646,7 @@ $('sheetBody').addEventListener('click',async e=>{
    save();toast('Outfit: '+o.name);
    await setPlayerCharacter(player.id);
   }
-  openOutfits('Geschäft');
+  if($('sheetTitle').textContent==='Shop & Werbung')openShop();else openOutfits('Geschäft');
  }
  else if(act==='carPaint'){if(spendCoins(60)){S.car.paint=id;rebuildCar();save();}openGarage();}
  else if(act==='carNeon'){if(spendCoins(45)){S.car.neon=id;rebuildCar();save();}openGarage();}
@@ -7456,6 +7675,7 @@ $('sheetBody').addEventListener('click',async e=>{
    $('coinsVal').textContent=fmt(S.coins);
    await setPlayerCharacter(S.character);
    teleport(S.pos.x,S.pos.z,'world');
+   for(const b of adBoards)b.visible=S.settings.ads!==false;
    updateMissionBeam();updateStatusHud();closeSheet();
    toast('Spielstand geladen',4200);
   }catch(err){toast('Import fehlgeschlagen: '+err.message,4200);}
@@ -7463,6 +7683,7 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='setting'){
   S.settings[id]=!S.settings[id];save();
   $('minimap').style.display=S.settings.minimap?'block':'none';
+  for(const b of adBoards)b.visible=S.settings.ads!==false;
   openSettings();
  }
  else if(act==='resetSave'){
@@ -7978,6 +8199,7 @@ function updateSystems(dt){
   }
   p.g.position.set(p.x,0.32+Math.abs(Math.sin(tNow*7+p.phase))*0.045,p.z);
  }
+ updateCompanion(dt,tNow);
  /* NPCs: ansehen + winken */
  for(const npc of NPCS){
   const d=dist2d(player.x,player.z,npc.x,npc.z);
@@ -8092,7 +8314,9 @@ function getState(){
   questsDone:completedQuests(),discoveries:S.discoveries.length,
   crystals:S.crystals.length,era:ERAS[S.city.era],
   waypoint:S.waypoint,started:G.started,selectOpen:G.selectOpen,
-  resources:{...S.resources},swimming:!!player.swimming,diving:!!player.diving,air:Math.round(player.air)
+  resources:{...S.resources},swimming:!!player.swimming,diving:!!player.diving,air:Math.round(player.air),
+  shop:{weapons:[...S.shop.weapons],runes:[...S.shop.runes],companions:[...S.shop.companions],
+   companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
 }
 window.__U17={
@@ -8154,6 +8378,9 @@ window.__U17={
  talkLaura:()=>{teleport(60,-21,'world');openLauraDialog();return getState();},
  talkRobin:()=>{teleport(2,13,'world');openRobinDialog();return getState();},
  openMenu:()=>{openMenu();return getState();},
+ openShop:()=>{openShop();return getState();},
+ setCompanion:id=>{if(!S.shop.companions.includes(id))S.shop.companions.push(id);
+  S.shop.companion=id;save();refreshCompanion();return getState();},
  closePanel:()=>{closeSheet();return getState();}
 };
 window.__U14=window.__U17;window.__U15=window.__U17;window.__U16=window.__U17;
