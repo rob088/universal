@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Universal – Die ersten Charaktere · Intern</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#87b5d6;color:#17202a;font:14px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+.hud{position:fixed;z-index:5}
+.box{background:rgba(255,255,255,.82);border:1px solid rgba(23,32,42,.25);border-radius:10px;padding:7px 11px;backdrop-filter:blur(4px)}
+#top{top:8px;left:8px;pointer-events:none}
+#top b{letter-spacing:.08em}
+#badge{color:#8a5a00;font-weight:600}
+#toast{top:84px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:86vw}
+#hint{bottom:118px;left:50%;transform:translateX(-50%);display:none;color:#7c4a00;font-weight:600;pointer-events:none}
+button{font:inherit;background:#fff;border:1px solid #94a3b8;border-radius:10px;padding:9px 13px;cursor:pointer;min-height:44px}
+button:active{transform:scale(.97)}
+#changeBtn{position:fixed;top:8px;right:8px;z-index:6}
+#pad{position:fixed;right:10px;bottom:10px;z-index:6;display:none;gap:8px}
+#pad button{width:64px;height:64px;border-radius:50%;font-weight:700;background:rgba(255,255,255,.88)}
+#stk{position:fixed;z-index:6;width:96px;height:96px;border:2px solid rgba(255,255,255,.7);border-radius:50%;display:none;pointer-events:none;transform:translate(-50%,-50%)}
+#stk i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;background:rgba(255,255,255,.75);border-radius:50%}
+#select{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px;box-sizing:border-box;background:linear-gradient(transparent 34%,rgba(10,18,28,.72) 62%)}
+#select h1{color:#fff;margin:0;font-size:clamp(22px,5vw,38px);text-shadow:0 2px 10px #0008;text-align:center}
+#select .lead{color:#e2e8f0;margin:4px 0 10px;text-align:center;text-shadow:0 1px 6px #000}
+#cards{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:980px}
+.card{width:132px;text-align:left;background:rgba(255,255,255,.94);border:3px solid transparent;border-radius:14px;padding:10px;min-height:104px}
+.card.on{border-color:#d4af37;box-shadow:0 0 0 2px #800020}
+.card b{display:block;font-size:16px}
+.card span{display:block;color:#475569;font-size:12px;margin-top:2px}
+.card .since{color:#8a5a00;font-weight:700}
+.card.locked{opacity:.55}
+#previewInfo{color:#fff;text-align:center;min-height:44px;margin:10px 0 6px;text-shadow:0 1px 6px #000;max-width:720px}
+#go{background:#800020;color:#fff;border-color:#d4af37;font-weight:800;font-size:18px;padding:12px 34px;border-radius:14px}
+@media (pointer:coarse){#pad{display:flex}.card{width:29vw;min-width:104px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"../../vendor/three/three.module.min.js"}}
+</script>
+</head>
+<body>
+<div class="hud box" id="top"><b>UNIVERSAL</b> <span id="badge">· Die ersten Charaktere · Intern</span><div id="status">Wähle deine Figur</div><div id="sparks">✦ Funken: 0</div></div>
+<button id="changeBtn" type="button">Figur wechseln</button>
+<div class="hud box" id="toast"></div>
+<div class="hud box" id="hint"></div>
+<div id="stk"><i></i></div>
+<div id="pad"><button id="jumpBtn" type="button">Hops</button><button id="abilityBtn" type="button">Fähigkeit</button></div>
+<div id="select">
+ <h1>Universal – Die ersten Charaktere</h1>
+ <p class="lead">Wähle deine Figur für die Reise – wie in den ersten Versionen.</p>
+ <div id="cards"></div>
+ <div id="previewInfo"></div>
+ <button id="go" type="button">Los geht’s</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const LITE=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+
+/* ---------- Die ersten Charaktere (aus den alten Versionen) ----------
+   V2 (Raumschiff/Erde): Robin Hood, Magic E, Holy C.
+   V4: Magic Eric, Christine Fee, Doris, Siva spielbar.
+   Simon kam erst in V5/V6 dazu. Kriegerin/Hippie/Coachin/Schamane/
+   Mann im Anzug waren schon in V2/V4 als „später/bald“ gelistet. */
+const CHARS=[
+ {id:'robinhood',name:'Robin Hood',role:'Jäger mit Bogen',since:'seit V2 · die erste Figur',text:'Grüne Kapuze, Umhang, flink und leise.',ability:'Pfeilschuss',body:0x2e7d32,accent:0x6d4c2f,skin:0xe8b48c,hair:0x4a2f1d,prop:'bow',speed:5.2,jump:8.6,fx:0xa7f3d0},
+ {id:'magiceric',name:'Magic Eric',role:'Hüter der Elemente',since:'seit V2 als „Magic E“',text:'Ruhiger Magier mit Eisstab und dunkler Kutte.',ability:'Eisblitz',body:0x1f2430,accent:0x7dd3fc,skin:0xe8b48c,hair:0x222222,prop:'icestaff',speed:4.4,jump:8,fx:0x7dd3fc},
+ {id:'christine',name:'Christine Fee',role:'Hüterin der Elemente',since:'seit V2 als „Holy C.“',text:'Helle Fee mit Flügeln und Lichtstab.',ability:'Lichtstoß · Gleiten',body:0xf3e8ff,accent:0xd4af37,skin:0xf2c9a4,hair:0xf5d76e,prop:'wings',speed:4.6,jump:8.4,fx:0xfde68a,glide:true},
+ {id:'doris',name:'Doris',role:'Hüterin der Elemente',since:'seit V4',text:'Warm und klar, im fließenden Gewand.',ability:'Erdwelle',body:0xb4552d,accent:0xf59e0b,skin:0xd99a6c,hair:0x3b2314,prop:'gown',speed:4.4,jump:8,fx:0xfbbf24},
+ {id:'siva',name:'Siva',role:'Geschäftsmann',since:'seit V4',text:'Modern und sicher, im schwarzen Businesslook.',ability:'Funkenwurf',body:0x111827,accent:0xe5e7eb,skin:0xc98a5e,hair:0x111111,prop:'suit',speed:4.9,jump:8.2,fx:0xfacc15},
+ {id:'simon',name:'Simon',role:'Wasserfreund',since:'seit V5/V6',text:'Immer am Hafen und an Bord zu finden.',ability:'Wasserstrahl',body:0x2563eb,accent:0x93c5fd,skin:0xe8b48c,hair:0x6b4423,prop:'wave',speed:4.7,jump:8.2,fx:0x38bdf8},
+];
+const LOCKED=['Die Kriegerin','Der Hippie','Die Coachin','Der Schamane','Der Mann im Anzug'];
+const byId=id=>CHARS.find(c=>c.id===id)||CHARS[0];
+
+/* ---------- Szene ---------- */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87b5d6);
+scene.fog=new THREE.Fog(0x87b5d6,55,130);
+const cam=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:!LITE});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(LITE?1:Math.min(1.6,devicePixelRatio));
+renderer.shadowMap.enabled=!LITE;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdbeafe,0x5b7a4a,.95));
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(18,30,12);sun.castShadow=!LITE;
+sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
+scene.add(sun);
+const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function box(w,h,d,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=!LITE;m.receiveShadow=true;parent.add(m);return m}
+function cyl(rt,rb,h,c,x=0,y=0,z=0,parent=scene,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),M(c));m.position.set(x,y,z);m.castShadow=!LITE;m.receiveShadow=true;parent.add(m);return m}
+function sph(r,c,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),M(c,.6));m.position.set(x,y,z);m.castShadow=!LITE;parent.add(m);return m}
+
+/* ---------- Welt: Dorf (Gegenwart), Antike, Moderne, Raumstation ---------- */
+const ground=new THREE.Mesh(new THREE.CircleGeometry(58,48),M(0x69a85a,1));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const path=box(4,.04,86,0xd9c49a,0,.02,0);path.receiveShadow=true;
+box(86,.04,4,0xd9c49a,0,.02,0);
+const colliders=[];
+function collide(x,z,r){colliders.push({x,z,r})}
+function tree(x,z,s=1){cyl(.16*s,.24*s,1.6*s,0x6d4c2f,x,.8*s,z);sph(1.15*s,0x2f7d3a,x,2.3*s,z);sph(.8*s,0x3f9d4a,x+.7*s,1.8*s,z+.3*s);collide(x,z,.45*s)}
+function house(x,z,c,roof){box(4,2.6,3.6,c,x,1.3,z);const r=new THREE.Mesh(new THREE.ConeGeometry(3.4,1.7,4),M(roof));r.position.set(x,3.45,z);r.rotation.y=Math.PI/4;r.castShadow=!LITE;scene.add(r);box(.9,1.6,.12,0x5b3a22,x,0.8,z+1.86);collide(x,z,2.5)}
+house(-8,8,0xf5e6c8,0xb45309);house(8,9,0xfde8e8,0x991b1b);house(-9,-7,0xe0f2fe,0x334155);
+// Händlerstand + Auftragstafel (wie V2)
+box(3,.18,1.6,0x8a5a33,5,1,-4);box(.16,2.2,.16,0x6d4c2f,3.7,1.1,-4.7);box(.16,2.2,.16,0x6d4c2f,6.3,1.1,-4.7);
+const awn=box(3.6,.12,2.2,0x800020,5,2.35,-4);awn.rotation.x=.18;collide(5,-4,1.7);
+box(1.8,1.2,.14,0x8a5a33,-5,1.5,-4);box(.16,1.6,.16,0x6d4c2f,-5.7,.8,-4);box(.16,1.6,.16,0x6d4c2f,-4.3,.8,-4);collide(-5,-4,1);
+// Lagerfeuer
+cyl(.7,.9,.35,0x57534e,0,.18,6);const fire=sph(.42,0xf97316,0,.75,6);fire.material.emissive=new THREE.Color(0xea580c);fire.material.emissiveIntensity=1.4;
+// Antike (Westen): Tempel mit Säulen
+(function(){const g=new THREE.Group();g.position.set(-34,0,-16);scene.add(g);
+ box(14,.6,10,0xe7e5e4,0,.3,0,g);box(12,.5,8,0xf5f5f4,0,.85,0,g);
+ for(let i=-2;i<=2;i++){cyl(.42,.48,4.6,0xfafaf9,i*2.6,3.4,3.4,g);cyl(.42,.48,4.6,0xfafaf9,i*2.6,3.4,-3.4,g)}
+ box(13,.7,9,0xe7e5e4,0,6,0,g);const ped=new THREE.Mesh(new THREE.ConeGeometry(7.6,2,4),M(0xd6d3d1));ped.position.y=7.3;ped.rotation.y=Math.PI/4;ped.scale.z=.62;g.add(ped);
+ collide(-34,-16,6)})();
+// Moderne (Osten): Hochhäuser
+for(let i=0;i<6;i++){const x=30+(i%3)*7,z=-20+Math.floor(i/3)*11,h=7+((i*37)%9);
+ const b=box(5,h,5,[0x94a3b8,0x64748b,0xb6c2d2][i%3],x,h/2,z);
+ for(let wy=1.4;wy<h-.6;wy+=1.5)for(let wx=-1.6;wx<=1.6;wx+=1.6){const w=box(.8,.9,.06,0xfde68a,x+wx,wy,z+2.53);w.material.emissive=new THREE.Color(0xf59e0b);w.material.emissiveIntensity=.35}
+ collide(x,z,3.4)}
+// Raumstation (Norden): Landeplatz + Rakete
+cyl(5,5.4,.35,0x475569,0,.18,-40,scene,24);
+(function(){const g=new THREE.Group();g.position.set(0,0,-40);scene.add(g);
+ cyl(1,1.25,6,0xe2e8f0,0,3.6,0,g,18);const nose=new THREE.Mesh(new THREE.ConeGeometry(1,2.2,18),M(0xdc2626));nose.position.y=7.7;g.add(nose);
+ for(let i=0;i<3;i++){const f=box(.14,1.8,1.1,0xdc2626,Math.sin(i*2.1)*1.25,1.1,Math.cos(i*2.1)*1.25,g);f.rotation.y=-i*2.1}
+ collide(0,-40,2.2)})();
+// Wald + Steine + Blumen
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+for(let i=0;i<46;i++){const a=rnd()*Math.PI*2,r=17+rnd()*36,x=Math.sin(a)*r,z=Math.cos(a)*r;
+ if(Math.abs(x)<5||Math.abs(z)<5)continue;tree(x,z,.8+rnd()*.7)}
+for(let i=0;i<90;i++){const a=rnd()*Math.PI*2,r=4+rnd()*50;
+ sph(.11,[0xf472b6,0xfacc15,0xffffff,0xa78bfa][i%4],Math.sin(a)*r,.16,Math.cos(a)*r)}
+// Wolken
+const clouds=[];
+for(let i=0;i<8;i++){const g=new THREE.Group();g.position.set(-60+rnd()*120,17+rnd()*7,-60+rnd()*120);
+ sph(2.2,0xffffff,0,0,0,g);sph(1.6,0xffffff,2,-.3,0,g);sph(1.4,0xffffff,-2,-.4,0,g);
+ g.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=.9}});scene.add(g);clouds.push(g)}
+// Funken sammeln (wie V2)
+const sparks=[];
+for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=10+(i%4)*8;
+ const s=sph(.26,0xfacc15,Math.sin(a)*r,1.1,Math.cos(a)*r);
+ s.material.emissive=new THREE.Color(0xf59e0b);s.material.emissiveIntensity=1.6;
+ sparks.push({m:s,taken:false,baseY:1.1})}
+const ZONES=[{name:'Dorf · Erde heute',x:0,z:0,r:16},{name:'Antike · Tempel',x:-34,z:-16,r:15},
+ {name:'Moderne · Stadt',x:34,z:-14,r:16},{name:'Raumstation',x:0,z:-40,r:13},{name:'Wald',x:0,z:34,r:20}];
+
+/* ---------- Figur (prozedural, animiert) ---------- */
+function makeFigure(c){
+ const root=new THREE.Group();const B={};
+ const hips=new THREE.Group();hips.position.y=1.02;root.add(hips);B.hips=hips;
+ const skirt=c.prop==='gown'||c.prop==='wings';
+ if(skirt){const s=cyl(.3,.62,1.05,c.body,0,-.45,0,hips,14)}else box(.52,.34,.34,c.body,0,-.05,0,hips);
+ const chest=new THREE.Group();chest.position.y=.22;hips.add(chest);B.chest=chest;
+ box(.56,.62,.36,c.body,0,.3,0,chest);
+ box(.58,.16,.38,c.accent,0,.06,0,chest);
+ const head=new THREE.Group();head.position.y=.78;chest.add(head);B.head=head;
+ sph(.31,c.skin,0,.18,0,head);
+ sph(.05,0x1f2937,-.11,.22,.28,head);sph(.05,0x1f2937,.11,.22,.28,head);
+ const hair=sph(.33,c.hair,0,.3,-.05,head);hair.scale.set(1,.78,1);
+ if(c.prop==='bow'){const hood=new THREE.Mesh(new THREE.ConeGeometry(.42,.75,12),M(c.body));hood.position.set(0,.42,-.06);hood.castShadow=!LITE;head.add(hood);
+  const cape=box(.62,1.05,.08,c.body,0,-.25,-.26,chest);cape.rotation.x=.14;B.cape=cape}
+ if(c.prop==='icestaff'||c.prop==='wings'){const hat=new THREE.Mesh(new THREE.ConeGeometry(.4,c.prop==='wings'?.5:.85,12),M(c.prop==='wings'?0xf9a8d4:c.body));hat.position.y=.68;head.add(hat)}
+ if(c.prop==='suit'){box(.2,.5,.05,0xffffff,0,.32,.2,chest);box(.09,.42,.06,0xdc2626,0,.3,.23,chest)}
+ if(c.prop==='gown'){const bun=sph(.18,c.hair,0,.52,-.18,head)}
+ function arm(side){const a=new THREE.Group();a.position.set(.36*side,.52,0);chest.add(a);
+  box(.17,.52,.17,c.body,0,-.24,0,a);sph(.1,c.skin,0,-.55,0,a);return a}
+ B.armL=arm(-1);B.armR=arm(1);
+ function leg(side){const l=new THREE.Group();l.position.set(.17*side,-.18,0);hips.add(l);
+  box(.2,.52,.2,skirt?c.skin:0x334155,0,-.26,0,l);box(.22,.14,.34,0x292524,0,-.56,.06,l);return l}
+ B.legL=leg(-1);B.legR=leg(1);
+ if(c.prop==='bow'){const bow=new THREE.Group();bow.position.set(0,-.55,.12);B.armL.add(bow);
+  const arc=new THREE.Mesh(new THREE.TorusGeometry(.55,.045,8,20,Math.PI*1.25),M(0x6d4c2f));arc.rotation.z=Math.PI*.87;bow.add(arc)}
+ if(c.prop==='icestaff'||c.prop==='wings'){const st=new THREE.Group();st.position.set(0,-.55,.1);B.armR.add(st);
+  cyl(.035,.035,1.5,0x6d4c2f,0,.25,0,st,8);
+  const gem=sph(.15,c.accent,0,1.08,0,st);gem.material.emissive=new THREE.Color(c.accent);gem.material.emissiveIntensity=1.5;B.gem=gem}
+ if(c.prop==='wings'){const wm=new THREE.MeshStandardMaterial({color:0xfbcfe8,transparent:true,opacity:.75,side:THREE.DoubleSide});
+  B.wl=new THREE.Mesh(new THREE.CircleGeometry(.75,16),wm);B.wl.position.set(-.62,.42,-.24);B.wl.scale.set(1.25,.6,1);chest.add(B.wl);
+  B.wr=B.wl.clone();B.wr.position.x=.62;chest.add(B.wr)}
+ if(c.prop==='wave'){const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.07,8,22),M(0x38bdf8));ring.position.set(0,.3,-.3);chest.add(ring);B.ring=ring}
+ root.traverse(o=>{if(o.isMesh)o.castShadow=!LITE});
+ return {root,B,c};
+}
+function animateFigure(f,t,mode,dt){
+ const B=f.B,s=Math.sin(t*(mode==='run'?11:mode==='walk'?7.5:2));
+ if(mode==='walk'||mode==='run'){const a=mode==='run'?.85:.55;
+  B.legL.rotation.x=s*a;B.legR.rotation.x=-s*a;B.armL.rotation.x=-s*a*.8;B.armR.rotation.x=s*a*.8;
+  B.hips.position.y=1.02+Math.abs(Math.cos(t*(mode==='run'?11:7.5)))*.07;B.chest.rotation.x=mode==='run'?.18:.05}
+ else if(mode==='jump'){B.legL.rotation.x=-.5;B.legR.rotation.x=.35;B.armL.rotation.x=-2.6;B.armR.rotation.x=-2.6;B.hips.position.y=1.02}
+ else if(mode==='cast'){B.armR.rotation.x=-1.7+Math.sin(t*16)*.25;B.armL.rotation.x=-.7;B.legL.rotation.x=.2;B.legR.rotation.x=-.2}
+ else{B.legL.rotation.x*=.85;B.legR.rotation.x*=.85;
+  B.armL.rotation.x=Math.sin(t*2)*.08;B.armR.rotation.x=-Math.sin(t*2)*.08;
+  B.armL.rotation.z=.1;B.armR.rotation.z=-.1;B.hips.position.y=1.02+Math.sin(t*2)*.025;B.chest.rotation.x=0}
+ if(mode!=='idle'){B.armL.rotation.z=.06;B.armR.rotation.z=-.06}
+ B.head.rotation.y=Math.sin(t*.7)*.14;
+ if(B.wl){const fl=Math.sin(t*(mode==='jump'?16:6))*.45;B.wl.rotation.y=-.5+fl;B.wr.rotation.y=.5-fl}
+ if(B.cape)B.cape.rotation.x=.14+Math.sin(t*(mode==='run'?12:3))*(mode==='run'?.3:.06);
+ if(B.ring)B.ring.rotation.z+=dt*1.6;
+ if(B.gem)B.gem.scale.setScalar(1+Math.sin(t*4)*.18);
+}
+
+/* ---------- Spielzustand ---------- */
+let selected=localStorage.getItem('u_klassik_figur')||'robinhood';
+if(!CHARS.some(c=>c.id===selected))selected='robinhood';
+let playing=false,fig=null,preview=null,sparkCount=0,zoneName='';
+const pos=new THREE.Vector3(0,0,12),vel=new THREE.Vector3();
+let yaw=0,pitch=.32,dist=7,grounded=true,castT=0,cool=0;
+const keys={},stick={x:0,y:0};
+let toastT=null;
+function toast(msg){const e=$('toast');e.textContent=msg;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+function setFigure(id,keepPos=true){
+ selected=id;localStorage.setItem('u_klassik_figur',id);
+ if(fig)scene.remove(fig.root);
+ fig=makeFigure(byId(id));fig.root.position.copy(pos);fig.root.rotation.y=yaw+Math.PI;scene.add(fig.root);
+ document.querySelectorAll('.card').forEach(el=>el.classList.toggle('on',el.dataset.id===id));
+ const c=byId(id);
+ $('previewInfo').innerHTML='<b>'+c.name+'</b> · '+c.role+'<br>'+c.text+' Fähigkeit: <b>'+c.ability+'</b> (F / Knopf)';
+ $('status').textContent=c.name+' · '+c.role;
+}
+const cardsEl=$('cards');
+for(const c of CHARS){const b=document.createElement('button');b.type='button';b.className='card';b.dataset.id=c.id;
+ b.innerHTML='<b>'+c.name+'</b><span class="since">'+c.since+'</span><span>'+c.role+'</span><span>'+c.ability+'</span>';
+ b.onclick=()=>setFigure(c.id);cardsEl.appendChild(b)}
+for(const n of LOCKED){const b=document.createElement('button');b.type='button';b.className='card locked';
+ b.innerHTML='<b>'+n+'</b><span class="since">schon in V2/V4 gelistet</span><span>Bald verfügbar</span>';
+ b.onclick=()=>toast(n+' war schon in den ersten Versionen als „später“ gelistet – kommt bald!');cardsEl.appendChild(b)}
+setFigure(selected);
+$('go').onclick=()=>{playing=true;$('select').style.display='none';
+ toast(byId(selected).name+' betritt Universal. Sammle Funken, besuche Antike, Moderne und die Raumstation!')};
+$('changeBtn').onclick=()=>{playing=false;$('select').style.display='flex'};
+
+/* ---------- Fähigkeit ---------- */
+const shots=[];
+function ability(){
+ if(!playing||cool>0)return;cool=.55;castT=.4;
+ const c=byId(selected);
+ const m=sph(.2,c.fx,pos.x,1.5,pos.z);
+ m.material.emissive=new THREE.Color(c.fx);m.material.emissiveIntensity=1.8;
+ const dir=new THREE.Vector3(Math.sin(fig.root.rotation.y),.06,Math.cos(fig.root.rotation.y));
+ shots.push({m,v:dir.multiplyScalar(17),life:0});
+ toast(c.name+': '+c.ability+'!');
+}
+addEventListener('keydown',e=>{keys[e.code]=true;
+ if(e.code==='Space')e.preventDefault();
+ if(!playing&&(e.code==='Enter'))$('go').click();
+ if(playing&&e.code==='KeyF')ability();
+ if(playing&&e.code==='KeyC')$('changeBtn').click()});
+addEventListener('keyup',e=>keys[e.code]=false);
+$('abilityBtn').addEventListener('touchstart',e=>{e.preventDefault();ability()},{passive:false});
+$('abilityBtn').onclick=()=>ability();
+let jumpQueued=false;
+$('jumpBtn').addEventListener('touchstart',e=>{e.preventDefault();jumpQueued=true},{passive:false});
+$('jumpBtn').onclick=()=>jumpQueued=true;
+/* Touch: linker Stick, rechte Seite Kamera */
+let sId=null,cId=null,sO=null,cL=null;const stk=$('stk');
+renderer.domElement.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
+ if(t.clientX<innerWidth/2&&sId===null){sId=t.identifier;sO={x:t.clientX,y:t.clientY};
+  stk.style.left=sO.x+'px';stk.style.top=sO.y+'px';stk.style.display='block'}
+ else if(cId===null){cId=t.identifier;cL={x:t.clientX,y:t.clientY}}}},{passive:true});
+renderer.domElement.addEventListener('touchmove',e=>{for(const t of e.changedTouches){
+ if(t.identifier===sId){stick.x=clamp((t.clientX-sO.x)/45,-1,1);stick.y=clamp((t.clientY-sO.y)/45,-1,1);
+  stk.firstElementChild.style.transform='translate('+(stick.x*28)+'px,'+(stick.y*28)+'px)'}
+ else if(t.identifier===cId){yaw-=(t.clientX-cL.x)*.006;pitch=clamp(pitch+(t.clientY-cL.y)*.004,-.2,1);cL={x:t.clientX,y:t.clientY}}}},{passive:true});
+const tEnd=e=>{for(const t of e.changedTouches){
+ if(t.identifier===sId){sId=null;stick.x=stick.y=0;stk.style.display='none';stk.firstElementChild.style.transform=''}
+ if(t.identifier===cId)cId=null}};
+renderer.domElement.addEventListener('touchend',tEnd,{passive:true});
+renderer.domElement.addEventListener('touchcancel',tEnd,{passive:true});
+let dragging=false;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')dragging=true});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(dragging&&e.pointerType==='mouse'){yaw-=e.movementX*.005;pitch=clamp(pitch+e.movementY*.004,-.2,1)}});
+renderer.domElement.addEventListener('wheel',e=>{dist=clamp(dist+e.deltaY*.01,4,13)},{passive:true});
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+/* ---------- Schleife ---------- */
+let last=performance.now(),t=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ cool=Math.max(0,cool-dt);castT=Math.max(0,castT-dt);
+ fire.scale.setScalar(1+Math.sin(t*9)*.16);
+ for(const cl of clouds){cl.position.x+=dt*.7;if(cl.position.x>75)cl.position.x=-75}
+ for(const s of sparks){if(s.taken)continue;s.m.rotation.y+=dt*2.4;s.m.position.y=s.baseY+Math.sin(t*3+s.m.position.x)*.18}
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.life+=dt;s.m.position.addScaledVector(s.v,dt);
+  if(s.life>1.6){scene.remove(s.m);shots.splice(i,1)}}
+ if(!playing){
+  // Auswahl: Figur dreht sich zur Vorschau
+  fig.root.position.set(0,0,12);fig.root.rotation.y+=dt*.7;
+  animateFigure(fig,t,'idle',dt);
+  cam.position.set(Math.sin(t*.12)*.4,2.1,12+6.4);cam.lookAt(0,1.35,12);
+ }else{
+  const c=byId(selected);
+  if(keys.KeyQ)yaw+=dt*1.9;if(keys.KeyE)yaw-=dt*1.9;
+  const f=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)-stick.y;
+  const r=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+stick.x;
+  const fw=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  const rt=new THREE.Vector3(-fw.z,0,fw.x);
+  const mv=new THREE.Vector3().addScaledVector(fw,f).addScaledVector(rt,r);
+  const moving=mv.lengthSq()>.02,run=keys.ShiftLeft||keys.ShiftRight||Math.hypot(stick.x,stick.y)>.92;
+  if(moving){mv.normalize();const sp=c.speed*(run?1.65:1);
+   vel.x=mv.x*sp;vel.z=mv.z*sp;
+   let d=Math.atan2(mv.x,mv.z)-fig.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));
+   fig.root.rotation.y+=d*Math.min(1,dt*12)}
+  else{const k=Math.exp(-dt*9);vel.x*=k;vel.z*=k}
+  if((keys.Space||jumpQueued)&&grounded){vel.y=c.jump;grounded=false}
+  jumpQueued=false;
+  if(!grounded){vel.y-=23*dt;
+   if(c.glide&&(keys.Space)&&vel.y<-1.6)vel.y=-1.6}
+  pos.addScaledVector(vel,dt);
+  if(pos.y<=0){pos.y=0;vel.y=0;grounded=true}
+  const rad=Math.hypot(pos.x,pos.z);if(rad>54){pos.x*=54/rad;pos.z*=54/rad}
+  for(const col of colliders){const dx=pos.x-col.x,dz=pos.z-col.z,d=Math.hypot(dx,dz);
+   if(d>0&&d<col.r+.45){pos.x=col.x+dx/d*(col.r+.45);pos.z=col.z+dz/d*(col.r+.45)}}
+  fig.root.position.copy(pos);
+  animateFigure(fig,t,castT>0?'cast':!grounded?'jump':moving?(run?'run':'walk'):'idle',dt);
+  for(const s of sparks){if(!s.taken&&pos.distanceTo(s.m.position)<1.25){
+   s.taken=true;s.m.visible=false;sparkCount++;
+   $('sparks').textContent='✦ Funken: '+sparkCount+' / '+sparks.length;
+   toast('Funke gesammelt! '+sparkCount+' von '+sparks.length)}}
+  const z=ZONES.find(z=>Math.hypot(pos.x-z.x,pos.z-z.z)<z.r);
+  const zn=z?z.name:'Offene Landschaft';
+  if(zn!==zoneName){zoneName=zn;$('status').textContent=byId(selected).name+' · '+zn;
+   if(z)toast(zn)}
+  const tgt=new THREE.Vector3(pos.x,pos.y+1.7,pos.z);
+  cam.position.set(tgt.x-Math.sin(yaw)*Math.cos(pitch)*dist,
+   Math.max(.6,tgt.y+Math.sin(pitch)*dist),tgt.z-Math.cos(yaw)*Math.cos(pitch)*dist);
+  cam.lookAt(tgt);
+ }
+ renderer.render(scene,cam);
+}
+requestAnimationFrame(frame);
+
+if(new URLSearchParams(location.search).get('debug')==='1'){
+ window.__UCLASSIC={
+  getState:()=>({character:selected,playing,sparks:sparkCount,zone:zoneName,
+   position:{x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),z:+pos.z.toFixed(2)},
+   characters:CHARS.map(c=>c.id),locked:LOCKED.slice()}),
+  selectCharacter:id=>{if(!CHARS.some(c=>c.id===id))throw new Error('unknown character: '+id);
+   setFigure(id);return window.__UCLASSIC.getState()},
+  start:()=>{$('go').click();return window.__UCLASSIC.getState()},
+  teleport:(x,z)=>{pos.set(+x||0,0,+z||0);return window.__UCLASSIC.getState()},
+  ability:()=>{ability();return window.__UCLASSIC.getState()},
+ };
+}
+</script>
+</body>
+</html>
