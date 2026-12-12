@@ -67,11 +67,11 @@ const LITE=matchMedia('(pointer:coarse)').matches||innerWidth<760;
    Mann im Anzug waren schon in V2/V4 als „später/bald“ gelistet. */
 const CHARS=[
  {id:'robinhood',name:'Robin Hood',role:'Jäger mit Bogen',since:'seit V2 · die erste Figur',text:'Grüne Kapuze, Umhang, flink und leise.',ability:'Pfeilschuss',body:0x2e7d32,accent:0x6d4c2f,skin:0xe8b48c,hair:0x4a2f1d,prop:'bow',speed:5.2,jump:8.6,fx:0xa7f3d0},
- {id:'magiceric',name:'Magic Eric',role:'Meister der vier Elemente',since:'seit V2 als „Magic E“',text:'Ruhiger Magier mit Eisstab und dunkler Kutte.',ability:'Eisblitz',body:0x1f2430,accent:0x7dd3fc,skin:0xe8b48c,hair:0x222222,prop:'icestaff',speed:4.4,jump:8,fx:0x7dd3fc},
- {id:'christine',name:'Christine Fee',role:'Meisterin der vier Elemente',since:'seit V2 als „Holy C.“',text:'Helle Fee mit Flügeln und Lichtstab.',ability:'Lichtstoß · Gleiten',body:0xf3e8ff,accent:0xd4af37,skin:0xf2c9a4,hair:0xf5d76e,prop:'wings',speed:4.6,jump:8.4,fx:0xfde68a,glide:true},
- {id:'doris',name:'Doris',role:'Meisterin der vier Elemente',since:'seit V4',text:'Warm und klar, im fließenden Gewand.',ability:'Erdwelle',body:0xb4552d,accent:0xf59e0b,skin:0xd99a6c,hair:0x3b2314,prop:'gown',speed:4.4,jump:8,fx:0xfbbf24},
+ {id:'magiceric',name:'Magic Eric',role:'Hüter der Elemente',since:'seit V2 als „Magic E“',text:'Ruhiger Magier mit Eisstab und dunkler Kutte.',ability:'Eisblitz',body:0x1f2430,accent:0x7dd3fc,skin:0xe8b48c,hair:0x222222,prop:'icestaff',speed:4.4,jump:8,fx:0x7dd3fc},
+ {id:'christine',name:'Christine Fee',role:'Hüterin der Elemente',since:'seit V2 als „Holy C.“',text:'Helle Fee mit Flügeln und Lichtstab.',ability:'Lichtstoß · Gleiten',body:0xf3e8ff,accent:0xd4af37,skin:0xf2c9a4,hair:0xf5d76e,prop:'wings',speed:4.6,jump:8.4,fx:0xfde68a,glide:true},
+ {id:'doris',name:'Doris',role:'Hüterin der Elemente',since:'seit V4',text:'Warm und klar, im fließenden Gewand.',ability:'Erdwelle',body:0xb4552d,accent:0xf59e0b,skin:0xd99a6c,hair:0x3b2314,prop:'gown',speed:4.4,jump:8,fx:0xfbbf24},
  {id:'siva',name:'Siva',role:'Geschäftsmann',since:'seit V4',text:'Modern und sicher, im schwarzen Businesslook.',ability:'Funkenwurf',body:0x111827,accent:0xe5e7eb,skin:0xc98a5e,hair:0x111111,prop:'suit',speed:4.9,jump:8.2,fx:0xfacc15},
- {id:'simon',name:'Simon',role:'Freund des Wassers',since:'seit V5/V6',text:'Immer am Hafen und an Bord zu finden.',ability:'Wasserstrahl',body:0x2563eb,accent:0x93c5fd,skin:0xe8b48c,hair:0x6b4423,prop:'wave',speed:4.7,jump:8.2,fx:0x38bdf8},
+ {id:'simon',name:'Simon',role:'Wasserfreund',since:'seit V5/V6',text:'Immer am Hafen und an Bord zu finden.',ability:'Wasserstrahl',body:0x2563eb,accent:0x93c5fd,skin:0xe8b48c,hair:0x6b4423,prop:'wave',speed:4.7,jump:8.2,fx:0x38bdf8},
 ];
 const LOCKED=['Die Kriegerin','Der Hippie','Die Coachin','Der Schamane','Der Mann im Anzug'];
 const byId=id=>CHARS.find(c=>c.id===id)||CHARS[0];

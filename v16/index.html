@@ -135,7 +135,7 @@ button.on{background:#800020;border-color:#D4AF37}
 </head>
 <body>
 <div id="err"><div><h2>Unable to load Three.js</h2><p>Please reload the page.</p></div></div>
-<div class="hud" id="top"><div class="box"><b>UNIVERSAL V16</b> <span id="badge">· Intern (Draft)</span><div id="zone">Zeitalter: Steinzeit</div><div id="nav"></div><div id="eraBtns"><button type="button" data-era="steinzeit">Steinzeit</button><button type="button" data-era="antike">Antike</button><button type="button" data-era="moderne">Moderne</button></div><div id="stats"></div><button id="creatorBtn" type="button">✎ Create character / Erstellen</button><br><button id="designerBtn" type="button">⛵ Schiff gestalten · 22 €</button><div id="shipName"></div><button id="cityBtn" type="button">🏙 Stadt bauen</button><br><button id="serverBtn" type="button">🌐 Mit Freunden spielen · 10 €</button><br><button id="questBtn" type="button">📜 Aufträge &amp; Markt</button> <button id="accountBtn" type="button">👤 Konto</button> <button id="weatherBtn" type="button">🌦 Wetter: Auto</button><div id="coinsHud"></div><div id="questHud"></div><div id="spaceHud"></div><div id="res"></div></div><div id="chars"></div></div>
+<div class="hud" id="top"><div class="box"><b>UNIVERSAL V16</b> <span id="badge">· Intern (Draft)</span><div id="zone">Zeitalter: Steinzeit</div><div id="nav"></div><div id="eraBtns"><button type="button" data-era="steinzeit">Steinzeit</button><button type="button" data-era="antike">Antike</button><button type="button" data-era="moderne">Moderne</button></div><div id="stats"></div><button id="creatorBtn" type="button">✎ Create character / Erstellen</button><br><button id="designerBtn" type="button">⛵ Schiff gestalten · 2.200 Coins</button><div id="shipName"></div><button id="cityBtn" type="button">🏙 Stadt bauen</button><br><button id="serverBtn" type="button">🌐 Mit Freunden spielen · 1.000 Coins</button><br><button id="questBtn" type="button">📜 Aufträge &amp; Markt</button> <button id="accountBtn" type="button">👤 Konto</button> <button id="weatherBtn" type="button">🌦 Wetter: Auto</button><div id="coinsHud"></div><div id="questHud"></div><div id="spaceHud"></div><div id="res"></div></div><div id="chars"></div></div>
 <div class="hud box" id="bars"><div id="chk"></div><div class="bar"><i id="en" style="background:#38BDF8;width:100%"></i></div><div id="cd"></div></div>
 <div class="hud box" id="toast"></div>
 <div class="hud box" id="combo">Element buffer: <span id="bufferState">—</span></div>
@@ -144,7 +144,7 @@ button.on{background:#800020;border-color:#D4AF37}
 <div id="city" role="dialog" aria-label="Stadt bauen">
  <button id="cityClose" type="button" aria-label="Schließen">×</button>
  <h2>🏙 Deine Stadt</h2>
- <p>Baue auf dem Bauplatz südöstlich der Seven Havens. Sammle Ressourcen an Bäumen, Felsen und Beerensträuchern (F / Act) und steige durch die Epochen auf.</p>
+ <p>Baue auf dem Bauplatz südöstlich der Seven Refuges. Sammle Ressourcen an Bäumen, Felsen und Beerensträuchern (F / Act) und steige durch die Epochen auf.</p>
  <label for="cityName">Stadtname</label>
  <input id="cityName" type="text" maxlength="24" autocomplete="off" placeholder="Meine Stadt">
  <label>Epoche: <span id="epochName"></span> · Bevölkerung <span id="popInfo"></span></label>
@@ -161,13 +161,13 @@ button.on{background:#800020;border-color:#D4AF37}
 <div id="server" role="dialog" aria-label="Mit Freunden spielen">
  <button id="serverClose" type="button" aria-label="Schließen">×</button>
  <h2>🌐 Mit Freunden spielen</h2>
- <p><b>Eigener Online-Server für dich und deine Freunde – 10 € Spende.</b><br>
- Der Server ist noch im Aufbau. Mit der Spende unterstützt du den Betrieb, und du bekommst später deinen eigenen Server mit Einladungscode für deine Freunde.</p>
+ <p><b>Eigener Online-Server für dich und deine Freunde – 1.000 Coins Spende (Spielwährung).</b><br>
+ Der Server ist noch im Aufbau. Coins verdienst du im Spiel – echtes Geld fließt nicht. Später bekommst du deinen eigenen Server mit Einladungscode für deine Freunde.</p>
  <div class="ccActions">
-  <button id="donateBtn" type="button">Spenden (10 €)</button>
+  <button id="donateBtn" type="button">Coins spenden (1.000)</button>
   <button id="serverUnlock" type="button">Intern freischalten (Test)</button>
  </div>
- <div id="donateHint">Die Zahlung ist noch nicht aktiv – hier wird nichts abgebucht und es werden keine Zahlungsdaten abgefragt. Intern kannst du die Lobby-Vorschau zum Testen freischalten.</div>
+ <div id="donateHint">Das ist nur Spielwährung und noch ein Platzhalter – echtes Geld fließt nicht. Intern kannst du die Lobby-Vorschau zum Testen freischalten.</div>
  <div id="lobby">
   <b>Freundes-Lobby (Vorschau, nur lokal simuliert)</b>
   <label for="serverName">Servername</label>
@@ -201,11 +201,11 @@ button.on{background:#800020;border-color:#D4AF37}
  <label for="sdSize">Segelgröße <span id="sdSizeVal"></span></label>
  <input id="sdSize" type="range" min="0.85" max="1.2" step="0.01">
  <div id="sdPrice">
-  <b>Design-Paket: 22 €</b>
+  <b>Design-Paket: 2.200 Coins (Spielwährung)</b>
   <div id="sdLockState"></div>
-  <div id="sdPayHint">Der Kauf ist noch nicht aktiv – hier wird nichts abgebucht und es werden keine Zahlungsdaten abgefragt. Intern kannst du das Design zum Testen freischalten.</div>
+  <div id="sdPayHint">Coins verdienst du im Spiel – echtes Geld fließt nicht. Intern kannst du das Design zum Testen freischalten.</div>
   <div class="ccActions">
-   <button id="sdBuy" type="button">Kaufen (22 €)</button>
+   <button id="sdBuy" type="button">Mit Coins freischalten (2.200)</button>
    <button id="sdUnlock" type="button">Intern freischalten (Test)</button>
   </div>
  </div>
@@ -268,7 +268,7 @@ button.on{background:#800020;border-color:#D4AF37}
  <div id="loginHint" style="display:none">🔒 Der Google-Login ist noch nicht aktiv. Dein Fortschritt wird auf diesem Gerät gespeichert – mit dem Spielstand-Code unten kannst du ihn schon jetzt auf ein anderes Gerät mitnehmen.</div>
  <label for="profileName">Profilname</label>
  <input id="profileName" type="text" maxlength="24" autocomplete="off" placeholder="Dein Name">
- <label for="profileColor">Avatar-Farbe</label>
+ <label for="profileColor">Profilfarbe</label>
  <div class="ccRow"><input id="profileColor" type="color"><span id="profileAvatar">⬤</span></div>
  <label for="saveCode">Spielstand-Code (exportieren / importieren)</label>
  <textarea id="saveCode" rows="4" placeholder="Code hier einfügen, um einen Spielstand zu laden"></textarea>
@@ -398,7 +398,7 @@ function createRig(id,withRings){
  return {root,B,A,id}}
 function disposeRig(r){r.root.traverse(o=>{if(o.material)o.material.dispose();if(o.geometry&&![...geoCache.values()].includes(o.geometry))o.geometry.dispose()})}
 /* ---------- Animator (state machine + damped cross-fading) ---------- */
-const S={IDLE:'Idle',WALK:'Walk',RUN:'Run',JUMP:'Jump',FALL:'Fall',GLIDE:'Hover_Glide',CAST:'ElementCast',MED:'ChakraMeditate',ASC:'AvatarAscended'};
+const S={IDLE:'Idle',WALK:'Walk',RUN:'Run',JUMP:'Jump',FALL:'Fall',GLIDE:'Hover_Glide',CAST:'ElementCast',MED:'ChakraMeditate',ASC:'Transcended'};
 const NB=BONES.length;
 function pose(s,t,o){
  for(const b of BONES){const p=o[b];p.x=p.y=p.z=0}o.hy=0;
@@ -454,8 +454,8 @@ function islandDisc(cx,cz,r,grass,sand){
 islandDisc(0,0,50,0x2c4632,0x8a7648);
 const grid=new THREE.GridHelper(96,48,0x3f5a44,0x2c4632);grid.position.y=.02;scene.add(grid);
 
-/* ---------- World: Seven Havens + Forester's Lodge (distance streaming) ---------- */
-const HAVEN=['Haven I · Rock','Haven II · Spring','Haven III · Primal Fire','Haven IV · Wind Channel','Haven V · Echo Pillars','Haven VI · Mirror','Haven VII · Resting Point'];
+/* ---------- World: Seven Refuges + Forester's Lodge (distance streaming) ---------- */
+const HAVEN=['Refuge I · Rock','Refuge II · Spring','Refuge III · Primal Fire','Refuge IV · Wind Channel','Refuge V · Echo Pillars','Refuge VI · Mirror','Refuge VII · Resting Point'];
 const chunks=[],targets=[],shrineMats=[];
 const R=28;
 HAVEN.forEach((n,i)=>{const a=i*Math.PI*2/7,x=Math.sin(a)*R,z=Math.cos(a)*R,gr=new THREE.Group();gr.position.set(x,0,z);
@@ -558,7 +558,7 @@ function buildDock(dock,angle){
 buildDock(ISLANDS[0].dock,0);
 buildDock(ISLANDS[1].dock,Math.atan2(ISLANDS[1].dock.x-ISLANDS[1].x,ISLANDS[1].dock.z-ISLANDS[1].z));
 buildDock(ISLANDS[2].dock,Math.atan2(ISLANDS[2].dock.x-ISLANDS[2].x,ISLANDS[2].dock.z-ISLANDS[2].z));
-// Lodge at the edge of the fourth haven + seal of the Order's citadel
+// Lodge at the edge of the fourth refuge + seal of the Order's citadel
 const fa=3*Math.PI*2/7,fx=Math.sin(fa)*(R+13),fz=Math.cos(fa)*(R+13),house=new THREE.Group();house.position.set(fx,0,fz);house.rotation.y=fa+Math.PI;
 const hb=new THREE.Mesh(BG(5,2.6,4),new THREE.MeshLambertMaterial({color:0x57432d}));hb.position.y=1.3;house.add(hb);
 const hr=new THREE.Mesh(new THREE.ConeGeometry(3.8,1.6,4),new THREE.MeshLambertMaterial({color:0x3b2a14}));hr.position.y=3.4;hr.rotation.y=Math.PI/4;house.add(hr);
@@ -569,10 +569,10 @@ targets.push({pos:seal.position,label:'Citadel Seal – F: Inspect seal',fn:seal
 function updateChunks(p){for(const c of chunks)c.visible=c.position.distanceTo(p)<(c.userData.viewDist||48)}
 function shrineLook(){shrineMats.forEach((m,i)=>m.emissiveIntensity=i<7&&chakra.lvl>=i+1?1:.1)}
 function shrine(i){
- if(i===6){EN.e=100;toast('Haven VII: Resting Point. Energy restored. The way to the seal leads through the lodge.');return}
+ if(i===6){EN.e=100;toast('Refuge VII: Resting Point. Energy restored. The way to the seal leads through the lodge.');return}
  const need=i+1;
  if(chakra.lvl>=need){toast(CH[i][1]+' chakra is already open.');return}
- if(chakra.lvl<need-1){toast('Open the previous haven first.');return}
+ if(chakra.lvl<need-1){toast('Open the previous refuge first.');return}
  chakra.unlock();toast('Trial passed (prototype): '+CH[chakra.lvl-1][1]+' chakra opened.');shrineLook()}
 function sealBreak(){
  if(chakra.lvl>=7){toast('The seal is broken. Crown chakra active – T: Transcendence.');return}
@@ -664,8 +664,8 @@ let sailing=false;
  const sailM=new THREE.MeshLambertMaterial({color:0xf3ead2,side:THREE.DoubleSide});ship.sailMat=sailM;
  ship.sailMesh=new THREE.Mesh(new THREE.PlaneGeometry(5.2,6.4,6,4),sailM);
  ship.sailMesh.position.set(0,5.9,.45);g.add(ship.sailMesh);
- ship.accentMat=new THREE.MeshLambertMaterial({color:0x800020,side:THREE.DoubleSide});const stripe=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1),ship.accentMat);
- stripe.position.set(0,3.4,.5);g.add(stripe);ship.stripe=stripe;
+ ship.accentMat=new THREE.MeshLambertMaterial({color:0x800020,side:THREE.DoubleSide});const streifen=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1),ship.accentMat);
+ streifen.position.set(0,3.4,.5);g.add(streifen);ship.streifen=streifen;
  ship.flagMat=new THREE.MeshBasicMaterial({color:0xfbbf24,side:THREE.DoubleSide});ship.flag=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.8),ship.flagMat);
  ship.flag.position.set(.8,10.2,.6);g.add(ship.flag);
  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.55,.08,6,14),rail);wheel.position.set(0,2,-3.7);g.add(wheel);
@@ -673,7 +673,7 @@ let sailing=false;
  lantern.position.set(0,2.6,-5.2);g.add(lantern);
  const rudder=new THREE.Mesh(new THREE.BoxGeometry(.18,1.8,1),rail);rudder.position.set(0,-.2,-5.6);g.add(rudder);ship.rudder=rudder;
  g.position.set(4.5,0,58);g.rotation.y=ship.heading;scene.add(g);
- ship.sailMesh.scale.y=.14;ship.sailMesh.position.y=9.1-3.2*.14;ship.stripe.visible=false;
+ ship.sailMesh.scale.y=.14;ship.sailMesh.position.y=9.1-3.2*.14;ship.streifen.visible=false;
 })();
 function setSail(level){
  ship.sail=clamp(Math.floor(level)||0,0,2);
@@ -708,7 +708,7 @@ function leaveShip(force=false){
  return true;
 }
 targets.push({pos:ship.group.position,range:11,label:'F: Schiff betreten / anlegen',fn:()=>sailing?leaveShip():boardShip()});
-/* ---------- V15: Schiff-Designer (Design-Paket 22 €, Kauf noch nicht aktiv) ---------- */
+/* ---------- V15: Schiff-Designer (Design-Paket 2.200 Coins Spielwährung, Platzhalter) ---------- */
 const SD_KEY='u_v15_ship_design',SD_UNLOCK_KEY='u_v15_ship_design_unlocked';
 const SD_DEFAULT={name:'Mein Schiff',hull:'#6e4525',sail:'#f3ead2',accent:'#800020',emblem:'wave',sailSize:1};
 const SD_EMBLEMS=['none','circle','triangle','bolt','wave','star'];
@@ -750,7 +750,7 @@ function applyShipDesign(p){
  ship.accentMat.color.set(shipDesign.accent);
  ship.flagMat.color.set(shipDesign.accent);
  ship.sailMesh.scale.x=shipDesign.sailSize;
- ship.stripe.scale.x=shipDesign.sailSize;
+ ship.streifen.scale.x=shipDesign.sailSize;
  if(ship.emblemMesh){ship.group.remove(ship.emblemMesh);ship.emblemMesh.geometry.dispose();ship.emblemMesh.material.dispose();ship.emblemMesh=null}
  if(shipDesign.emblem!=='none'){
   ship.emblemMesh=makeEmblem(shipDesign.emblem,parseInt(shipDesign.accent.slice(1),16));
@@ -781,7 +781,7 @@ function syncDesignerUI(){
  const sv=$('sdSizeVal');if(sv)sv.textContent=Math.round(shipDesign.sailSize*100)+' %';
  document.querySelectorAll('#sdEmblem button').forEach(b=>b.classList.toggle('on',b.dataset.emblem===shipDesign.emblem));
  const ls=$('sdLockState');
- if(ls)ls.textContent=designUnlocked?'✓ Design-Paket freigeschaltet – Übernehmen speichert dein Design.':'🔒 Vorschau ist frei. Übernehmen & Speichern gehört zum Design-Paket (22 €).';
+ if(ls)ls.textContent=designUnlocked?'✓ Design-Paket freigeschaltet – Übernehmen speichert dein Design.':'🔒 Vorschau ist frei. Übernehmen & Speichern gehört zum Design-Paket (2.200 Coins).';
  const ub=$('sdUnlock');if(ub)ub.style.display=designUnlocked?'none':'';
  const bb=$('sdBuy');if(bb)bb.style.display=designUnlocked?'none':'';
 }
@@ -804,7 +804,7 @@ document.querySelectorAll('#designer .ccPresets').forEach(box=>{
 document.querySelectorAll('#sdEmblem button').forEach(b=>b.onclick=()=>applyShipDesign({...readDesignerProfile(),emblem:b.dataset.emblem}));
 $('designerBtn').onclick=()=>designerOpen?closeDesigner():openDesigner();
 $('designerClose').onclick=()=>closeDesigner();
-$('sdBuy').onclick=()=>{$('sdPayHint').style.display='block';toast('Kauf noch nicht aktiv – keine Abbuchung.')};
+$('sdBuy').onclick=()=>{$('sdPayHint').style.display='block';toast('Noch nicht freigeschaltet – intern kannst du es zum Testen freischalten.')};
 $('sdUnlock').onclick=()=>{
  designUnlocked=true;
  try{localStorage.setItem(SD_UNLOCK_KEY,'1')}catch(e){}
@@ -821,7 +821,7 @@ $('sdApply').onclick=()=>{
  applyShipDesign(readDesignerProfile());
  if(!designUnlocked){
   $('sdPayHint').style.display='block';
-  toast('Design-Paket (22 €) noch nicht freigeschaltet – Vorschau bleibt, gespeichert wird noch nicht.');
+  toast('Design-Paket (2.200 Coins) noch nicht freigeschaltet – Vorschau bleibt, gespeichert wird noch nicht.');
   return;
  }
  saveShipDesign();closeDesigner(false);
@@ -1152,7 +1152,7 @@ function cityUpdate(dt){
  if(city.pop<cap&&city.resources.nahrung>0)city.pop=Math.min(cap,city.pop+secs*.06);
  saveCity();updateCityHud();
 }
-/* ---------- V15: Online-Server / Spende (Platzhalter, keine echte Zahlung) ---------- */
+/* ---------- V15: Online-Server / Coins-Spende (Platzhalter, nur Spielwährung) ---------- */
 const SERVER_KEY='u_v15_server';
 let serverState=(()=>{try{
  const d=JSON.parse(localStorage.getItem(SERVER_KEY)||'null');
@@ -1176,7 +1176,7 @@ function openServer(){serverOpen=true;$('server').style.display='block';syncServ
 function closeServer(){serverOpen=false;$('server').style.display='none'}
 $('serverBtn').onclick=()=>serverOpen?closeServer():openServer();
 $('serverClose').onclick=closeServer;
-$('donateBtn').onclick=()=>{$('donateHint').style.display='block';toast('Spende (10 €) noch nicht aktiv – keine Abbuchung.')};
+$('donateBtn').onclick=()=>{$('donateHint').style.display='block';toast('Coins-Spende noch nicht aktiv – intern kannst du die Vorschau freischalten.')};
 $('serverUnlock').onclick=()=>{
  serverState.unlocked=true;saveServer();syncServerUI();
  toast('Freundes-Lobby intern freigeschaltet (Vorschau).');
@@ -2342,7 +2342,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.1,(now-last)/1
   const sailScale=[.14,.58,1][ship.sail];
   ship.sailMesh.scale.y+=(sailScale-ship.sailMesh.scale.y)*Math.min(1,dt*3);
   ship.sailMesh.position.y=9.1-3.2*ship.sailMesh.scale.y;
-  ship.stripe.visible=ship.sail>0;
+  ship.streifen.visible=ship.sail>0;
   if(ship.emblemMesh){ship.emblemMesh.position.y=ship.sailMesh.position.y;ship.emblemMesh.visible=ship.sail>0}
   ship.flag.rotation.y=Math.sin(now/300)*.45;
   rig.root.position.set(

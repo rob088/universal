@@ -209,7 +209,7 @@ function createRig(id,withRings){
  return {root,B,A,id}}
 function disposeRig(r){r.root.traverse(o=>{if(o.material)o.material.dispose();if(o.geometry&&![...geoCache.values()].includes(o.geometry))o.geometry.dispose()})}
 /* ---------- Animator (state machine + damped cross-fading) ---------- */
-const S={IDLE:'Idle',WALK:'Walk',RUN:'Run',JUMP:'Jump',FALL:'Fall',GLIDE:'Hover_Glide',CAST:'ElementCast',MED:'ChakraMeditate',ASC:'AvatarAscended'};
+const S={IDLE:'Idle',WALK:'Walk',RUN:'Run',JUMP:'Jump',FALL:'Fall',GLIDE:'Hover_Glide',CAST:'ElementCast',MED:'ChakraMeditate',ASC:'Transcended'};
 const NB=BONES.length;
 function pose(s,t,o){
  for(const b of BONES){const p=o[b];p.x=p.y=p.z=0}o.hy=0;
@@ -243,8 +243,8 @@ scene.add(new THREE.AmbientLight(0x6070a0,.9));const sun=new THREE.DirectionalLi
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshLambertMaterial({color:0x1a2332}));ground.rotation.x=-Math.PI/2;scene.add(ground);
 scene.add(new THREE.GridHelper(140,70,0x334155,0x1e293b));
 
-/* ---------- World: Seven Havens + Forester's Lodge (distance streaming) ---------- */
-const HAVEN=['Haven I · Rock','Haven II · Spring','Haven III · Primal Fire','Haven IV · Wind Channel','Haven V · Echo Pillars','Haven VI · Mirror','Haven VII · Resting Point'];
+/* ---------- World: Seven Refuges + Forester's Lodge (distance streaming) ---------- */
+const HAVEN=['Refuge I · Rock','Refuge II · Spring','Refuge III · Primal Fire','Refuge IV · Wind Channel','Refuge V · Echo Pillars','Refuge VI · Mirror','Refuge VII · Resting Point'];
 const chunks=[],targets=[],shrineMats=[];
 const R=28;
 HAVEN.forEach((n,i)=>{const a=i*Math.PI*2/7,x=Math.sin(a)*R,z=Math.cos(a)*R,gr=new THREE.Group();gr.position.set(x,0,z);
@@ -254,7 +254,7 @@ HAVEN.forEach((n,i)=>{const a=i*Math.PI*2/7,x=Math.sin(a)*R,z=Math.cos(a)*R,gr=n
  const pil=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,2.4,6),new THREE.MeshLambertMaterial({color:0x475569}));pil.position.y=1.2;gr.add(pil);
  scene.add(gr);chunks.push(gr);
  targets.push({pos:new THREE.Vector3(x,0,z),label:n+' – F: Shrine',fn:()=>shrine(i)})});
-// Lodge at the edge of the fourth haven + seal of the Order's citadel
+// Lodge at the edge of the fourth refuge + seal of the Order's citadel
 const fa=3*Math.PI*2/7,fx=Math.sin(fa)*(R+13),fz=Math.cos(fa)*(R+13),house=new THREE.Group();house.position.set(fx,0,fz);house.rotation.y=fa+Math.PI;
 const hb=new THREE.Mesh(BG(5,2.6,4),new THREE.MeshLambertMaterial({color:0x57432d}));hb.position.y=1.3;house.add(hb);
 const hr=new THREE.Mesh(new THREE.ConeGeometry(3.8,1.6,4),new THREE.MeshLambertMaterial({color:0x3b2a14}));hr.position.y=3.4;hr.rotation.y=Math.PI/4;house.add(hr);
@@ -265,10 +265,10 @@ targets.push({pos:seal.position,label:'Citadel Seal – F: Inspect seal',fn:seal
 function updateChunks(p){for(const c of chunks)c.visible=c.position.distanceTo(p)<48}
 function shrineLook(){shrineMats.forEach((m,i)=>m.emissiveIntensity=i<7&&chakra.lvl>=i+1?1:.1)}
 function shrine(i){
- if(i===6){EN.e=100;toast('Haven VII: Resting Point. Energy restored. The way to the seal leads through the lodge.');return}
+ if(i===6){EN.e=100;toast('Refuge VII: Resting Point. Energy restored. The way to the seal leads through the lodge.');return}
  const need=i+1;
  if(chakra.lvl>=need){toast(CH[i][1]+' chakra is already open.');return}
- if(chakra.lvl<need-1){toast('Open the previous haven first.');return}
+ if(chakra.lvl<need-1){toast('Open the previous refuge first.');return}
  chakra.unlock();toast('Trial passed (prototype): '+CH[chakra.lvl-1][1]+' chakra opened.');shrineLook()}
 function sealBreak(){
  if(chakra.lvl>=7){toast('The seal is broken. Crown chakra active – T: Transcendence.');return}
