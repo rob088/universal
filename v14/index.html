@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Universal V14</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0f172a;color:#e2e8f0;font:13px system-ui,-apple-system,sans-serif;touch-action:none}
+canvas{display:block}
+.hud{position:fixed;pointer-events:none}
+#top{top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.box{background:rgba(15,23,42,.75);border:1px solid #475569;border-radius:8px;padding:6px 10px}
+#badge{color:#fbbf24}
+#chars{pointer-events:auto;display:flex;gap:4px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:#334155;border:1px solid #64748b;border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{background:#475569}
+button.on{background:#800020;border-color:#D4AF37}
+#bars{bottom:8px;left:8px;width:250px}
+.bar{height:8px;background:#334155;border-radius:4px;margin:4px 0;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .1s linear}
+#comboStatus{margin-top:4px;color:#fbbf24;font-size:12px}
+#bufferRow{display:flex;gap:6px;margin-top:6px;align-items:center}
+.el{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1e293b;border:1px solid #475569;font-size:11px;font-weight:600;opacity:.35;transition:opacity .15s,box-shadow .15s}
+.el.active{opacity:1;box-shadow:0 0 8px currentColor}
+.el[data-el="w"]{color:#38BDF8}
+.el[data-el="e"]{color:#84CC16}
+.el[data-el="f"]{color:#F97316}
+.el[data-el="a"]{color:#E2E8F0}
+#bufferTimer{flex:1;height:4px;background:#1e293b;border-radius:2px;overflow:hidden}
+#bufferTimer i{display:block;height:100%;width:0;background:#fbbf24;transition:width .08s linear}
+#resetBtn{pointer-events:auto;margin-top:6px;padding:2px 8px;font-size:11px}
+#toast{top:70px;left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .3s;z-index:6}
+#dlg{position:fixed;inset:auto 12px 90px 12px;margin:auto;max-width:520px;display:none;background:#f5e9c8;color:#3b2a14;border:2px solid #8b6b2e;border-radius:12px;padding:14px;z-index:5;pointer-events:auto}
+#dlg p{margin:8px 0}
+#dlg button{display:block;width:100%;margin-top:6px;background:#e8d5a0;color:#3b2a14;border-color:#8b6b2e;text-align:left}
+#dlg button:hover{background:#dec582}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0f172a;z-index:9}
+@media (pointer:coarse){#bars{bottom:86px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"../vendor/three/three.module.min.js"}}
+</script>
+</head>
+<body>
+<div id="err">
+  <div>
+    <h2>three.module.js is missing</h2>
+    <p>Place <code>three.module.js</code> inside <code>vendor/</code>.</p>
+  </div>
+</div>
+
+<div class="hud" id="top">
+  <div class="box">
+    <b>UNIVERSAL V14</b>
+    <span id="badge">· Live</span>
+    <div id="stats"></div>
+  </div>
+  <div id="chars"></div>
+</div>
+
+<div class="hud box" id="bars">
+  <div id="chk"></div>
+  <div class="bar"><i id="en" style="background:#38BDF8;width:100%"></i></div>
+  <div id="cd"></div>
+  <div id="comboStatus">Combo: none</div>
+  <div id="bufferRow">
+    <span class="el" data-el="w">W</span>
+    <span class="el" data-el="e">E</span>
+    <span class="el" data-el="f">F</span>
+    <span class="el" data-el="a">A</span>
+    <span id="bufferTimer"><i></i></span>
+  </div>
+  <button id="resetBtn">Reset combos</button>
+</div>
+
+<div class="hud box" id="toast"></div>
+<div id="dlg"></div>
+
+<script type="module">
+let THREE;
+try {
+  THREE = await import('three');
+} catch (err) {
+  document.getElementById('err').style.display = 'flex';
+  throw err;
+}
+
+const $ = (id) => document.getElementById(id);
+const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
+const LITE = new URLSearchParams(location.search).get('lite') === '1';
+const RESET_ON_LOAD = new URLSearchParams(location.search).get('reset') === '1';
+
+const CHARACTER_IDS = ['magic_eric', 'christine_fee', 'robin', 'doris', 'simon', 'siva'];
+const CHARACTER_NAMES = {
+  magic_eric: 'Magic Eric', christine_fee: 'Christine Fee', robin: 'Robin',
+  doris: 'Doris', simon: 'Simon', siva: 'Siva'
+};
+const CHARACTER_COLORS = {
+  magic_eric: 0x1E1B4B, christine_fee: 0x0F766E, robin: 0x14532D,
+  doris: 0x57534E, simon: 0x0284C7, siva: 0x7E22CE
+};
+
+const STORAGE_KEYS = { chakra: 'u_v14_chakra', order: 'u_v14_order' };
+
+let toastTimer;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+}
+
+/* ---------- Rig ---------- */
+function createRig(id) {
+  const root = new THREE.Group();
+  const bones = {};
+  const extras = {};
+  const addBone = (name, x, y, z, parent) => {
+    const o = new THREE.Group();
+    o.position.set(x, y, z);
+    bones[name] = o;
+    parent.add(o);
+    return o;
+  };
+  const bodyMat = new THREE.MeshLambertMaterial({ color: CHARACTER_COLORS[id] });
+  const skinMat = new THREE.MeshLambertMaterial({ color: 0xD6B79A });
+  const addBox = (w, h, d, mat, parent, y = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.y = y;
+    parent.add(m);
+    return m;
+  };
+
+  const hips = addBone('hips', 0, 1, 0, root);
+  const spine = addBone('spine', 0, 0.25, 0, hips);
+  const chest = addBone('chest', 0, 0.3, 0, spine);
+  const neck = addBone('neck', 0, 0.25, 0, chest);
+  const head = addBone('head', 0, 0.15, 0, neck);
+  addBone('auraAnchor', 0, -1, 0, root);
+
+  const armL = addBone('armL', 0.3, 0.15, 0, chest);
+  const forearmL = addBone('forearmL', 0, -0.3, 0, armL);
+  const armR = addBone('armR', -0.3, 0.15, 0, chest);
+  const forearmR = addBone('forearmR', 0, -0.3, 0, armR);
+  const propAnchorR = addBone('propAnchorR', 0, -0.3, 0, forearmR);
+
+  const legL = addBone('legL', 0.18, -0.1, 0, hips);
+  const shinL = addBone('shinL', 0, -0.45, 0, legL);
+  const legR = addBone('legR', -0.18, -0.1, 0, hips);
+  const shinR = addBone('shinR', 0, -0.45, 0, legR);
+
+  addBox(0.36, 0.2, 0.24, bodyMat, hips);
+  addBox(0.42, 0.32, 0.26, bodyMat, chest);
+  addBox(0.24, 0.26, 0.24, skinMat, head);
+
+  [[armL,0.3,0.1],[forearmL,0.3,0.09],[armR,0.3,0.1],[forearmR,0.3,0.09],
+   [legL,0.45,0.13],[shinL,0.45,0.11],[legR,0.45,0.13],[shinR,0.45,0.11]
+  ].forEach(([p,len,w]) => addBox(w, len, w, bodyMat, p, -len/2));
+
+  if (!LITE) {
+    const cols = [0x991B1B,0xC2410C,0xCA8A04,0x15803D,0x1D4ED8,0x4338CA,0x7E22CE];
+    extras.rings = cols.map((hex,i) => {
+      const r = new THREE.Mesh(
+        new THREE.TorusGeometry(0.55+i*0.05, 0.012, 6, 24),
+        new THREE.MeshBasicMaterial({color:hex, transparent:true, opacity:0.2+i*0.05, wireframe:true})
+      );
+      r.rotation.x = Math.PI/2;
+      r.position.y = 1.0 + i*0.1;
+      root.add(r);
+      return r;
+    });
+  }
+
+  const propMat = (hex) => new THREE.MeshLambertMaterial({color:hex, side:THREE.DoubleSide});
+  if (id === 'magic_eric') {
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.025,1.6,8), propMat(0x78350F));
+    staff.position.y = 0.3; propAnchorR.add(staff);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.04,8,6), propMat(0xFBBF24));
+    tip.position.y = 1.1; staff.add(tip);
+  } else if (id === 'christine_fee') {
+    const cape = new THREE.Mesh(new THREE.ConeGeometry(0.4,0.6,8), propMat(0x0F766E));
+    cape.position.set(0,0.2,0.1); cape.rotation.x = 0.3; root.add(cape);
+  } else if (id === 'robin') {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.02,0.4), propMat(0x14532D));
+    wing.position.set(-0.4,0.8,0.1); root.add(wing);
+  } else if (id === 'doris') {
+    const rod = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.8,0.05), propMat(0x57534E));
+    rod.position.set(0.3,0.6,0); root.add(rod);
+  } else if (id === 'simon') {
+    const arc = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.6,6), propMat(0x0284C7));
+    arc.position.set(0.4,0.5,0); arc.rotation.z = 0.5; root.add(arc);
+  } else if (id === 'siva') {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.02,0.3), propMat(0x7E22CE));
+    frame.position.set(-0.3,0.7,0.2); root.add(frame);
+  }
+
+  root.userData = {id};
+  emit('rig:mounted', {characterId:id, boneCount:Object.keys(bones).length});
+  return {root, bones, extras, id};
+}
+
+/* ---------- Animator ---------- */
+const STATES = {IDLE:0, WALK:1, RUN:2, JUMP:3, FALL:4, CAST:5, MED:6};
+class Animator {
+  constructor(rig){ this.rig=rig; this.current=STATES.IDLE; this.time=0; }
+  set(s){ if(this.current===s) return; this.current=s; this.time=0; emit('anim:state_changed',{state:s, characterId:this.rig.id}); }
+  update(dt){
+    this.time += dt;
+    const b = this.rig.bones;
+    const poses = {
+      [STATES.IDLE]:()=>{ b.armL.rotation.x=Math.sin(this.time*2)*0.1; b.armR.rotation.x=-Math.sin(this.time*2)*0.1; },
+      [STATES.WALK]:()=>{ const s=Math.sin(this.time*8); b.legL.rotation.x=s*0.6; b.legR.rotation.x=-s*0.6; b.armL.rotation.x=-s*0.4; b.armR.rotation.x=s*0.4; },
+      [STATES.RUN]:()=>{ const s=Math.sin(this.time*12); b.legL.rotation.x=s*0.8; b.legR.rotation.x=-s*0.8; b.armL.rotation.x=-s*0.6; b.armR.rotation.x=s*0.6; },
+      [STATES.JUMP]:()=>{ b.legL.rotation.x=0.4; b.legR.rotation.x=0.4; b.armL.rotation.x=-0.8; b.armR.rotation.x=-0.8; },
+      [STATES.FALL]:()=>{ b.legL.rotation.x=0.2; b.legR.rotation.x=0.2; },
+      [STATES.CAST]:()=>{ b.armR.rotation.x=-1.2+Math.sin(this.time*10)*0.2; },
+      [STATES.MED]:()=>{ b.armL.rotation.x=-0.3; b.armR.rotation.x=-0.3; b.spine.rotation.x=0.1; }
+    };
+    poses[this.current]?.();
+    if(this.rig.extras.rings) this.rig.extras.rings.forEach((r,i)=> r.rotation.z += dt*(0.2+i*0.1));
+  }
+}
+
+/* ---------- Scene ---------- */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({antialias:!LITE});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x404060));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(5,10,5);
+scene.add(sun);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.MeshLambertMaterial({color:0x1a2332}));
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+scene.add(new THREE.GridHelper(40,40,0x334155,0x1e293b));
+
+/* ---------- Characters ---------- */
+let playerRig, playerAnim;
+function selectCharacter(id) {
+  const prev = playerRig ? playerRig.root.position.clone() : new THREE.Vector3();
+  if (playerRig) scene.remove(playerRig.root);
+  playerRig = createRig(id);
+  playerRig.root.position.copy(prev);
+  playerAnim = new Animator(playerRig);
+  scene.add(playerRig.root);
+  document.querySelectorAll('#chars button').forEach(b => b.classList.toggle('on', b.dataset.id===id));
+  toast(CHARACTER_NAMES[id] + ' selected');
+}
+CHARACTER_IDS.forEach(id => {
+  const btn = document.createElement('button');
+  btn.textContent = CHARACTER_NAMES[id];
+  btn.dataset.id = id;
+  btn.onclick = () => selectCharacter(id);
+  $('chars').appendChild(btn);
+});
+
+const npc = createRig('magic_eric');
+npc.root.position.set(0,0,-10);
+scene.add(npc.root);
+const npcAnim = new Animator(npc);
+selectCharacter('magic_eric');
+
+/* ---------- Chakra & Order ---------- */
+const CHAKRAS = [
+  ['muladhara','Root',1.15],['svadhisthana','Sacral',1.3],['manipura','Solar Plexus',1.5],
+  ['anahata','Heart',1.75],['vishuddha','Throat',2.05],['ajna','Third Eye',2.45],['sahasrara','Crown',3.0]
+];
+
+function loadChakra() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEYS.chakra);
+    if (!r) return 1;
+    return Math.min(7, Math.max(1, Number(JSON.parse(r).lvl)||1));
+  } catch { return 1; }
+}
+function loadOrder() {
+  try {
+    const r = localStorage.getItem(STORAGE_KEYS.order);
+    return r ? JSON.parse(r) : null;
+  } catch { return null; }
+}
+
+if (RESET_ON_LOAD) {
+  try { localStorage.removeItem(STORAGE_KEYS.chakra); localStorage.removeItem(STORAGE_KEYS.order); } catch {}
+}
+
+const chakra = { lvl: loadChakra(), mult(){ return CHAKRAS[this.lvl-1][2]; } };
+const saved = loadOrder();
+const ORDER = {
+  lastCombo: saved?.lastCombo || 'none',
+  combosTriggered: Number(saved?.combosTriggered)||0,
+  lastEvent: saved?.lastEvent || 'init',
+  comboHistory: Array.isArray(saved?.comboHistory) ? saved.comboHistory.slice(-5) : [],
+  bufferSnapshot: saved?.bufferSnapshot || null
+};
+
+function syncOrder(note, comboName = ORDER.lastCombo) {
+  ORDER.lastEvent = note || ORDER.lastEvent;
+  ORDER.lastCombo = comboName;
+  try {
+    const payload = {
+      chakraLevel: chakra.lvl, multiplier: chakra.mult(),
+      lastCombo: ORDER.lastCombo, combosTriggered: ORDER.combosTriggered,
+      comboHistory: ORDER.comboHistory, bufferSnapshot: ORDER.bufferSnapshot,
+      lastEvent: ORDER.lastEvent, updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_KEYS.order, JSON.stringify(payload));
+    $('comboStatus').textContent = `Combo: ${ORDER.lastCombo} (${ORDER.combosTriggered})`;
+    emit('order:updated', payload);
+  } catch {}
+}
+
+function unlockChakra() {
+  if (chakra.lvl >= 7) { toast('All 7 Chakras unlocked'); return; }
+  chakra.lvl++;
+  const label = CHAKRAS[chakra.lvl-1][1];
+  toast(label + ' Chakra unlocked');
+  try { localStorage.setItem(STORAGE_KEYS.chakra, JSON.stringify({lvl:chakra.lvl})); } catch {}
+  syncOrder('chakra:' + CHAKRAS[chakra.lvl-1][0]);
+  emit('chakra:unlocked', {level:chakra.lvl, name:label});
+}
+
+function resetCombos() {
+  ORDER.combosTriggered = 0;
+  ORDER.lastCombo = 'none';
+  ORDER.comboHistory = [];
+  ORDER.bufferSnapshot = null;
+  syncOrder('manual:reset', 'none');
+  toast('Combo counters reset');
+}
+$('resetBtn').onclick = resetCombos;
+syncOrder('ready');
+
+/* ---------- Elements & Combos ---------- */
+const ELEMENTS = {
+  energy:100, cooldowns:{w:0,e:0,f:0,a:0},
+  buffer:[], bufferTimer:0, castTimer:0, pendingGrace:0, pendingRecipe:null
+};
+const GRACE = 0.15;
+const RECIPES = [
+  {id:'aether_surge', name:'Aether Surge', match:b => ['w','e','f','a'].every(el => b.includes(el))},
+  {id:'steam', name:'Steam', match:b => b.includes('w') && b.includes('f')},
+  {id:'sandstorm', name:'Sandstorm', match:b => b.includes('e') && b.includes('a')}
+];
+
+function updateBufferHud() {
+  document.querySelectorAll('.el').forEach(el => el.classList.toggle('active', ELEMENTS.buffer.includes(el.dataset.el)));
+  const pct = ELEMENTS.bufferTimer > 0 ? (ELEMENTS.bufferTimer / 2) * 100 : 0;
+  document.querySelector('#bufferTimer i').style.width = pct + '%';
+}
+window.addEventListener('buffer:changed', updateBufferHud);
+
+function evaluateCombos() {
+  const buf = ELEMENTS.buffer;
+  if (buf.length < 2) return;
+  if (RECIPES[0].match(buf)) { fireCombo(RECIPES[0]); return; }
+  for (let i=1; i<RECIPES.length; i++) {
+    if (RECIPES[i].match(buf)) {
+      ELEMENTS.pendingRecipe = RECIPES[i];
+      ELEMENTS.pendingGrace = GRACE;
+      return;
+    }
+  }
+}
+
+function fireCombo(recipe) {
+  ORDER.combosTriggered++;
+  ORDER.comboHistory.push({id:recipe.id, name:recipe.name, at:new Date().toISOString()});
+  ORDER.comboHistory = ORDER.comboHistory.slice(-5);
+  ORDER.bufferSnapshot = [...ELEMENTS.buffer];
+  ELEMENTS.buffer.length = 0;
+  ELEMENTS.bufferTimer = 0;
+  ELEMENTS.pendingRecipe = null;
+  ELEMENTS.pendingGrace = 0;
+  emit('buffer:changed', {buffer:[]});
+  toast('Combo: ' + recipe.name + '!');
+  syncOrder('combo:' + recipe.id, recipe.name);
+  emit('combo:triggered', {id:recipe.id, name:recipe.name, combosTriggered:ORDER.combosTriggered, bufferSnapshot:ORDER.bufferSnapshot});
+}
+
+const pool = [];
+for (let i=0; i<20; i++) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.08,6,6), new THREE.MeshBasicMaterial({color:0x38BDF8}));
+  mesh.visible = false;
+  scene.add(mesh);
+  pool.push({mesh, active:false, life:0, dir:new THREE.Vector3(), speed:0});
+}
+
+function castElement(idx) {
+  const keys = ['w','e','f','a'];
+  const names = ['Water','Earth','Fire','Air'];
+  const colors = [0x38BDF8,0x84CC16,0xF97316,0xE2E8F0];
+  const key = keys[idx];
+  if (!key) return;
+  const cost = 15 / chakra.mult();
+  if (ELEMENTS.cooldowns[key] > 0 || ELEMENTS.energy < cost) return;
+
+  ELEMENTS.energy = Math.max(0, ELEMENTS.energy - cost);
+  ELEMENTS.cooldowns[key] = 1.2;
+  ELEMENTS.buffer.push(key);
+  ELEMENTS.bufferTimer = 2.0;
+  ELEMENTS.castTimer = 0.35;
+  emit('buffer:changed', {buffer:[...ELEMENTS.buffer]});
+  playerAnim.set(STATES.CAST);
+
+  const dir = new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0), playerRig.root.rotation.y).normalize();
+  const p = pool.find(p => !p.active);
+  if (p) {
+    p.active = true; p.life = 0; p.mesh.visible = true;
+    p.mesh.position.copy(playerRig.root.position); p.mesh.position.y += 1;
+    p.mesh.material.color.setHex(colors[idx]);
+    p.dir.copy(dir); p.speed = 12 * Math.sqrt(chakra.mult());
+  }
+  emit('element:cast', {element:names[idx].toLowerCase(), index:idx, buffer:[...ELEMENTS.buffer]});
+  evaluateCombos();
+}
+
+/* ---------- Dialogue ---------- */
+const DIALOGUE = {
+  root: {
+    speaker:'Magic Eric',
+    text:'Welcome to Universal V14. What would you like to explore?',
+    choices:[
+      {label:'Ask about Elements, Combos & Chakras', next:'elements'},
+      {label:'Close dialogue', next:null}
+    ]
+  },
+  elements: {
+    speaker:'Magic Eric',
+    text:'Keys 1–4 cast Water, Earth, Fire, Air. Combine W+F (Steam), E+A (Sandstorm) or all four (Aether Surge). Watch the buffer row.',
+    choices:[
+      {label:'Back to greeting', next:'root'},
+      {label:'Close dialogue', next:null}
+    ]
+  }
+};
+
+let dialogueOpen = false;
+function closeDialogue(){ $('dlg').style.display='none'; dialogueOpen=false; }
+function showDialogue(key){
+  if (!key){ closeDialogue(); return; }
+  const node = DIALOGUE[key];
+  if (!node){ closeDialogue(); return; }
+  const dlg = $('dlg');
+  dlg.innerHTML = `<b>${node.speaker}</b><p></p>`;
+  dlg.querySelector('p').textContent = node.text;
+  node.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.textContent = c.label;
+    btn.onclick = () => showDialogue(c.next);
+    dlg.appendChild(btn);
+  });
+  dlg.style.display = 'block';
+  dialogueOpen = true;
+}
+function talkToNpc(){
+  if (dialogueOpen){ closeDialogue(); return; }
+  if (playerRig.root.position.distanceTo(npc.root.position) < 4) showDialogue('root');
+  else toast('Magic Eric is near (0, -10)');
+}
+
+/* ---------- Input ---------- */
+const keys = {};
+const stick = {x:0,y:0};
+let yaw=0, pitch=0.2, meditating=false, grounded=true, coyote=0, jumpBuf=0;
+
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code==='Escape' && dialogueOpen) closeDialogue();
+  if (e.code==='Space') jumpBuf = 0.15;
+  if (e.code==='KeyC') meditating = !meditating;
+  if (e.code==='KeyF') talkToNpc();
+  if (e.code==='KeyN') unlockChakra();
+  if (e.code==='Digit1') castElement(0);
+  if (e.code==='Digit2') castElement(1);
+  if (e.code==='Digit3') castElement(2);
+  if (e.code==='Digit4') castElement(3);
+});
+addEventListener('keyup', e => keys[e.code]=false);
+
+let moveId=null, moveStart=null, camId=null, lastCam=null;
+addEventListener('touchstart', e => {
+  for (const t of e.changedTouches) {
+    if (t.clientX < innerWidth/2 && moveId===null){ moveId=t.identifier; moveStart={x:t.clientX,y:t.clientY}; }
+    else if (t.clientX >= innerWidth/2 && camId===null){ camId=t.identifier; lastCam={x:t.clientX,y:t.clientY}; }
+  }
+}, {passive:true});
+addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier===moveId && moveStart){
+      stick.x = Math.max(-1,Math.min(1,(t.clientX-moveStart.x)/70));
+      stick.y = Math.max(-1,Math.min(1,(t.clientY-moveStart.y)/70));
+    } else if (t.identifier===camId && lastCam){
+      yaw -= (t.clientX-lastCam.x)*0.006;
+      pitch = Math.max(-0.5,Math.min(0.8, pitch+(t.clientY-lastCam.y)*0.005));
+      lastCam = {x:t.clientX,y:t.clientY};
+    }
+  }
+}, {passive:true});
+const endTouch = e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier===moveId){ moveId=null; moveStart=null; stick.x=0; stick.y=0; }
+    if (t.identifier===camId){ camId=null; lastCam=null; }
+  }
+};
+addEventListener('touchend', endTouch);
+addEventListener('touchcancel', endTouch);
+
+/* ---------- Main Loop ---------- */
+const UP = new THREE.Vector3(0,1,0);
+const forward = new THREE.Vector3();
+const right = new THREE.Vector3();
+const move = new THREE.Vector3();
+const vel = new THREE.Vector3();
+const camTarget = new THREE.Vector3();
+const camPos = new THREE.Vector3();
+let last = performance.now(), fpsT=0, fpsC=0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now-last)/1000);
+  last = now;
+
+  fpsT += dt; fpsC++;
+  if (fpsT >= 0.5) {
+    $('stats').textContent = `FPS ${Math.round(fpsC/fpsT)} · Chakra ${chakra.lvl} · ${CHAKRAS[chakra.lvl-1][1]}`;
+    fpsT = 0; fpsC = 0;
+  }
+
+  for (const k of ['w','e','f','a']) if (ELEMENTS.cooldowns[k]>0) ELEMENTS.cooldowns[k] = Math.max(0, ELEMENTS.cooldowns[k]-dt);
+  if (ELEMENTS.bufferTimer > 0) {
+    ELEMENTS.bufferTimer -= dt;
+    if (ELEMENTS.bufferTimer <= 0){ ELEMENTS.buffer.length=0; ELEMENTS.pendingRecipe=null; ELEMENTS.pendingGrace=0; emit('buffer:changed',{buffer:[]}); }
+  }
+  if (ELEMENTS.castTimer > 0) ELEMENTS.castTimer = Math.max(0, ELEMENTS.castTimer-dt);
+  if (ELEMENTS.pendingGrace > 0) {
+    ELEMENTS.pendingGrace -= dt;
+    if (ELEMENTS.pendingGrace <= 0 && ELEMENTS.pendingRecipe && ELEMENTS.pendingRecipe.match(ELEMENTS.buffer)) {
+      fireCombo(ELEMENTS.pendingRecipe);
+    }
+  }
+  ELEMENTS.energy = Math.min(100, ELEMENTS.energy + dt*8*chakra.mult());
+
+  let ix = stick.x, iy = stick.y;
+  if (keys['KeyA']||keys['ArrowLeft']) ix -= 1;
+  if (keys['KeyD']||keys['ArrowRight']) ix += 1;
+  if (keys['KeyW']||keys['ArrowUp']) iy -= 1;
+  if (keys['KeyS']||keys['ArrowDown']) iy += 1;
+  const len = Math.hypot(ix,iy);
+  if (len > 1){ ix/=len; iy/=len; }
+
+  const moving = Math.abs(ix)>0.05 || Math.abs(iy)>0.05;
+  const running = moving && (keys['ShiftLeft']||keys['ShiftRight']);
+  forward.set(0,0,-1).applyAxisAngle(UP, yaw);
+  right.set(1,0,0).applyAxisAngle(UP, yaw);
+  move.set(0,0,0).addScaledVector(forward, -iy).addScaledVector(right, ix);
+  const speed = running ? 7.5 : 4.2;
+  if (moving){ move.normalize().multiplyScalar(speed); playerRig.root.rotation.y = Math.atan2(move.x, move.z); }
+
+  if (grounded) coyote = 0.12; else coyote = Math.max(0, coyote-dt);
+  jumpBuf = Math.max(0, jumpBuf-dt);
+  if ((jumpBuf>0 && coyote>0) || (keys['Space'] && grounded)) {
+    vel.y = 7.8; grounded = false; jumpBuf = 0; coyote = 0;
+    playerAnim.set(STATES.JUMP);
+  }
+  vel.y -= 22*dt;
+  vel.x = move.x; vel.z = move.z;
+  playerRig.root.position.x += vel.x*dt;
+  playerRig.root.position.y += vel.y*dt;
+  playerRig.root.position.z += vel.z*dt;
+  if (playerRig.root.position.y <= 0){ playerRig.root.position.y=0; vel.y=0; grounded=true; }
+  else grounded = false;
+
+  if (ELEMENTS.castTimer > 0) playerAnim.set(STATES.CAST);
+  else if (meditating) playerAnim.set(STATES.MED);
+  else if (!grounded) playerAnim.set(vel.y>0 ? STATES.JUMP : STATES.FALL);
+  else if (running) playerAnim.set(STATES.RUN);
+  else if (moving) playerAnim.set(STATES.WALK);
+  else playerAnim.set(STATES.IDLE);
+
+  playerAnim.update(dt);
+  npcAnim.update(dt);
+
+  for (const p of pool) {
+    if (!p.active) continue;
+    p.life += dt;
+    p.mesh.position.addScaledVector(p.dir, p.speed*dt);
+    if (p.life > 2.2){ p.active=false; p.mesh.visible=false; }
+  }
+
+  camTarget.copy(playerRig.root.position); camTarget.y += 1.4;
+  const dist = 6.5;
+  camPos.set(
+    camTarget.x + Math.sin(yaw)*dist*Math.cos(pitch),
+    camTarget.y + Math.sin(pitch)*dist + 1.2,
+    camTarget.z + Math.cos(yaw)*dist*Math.cos(pitch)
+  );
+  camera.position.lerp(camPos, 1-Math.pow(0.001,dt));
+  camera.lookAt(camTarget);
+
+  $('en').style.width = ELEMENTS.energy + '%';
+  $('cd').textContent = `W ${ELEMENTS.cooldowns.w.toFixed(1)}  E ${ELEMENTS.cooldowns.e.toFixed(1)}  F ${ELEMENTS.cooldowns.f.toFixed(1)}  A ${ELEMENTS.cooldowns.a.toFixed(1)}`;
+  $('chk').textContent = `Chakra ${chakra.lvl}/7 · ×${chakra.mult().toFixed(2)}`;
+  updateBufferHud();
+
+  renderer.render(scene, camera);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
