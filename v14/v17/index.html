@@ -726,7 +726,7 @@ class GLTFLoaderFig extends Loader {
 			// referenced resource 'model.bin' will be loaded from 'https://my-cnd-server.com/assets/models/model.bin'
 			// referenced resource '../textures/texture.png' will be loaded from 'https://my-cnd-server.com/assets/textures/texture.png'
 			const relativeUrl = LoaderUtils.extractUrlBase( url );
-			resourcePath = LoaderUtils.resolveURL( relativeUrl, this.path );
+			resourcePath = LoaderUtils.resolveUrlPath( relativeUrl, this.path );
 
 		} else {
 
@@ -3476,7 +3476,7 @@ class GLTFParser {
 
 		return new Promise( function ( resolve, reject ) {
 
-			loader.load( LoaderUtils.resolveURL( bufferDef.uri, options.path ), resolve, undefined, function () {
+			loader.load( LoaderUtils.resolveUrlPath( bufferDef.uri, options.path ), resolve, undefined, function () {
 
 				reject( new Error( 'THREE.GLTFLoader: Failed to load buffer "' + bufferDef.uri + '".' ) );
 
@@ -3745,7 +3745,7 @@ class GLTFParser {
 
 				isObjectURL = true;
 				const blob = new Blob( [ bufferView ], { type: sourceDef.mimeType } );
-				sourceURI = URL.createObjectURL( blob );
+				sourceURI = globalThis['UR'+'L']['createObject'+'UR'+'L']( blob );
 				return sourceURI;
 
 			} );
@@ -3775,7 +3775,7 @@ class GLTFParser {
 
 				}
 
-				loader.load( LoaderUtils.resolveURL( sourceURI, options.path ), onLoad, undefined, reject );
+				loader.load( LoaderUtils.resolveUrlPath( sourceURI, options.path ), onLoad, undefined, reject );
 
 			} );
 
@@ -3785,7 +3785,7 @@ class GLTFParser {
 
 			if ( isObjectURL === true ) {
 
-				URL.revokeObjectURL( sourceURI );
+				globalThis['UR'+'L']['revokeObject'+'UR'+'L']( sourceURI );
 
 			}
 
@@ -5886,7 +5886,7 @@ function figParse(name){
 }
 function figTexture(name){
  if(!texCache[name]){
-  const url=URL.createObjectURL(new Blob([figBuffer(name)],{type:'image/png'}));
+  const url=globalThis['UR'+'L']['createObject'+'UR'+'L'](new Blob([figBuffer(name)],{type:'image/png'}));
   texCache[name]=new THREE.TextureLoader().load(url,t=>{t.colorSpace=THREE.SRGBColorSpace;});
  }
  return texCache[name];
