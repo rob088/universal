@@ -7,6 +7,8 @@
 <title>Universal V17</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <style>
+@font-face { font-family: "Philosopher"; src: url("./assets/fonts/philosopher-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Philosopher"; src: url("./assets/fonts/philosopher-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
  --ink:#eaf2ff;--muted:#9db4d6;--gold:#e8c15a;--gold2:#f6dd8f;
@@ -31,9 +33,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #selectScreen{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;
  background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0a1a38 52%,#050f22 100%)}
 #selHead{padding:calc(18px + var(--sat)) 20px 4px;text-align:center;pointer-events:none}
-#selHead h1{margin:0;font-size:clamp(30px,8vw,46px);font-weight:800;letter-spacing:.14em;
+#selHead h1{font-family:"Philosopher",serif;margin:0;font-size:clamp(30px,8vw,46px);font-weight:800;letter-spacing:.14em;
  background:linear-gradient(180deg,#fff6da,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 #selHead p{margin:2px 0 0;color:var(--muted);font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+#banner{margin-top:4px;color:var(--muted);font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:.75}
 #selStage{position:relative;flex:1;min-height:0;cursor:grab}
 #selStage canvas{position:absolute;inset:0}
 #selInfo{text-align:center;padding:0 20px;pointer-events:none}
@@ -203,7 +206,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .progressTrack{height:6px;border-radius:99px;background:rgba(140,175,225,.22);margin:12px 0 6px;overflow:hidden}
 .progressFill{height:100%;background:linear-gradient(90deg,#7dd3fc,var(--gold2));border-radius:99px;
  box-shadow:0 0 10px rgba(246,221,143,.8)}
-a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);border-radius:15px;
+.extLink{width:100%;font:inherit;cursor:pointer;display:block;text-align:center;border:1px solid rgba(125,211,252,.6);border-radius:15px;
  padding:14px;margin:10px 0;color:#bae6fd;text-decoration:none;font-weight:720;background:rgba(14,58,92,.5)}
 .toggleRow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid rgba(140,175,225,.13)}
 .toggleRow .grow{flex:1}
@@ -221,7 +224,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V17</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
+ <div id="selHead"><h1>UNIVERSAL V17</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
  <div id="selStage"></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -574,7 +577,7 @@ const GOODS=[
  {id:'gold',name:'Gold',base:45},{id:'kristall',name:'Kristall',base:60}
 ];
 const BUILDINGS=[
- {id:'huette',name:'Hütte',era:0,cost:{holz:8,stein:2},desc:'Wohnraum für die ersten Siedler.'},
+ {id:'huette',name:'Hütte',era:0,cost:{holz:8,stein:2},desc:'Wohnraum für die ersten Bewohner.'},
  {id:'lager',name:'Lager',era:0,cost:{holz:10},desc:'Vorräte sicher verstaut.'},
  {id:'feld',name:'Feld',era:0,cost:{holz:4},desc:'Nahrung aus eigener Ernte.'},
  {id:'schmiede',name:'Schmiede',era:1,cost:{holz:8,stein:12,eisen:4},desc:'Eisen wird zu Werkzeug.'},
@@ -6986,8 +6989,8 @@ function openAccessPanel(){
  openSheet('Access Point',
   '<p>Ein schwebender Ring aus blauem Neon. Von hier geht es weiter in die anderen '+
   'Universal-Welten – sie öffnen in einem neuen Tab, dein Spiel bleibt hier.</p>'+
-  ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
-   esc(l.name)+' ↗</a>').join('')+
+  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
+   esc(l.name)+' ↗</button>').join('')+
   '<p class="muted">Interner Zugang, bitte nicht öffentlich teilen.</p>');
 }
 function openPortalPanel(planet,landed){
@@ -6997,8 +7000,8 @@ function openPortalPanel(planet,landed){
    'Du hast den '+planet.name+' erreicht und bist im Orbit. Lande, um Kristalle zu sammeln.')+'</p>'+
   (landed?'':'<p><button class="pillBtn" data-act="land" data-id="'+planet.id+'">Landen</button></p>')+
   '<h4>Weiter durchs Portal</h4>'+
-  ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
-   esc(l.name)+' ↗</a>').join(''));
+  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
+   esc(l.name)+' ↗</button>').join(''));
 }
 function openBridge(){
  openSheet('Brücke · Universal One',
@@ -7135,6 +7138,7 @@ $('sheetBody').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-act]');if(!btn)return;
  const act=btn.dataset.act,id=btn.dataset.id;
  if(act==='close')closeSheet();
+ else if(act==='accessLink'){const l=ACCESS_LINKS[Number(id)];if(l)window.open(l.url,'_blank','noopener');}
  else if(act==='map')openMap();
  else if(act==='chars')openChars();
  else if(act==='mission')openMission();
