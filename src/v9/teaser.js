@@ -1,7 +1,7 @@
 // V9 · Vorschau auf Universal V10 (nur Animation, im Code gezeichnet): Ein Sternengleiter reist auf verschiedenen Bahnen
 // zu vier erfundenen Planeten. Am Ende eine Tafel mit dem Hinweis (reiner Text, keine Links, kein Formular, kein Kauf).
 // Überspringbar, handytauglich, mit ?lite=1 sparsamer (weniger Sterne, Pixeldichte 1).
-export const TEASER_TEXT = 'Universal V10 · Reise zu vielen Planeten · ab 01.01.2027 · 5,99 € · nur 200 Plätze';
+export const TEASER_TEXT = 'Universal V10 · Reise zu vielen Planeten';
 const INK = '#1b1410';
 
 /** Planeten (erfundene Namen) und die Bahn, auf der man sie erreicht. Koordinaten in einer gedachten Sternenkarte. */
