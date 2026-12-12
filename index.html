@@ -5414,7 +5414,7 @@ function groundText(parent,text,x,y,z,scale=1,color='#ffffff'){
 const harvestTrees=[];
 function tree(parent,x,z,s=1,pine=false){
  const y=groundH(x,z);
- const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+ const g=new THREE.Group();g.position.set(x,y-0.25,z);parent.add(g); /* Stamm 0,25 ins Terrain */
  addCyl(g,0,1.1*s,0,0.22*s,0.3*s,2.2*s,0x6b4a2a);
  colliders.push({x1:x-0.32*s,x2:x+0.32*s,z1:z-0.32*s,z2:z+0.32*s,top:y+2.2*s});
  if(pine){addCone(g,0,3.4*s,0,1.7*s,4.4*s,0x1e5c38);addCone(g,0,5*s,0,1.2*s,3*s,0x27734a);}
@@ -5453,7 +5453,7 @@ function house(parent,x,z,w,d,h,wall,roof,rotY=0){
 }
 function lamp(parent,x,z){
  const y=groundH(x,z);
- addCyl(parent,x,y+1.7,z,0.07,0.09,3.4,0x334155);
+ addCyl(parent,x,y+1.55,z,0.07,0.09,3.7,0x334155); /* Mast 0,3 ins Terrain */
  addSphere(parent,x,y+3.55,z,0.3,0xffe9a8,{e:0.9,shadow:false});
 }
 function addInteract(x,z,r,label,fn,cond){interactables.push({x,z,r,label,fn,cond});}
@@ -5478,7 +5478,7 @@ function addNode(kind,x,z){
 }
 function shrine(x,z,name,color=0xa855f7){
  const y=groundH(x,z);
- addCyl(scene,x,y+0.35,z,2.6,3.0,0.7,0xd8cfc0,{platform:true});
+ addCyl(scene,x,y+0.15,z,2.6,3.0,0.7,0xd8cfc0,{platform:true}); /* Sockel 0,2 ins Terrain */
  for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;
   addCyl(scene,x+Math.cos(a)*2.1,y+1.9,z+Math.sin(a)*2.1,0.24,0.3,3.2,0xe8e0d0);}
  addCyl(scene,x,y+3.7,z,2.9,2.9,0.35,0xcbbfa8);
@@ -5899,7 +5899,7 @@ function lightChain(x1,y1,z1,x2,y2,z2,n=9){
    [0xffd98a,0xff9d7a,0xa5f3fc,0xf6dd8f][i%4],{e:1.1,shadow:false});}
 }
 function marketStall(x,z,rotY,name,item,roofColor){
- const y=groundH(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;scene.add(g);
+ const y=groundH(x,z),g=new THREE.Group();g.position.set(x,y-0.2,z);g.rotation.y=rotY;scene.add(g);
  addBox(g,0,1.05,0,3.4,2.1,2.0,0x7a5230,{collide:false});
  addBox(g,0,1.25,1.06,3.2,0.16,0.5,0x9a6a3d);
  addBox(g,0,0.75,1.02,3.0,0.85,0.1,0x5f3d22,{shadow:false});
@@ -5916,7 +5916,7 @@ function marketStall(x,z,rotY,name,item,roofColor){
  return g;
 }
 function snowPine(x,z,s=1){
- const y=groundH(x,z),g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+ const y=groundH(x,z),g=new THREE.Group();g.position.set(x,y-0.25,z);scene.add(g);
  addCyl(g,0,0.9*s,0,0.2*s,0.28*s,1.8*s,0x5f4630);
  addCone(g,0,2.9*s,0,1.75*s,4.2*s,0x1e5c38);
  addCone(g,0,4.4*s,0,1.3*s,3.2*s,0x256b42);
@@ -6085,7 +6085,7 @@ function updateWinterAndGeminids(dt,dayF){
  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
   const px=300+Math.cos(a)*15,pz=-16+Math.sin(a)*15,py2=groundH(px,pz);
   addCyl(scene,px,py2-0.8,pz,0.75,0.95,2,0xcbbfa8);
-  addCyl(scene,px,agy+2.1,pz,0.4,0.5,4.2,0xf2e8d2);}
+  addCyl(scene,px,agy+1.7,pz,0.4,0.5,5.0,0xf2e8d2);} /* Saeulen bis in Basen/Terrain */
  addCyl(scene,300,agy+4.5,-16,16.5,16.5,0.5,0xd8c8a8,{seg:24});
  addCampfire(307,-9,0.95,'Feuer an der Agora');
  groundText(scene,'Agora',300,groundH(300,-16)+8.4,-16,1.0);
@@ -6121,7 +6121,7 @@ function updateWinterAndGeminids(dt,dayF){
  /* Seven Refuges: Ring aus sieben Hütten */
  for(let i=0;i<7;i++){
   const a=i/7*Math.PI*2,hx=cx-8+Math.cos(a)*17,hz=cz-12+Math.sin(a)*17,hy=groundH(hx,hz);
-  addCyl(scene,hx,hy+1.5,hz,3.1,3.5,3,0xc9a878,{seg:10,collide:true});
+  addCyl(scene,hx,hy+1.35,hz,3.1,3.5,3.3,0xc9a878,{seg:10,collide:true}); /* Huette 0,3 ins Terrain */
   addCone(scene,hx,hy+4.4,hz,4.1,3,0x8a6a3d,{seg:10});
   addSphere(scene,hx,hy+5.6,hz,0.32,0xfbbf24,{e:0.8,shadow:false});
  }
@@ -6130,6 +6130,7 @@ function updateWinterAndGeminids(dt,dayF){
  addDiscovery('refuges','Seven Refuges',cx-8,cz-12,20);
  /* Lodge */
  const lx=-240,lz=-198,ly=groundH(lx,lz);
+ addBox(scene,lx,ly-1.2,lz,14.7,2.8,9.7,0x7a5c40); /* Lodge-Fundament */
  addBox(scene,lx,ly+2.2,lz,14,4.4,9,0x8a6544,{collide:true});
  const lr=addCone(scene,lx,ly+6.4,lz,8.6,4,0x5f4630,{seg:4});lr.rotation.y=Math.PI/4;lr.scale.set(1.5,1,1);
  addCyl(scene,lx+4,ly+6,lz-2,0.5,0.6,3.4,0x9aa3ad);
@@ -6364,7 +6365,8 @@ function renderCity(){
  S.city.buildings.forEach((b,idx)=>{
   const plot=CITY_PLOTS[b.plot];if(!plot)return;
   const def=BUILDINGS.find(x=>x.id===b.type);if(!def)return;
-  const y=0.28,g=new THREE.Group();g.position.set(plot.x,y,plot.z);cityGroup.add(g);
+  const y=groundH(plot.x,plot.z)+0.3,g=new THREE.Group();g.position.set(plot.x,y,plot.z);cityGroup.add(g);
+  addBox(g,0,-0.55,0,7.6,1.4,6.6,0x9a8a74); /* Fundament ins Terrain/Bauplatz */
   const eraCol=[0xc9a878,0xf2e8d2,0xdbe4ee][def.era];
   const roofCol=[0x8a6a3d,0xb0603c,0x475569][def.era];
   if(b.type==='feld'){
@@ -6513,20 +6515,71 @@ function buildProp(type,color,accent){
  const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,
   emissive:o.e?c:0x000000,emissiveIntensity:o.e||0,transparent:!!o.op,opacity:o.op||1});
  const add=(geo,c,x,y,z,o={})=>{const m=new THREE.Mesh(geo,M(c,o));m.position.set(x,y,z);
-  if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;m.castShadow=!LITE;g.add(m);return m;};
+  if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;m.castShadow=!LITE;
+  m.frustumCulled=false;g.add(m);return m;};
  if(type==='staff'){
   parts.shaft=add(new THREE.CylinderGeometry(0.035,0.045,1.9,8),0x4a3220,0,0.55,0);
   parts.tip=add(new THREE.OctahedronGeometry(0.17),0xfbbf24,0,1.62,0,{e:0.9});
   add(new THREE.TorusGeometry(0.14,0.03,8,20),accent,0,1.38,0).rotation.x=Math.PI/2;
  }else if(type==='cape'){
-  parts.cape=add(new THREE.ConeGeometry(0.62,1.7,14,1,true),color,0,0.95,-0.34,{op:0.94});
-  parts.cape.rotation.x=0.16;
+  /* Umhang: geformte, leicht gebogene Flaeche am oberen Ruecken-Anker,
+     DoubleSide, kein Kegel/Klumpen. Pivot oben, Saum schwingt. */
+  const capePivot=new THREE.Group();capePivot.position.set(0,1.82,-0.3);
+  capePivot.rotation.x=0.14;g.add(capePivot);parts.cape=capePivot;
+  const cs=new THREE.Shape();
+  cs.moveTo(-0.34,0);cs.quadraticCurveTo(0,0.1,0.34,0);
+  cs.quadraticCurveTo(0.52,-0.8,0.62,-1.62);
+  cs.quadraticCurveTo(0.3,-1.48,0,-1.66);
+  cs.quadraticCurveTo(-0.3,-1.48,-0.62,-1.62);
+  cs.quadraticCurveTo(-0.52,-0.8,-0.34,0);
+  const cg=new THREE.ShapeGeometry(cs,10);
+  {const pos=cg.attributes.position;
+   for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);
+    pos.setZ(i,-Math.pow(Math.abs(x),1.6)*0.55-Math.max(0,-y)*0.1);}
+   cg.computeVertexNormals();}
+  const capeMesh=new THREE.Mesh(cg,new THREE.MeshLambertMaterial(
+   {color,side:THREE.DoubleSide,transparent:true,opacity:0.96}));
+  capeMesh.castShadow=!LITE;capeMesh.frustumCulled=false;capePivot.add(capeMesh);
   add(new THREE.TorusGeometry(0.3,0.05,8,20),accent,0,1.78,-0.1).rotation.x=Math.PI/2.3;
  }else if(type==='wings'){
-  parts.wingL=add(new THREE.BoxGeometry(1.25,0.62,0.07),color,-0.78,1.5,-0.3,{rz:0.35});
-  parts.wingR=add(new THREE.BoxGeometry(1.25,0.62,0.07),color,0.78,1.5,-0.3,{rz:-0.35});
-  add(new THREE.BoxGeometry(0.9,0.4,0.06),accent,-0.62,1.08,-0.32,{rz:0.55});
-  add(new THREE.BoxGeometry(0.9,0.4,0.06),accent,0.62,1.08,-0.32,{rz:-0.55});
+  /* Fluegel: geformte, gebogene Federflaechen am oberen Ruecken-Anker,
+     Waldgruen mit helleren Spitzen (Vertex-Farben), DoubleSide, symmetrisch.
+     Pivot je Seite: angelegt nach hinten gefaltet, Spreizen per Rotation. */
+  const wingGeo=(len,wid)=>{
+   const sh=new THREE.Shape();
+   sh.moveTo(0,0.16);
+   sh.quadraticCurveTo(len*0.45,wid*0.72,len,wid*0.34);
+   sh.quadraticCurveTo(len*0.82,wid*0.05,len*0.88,-wid*0.3);
+   sh.quadraticCurveTo(len*0.62,-wid*0.12,len*0.66,-wid*0.52);
+   sh.quadraticCurveTo(len*0.4,-wid*0.3,len*0.42,-wid*0.72);
+   sh.quadraticCurveTo(len*0.16,-wid*0.55,0,-0.34);
+   sh.quadraticCurveTo(-0.05,0,0,0.16);
+   const geo=new THREE.ShapeGeometry(sh,12);
+   const pos=geo.attributes.position,cols=[];
+   const cBase=new THREE.Color(0x14532D),cMid=new THREE.Color(color),
+    cTip=new THREE.Color(accent).lerp(new THREE.Color(0xffffff),0.25),tmp=new THREE.Color();
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),t=clamp(x/len,0,1);
+    pos.setZ(i,-Math.pow(t,1.7)*0.42); /* leichte Biegung nach hinten */
+    tmp.copy(t<0.55?cBase.clone().lerp(cMid,t/0.55):cMid.clone().lerp(cTip,(t-0.55)/0.45));
+    cols.push(tmp.r,tmp.g,tmp.b);
+   }
+   geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+   geo.computeVertexNormals();return geo;
+  };
+  const wingMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  for(const side of[-1,1]){
+   const pivot=new THREE.Group();
+   pivot.position.set(side*0.17,1.62,-0.32);
+   pivot.rotation.y=side*1.12; /* angelegt: Spitzen nach hinten gefaltet */
+   pivot.rotation.z=side*0.1;g.add(pivot);
+   const main=new THREE.Mesh(wingGeo(1.45,0.95),wingMat);
+   main.scale.x=side;main.castShadow=!LITE;main.frustumCulled=false;pivot.add(main);
+   const lower=new THREE.Mesh(wingGeo(1.0,0.68),wingMat);
+   lower.scale.x=side;lower.position.set(side*0.05,-0.34,-0.05);
+   lower.rotation.z=side*-0.28;lower.castShadow=!LITE;lower.frustumCulled=false;pivot.add(lower);
+   if(side<0)parts.wingL=pivot;else parts.wingR=pivot;
+  }
  }else if(type==='sensor'){
   parts.shaft=add(new THREE.CylinderGeometry(0.04,0.05,1.25,8),0x57534e,0,0.4,0);
   parts.tip=add(new THREE.BoxGeometry(0.3,0.42,0.14),0x3f3a36,0,1.22,0);
@@ -6604,7 +6657,7 @@ class Figure{
   this.castT=0;this.abilityT=0;this.waveT=0;this.phase=Math.random()*9;
   this.shadowDisc=new THREE.Mesh(new THREE.CircleGeometry(0.58,24),
    new THREE.MeshBasicMaterial({color:0x10231a,transparent:true,opacity:0.34,depthWrite:false}));
-  this.shadowDisc.rotation.x=-Math.PI/2;this.shadowDisc.position.y=0.025;
+  this.shadowDisc.rotation.x=-Math.PI/2;this.shadowDisc.position.y=0.05; /* Welt: Oberflaeche+0.03, kein Z-Fighting */
   this.shadowDisc.renderOrder=2;this.root.add(this.shadowDisc);
   if(opts.nameLabel)groundText(this.root,this.prof.name,0,2.7,0,0.42);
   if(!LITE&&opts.rings!==false)this.buildRings();
@@ -6629,11 +6682,11 @@ class Figure{
    /* Fuesse exakt auf Boden: Bounding-Box-Unterkante auf y=0 */
    model.updateMatrixWorld(true);
    /* Boden-Kontakt: NUR Beine messen - Umhang-Geometrie haengt unter den Fuessen
-      und wuerde die Figur sonst ~0,9 Einheiten schweben lassen. 3 cm einsinken. */
+      und wuerde die Figur sonst ~0,9 Einheiten schweben lassen. */
    const bbox=new THREE.Box3();let legMeshes=0;
    model.traverse(o=>{if((o.isMesh||o.isSkinnedMesh)&&o.visible&&/leg/i.test(o.name||'')){bbox.expandByObject(o);legMeshes++;}});
    if(!legMeshes)model.traverse(o=>{if((o.isMesh||o.isSkinnedMesh)&&o.visible&&!/cape|hat/i.test(o.name||''))bbox.expandByObject(o);});
-   if(isFinite(bbox.min.y))model.position.y=-bbox.min.y-0.03;
+   if(isFinite(bbox.min.y))model.position.y=-bbox.min.y; /* Pivot an Fusssohlen: Box3 min.y = 0 */
    this.footOffset=model.position.y;
    this.groundOffset=model.position.y;
    this.modelGroup.add(model);
@@ -6806,13 +6859,19 @@ class Figure{
     this.prop.rotation.x=lerp(this.prop.rotation.x,tilt+(this.prop.parent===this.root?0:-0.25),Math.min(1,dt*8));
     if(p.tip)p.tip.rotation.y+=dt*3;
    }else if(type==='cape'&&p.cape){
-    const lift=(moving||air)?0.62:0.16;
+    const lift=(moving||air)?0.58:0.14;
     p.cape.rotation.x=lerp(p.cape.rotation.x,lift,Math.min(1,dt*5));
-    p.cape.position.y=0.95+Math.sin(this.phase*3)*0.03;
+    p.cape.rotation.z=Math.sin(this.phase*2.2)*0.045;
    }else if(type==='wings'){
-    const spread=(air||this.abilityT>0)?0.95:moving?0.5:0.35;
-    if(p.wingL)p.wingL.rotation.z=lerp(p.wingL.rotation.z,spread,Math.min(1,dt*7));
-    if(p.wingR)p.wingR.rotation.z=lerp(p.wingR.rotation.z,-spread,Math.min(1,dt*7));
+    /* Spreizen: Pivot-Y oeffnet die Fluegel zur Seite, Z hebt die Spitzen.
+       Angelegt (Idle) nach hinten gefaltet, Sprung/Gale Dash voll gespreizt. */
+    const open=(air||this.abilityT>0)?1:moving?0.45:0;
+    const flap=(air||this.abilityT>0)?Math.sin(this.phase*9)*0.16:Math.sin(this.phase*2)*0.03;
+    const yaw=lerp(1.12,0.1,open),lift=lerp(0.1,0.42,open)+flap;
+    if(p.wingL){p.wingL.rotation.y=lerp(p.wingL.rotation.y,-yaw,Math.min(1,dt*7));
+     p.wingL.rotation.z=lerp(p.wingL.rotation.z,-lift,Math.min(1,dt*7));}
+    if(p.wingR){p.wingR.rotation.y=lerp(p.wingR.rotation.y,yaw,Math.min(1,dt*7));
+     p.wingR.rotation.z=lerp(p.wingR.rotation.z,lift,Math.min(1,dt*7));}
    }else if(type==='sensor'){
     const pulse=this.abilityT>0?1.7+Math.sin(this.phase*14)*0.5:1+Math.sin(this.phase*3.2)*0.18;
     if(p.glow)p.glow.scale.setScalar(pulse);
@@ -6861,9 +6920,10 @@ async function setPlayerCharacter(id){
 const NPCS=[];
 function addNpc(id,x,z,heading=0,opts={}){
  const fig=new Figure(id,{nameLabel:true,rings:false});
- fig.root.position.set(x,opts.y!==undefined?opts.y:surfaceH(x,z,groundH(x,z)+1.15),z);
+ const fixedY=opts.y!==undefined?opts.y:null;
+ fig.root.position.set(x,fixedY!==null?fixedY:surfaceH(x,z,groundH(x,z)+1.15)-0.02,z);
  fig.root.rotation.y=heading;scene.add(fig.root);
- const npc={id,fig,x,z,name:opts.name||profileOf(id).name,lines:opts.lines||[]};
+ const npc={id,fig,x,z,fixedY,name:opts.name||profileOf(id).name,lines:opts.lines||[]};
  NPCS.push(npc);return npc;
 }
 addNpc('magic_eric',10.5,10.5,-2.4);
@@ -7243,7 +7303,7 @@ function teleport(x,z,zone='world',y=null,heading=null,allowWater=false){
 }
 function zoneGroundY(x,z){
  if(player.zone==='interior'||player.zone==='alien'||player.zone==='planet')return 0;
- if(player.zone==='deck')return DECK_Y+0.05;
+ if(player.zone==='deck')return DECK_Y;
  return surfaceH(x,z,player.y+2);
 }
 function teleportToPlace(id){
@@ -7581,7 +7641,7 @@ function updateCompanion(dt,tNow){
 const adBoards=[];
 function adBoard(x,z,rotY,title,lines,accent){
  const y=groundH(x,z);const g=new THREE.Group();
- g.position.set(x,y,z);g.rotation.y=rotY;scene.add(g);
+ g.position.set(x,y-0.25,z);g.rotation.y=rotY;scene.add(g); /* Pfosten ins Terrain */
  addCyl(g,-1.7,1.5,0,0.09,0.11,3.0,0x4a3220);
  addCyl(g,1.7,1.5,0,0.09,0.11,3.0,0x4a3220);
  addBox(g,0,3.35,-0.07,4.5,2.5,0.14,0x2c4470);
@@ -8544,12 +8604,19 @@ function updatePlayer(dt){
    player.vy=8.8;player.grounded=false;player.coyote=0;player.jumpBuffer=0;
   }
   const glide=G.buffs.gale_dash>0?0.35:1;
-  player.vy-=22*glide*dt;
-  if(glide<1)player.vy=Math.max(player.vy,-3.2);
-  player.y+=player.vy*dt;
-  if(player.y<=floorY){
-   player.y=floorY;player.vy=0;player.grounded=true;
-  }else if(player.y>floorY+0.08)player.grounded=false;
+  if(player.grounded&&player.vy<=0&&player.y<=floorY+0.08&&player.y>=floorY-0.4){
+   /* Grounding pro Frame: y = surfaceH(x,z) - footSink 0.02, Lerp 0.4.
+      Nur am Boden; Sprung/Flug/Gale Dash (grounded=false) bleibt frei. */
+   player.y=lerp(player.y,floorY-0.02,1-Math.pow(0.6,dt*60));
+   player.vy=0;
+  }else{
+   player.vy-=22*glide*dt;
+   if(glide<1)player.vy=Math.max(player.vy,-3.2);
+   player.y+=player.vy*dt;
+   if(player.y<=floorY){
+    player.y=floorY;player.vy=0;player.grounded=true;
+   }else if(player.y>floorY+0.08)player.grounded=false;
+  }
   }
   /* Zonengrenzen */
   if(player.zone==='interior'){player.x=clamp(player.x,IX-41,IX+41);player.z=clamp(player.z,IZ-15,IZ+15);}
@@ -8561,7 +8628,7 @@ function updatePlayer(dt){
   if(player.zone==='deck'){
    const d=dist2d(player.x,player.z,DX,DZ);
    if(d>16){player.x=DX+(player.x-DX)/d*16;player.z=DZ+(player.z-DZ)/d*16;}
-   player.y=DECK_Y+0.05;
+   player.y=DECK_Y-0.02;
   }
  }else if(player.mode==='sail'){
   const steer=iv.x,throttle=clamp(-iv.y,-0.35,1);
@@ -8838,6 +8905,9 @@ function updateSystems(dt){
    npc.fig.root.rotation.y+=diff*Math.min(1,dt*4);
    if(d<4.6&&Math.random()<dt*0.12)npc.fig.waveT=1.5;
   }
+  /* Grounding pro Frame: y = surfaceH - footSink, sanft gelerpt */
+  {const gy=npc.fixedY!==null?npc.fixedY:surfaceH(npc.x,npc.z,npc.fig.root.position.y+2)-0.02;
+   npc.fig.root.position.y=lerp(npc.fig.root.position.y,gy,1-Math.pow(0.6,dt*60));}
   npc.fig.update(dt,{speed:0,chakra:3});
  }
  /* Wetter + Tag/Nacht */
