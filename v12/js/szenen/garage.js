@@ -71,7 +71,7 @@ export function erstelle(ctx) {
     verlassen() { if (fahrer.faehrt) fahrer.aussteigen(spieler, k); },
     update(dt, t) {
       for (const tor of tore) {
-        const nah = (fahrer.faehrt && Math.abs(fahrer.z.x - tor.x) < 3 && fahrer.z.z > -16 && fahrer.z.z < 2) || (!fahrer.faehrt && Math.abs(k.x - tor.x) < 3 && k.z > -7 && k.z < 1);
+        const nah = (fahrer.faehrt && Math.abs(fahrer.z.x - tor.x) < 3 && fahrer.z.z > -16 && fahrer.z.z < 2) || (!fahrer.faehrt && Math.abs(k.x - tor.x) < 3 && k.z > -7 && k.z < 2.5);
         tor.offen += ((nah ? 1 : 0) - tor.offen) * Math.min(1, dt * 4);
         tor.obj.position.y = 1.8 + tor.offen * 2.3; tor.obj.scale.y = 1 - tor.offen * 0.8;
       }

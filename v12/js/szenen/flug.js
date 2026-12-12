@@ -45,7 +45,7 @@ export function erstelle(ctx) {
   const schiff = raumschiff(); szene.add(schiff);
   const laser = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 120, 6), new THREE.MeshBasicMaterial({ color: 0xff4060, transparent: true, opacity: 0.9 }));
   laser.rotation.x = Math.PI / 2; laser.position.z = 62; laser.visible = false; schiff.add(laser);
-  let laserZeit = 0;
+  let laserZeit = 0, abkuehlen = 0;
 
   const s = { pos: new THREE.Vector3(0, 10, 260), gier: Math.PI, nick: 0, tempo: 0 };
   let auto = null, gelandet = null;
@@ -112,7 +112,8 @@ export function erstelle(ctx) {
       kamera.position.lerp(hinter, 1 - Math.exp(-6 * dt)); kamera.lookAt(vor.set(0, 1, 8).applyQuaternion(schiff.quaternion).add(s.pos));
       // Laser / Sammeln
       const nase = vor.set(0, 0, 1).applyQuaternion(schiff.quaternion).clone();
-      if (laserErlaubt && eingabe.gedrueckt(' ')) { laserZeit = 0.15; for (const b of brocken) { if (!b.aktiv) continue; const rel = b.m.position.clone().sub(s.pos); const l = rel.dot(nase); if (l > 0 && l < 120 && rel.clone().sub(nase.clone().multiplyScalar(l)).length() < 4) { b.aktiv = false; b.m.visible = false; treffer++; hud.info('Asteroiden: ' + treffer); } } }
+      abkuehlen -= dt;
+      if (laserErlaubt && eingabe.halten(' ') && abkuehlen <= 0) { laserZeit = 0.2; abkuehlen = 0.25; for (const b of brocken) { if (!b.aktiv) continue; const rel = b.m.position.clone().sub(s.pos); const l = rel.dot(nase); if (l > 0 && l < 120 && rel.clone().sub(nase.clone().multiplyScalar(l)).length() < 4) { b.aktiv = false; b.m.visible = false; treffer++; hud.info('Asteroiden: ' + treffer); } } }
       laserZeit -= dt; laser.visible = laserZeit > 0;
       for (const b of brocken) { if (!b.aktiv) continue; b.m.rotation.y += b.dreh * dt; if (!laserErlaubt && b.m.position.distanceTo(s.pos) < 6) { b.aktiv = false; b.m.visible = false; treffer++; hud.info('Sterne: ' + treffer); } }
       nebel.scale.setScalar(1 + Math.sin(t) * 0.03);
