@@ -511,7 +511,7 @@ const DEFAULT_SAVE=()=>({
  ship:{unlocked:false,name:'Wellenläufer',hull:'#7c4a21',sail:'#f5e9c8',emblem:'✦',harbor:'hd'},
  car:{paint:'#2563eb',rims:'silber',spoiler:false,neon:'#22d3ee',plate:'HD-U 17'},
  outfit:'alltag',outfitsOwned:['alltag'],
- settings:{minimap:true,weather:true,dayNight:true,ads:true},
+ settings:{minimap:true,weather:true,dayNight:true,ads:true,music:true,musicVol:0.35},
  shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
  stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false,
@@ -572,7 +572,8 @@ function sanitizeSave(raw){
  }
  out.outfit=str(raw.outfit,'alltag');
  if(Array.isArray(raw.outfitsOwned))out.outfitsOwned=raw.outfitsOwned.filter(x=>typeof x==='string');
- if(raw.settings)for(const k of Object.keys(d.settings))out.settings[k]=raw.settings[k]!==false;
+ if(raw.settings){for(const k of Object.keys(d.settings))if(k!=='musicVol')out.settings[k]=raw.settings[k]!==false;
+  out.settings.musicVol=num(raw.settings.musicVol,0.35,0,1);}
  if(raw.shop&&typeof raw.shop==='object'){
   const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,40):[];
   out.shop.weapons=arr(raw.shop.weapons);out.shop.runes=arr(raw.shop.runes);
@@ -7930,6 +7931,10 @@ function openSettings(){
   t('weather','Wetter','Regen und Windwechsel.')+
   t('dayNight','Tag & Nacht','Sonnenlauf und Sterne.')+
   t('ads','Werbung','Werbetafeln in Heidelberg, Athen und am Raumhafen.')+
+  t('music','Hintergrundmusik','Ruhige nordische Klänge, je nach Ort und Epoche.')+
+  '<div class="toggleRow"><div class="grow"><div class="t">Musik-Lautstärke</div>'+
+  '<div class="muted" id="musicVolVal">'+Math.round((S.settings.musicVol==null?0.35:S.settings.musicVol)*100)+' %</div></div>'+
+  '<input type="range" id="musicVolRange" min="0" max="100" value="'+Math.round((S.settings.musicVol==null?0.35:S.settings.musicVol)*100)+'" aria-label="Musik-Lautstärke" style="width:130px"></div>'+
   '<h4>Steuerung</h4><p class="muted">Handy: linker Stick laufen, rechte Bildhälfte wischen = Kamera. '+
   'Desktop: WASD, Shift rennen, Leertaste springen, Q Fähigkeit, 1–4 Elemente, C Meditation, '+
   'F interagieren, M Karte, T Trimm, Esc schließen.</p>'+
@@ -8346,6 +8351,7 @@ $('sheetBody').addEventListener('click',async e=>{
  }
  else if(act==='setting'){
   S.settings[id]=!S.settings[id];save();
+  if(id==='music')applyMusicSettings();
   $('minimap').style.display=S.settings.minimap?'block':'none';
   for(const b of adBoards)b.visible=S.settings.ads!==false;
   openSettings();
@@ -9022,6 +9028,8 @@ function getState(){
    geminids:S.events.geminids,geminidsDone:!!S.events.geminidsDone,
    geminidsActive:geminids.active,onIce:player.zone==='world'&&onIce(player.x,player.z)},
   campfires:campfires.map(f=>({name:f.name,x:f.x,z:f.z,scale:f.s,big:f.big})),
+  music:{on:S.settings.music!==false,vol:S.settings.musicVol==null?0.35:S.settings.musicVol,
+   mood:MUSIC.mood,playing:!!MUSIC.playing},
   shop:{weapons:[...S.shop.weapons],runes:[...S.shop.runes],companions:[...S.shop.companions],
    companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
@@ -9092,9 +9100,189 @@ window.__U17={
  campfire:()=>{teleport(322,-42,'world');return getState();},
  openStarChart:()=>{openStarChart();return getState();},
  marketTalk:who=>{marketTalk(who||'lena');return getState();},
+ setMusic:(on,vol)=>{if(on!=null)S.settings.music=!!on;
+  if(vol!=null)S.settings.musicVol=clamp(+vol,0,1);save();applyMusicSettings();return getState();},
  closePanel:()=>{closeSheet();return getState();}
 };
 window.__U14=window.__U17;window.__U15=window.__U17;window.__U16=window.__U17;
+
+
+/* ---------- Hintergrundmusik (prozedural, WebAudio, eigene Komposition) ---------- */
+const MUSIC_MOODS={
+ heidelberg:{root:73.42,scale:[0,3,5,7,10,12,15],step:0.46,drum:0.5,harp:0.55,pad:0.5,bell:0,filter:900},
+ markt:{root:73.42,scale:[0,2,4,7,9,12,14],step:0.42,drum:0.35,harp:0.5,pad:0.4,bell:0.65,filter:1400},
+ athen:{root:110,scale:[0,2,3,5,7,9,10,12],step:0.44,drum:0.3,harp:0.75,pad:0.45,bell:0,filter:1200},
+ steinzeit:{root:65.41,scale:[0,3,5,7,10,12],step:0.5,drum:0.95,harp:0.3,pad:0.35,bell:0,filter:650},
+ weltraum:{root:92.5,scale:[0,3,7,10,12,15,19],step:0.62,drum:0.08,harp:0.4,pad:0.8,bell:0.12,filter:700},
+ meer:{root:82.41,scale:[0,3,5,7,10,12,15],step:0.54,drum:0.25,harp:0.5,pad:0.6,bell:0,filter:800}
+};
+const MUSIC={ctx:null,master:null,bus:null,delay:null,noise:null,timer:null,step:0,nextT:0,
+ mood:'heidelberg',playing:false,drone:[],droneGain:null,seed:7};
+function musicMoodNow(){
+ if(player.zone==='deck'||player.zone==='interior'||player.zone==='alien'||player.zone==='planet')return 'weltraum';
+ const p=placeAt(player.x,player.z).name;
+ if(p==='Heidelberg')return dist2d(player.x,player.z,0,8)<48?'markt':'heidelberg';
+ if(p==='Athen')return 'athen';
+ if(p==='Steinzeit')return 'steinzeit';
+ return 'meer';
+}
+function musicRand(){MUSIC.seed=(MUSIC.seed*16807)%2147483647;return MUSIC.seed/2147483647;}
+function musicInit(){
+ if(MUSIC.ctx)return true;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return false;
+ const ctx=MUSIC.ctx=new AC();
+ const comp=ctx.createDynamicsCompressor();
+ comp.threshold.value=-20;comp.ratio.value=6;comp.connect(ctx.destination);
+ MUSIC.master=ctx.createGain();MUSIC.master.gain.value=0;MUSIC.master.connect(comp);
+ MUSIC.bus=ctx.createBiquadFilter();MUSIC.bus.type='lowpass';MUSIC.bus.frequency.value=900;
+ MUSIC.bus.connect(MUSIC.master);
+ const delay=ctx.createDelay(1);delay.delayTime.value=0.34;
+ const fb=ctx.createGain();fb.gain.value=0.32;
+ const wet=ctx.createGain();wet.gain.value=0.22;
+ delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(MUSIC.master);
+ MUSIC.delay=delay;
+ const nb=ctx.createBuffer(1,ctx.sampleRate*0.5,ctx.sampleRate);
+ const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ MUSIC.noise=nb;
+ /* Tiefer Drone: Grundton + Quinte, langsam atmend */
+ MUSIC.droneGain=ctx.createGain();MUSIC.droneGain.gain.value=0.05;
+ const df=ctx.createBiquadFilter();df.type='lowpass';df.frequency.value=320;
+ MUSIC.droneGain.connect(df);df.connect(MUSIC.master);
+ for(const mult of [1,1.5,2]){
+  const o=ctx.createOscillator();o.type=mult===2?'triangle':'sine';
+  o.frequency.value=MUSIC_MOODS[MUSIC.mood].root*mult;
+  const g=ctx.createGain();g.gain.value=mult===1?0.6:mult===1.5?0.3:0.14;
+  o.connect(g);g.connect(MUSIC.droneGain);o.start();
+  MUSIC.drone.push({o,mult});
+ }
+ const lfo=ctx.createOscillator();lfo.frequency.value=0.07;
+ const lg=ctx.createGain();lg.gain.value=0.016;
+ lfo.connect(lg);lg.connect(MUSIC.droneGain.gain);lfo.start();
+ return true;
+}
+function musicNote(freq,t,dur,vol,type,dest){
+ const ctx=MUSIC.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type=type||'triangle';o.frequency.value=freq;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol,t+0.015);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g);g.connect(dest||MUSIC.bus);
+ if(MUSIC.delay)g.connect(MUSIC.delay);
+ o.start(t);o.stop(t+dur+0.05);
+}
+function musicPad(root,t,vol){
+ const ctx=MUSIC.ctx;
+ for(const semi of [0,3,7,12]){
+  for(const det of [-4,4]){
+   const o=ctx.createOscillator();o.type='sawtooth';
+   o.frequency.value=root*2*Math.pow(2,semi/12);o.detune.value=det;
+   const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=0.7;
+   const g=ctx.createGain();
+   g.gain.setValueAtTime(0,t);
+   g.gain.linearRampToValueAtTime(vol,t+1.6);
+   g.gain.linearRampToValueAtTime(0,t+7.5);
+   o.connect(f);f.connect(g);g.connect(MUSIC.bus);
+   o.start(t);o.stop(t+7.6);
+  }
+ }
+}
+function musicDrum(t,vol){
+ const ctx=MUSIC.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+ o.type='sine';
+ o.frequency.setValueAtTime(96,t);
+ o.frequency.exponentialRampToValueAtTime(44,t+0.32);
+ g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+ o.connect(g);g.connect(MUSIC.master);o.start(t);o.stop(t+0.45);
+ const src=ctx.createBufferSource();src.buffer=MUSIC.noise;
+ const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+ const ng=ctx.createGain();
+ ng.gain.setValueAtTime(vol*0.35,t);
+ ng.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+ src.connect(f);f.connect(ng);ng.connect(MUSIC.master);
+ src.start(t);src.stop(t+0.16);
+}
+function musicBell(freq,t){
+ musicNote(freq,t,2.6,0.05,'sine',MUSIC.master);
+ musicNote(freq*2.76,t,1.4,0.016,'sine',MUSIC.master);
+}
+function musicScheduleStep(step,t){
+ const m=MUSIC_MOODS[MUSIC.mood];
+ const bar=Math.floor(step/8),beat=step%8;
+ if(beat===0){
+  const mood=musicMoodNow();
+  if(mood!==MUSIC.mood){
+   MUSIC.mood=mood;
+   const nm=MUSIC_MOODS[mood],ctx=MUSIC.ctx;
+   MUSIC.bus.frequency.linearRampToValueAtTime(nm.filter,t+2);
+   for(const d of MUSIC.drone)d.o.frequency.linearRampToValueAtTime(nm.root*d.mult,t+2.5);
+  }
+  if(bar%2===0)musicPad(m.root,t,0.011*m.pad*2);
+ }
+ if(m.drum>0&&(beat===0||beat===4||(beat===6&&musicRand()<m.drum*0.5)))
+  musicDrum(t,0.16*m.drum*(beat===0?1:0.7));
+ if(musicRand()<m.harp){
+  const idx=Math.floor(musicRand()*m.scale.length);
+  const semi=m.scale[idx]+12;
+  const f=m.root*2*Math.pow(2,semi/12);
+  musicNote(f,t,1.8,0.055,'triangle');
+  musicNote(f*2,t,0.9,0.014,'sine');
+ }
+ if(m.bell>0&&beat%2===0&&musicRand()<m.bell){
+  const semi=m.scale[Math.floor(musicRand()*m.scale.length)]+24;
+  musicBell(m.root*2*Math.pow(2,semi/12),t);
+ }
+}
+function musicTick(){
+ if(!MUSIC.ctx||!MUSIC.playing)return;
+ const ahead=MUSIC.ctx.currentTime+0.7;
+ while(MUSIC.nextT<ahead){
+  musicScheduleStep(MUSIC.step,MUSIC.nextT);
+  MUSIC.nextT+=MUSIC_MOODS[MUSIC.mood].step;
+  MUSIC.step++;
+ }
+}
+function applyMusicSettings(){
+ const on=S.settings.music!==false;
+ if(on){
+  if(!musicInit())return;
+  if(MUSIC.ctx.state==='suspended')MUSIC.ctx.resume();
+  MUSIC.mood=musicMoodNow();
+  if(!MUSIC.playing){
+   MUSIC.playing=true;MUSIC.step=0;MUSIC.nextT=MUSIC.ctx.currentTime+0.1;
+   MUSIC.timer=setInterval(musicTick,240);musicTick();
+  }
+  const vol=clamp(S.settings.musicVol==null?0.35:S.settings.musicVol,0,1);
+  MUSIC.master.gain.cancelScheduledValues(MUSIC.ctx.currentTime);
+  MUSIC.master.gain.linearRampToValueAtTime(vol*0.55,MUSIC.ctx.currentTime+1.2);
+ }else if(MUSIC.ctx){
+  MUSIC.master.gain.cancelScheduledValues(MUSIC.ctx.currentTime);
+  MUSIC.master.gain.linearRampToValueAtTime(0,MUSIC.ctx.currentTime+0.6);
+  MUSIC.playing=false;
+  if(MUSIC.timer){clearInterval(MUSIC.timer);MUSIC.timer=null;}
+ }
+}
+let musicArmed=false;
+function armMusic(){
+ if(musicArmed)return;musicArmed=true;
+ const start=()=>{applyMusicSettings();};
+ addEventListener('pointerdown',start,{once:true});
+ addEventListener('keydown',start,{once:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(!MUSIC.ctx)return;
+  if(document.hidden)MUSIC.ctx.suspend();
+  else if(S.settings.music!==false)MUSIC.ctx.resume();
+ });
+ document.addEventListener('input',e=>{
+  if(e.target&&e.target.id==='musicVolRange'){
+   S.settings.musicVol=clamp(+e.target.value/100,0,1);save();
+   const lbl=document.getElementById('musicVolVal');
+   if(lbl)lbl.textContent=e.target.value+' %';
+   applyMusicSettings();
+  }
+ });
+}
 
 /* ---------- Start + Schleife ---------- */
 function resize(){
@@ -9110,6 +9298,7 @@ function resize(){
 addEventListener('resize',resize);
 buildElementButtons();
 registerInteractions();
+armMusic();
 $('coinsVal').textContent=fmt(S.coins);
 $('minimap').style.display=S.settings.minimap?'block':'none';
 updateMissionBeam();updateBufferDots();
