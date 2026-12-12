@@ -5488,6 +5488,226 @@ function shrine(x,z,name,color=0xa855f7){
  addDiscovery('shrine_'+name,name,x,z,11);
 }
 
+
+/* ---------- Lagerfeuer wie Foto: helle Flammenzungen, blaue Basis, Glut, Funken ---------- */
+const campfires=[];
+let _flameTex=null,_smokeTex=null;
+function flameTexture(){
+ if(_flameTex)return _flameTex;
+ const cv=document.createElement('canvas');cv.width=128;cv.height=256;
+ const g=cv.getContext('2d');
+ const tongue=(cx,w,h,lean,stops)=>{
+  const gr=g.createLinearGradient(0,256-h,0,256);
+  for(const [o,c] of stops)gr.addColorStop(o,c);
+  g.fillStyle=gr;g.beginPath();
+  g.moveTo(cx-w/2,256);
+  g.bezierCurveTo(cx-w/2,256-h*0.45,cx-w*0.18,256-h*0.72,cx+lean,256-h);
+  g.bezierCurveTo(cx+w*0.30,256-h*0.70,cx+w/2,256-h*0.42,cx+w/2,256);
+  g.closePath();g.fill();
+ };
+ g.globalCompositeOperation='lighter';
+ /* aeussere orange Zungen */
+ tongue(64,104,238,10,[[0,'rgba(255,140,30,0)'],[0.35,'rgba(255,120,25,0.55)'],[0.8,'rgba(240,80,20,0.75)'],[1,'rgba(120,40,200,0.35)']]);
+ tongue(38,62,190,-12,[[0,'rgba(255,160,40,0)'],[0.5,'rgba(255,130,30,0.6)'],[1,'rgba(90,60,230,0.4)']]);
+ tongue(92,58,205,14,[[0,'rgba(255,170,50,0)'],[0.5,'rgba(255,140,35,0.6)'],[1,'rgba(80,70,240,0.4)']]);
+ /* heller gelb-weisser Kern wie auf dem Foto */
+ tongue(64,66,222,6,[[0,'rgba(255,220,130,0)'],[0.3,'rgba(255,225,150,0.95)'],[0.72,'rgba(255,246,214,1)'],[0.94,'rgba(255,190,90,0.9)'],[1,'rgba(70,110,255,0.85)']]);
+ tongue(50,38,168,-6,[[0,'rgba(255,240,190,0)'],[0.45,'rgba(255,250,230,0.95)'],[1,'rgba(90,140,255,0.8)']]);
+ tongue(80,34,182,9,[[0,'rgba(255,235,170,0)'],[0.45,'rgba(255,248,220,0.9)'],[1,'rgba(80,120,255,0.8)']]);
+ /* blaue Flammenbasis */
+ const bg=g.createRadialGradient(64,252,4,64,252,58);
+ bg.addColorStop(0,'rgba(190,225,255,0.95)');
+ bg.addColorStop(0.35,'rgba(70,130,255,0.75)');
+ bg.addColorStop(1,'rgba(40,60,220,0)');
+ g.fillStyle=bg;g.beginPath();g.ellipse(64,250,58,26,0,0,Math.PI*2);g.fill();
+ _flameTex=new THREE.CanvasTexture(cv);return _flameTex;
+}
+function smokeTexture(){
+ if(_smokeTex)return _smokeTex;
+ const cv=document.createElement('canvas');cv.width=cv.height=128;
+ const g=cv.getContext('2d');
+ const gr=g.createRadialGradient(64,64,6,64,64,62);
+ gr.addColorStop(0,'rgba(200,200,205,0.55)');
+ gr.addColorStop(0.6,'rgba(170,170,178,0.28)');
+ gr.addColorStop(1,'rgba(160,160,168,0)');
+ g.fillStyle=gr;g.fillRect(0,0,128,128);
+ _smokeTex=new THREE.CanvasTexture(cv);return _smokeTex;
+}
+function makeFlameSprite(scale,opacity){
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTexture(),
+  transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));
+ sp.scale.set(scale,scale*1.9,1);return sp;
+}
+/* Flammen-Burst fuer Feuer-Element, Kombos und Q-Effekte */
+function fireBurst(x,y,z,scale=1){
+ const grp=new THREE.Group();grp.position.set(x,y,z);scene.add(grp);
+ const n=LITE?3:5;
+ for(let i=0;i<n;i++){
+  const sp=makeFlameSprite((0.9+Math.random()*0.7)*scale,0.95);
+  const a=i/n*Math.PI*2;
+  sp.position.set(Math.cos(a)*0.35*scale,0.55*scale,Math.sin(a)*0.35*scale);
+  sp.material.rotation=(Math.random()-0.5)*0.5;grp.add(sp);
+ }
+ bursts.push({pts:grp,vel:null,life:0.75,flame:true,baseScale:scale});
+ burst(x,y+0.3*scale,z,0xffb84d,LITE?8:16,2.6*scale);
+ burst(x,y,z,0x6aa8ff,6,1.6*scale);
+}
+function addCampfire(x,z,scale=1,name='Lagerfeuer',opts={}){
+ const y=opts.y!==undefined?opts.y:groundH(x,z);
+ const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+ const s=scale;
+ if(opts.bowl){
+  /* Grosse Feuerschale auf Steinsockel (Akropolis) */
+  addCyl(g,0,0.55*s,0,0.85*s,1.15*s,1.1*s,0xd8c8a8,{seg:18});
+  addCyl(g,0,1.18*s,0,1.05*s,0.8*s,0.28*s,0xcbbfa8,{seg:18});
+  const bowl=addCyl(g,0,1.52*s,0,1.85*s,0.95*s,0.62*s,0x4a3421,{seg:22});
+  bowl.material=new THREE.MeshLambertMaterial({color:0x5a3d22,emissive:0x903c08,emissiveIntensity:0.35});
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.85*s,0.11*s,8,36),
+   new THREE.MeshLambertMaterial({color:0x8a5a2a,emissive:0xb35c10,emissiveIntensity:0.45}));
+  rim.rotation.x=Math.PI/2;rim.position.y=1.84*s;g.add(rim);
+  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+0.4;
+   addSphere(g,Math.cos(a)*1.85*s,1.92*s,Math.sin(a)*1.85*s,0.16*s,0xf6dd8f,{e:0.8,shadow:false});}
+ }else{
+  /* Steinring */
+  const stones=LITE?8:11;
+  for(let i=0;i<stones;i++){const a=i/stones*Math.PI*2;
+   addSphere(g,Math.cos(a)*1.05*s,0.16*s,Math.sin(a)*1.05*s,(0.26+((i*37)%10)/38)*s,
+    i%2?0x8d9299:0x6f757d,{scale:[1,0.72,0.9]});}
+  addCyl(g,0,0.05*s,0,1.02*s,1.12*s,0.12*s,0x2a1c12,{seg:18,shadow:false});
+ }
+ const logBase=opts.bowl?1.78*s:0.16*s;
+ /* Verkohlte Holzscheite, gekreuzt gestapelt */
+ const charMat=new THREE.MeshLambertMaterial({color:0x1c130c,emissive:0x571f06,emissiveIntensity:0.5});
+ const logMat=new THREE.MeshLambertMaterial({color:0x3a2617,emissive:0x6e2a08,emissiveIntensity:0.35});
+ const logs=LITE?5:7;
+ for(let i=0;i<logs;i++){
+  const a=i/logs*Math.PI+(i%2)*0.35;
+  const log=new THREE.Mesh(new THREE.CylinderGeometry(0.13*s,0.17*s,1.75*s,9),i%2?charMat:logMat);
+  log.position.set(Math.cos(a)*0.14*s,logBase+(0.1+(i%3)*0.13)*s,Math.sin(a)*0.14*s);
+  log.rotation.set(Math.PI/2+(i%2?0.16:-0.13),0,a);
+  log.castShadow=!LITE;log.receiveShadow=true;g.add(log);
+  const tip=new THREE.Mesh(new THREE.CylinderGeometry(0.135*s,0.135*s,0.05*s,9),
+   new THREE.MeshLambertMaterial({color:0xff7a3c,emissive:0xff5a1e,emissiveIntensity:1.2}));
+  tip.position.set(Math.cos(a+Math.PI/2)*0.82*s,log.position.y+0.05*s,Math.sin(a+Math.PI/2)*0.82*s);
+  tip.rotation.copy(log.rotation);g.add(tip);
+ }
+ /* Glut: rosa-orange Punkte, pulsierend */
+ const emberN=Math.round((LITE?26:52)*Math.min(2.2,s));
+ const ePos=new Float32Array(emberN*3),eCol=new Float32Array(emberN*3);
+ const emberCols=[[1,0.42,0.55],[1,0.55,0.22],[1,0.72,0.3],[0.95,0.35,0.4],[1,0.85,0.45]];
+ for(let i=0;i<emberN;i++){
+  const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*0.78*s;
+  ePos.set([Math.cos(a)*r,logBase+0.06*s+Math.random()*0.22*s,Math.sin(a)*r],i*3);
+  eCol.set(emberCols[i%emberCols.length],i*3);
+ }
+ const eGeo=new THREE.BufferGeometry();
+ eGeo.setAttribute('position',new THREE.BufferAttribute(ePos,3));
+ eGeo.setAttribute('color',new THREE.BufferAttribute(eCol,3));
+ const embers=new THREE.Points(eGeo,new THREE.PointsMaterial({size:0.17*s,vertexColors:true,
+  transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+ g.add(embers);
+ /* Flammenzungen */
+ const flames=[];
+ const flameN=LITE?4:6;
+ for(let i=0;i<flameN;i++){
+  const main=i===0;
+  const fs=(main?1.55:0.85+Math.random()*0.55)*s;
+  const sp=makeFlameSprite(fs,main?0.98:0.8);
+  const a=i/flameN*Math.PI*2;
+  sp.position.set(main?0:Math.cos(a)*0.34*s,logBase+fs*0.82,main?0:Math.sin(a)*0.34*s);
+  g.add(sp);
+  flames.push({sp,base:fs,baseY:sp.position.y,phase:Math.random()*9,main});
+ }
+ /* Funken steigen auf */
+ const sparkN=Math.round((LITE?16:38)*Math.min(2.4,s));
+ const sPos=new Float32Array(sparkN*3),sCol=new Float32Array(sparkN*3),sparkVel=[];
+ for(let i=0;i<sparkN;i++){
+  sPos.set([(Math.random()-0.5)*0.8*s,logBase+Math.random()*2.6*s,(Math.random()-0.5)*0.8*s],i*3);
+  sCol.set(i%4?[1,0.72,0.3]:[1,0.92,0.62],i*3);
+  sparkVel.push(0.7+Math.random()*1.1);
+ }
+ const sGeo=new THREE.BufferGeometry();
+ sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+ sGeo.setAttribute('color',new THREE.BufferAttribute(sCol,3));
+ const sparks=new THREE.Points(sGeo,new THREE.PointsMaterial({size:0.09*s,vertexColors:true,
+  transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+ g.add(sparks);
+ /* Dezenter Rauch */
+ const smokes=[];
+ const smokeN=LITE?3:6;
+ for(let i=0;i<smokeN;i++){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTexture(),
+   transparent:true,opacity:0.16,depthWrite:false}));
+  sp.scale.set(1.1*s,1.1*s,1);
+  sp.position.set(0,logBase+(2.2+i*0.85)*s,0);g.add(sp);
+  smokes.push({sp,phase:i/smokeN});
+ }
+ /* Warmes, flackerndes Licht */
+ const light=new THREE.PointLight(0xff9a3c,20*s,(opts.bowl?52:26)*Math.max(1,s*0.8),1.7);
+ light.position.set(x,y+logBase+1.5*s,z);scene.add(light);
+ const fire={g,x,y,z,s,name,flames,embers,sparks,sparkVel,smokes,light,
+  logBase,phase:Math.random()*20,warmCool:0,big:!!opts.bowl};
+ campfires.push(fire);
+ colliders.push({x1:x-1.05*s,x2:x+1.05*s,z1:z-1.05*s,z2:z+1.05*s,top:y+logBase+0.5*s});
+ addInteract(x,z,3.6*s+1.4,(opts.bowl?'Großes Feuer':'Lagerfeuer')+' · Aufwärmen',()=>{
+  if(fire.warmCool>0){toast('Die Wärme wirkt noch nach …');return;}
+  fire.warmCool=18;
+  G.energy=clamp(G.energy+(opts.bowl?55:38),0,100);
+  burst(x,y+logBase+1.1*s,z,0xffb84d,20,2.4);
+  burst(x,y+logBase+0.5*s,z,0x6aa8ff,8,1.4);
+  if(opts.bowl&&!S.discoveries.includes('akro_feuer')){
+   S.discoveries.push('akro_feuer');
+   toast('Das große Feuer der Akropolis: helle Flammen, blaue Basis – wie ein Zeichen an Laura. Energie +55',5200);
+  }else toast('Aufgewärmt am '+name+' · Energie +'+(opts.bowl?55:38));
+  save();
+ });
+ return fire;
+}
+function updateFires(dt,dayF,tNow){
+ const night=clamp(1.18-dayF,0.35,1.25);
+ for(const f of campfires){
+  if(f.warmCool>0)f.warmCool-=dt;
+  const d=dist2d(player.x,player.z,f.x,f.z);
+  const near=d<(f.big?175:95);
+  f.sparks.visible=near;f.embers.visible=near;
+  for(const sm of f.smokes)sm.sp.visible=near;
+  const flick=0.82+0.14*Math.sin(tNow*11+f.phase)+0.1*Math.sin(tNow*23.7+f.phase*2)
+   +0.06*Math.sin(tNow*5.3+f.phase*3);
+  f.light.intensity=22*f.s*flick*night;
+  for(const fl of f.flames){
+   const w=0.9+0.16*Math.sin(tNow*(fl.main?7.5:9.5)+fl.phase)
+    +0.08*Math.sin(tNow*17+fl.phase*2);
+   fl.sp.scale.set(fl.base*(2-w)*0.96,fl.base*1.9*w,1);
+   fl.sp.position.y=fl.baseY+(w-1)*fl.base*0.55;
+   fl.sp.position.x+=Math.sin(tNow*3.1+fl.phase)*dt*0.12*f.s;
+   fl.sp.material.rotation=Math.sin(tNow*2.6+fl.phase)*0.09;
+   fl.sp.material.opacity=(fl.main?0.98:0.78)*clamp(flick,0.72,1.08);
+  }
+  if(!near)continue;
+  f.embers.material.opacity=0.72+0.28*Math.sin(tNow*3.4+f.phase);
+  f.embers.material.size=(0.15+0.045*Math.sin(tNow*4.6+f.phase))*f.s;
+  const pos=f.sparks.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   let py=pos.getY(i)+dt*f.sparkVel[i]*f.s*1.55;
+   let px=pos.getX(i)+Math.sin(tNow*2.4+i*1.7)*dt*0.34*f.s;
+   if(py>f.logBase+(3.1+(i%5)*0.55)*f.s){
+    py=f.logBase+0.25*f.s;px=(Math.random()-0.5)*0.75*f.s;
+    pos.setZ(i,(Math.random()-0.5)*0.75*f.s);
+   }
+   pos.setX(i,px);pos.setY(i,py);
+  }
+  pos.needsUpdate=true;
+  for(const sm of f.smokes){
+   sm.phase=(sm.phase+dt*0.07)%1;
+   const k=sm.phase;
+   sm.sp.position.set(Math.sin(k*7+f.phase)*0.55*f.s+k*1.4*f.s,
+    f.logBase+(2.1+k*4.6)*f.s,Math.cos(k*5+f.phase)*0.3*f.s);
+   const sc=(0.9+k*2.6)*f.s;sm.sp.scale.set(sc,sc,1);
+   sm.sp.material.opacity=0.17*(1-k)*night;
+  }
+ }
+}
+
 /* ---------- Geländehöhe ---------- */
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function groundH(x,z){
@@ -5708,6 +5928,7 @@ function snowPine(x,z,s=1){
  const ty=groundH(6,6);
  snowPine(6,12.5,1.9);
  addSphere(scene,6,ty+11.6,12.5,0.42,0xf6dd8f,{e:1.4,shadow:false});
+ addCampfire(11.5,4.5,1,'Lagerfeuer am Weihnachtsmarkt');
  groundText(scene,'Weihnachtsmarkt',6,ty+9.5,6,0.95,'#ffe9a8');
  addDiscovery('weihnachtsmarkt','Weihnachtsmarkt Marktplatz',6,6,15);
  lightChain(-3,groundH(-3,-4)+3.6,-4,6,groundH(6,-6)+3.6,-6);
@@ -5722,6 +5943,7 @@ function snowPine(x,z,s=1){
  for(const [lx,lz] of [[-26,30],[-20,42],[-32,42]])lamp(scene,lx,lz);
  lightChain(-32,groundH(-32,30)+5.6,30,-21,groundH(-21,31)+5.2,31,11);
  lightChain(-33,groundH(-33,38)+6.4,38,-19,groundH(-19,38)+5.8,38,11);
+ addCampfire(-24,35,1.1,'Lagerfeuer im Winterwäldchen');
  groundText(scene,'Kornmarkt · Winterwäldchen',kx,groundH(kx,kz)+8.6,kz,0.9,'#dbeafe');
  addDiscovery('kornmarkt','Winterwäldchen am Kornmarkt',kx,kz,15);
  /* Eisbahn am Karlsplatz */
@@ -5838,6 +6060,9 @@ function updateWinterAndGeminids(dt,dayF){
  groundText(scene,'Akropolis · Parthenon',ax,py+15,az,1.15);
  addDiscovery('akropolis','Akropolis',ax,az,20);
  addCrystal('at1',ax-16,az+8,ay+2.2,0xfbbf24);
+ /* Grosses Feuer vor dem Parthenon, weithin sichtbar */
+ addCampfire(ax,az+13,2.7,'Großes Feuer der Akropolis',{bowl:true,y:ay+0.9});
+ groundText(scene,'Großes Feuer',ax,ay+11.5,az+13,0.95,'#ffd98a');
  /* Treppen Südrampe */
  for(let i=0;i<9;i++){
   const tz=az+20+i*3.4,ty=groundH(ax,tz);
@@ -5849,6 +6074,7 @@ function updateWinterAndGeminids(dt,dayF){
   const px=300+Math.cos(a)*15,pz=-16+Math.sin(a)*15;
   addCyl(scene,px,2.1,pz,0.4,0.5,4.2,0xf2e8d2);}
  addCyl(scene,300,4.5,-16,16.5,16.5,0.5,0xd8c8a8,{seg:24});
+ addCampfire(307,-9,0.95,'Feuer an der Agora');
  groundText(scene,'Agora',300,8.4,-16,1.0);
  addDiscovery('agora','Agora Athen',300,-16,15);
  /* Theater */
@@ -5885,6 +6111,7 @@ function updateWinterAndGeminids(dt,dayF){
   addCone(scene,hx,hy+4.4,hz,4.1,3,0x8a6a3d,{seg:10});
   addSphere(scene,hx,hy+5.6,hz,0.32,0xfbbf24,{e:0.8,shadow:false});
  }
+ addCampfire(cx-8,cz-12,1.35,'Lagerfeuer der Seven Refuges');
  groundText(scene,'Seven Refuges',cx-8,groundH(cx-8,cz-12)+11,cz-12,1.05);
  addDiscovery('refuges','Seven Refuges',cx-8,cz-12,20);
  /* Lodge */
@@ -6823,9 +7050,26 @@ function spawnProjectile(element,angleOffset=0,speedFactor=1){
  const speed=projectileSpeed(mult)*speedFactor*(wpn?wpn.speed:1);
  const dir=player.heading+angleOffset;
  const p=playerPos3();
- const mesh=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),
-  new THREE.MeshLambertMaterial({color:ELEMENTS[element].color,
-   emissive:ELEMENTS[element].color,emissiveIntensity:0.95}));
+ let mesh;
+ if(element===2){
+  /* Feuer wie Lagerfeuer-Foto: weiss-gelber Kern, orange Huelle, blaue Basis */
+  mesh=new THREE.Group();
+  const core=new THREE.Mesh(new THREE.SphereGeometry(0.24,12,10),
+   new THREE.MeshBasicMaterial({color:0xfff3d0}));
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),
+   new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0.55,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  const blue=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8),
+   new THREE.MeshBasicMaterial({color:0x4d8dff,transparent:true,opacity:0.9,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+  blue.position.set(0,-0.3,0);
+  const tongue=makeFlameSprite(0.85,0.95);tongue.position.y=0.28;
+  mesh.add(halo,core,blue,tongue);
+ }else{
+  mesh=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),
+   new THREE.MeshLambertMaterial({color:ELEMENTS[element].color,
+    emissive:ELEMENTS[element].color,emissiveIntensity:0.95}));
+ }
  mesh.position.set(p.x+Math.sin(dir)*0.9,p.y,p.z+Math.cos(dir)*0.9);
  scene.add(mesh);
  projectiles.push({mesh,vx:Math.sin(dir)*speed,vy:1.2,vz:Math.cos(dir)*speed,life:2.6,element});
@@ -6833,6 +7077,7 @@ function spawnProjectile(element,angleOffset=0,speedFactor=1){
 function fireCombo(name){
  const info={Steam:[0xcbd5e1,30],'Sandstorm':[0xd6b46a,34],'Aether Surge':[0xfbbf24,58]}[name];
  const p=playerPos3();burst(p.x,p.y+0.6,p.z,info[0],info[1],name==='Aether Surge'?7:4.6);
+ if(name!=='Sandstorm')fireBurst(p.x,p.y-0.4,p.z,name==='Aether Surge'?1.9:1.25);
  toast('Kombo: '+name+(name==='Steam'?' (Wasser + Feuer)':name==='Sandstorm'?' (Erde + Luft)':' (alle vier Elemente)'),3400);
  S.stats.combos++;questEvent('combo');
  if(name==='Aether Surge'){G.energy=clamp(G.energy+25,0,100);G.cds=[0,0,0,0];}
@@ -6877,6 +7122,7 @@ function useAbility(){
  G.energy-=cost;G.abilityCd=ab.cooldown;
  if(player.fig){player.fig.abilityT=Math.max(ab.duration,0.8);player.fig.castT=0.6;}
  const p=playerPos3();burst(p.x,p.y+0.4,p.z,ab.burst,36,5.2);
+ fireBurst(p.x,p.y-0.5,p.z,ab.id==='chakra_nova'?1.8:1.15);
  toast('Q · '+ab.name,2600);
  if(ab.id==='arcane_conduit'){
   G.cds=[0,0,0,0];G.bufferTimer=Math.max(G.bufferTimer,3.5);
@@ -8425,16 +8671,31 @@ function updateSystems(dt){
   const pr=projectiles[i];pr.life-=dt;
   pr.vy-=3.2*dt;
   pr.mesh.position.x+=pr.vx*dt;pr.mesh.position.y+=pr.vy*dt;pr.mesh.position.z+=pr.vz*dt;
-  if(Math.random()<0.75)burst(pr.mesh.position.x,pr.mesh.position.y,pr.mesh.position.z,
+  if(pr.element===2){
+   pr.mesh.rotation.y+=dt*7;
+   if(Math.random()<0.9)burst(pr.mesh.position.x,pr.mesh.position.y-0.15,pr.mesh.position.z,
+    [0xfff3d0,0xffb84d,0x6aa8ff,0xff7a3c][Math.floor(Math.random()*4)],2,0.55);
+  }else if(Math.random()<0.75)burst(pr.mesh.position.x,pr.mesh.position.y,pr.mesh.position.z,
    ELEMENTS[pr.element].color,1,0.35);
   if(pr.life<=0||pr.mesh.position.y<groundH(pr.mesh.position.x,pr.mesh.position.z)){
-   burst(pr.mesh.position.x,pr.mesh.position.y,pr.mesh.position.z,ELEMENTS[pr.element].color,13,2.6);
+   if(pr.element===2)fireBurst(pr.mesh.position.x,
+    Math.max(pr.mesh.position.y,groundH(pr.mesh.position.x,pr.mesh.position.z)+0.4),
+    pr.mesh.position.z,1.15);
+   else burst(pr.mesh.position.x,pr.mesh.position.y,pr.mesh.position.z,ELEMENTS[pr.element].color,13,2.6);
    scene.remove(pr.mesh);projectiles.splice(i,1);
   }
  }
  for(let i=bursts.length-1;i>=0;i--){
   const b=bursts[i];b.life-=dt;
-  if(b.ring){
+  if(b.flame){
+   const k=1-b.life/0.75;
+   b.pts.position.y+=dt*1.5*b.baseScale;
+   b.pts.scale.setScalar(1+k*0.85);
+   for(const sp of b.pts.children){
+    sp.material.opacity=0.95*(1-k);
+    sp.material.rotation+=dt*2.2;
+   }
+  }else if(b.ring){
    if(b.expand)b.pts.scale.setScalar(1+(1.1-b.life)*1.7);
    b.pts.material.opacity=clamp(b.life,0,1);
    b.pts.material.transparent=true;
@@ -8602,6 +8863,7 @@ function updateSystems(dt){
   pos.needsUpdate=true;
  }
  updateWinterAndGeminids(dt,dayF);
+ updateFires(dt,dayF,tNow);
 }
 let hudT=0,savePosT=0;
 function updateHud(dt){
@@ -8675,6 +8937,7 @@ function getState(){
   events:{market:S.events.market,marketDone:!!S.events.marketDone,
    geminids:S.events.geminids,geminidsDone:!!S.events.geminidsDone,
    geminidsActive:geminids.active,onIce:player.zone==='world'&&onIce(player.x,player.z)},
+  campfires:campfires.map(f=>({name:f.name,x:f.x,z:f.z,scale:f.s,big:f.big})),
   shop:{weapons:[...S.shop.weapons],runes:[...S.shop.runes],companions:[...S.shop.companions],
    companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
@@ -8742,6 +9005,7 @@ window.__U17={
  setCompanion:id=>{if(!S.shop.companions.includes(id))S.shop.companions.push(id);
   S.shop.companion=id;save();refreshCompanion();return getState();},
  geminids:on=>{setGeminids(on);return getState();},
+ campfire:()=>{teleport(322,-42,'world');return getState();},
  openStarChart:()=>{openStarChart();return getState();},
  marketTalk:who=>{marketTalk(who||'lena');return getState();},
  closePanel:()=>{closeSheet();return getState();}
