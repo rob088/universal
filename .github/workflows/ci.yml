@@ -4,7 +4,7 @@
 #     (einzige Stelle mit upload-pages-artifact; kein zweiter Upload, auch kein actions/upload-artifact).
 #   - Der Artefakt-Name enthält die Versuchsnummer (run_attempt): Auch bei "Re-run all jobs" gibt es nie zwei gleich benannte Artefakte.
 #   - Job `deploy` lädt nichts hoch, er stellt nur das Artefakt aus `checks` bereit und läuft nur nach grünen Prüfungen.
-name: CI · rob088/univ (Pages läuft über den Branch main, Ordner /)
+name: CI · rob088/universal (Pages über Actions, Deploy nach grünen Prüfungen)
 
 on:
   push:
@@ -50,3 +50,20 @@ jobs:
         with:
           name: ${{ steps.names.outputs.artifact }}
           path: _site
+
+  # DEPLOY: läuft nur bei Push auf main und erst nach grünen Prüfungen. Keine Secrets nötig.
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.checks.outputs.artifact }}
