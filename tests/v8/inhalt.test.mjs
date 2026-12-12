@@ -13,14 +13,14 @@ const lies = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('index.html: Banner V8 (Branch v9: V9), noindex/nofollow, nur relative Pfade, deutsch', () => {
   const h = lies('index.html');
-  assert.match(h, /<div id="banner">Prototyp V[89]<\/div>/); assert.match(h, /<html lang="de">/);
+  assert.match(h, /<div id="banner">Prototyp V(?:[89]|1[0-9])<\/div>/); assert.match(h, /<html lang="de">/);
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
   for (const m of h.matchAll(/(?:src|href)="([^"]+)"/g)) assert.ok(m[1].startsWith('./'), m[1]);
   assert.match(lies('robots.txt'), /^Disallow: \/$/m);
 });
 test('Service Worker V8/V9: eigenes Präfix, löst Vorgänger-Caches im selben Scope ab, sonst nichts Fremdes', async () => {
   const sw = lies('sw.js');
-  const PREFIX = sw.match(/const PREFIX = '(universal-v[89]-)';/)[1]; assert.match(sw, /const CACHE = 'universal-v[89]-\d+';/);
+  const PREFIX = sw.match(/const PREFIX = '(universal-v(?:[89]|1[0-9])-)';/)[1]; assert.match(sw, /const CACHE = 'universal-v(?:[89]|1[0-9])-\d+';/);
   // Aufräumlogik nachstellen
   const abgeloest = JSON.parse(sw.match(/const ABGELOEST = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   const CACHE = sw.match(/const CACHE = '([^']+)'/)[1];

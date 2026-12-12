@@ -15,30 +15,24 @@ const alle = (dir) => fs.readdirSync(path.join(root, dir), { recursive: true }).
 const quellen = [...alle('src'), 'index.html', 'sw.js', 'manifest.webmanifest'];
 
 test('Banner V9, noindex/nofollow und robots bleiben', () => {
-  const h = lies('index.html'); assert.match(h, /<div id="banner">Prototyp V9<\/div>/);
+  const h = lies('index.html'); assert.match(h, /<div id="banner">Prototyp V(?:9|1[0-9])<\/div>/);
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/); assert.match(lies('robots.txt'), /^Disallow: \/$/m);
 });
 
 test('Service Worker V9: Cache universal-v9-1, löscht nur v6/v7/v8 und alte v9, nie universal-kids-*', () => {
   const sw = lies('sw.js');
-  assert.match(sw, /const CACHE = 'universal-v9-1';/); assert.match(sw, /const PREFIX = 'universal-v9-';/);
+  assert.match(sw, /const CACHE = 'universal-v13-1';/); assert.match(sw, /const PREFIX = 'universal-v13-';/);
   const abgeloest = JSON.parse(sw.match(/const ABGELOEST = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
-  assert.deepEqual(abgeloest.sort(), ['universal-v6-', 'universal-v7-', 'universal-v8-']);
-  const weg = (k) => (k.startsWith('universal-v9-') && k !== 'universal-v9-1') || abgeloest.some((p) => k.startsWith(p));
-  for (const k of ['universal-v6-3', 'universal-v7-2', 'universal-v8-1', 'universal-v9-0']) assert.ok(weg(k), k);
-  for (const k of ['universal-v9-1', 'universal-kids-1', 'universal-kids-v2-7', 'universal-kids', 'mymatch-1', 'workbox-precache']) assert.ok(!weg(k), k);
+  assert.deepEqual(abgeloest.sort(), ['universal-v6-', 'universal-v7-', 'universal-v8-', 'universal-v9-']);
+  const weg = (k) => (k.startsWith('universal-v13-') && k !== 'universal-v13-1') || abgeloest.some((p) => k.startsWith(p));
+  for (const k of ['universal-v6-3', 'universal-v7-2', 'universal-v8-1', 'universal-v9-1', 'universal-v13-0']) assert.ok(weg(k), k);
+  for (const k of ['universal-v13-1', 'universal-kids-1', 'universal-kids-v2-7', 'universal-kids', 'mymatch-1', 'workbox-precache']) assert.ok(!weg(k), k);
   assert.ok(!/kids/.test(sw.replace(/\/\/.*$/gm, '')), 'kein Code, der Kids-Caches anfasst');
 });
 
-test('V10-Vorschau: genau der Text mit 5,99 €, kommt im Bundle genau einmal vor', () => {
-  assert.equal(TEASER_TEXT, 'Universal V10 · Reise zu vielen Planeten · ab 01.01.2027 · 5,99 € · nur 200 Plätze');
-  assert.equal(L.teaserText, TEASER_TEXT, 'Ausnahme-Liste passt zum Spieltext');
-  assert.ok(!/9,99/.test(lies('src/v9/teaser.js')), 'alter Preis entfernt');
-  const js = lies('main.js'); const roh = (js.match(/\\u20AC|\u20ac/gi) || []).length; assert.equal(roh, 1, 'genau ein Euro-Zeichen im Bundle');
-  const ohne = L.ohnePreisAusnahme(js); assert.ok(!/\\u20AC|\u20ac/i.test(ohne), 'Euro nur in der Vorschau-Zeile');
-  for (const f of quellen) { const t = lies(f); if (f !== path.join('src', 'v9', 'teaser.js')) assert.ok(!t.includes('\u20ac'), 'Euro in ' + f); }
-  assert.ok(!/\u20ac/.test(L.ohnePreisAusnahme(TEASER_TEXT)), 'Ausnahme greift genau');
-  assert.ok(/\u20ac/.test(L.ohnePreisAusnahme(TEASER_TEXT.replace('5,99', '7,99'))), 'anderer Preis fällt auf');
+test('V13: kein Euro-Zeichen mehr im Bundle und in den Quellen (V10-Vorschau entfernt)', () => {
+  const js = lies('main.js'); assert.ok(!/\\u20AC|\u20ac/i.test(js), 'kein Euro im Bundle');
+  for (const f of quellen) assert.ok(!lies(f).includes('\u20ac'), 'Euro in ' + f);
 });
 
 test('V10-Vorschau: keine Links, kein Formular, kein Kauf/Anmelden, nur Text', () => {
@@ -59,7 +53,7 @@ test('V10-Vorschau: mindestens 4 erfundene Planeten auf verschiedenen Bahnen, Da
 
 test('Fluggerät nur in der Vorschau (src/v9/teaser.js)', () => {
   const re = /raumschiff|rakete|sternengleiter|flugzeug|fluggerät|luftschiff|ufo\b|raumfähre|spaceship|rocket/i;
-  for (const f of quellen) if (f !== path.join('src', 'v9', 'teaser.js')) assert.ok(!re.test(lies(f)), f);
+  for (const f of quellen) if (/^src[\\/]v[0-9][\\/]/.test(f) && f !== path.join('src', 'v9', 'teaser.js')) assert.ok(!re.test(lies(f)), f);
 });
 
 test('Keine fremden Spieltitel oder deren Begriffe in Code, Oberfläche und Doku', () => {

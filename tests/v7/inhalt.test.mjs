@@ -40,7 +40,7 @@ test('gebautes main.js: kein Euro, kein Preis, keine Zahlung, keine externen Lin
 test('index.html: noindex, Banner (V7 bzw. auf Branch v8: V8), keine fremden Skripte; robots sperrt alles', () => {
   const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(h, /Prototyp V[789]/); // Branch v8/v9: Banner V8 bzw. V9 (eigene Prüfung in tests/v8/inhalt.test.mjs)
+  assert.match(h, /Prototyp V(?:[789]|1[0-9])/); // Branch v8/v9: Banner V8 bzw. V9 (eigene Prüfung in tests/v8/inhalt.test.mjs)
   assert.ok(!/<script[^>]+src="https?:/.test(h));
   assert.match(fs.readFileSync(path.join(root, 'robots.txt'), 'utf8'), /Disallow: \//);
 });
@@ -73,9 +73,9 @@ test('CI-Dateiliste: alle Pflichtdateien vorhanden', () => {
 
 test('Service Worker: versionierter Cache-Name mit eigenem Präfix, nur relative Pfade (V8-Regeln in tests/v8)', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /const CACHE = 'universal-v[789]-\d+';/);
+  assert.match(sw, /const CACHE = 'universal-v(?:[789]|1[0-9])-\d+';/);
   assert.match(sw, /k\.startsWith\(PREFIX\) && k !== CACHE/, 'räumt eigene alte Caches auf');
-  assert.match(sw, /const PREFIX = 'universal-v[789]-';/);
+  assert.match(sw, /const PREFIX = 'universal-v(?:[789]|1[0-9])-';/);
   const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
   assert.equal(man.start_url, './'); assert.equal(man.scope, './'); assert.equal(man.id, './');
   const h = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
