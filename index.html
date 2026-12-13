@@ -486,6 +486,44 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cockpitPilot{color:#8fd3ff}
 .pilotDot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;vertical-align:-2px;margin-right:5px}
 #cockpitScreen.boot #cockpitDash{animation:ckBoot .7s ease-out}
+/* Brücke / Kommandozentrale + Reel-Icon */
+#bridgeScreen{position:fixed;inset:0;z-index:46;display:none;background:#04050b;overflow:hidden}
+#bridgeScreen.on{display:block}
+#bridgeCv{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#8fc1e3}
+#bridgeBar{position:absolute;left:calc(8px + var(--sal));right:calc(8px + var(--sar));
+ bottom:calc(8px + var(--sab));display:flex;flex-wrap:wrap;gap:7px;justify-content:center;
+ background:rgba(10,22,44,.78);border:3px solid #000;border-radius:18px;padding:9px}
+.bridgeBtn{border:3px solid #000;border-radius:13px;padding:9px 12px;font-weight:900;cursor:pointer;
+ background:#8fd3ff;color:#10233f;box-shadow:2px 2px 0 #000}
+.bridgeBtn.gold{background:#D8C38A}.bridgeBtn.plain{background:#e8eef7}
+.bridgeBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+#bridgePanel{display:none}
+#bridgePanel.on{display:block;position:absolute;top:calc(8px + var(--sat));
+ right:calc(8px + var(--sar));width:min(430px,94vw);max-height:72dvh;overflow-y:auto;
+ touch-action:pan-y;background:rgba(13,34,66,.96);border:3px solid #000;border-radius:18px;
+ padding:14px 16px;box-shadow:4px 4px 0 rgba(0,0,0,.45);color:#eaf2ff}
+#bridgePanel h3{margin:2px 34px 8px 0;font-family:"Philosopher",serif;color:#D8C38A}
+#bridgePanel h4{margin:12px 0 6px;color:#8fd3ff}
+.bridgePanelClose{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;
+ border:3px solid #000;background:#fca5a5;font-weight:900;cursor:pointer}
+.bridgeMsgs{display:flex;flex-direction:column;gap:7px;max-height:38dvh;overflow-y:auto;
+ touch-action:pan-y;margin:8px 0}
+.bridgeMsg{background:#fff;color:#10233f;border:2.5px solid #14100c;border-radius:14px;
+ padding:7px 11px;display:flex;flex-direction:column}
+.bridgeMsg b{font-size:12.5px;color:#2563eb}
+.bridgeSend{display:flex;gap:7px}
+.bridgeSend input{flex:1;min-width:0;border:2.5px solid #14100c;border-radius:12px;
+ padding:10px;font:inherit}
+.bridgeSlots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bridgeSlot{border:2.5px dashed #8fd3ff;border-radius:999px;padding:5px 10px;font-weight:800}
+.bridgeSlot.full{border-style:solid;background:#14532d;color:#dcfce7}
+#reelBtn{position:fixed;right:calc(12px + var(--sar));bottom:calc(150px + var(--sab));z-index:26;
+ width:56px;height:56px;border-radius:50%;border:3px solid #000;background:#f6dd8f;
+ box-shadow:3px 3px 0 #000;cursor:pointer;display:flex;align-items:center;justify-content:center;
+ animation:reelFloat 2.6s ease-in-out infinite}
+@keyframes reelFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#reelBtn svg{width:30px;height:30px}
+
 @keyframes ckBoot{from{transform:translateY(46px);opacity:.2}to{transform:none;opacity:1}}
 </style>
 </head>
@@ -717,6 +755,12 @@ button{font:inherit;color:inherit;cursor:pointer}
  </div>
 </section>
 
+<section id="bridgeScreen" aria-label="Brücke Kommandozentrale">
+ <canvas id="bridgeCv" width="960" height="540"></canvas>
+ <div id="bridgePanel"></div>
+ <div id="bridgeBar"></div>
+</section>
+
 <!-- HUD -->
 <div id="hud">
  <div id="placeBox" class="glass"><div id="placeName">Heidelberg</div><div id="placeEra">Moderne</div><div id="windLine"></div></div>
@@ -727,6 +771,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button id="shipAccessBtn" class="glass" type="button" aria-label="Raumschiff öffnen: Cockpit fliegen, an Bord in die 2D-Räume" title="Raumschiff · Cockpit · An Bord">🚀</button>
   <button id="camResetBtn" class="glass" type="button" aria-label="Kamera und Spawn zurücksetzen" title="Kamera/Spawn Reset">⌂</button>
   <button id="menuBtn" class="glass" type="button" aria-label="Menü öffnen">☰</button>
+  <button id="reelBtn" type="button" aria-label="Reel-Studio öffnen" title="Reel aufnehmen"><svg viewBox="0 0 24 24" fill="none" stroke="#14100c" stroke-width="2"><rect x="2.5" y="7" width="13" height="11" rx="2.5" fill="#fff"/><path d="M15.5 10.5 L21.5 7.5 V17.5 L15.5 14.5 Z" fill="#fca5a5"/><circle cx="9" cy="12.5" r="3" fill="#8fd3ff"/></svg></button>
  </div>
  <div id="toast" class="glass"></div>
  <div id="statusBox">
@@ -9645,6 +9690,8 @@ function openOnBoardMenu(){
   '<button type="button" class="shipRoomBtn" data-act="friendsLounge">🛋️ Freunde-Lounge<small>Freunde treffen · bald online</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="crewList">💬 Crew<small>Mit allen sprechen</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="boardMenu">⚓ Bord an Bord<small>Andocken · Crew · Handel</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="bridgeHQ">🛰️ Brücke<small>Kommandozentrale · Feed · Chat · Server</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipRoom" data-id="trading">📈 Trading Room<small>Spiel-Kurse · nur Coins</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="shipAccess">🚀 Cockpit<small>Spaceship fliegen · Landen</small></button>'+
   '</div>');
 }
@@ -10178,6 +10225,8 @@ function openMenu(){
   ['⛵','Schiff',S.ship.name+' · Design & Trimm','ship'],
   ['🚀','Raumschiff','Fliegen · Raumstation · 2D-Räume','shipAccess'],
   ['⌂','An Bord','2D-Räume · Crew · Freunde-Lounge','onBoard'],
+  ['🛰️','Brücke','Kommandozentrale · Feed · Chat · Server','bridgeHQ'],
+  ['🎬','Reel-Studio','Begleiter-Animation aufnehmen','reelStudio'],
   ['⚓','Bord an Bord','Andocken · Crew · Handel · Missionen','boardMenu'],
   ['✦','Raumschiff-Räume','Trading · Handeln · Gaming · Packs','shipRooms'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
@@ -11397,6 +11446,13 @@ $('sheetBody').addEventListener('click',async e=>{
 
  else if(act==='shipAccess')openShipAccess();
  else if(act==='onBoard'||act==='deckGo'){goOnBoard(0);}
+ else if(act==='bridgeHQ'){openBridgeHQ();}
+ else if(act==='reelStudio'){openReelStudio();}
+ else if(act==='reelRecord'){recordReel();}
+ else if(act==='reelShare'){shareReel();}
+ else if(act==='reelComp'){const i=reelStudio.companions.indexOf(id);
+  if(i>=0)reelStudio.companions.splice(i,1);else if(reelStudio.companions.length<5)reelStudio.companions.push(id);
+  openReelStudio();}
  else if(act==='friendsLounge'){goOnBoard(SHIP_WALK_ROOMS.findIndex(r=>r.id==='lounge'));}
  else if(act==='shipFlyMenu')openShipFly();
  else if(act==='flyV20')flyV20(id);
@@ -11413,6 +11469,8 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='beatOpen')openBeatStudio();
  else if(act==='abundStation')openAbundStation(id);
  else if(act==='abundSave')saveAbundStation(id);
+ else if(act==='planetGold'){closeSheet();flyPreview('coaching');
+  toast('✦ Direktflug zum goldenen Planeten · Gespräch dort fortsetzen',4200);}
  else if(act==='planetYt'){window.open('https://www.youtube.com/results?search_query=Leon+Hendrix+How+to+fix+your+life','_blank','noopener');}
  else if(act==='crew')openCrewChat(id);
  else if(act==='crewList')openCrewList();
@@ -12594,6 +12652,7 @@ function openShipWalk(roomIdx){
    '<button class="chip" data-act="shipWalkRoom" data-id="'+i+'">'+x.name+'</button>').join('')+'</div>'+
   '<div class="chipRow"><button class="chip" data-act="crewList">💬 Crew chatten</button>'+
   '<button class="chip" data-act="boardMenu">⚓ Bord an Bord</button>'+
+  '<button class="chip" data-act="bridgeHQ">🛰️ Brücke</button>'+
   '<button class="chip" data-act="shipAccess">🚀 Cockpit fliegen</button></div>',
   body=>{
    const cv=body.querySelector('#shipWalkCv');
@@ -12625,7 +12684,7 @@ function shipWalkUse(){
  if(Math.abs(shipWalk.x-470)>150&&Math.abs(shipWalk.x-180)>150){
   toast('Geh zu '+r.npc+' oder zur Konsole');return;}
  if(r.id==='lounge')openCrewList();
- else if(r.id==='bridge')openBridge();
+ else if(r.id==='bridge')openBridgeHQ();
  else if(r.id==='ankleide')openWardrobe();
  else if(r.id==='kantine'){
   if(spendCoins(6)){G.energy=clamp(G.energy+45,0,100);updateStatusHud();
@@ -12823,7 +12882,7 @@ const PREVIEW_PLANETS=[
  {id:'abundance',name:'Abundance Planet',side:'mitte',col:'#c3a7f2',x:0.45,y:0.66,r:22,
   desc:'Ein Ort für Fülle-Denken: Dankbarkeit, Wachstum und Großzügigkeit.'},
  {id:'weltvision',name:'welTVision Planet',side:'mitte',col:'#57c785',x:0.50,y:0.16,r:28,
-  desc:'welTVision – das inspirierende Medienportal. Stella die Fee und Simon / Courtier begrüßen dich.'},
+  desc:'welTVision – das inspirierende Medienportal. Stella die Fee, Simon Cordier und Doris Meyer begrüßen dich.'},
  {id:'aiplanet',name:'AI Planet · kommt später',side:'mitte',col:'#cbd5e1',x:0.64,y:0.18,r:15,locked:true,
   desc:'Reservierter Orbit-Platz. Der AI Planet kommt später.'}];
 
@@ -12880,7 +12939,22 @@ const PLANET_PEOPLE={
    task:'Wähle heute ein Prinzip und beobachte, wo es in deinem Tag auftaucht.',
    qa:[['Was ist Entsprechung?','Muster wiederholen sich auf verschiedenen Ebenen. Suche die Parallele, prüfe sie aber kritisch.'],
        ['Was ist Rhythmus?','Alles hat Phasen. Plane Arbeit und Erholung im Wechsel.'],
-       ['Ursache und Wirkung?','Kleine Ursachen heute, sichtbare Wirkungen später. Wähle Ursachen bewusst.']]}],
+       ['Ursache und Wirkung?','Kleine Ursachen heute, sichtbare Wirkungen später. Wähle Ursachen bewusst.']]},
+  {id:'leonG',name:'Leon Hendrix',role:'Coaching · Rhythmus & Ordnung',col:'#a7c8f2',
+   hi:'Auch auf dem goldenen Planeten: Ordne dein Leben wie ein Stück Musik.',
+   task:'Schreibe drei Dinge auf, die du neu ordnen willst, und beginne mit dem kleinsten.',
+   qa:[['How to fix your life?','Ordnung im Kleinen: Schlaf, Umgebung, ein klarer nächster Schritt.'],
+       ['Was hat Musik mit Wachstum zu tun?','Rhythmus und Pausen. Wer beides plant, bleibt länger dran.']]},
+  {id:'taraG',name:'Dr. Tara Swart',role:'Autorin · Denken & Handeln',col:'#e9d5ff',
+   hi:'Denken plus Handlung: Dankbarkeit und ein Action Board machen Ziele sichtbar.',
+   task:'Schreibe drei Dinge auf, für die du dankbar bist, und einen nächsten Schritt.',
+   qa:[['Was ist ein Action Board?','Ziel sichtbar machen, nächsten Schritt festhalten, täglich handeln.'],
+       ['Reicht positives Denken?','Nein. Denken plus Handlung verändert etwas.']]},
+  {id:'edwardG',name:'Edward Huber',role:'Coach · Fülle & Dankbarkeit',col:'#a78bfa',
+   hi:'Fülle erkennen, dankbar sein, großzügig handeln – ohne Druck und ohne Versprechen.',
+   task:'Schreibe auf, wofür du dankbar bist, und welchen Schritt du morgen gehst.',
+   qa:[['Was bedeutet Abundance?','Genug erkennen, teilen können und weiter wachsen.'],
+       ['Wie bleibe ich dran?','Kleine Schritte, sichtbar gemacht – ein Action Board hilft.']]}],
  programs:[
   {id:'jim2',name:'Jim Rohn',role:'Programm · Wachstum',col:'#D8C38A',hi:'Ein Programm ist ein Versprechen an dich selbst – in kleinen Schritten.',
    task:'Plane heute deine Woche in drei Prioritäten.',qa:[['Wie bleibe ich dran?','Feste Zeit, kleine Schritte, Fortschritt sichtbar machen.']]},
@@ -12890,15 +12964,59 @@ const PLANET_PEOPLE={
   {id:'nova2',name:'Pilotin Nova',role:'Kennenlern-Call',col:'#8fd3ff',hi:'Schön, dass du da bist. Stelle dich kurz vor und höre anderen zu.',
    task:'Schreibe heute einer Person eine freundliche Nachricht.',qa:[['Was bringe ich mit?','Neugier, eine Frage und gute Laune.']]}],
  abundance:[
-  {id:'sokrates2',name:'Sokrates',role:'Fülle · Dankbarkeit',col:'#c3a7f2',hi:'Fülle beginnt mit dem Blick auf das, was schon da ist.',
-   task:'Notiere heute drei Dinge, für die du dankbar bist.',qa:[['Was ist Fülle?','Genug erkennen, teilen können und weiter wachsen.']]},
-  {id:'hermetik2',name:'Hermetik',role:'Fülle · Ausgleich',col:'#a78bfa',hi:'Geben und Nehmen stehen in Beziehung. Suche den Ausgleich.',
-   task:'Tue heute jemandem einen kleinen Gefallen ohne Gegenleistung.',qa:[['Warum teilen?','Weil Verbindung wächst, wenn man nicht alles festhält.']]},
-  {id:'tara',name:'Dr. Tara Swart',role:'Abundance · Denken & Handeln',col:'#e9d5ff',
+  {id:'jimA',name:'Jim Rohn',role:'Abundance · Disziplin & Fülle',col:'#D8C38A',
+   hi:'Fülle wächst aus kleinen Disziplinen. Was du täglich tust, formt, was du hast.',
+   task:'Erledige heute eine kleine Sache sofort und notiere, was dadurch frei wird.',
+   qa:[['Was ist Fülle für dich?','Genug haben, um zu teilen – und die Gewohnheiten, es zu bewahren.'],
+       ['Wo fange ich an?','Bei einer kleinen, ehrlichen Handlung heute. Nicht morgen, heute.'],
+       ['Reichtum oder Charakter?','Charakter zuerst. Er entscheidet, was du mit allem anderen anfängst.']]},
+  {id:'bobA',name:'Bob Proctor',role:'Abundance · Denken',col:'#e8d9a8',
+   hi:'Deine Gedanken und Gewohnheiten zeigen, wohin du gehst. Prüfe sie freundlich und genau.',
+   task:'Formuliere heute einen hinderlichen Gedanken in einen hilfreichen um.',
+   qa:[['Wie ändere ich mein Denken?','Alte Annahmen erkennen, neue kleine Handlung wiederholen, Umgebung passend gestalten.'],
+       ['Was blockiert Fülle?','Oft ein altes Bild von dir selbst. Bilder kann man neu malen – Schritt für Schritt.'],
+       ['Und wenn es langsam geht?','Langsam und stetig schlägt schnell und kurz. Bleib bei der Wiederholung.']]},
+  {id:'leonA',name:'Leon Hendrix',role:'Abundance · Rhythmus & Ordnung',col:'#a7c8f2',
+   hi:'Ordne dein Leben wie ein Stück Musik: Anfang, Hauptteil, ruhiger Ausklang.',
+   task:'Schreibe drei Dinge auf, die du neu ordnen willst, und beginne mit dem kleinsten.',
+   qa:[['How to fix your life?','Ordnung im Kleinen: Schlaf, Umgebung, ein klarer nächster Schritt.'],
+       ['Was hat Musik mit Fülle zu tun?','Rhythmus. Wer Pausen einplant, spielt länger und besser.'],
+       ['Deine Tagesaufgabe?','Drei Dinge aufschreiben, das kleinste heute erledigen.']]},
+  {id:'chaseA',name:'Chase Hughes',role:'Abundance · Verhalten beobachten',col:'#c9a86a',
+   hi:'Beobachte dein eigenes Verhalten ruhig und genau – dort beginnt jede Veränderung.',
+   task:'Beobachte heute in einem Gespräch mehr, als du sprichst, und notiere eine Erkenntnis.',
+   qa:[['Wie lese ich Menschen?','Aufmerksam zuhören, Muster sehen, keine vorschnellen Schlüsse ziehen.'],
+       ['Was verrät Verhalten?','Was jemand wirklich priorisiert – oft mehr als seine Worte.'],
+       ['Wie wirke ich sicherer?','Ruhig atmen, Blickkontakt, klare kurze Sätze.']]},
+  {id:'sokratesA',name:'Sokrates',role:'Abundance · Fragen & Dankbarkeit',col:'#c3a7f2',
+   hi:'Fülle beginnt mit dem Blick auf das, was schon da ist. Was hast du heute schon?',
+   task:'Notiere heute drei Dinge, für die du dankbar bist, und warum.',
+   qa:[['Was ist Fülle?','Genug erkennen, teilen können und weiter wachsen.'],
+       ['Was ist genug?','Eine Frage, die jeder selbst beantworten muss – ehrlich und ohne Vergleich.'],
+       ['Warum so viele Fragen?','Weil gute Fragen den Weg zeigen, den Antworten nur beschreiben.']]},
+  {id:'tonyA',name:'Tony Robbins',role:'Abundance · Energie & Entscheidung',col:'#f2d492',
+   hi:'Bring Energie in den Körper, dann wird Entscheiden leichter – auch bei Fülle.',
+   task:'Bewege dich zehn Minuten kräftig und triff danach eine klare Entscheidung.',
+   qa:[['Wie komme ich in Schwung?','Atmung, Bewegung, Haltung und ein klares Warum. Erst Zustand, dann Strategie.'],
+       ['Wie entscheide ich gut?','Optionen aufschreiben, Folgen prüfen, eine wählen, ersten Schritt tun.'],
+       ['Was ist dein Geheimnis?','Keines. Energie plus Entscheidung plus Wiederholung.']]},
+  {id:'tara',name:'Dr. Tara Swart',role:'Autorin · Abundance · Denken & Handeln',col:'#e9d5ff',
    hi:'Fülle beginnt im Kopf und wird durch Handlung echt. Dankbarkeit und ein Action Board helfen dabei.',
    task:'Schreibe drei Dinge auf, für die du dankbar bist, und einen nächsten Schritt auf dein Action Board.',
    qa:[['Abundance oder Scarcity?','Mangel-Denken verengt, Fülle-Denken öffnet. Prüfe deine Gedanken und handle dann konkret.'],
-       ['Was ist ein Action Board?','Ziel sichtbar machen, nächsten Schritt festhalten, täglich kurz ansehen und handeln.']]}],
+       ['Was ist ein Action Board?','Ziel sichtbar machen, nächsten Schritt festhalten, täglich kurz ansehen und handeln.'],
+       ['Reicht positives Denken?','Nein. Denken plus Handlung – beides zusammen verändert etwas.']]},
+  {id:'edward',name:'Edward Huber',role:'Abundance · Coach',col:'#a78bfa',
+   hi:'Willkommen auf dem Abundance Planeten. Lass uns über Fülle, Dankbarkeit und deine nächsten Schritte sprechen.',
+   task:'Schreibe heute auf, wofür du dankbar bist, und welchen einen Schritt du morgen gehst.',
+   qa:[['Was bedeutet Abundance?','Fülle erkennen, dankbar sein und großzügig handeln – ohne Druck und ohne Versprechen.'],
+       ['Wie bleibe ich dran?','Kleine Schritte, sichtbar gemacht. Ein Action Board hilft, den Überblick zu behalten.'],
+       ['Was ist dein Rat für heute?','Ein ehrlicher Blick auf das, was da ist – und dann ein konkreter Schritt.']]},
+  {id:'hermetik2',name:'Hermetik',role:'Fülle · Ausgleich',col:'#a78bfa',
+   hi:'Geben und Nehmen stehen in Beziehung. Suche den Ausgleich.',
+   task:'Tue heute jemandem einen kleinen Gefallen ohne Gegenleistung.',
+   qa:[['Warum teilen?','Weil Verbindung wächst, wenn man nicht alles festhält.'],
+       ['Was ist Ausgleich?','Nicht alles geben, nicht alles behalten – die Mitte finden.']]}],
  weltvision:[
   {id:'stella',name:'Stella, die Fee',role:'welTVision · Licht & Wünsche',col:'#57c785',
    hi:'Willkommen auf dem welTVision Planeten! Ich zeige dir unsere Formate: AUF!tauen, AUF!leuchten, RealTalk und mehr.',
@@ -12906,12 +13024,18 @@ const PLANET_PEOPLE={
    qa:[['Was ist welTVision?','Das inspirierende Medienportal: Gespräche, Musik und Menschen mit eigenem Weg.'],
        ['Welche Formate gibt es?','AUF!tauen, AUF!leuchten, RealTalk, Show!UP, Blitz!Licht, Up!Date und Xchange. Tippe eine Karte an.'],
        ['Deine Licht-Mission?','Einen Wunsch für jemand anderen wählen und heute einen kleinen Schritt dafür tun.']]},
-  {id:'courtier',name:'Simon / Courtier',role:'Musik · RealTalk · Krevolution',col:'#16a34a',
+  {id:'simonCordier',name:'Simon Cordier',role:'welTVision · Musik · RealTalk · Krevolution',col:'#16a34a',
    hi:'Musik kann Menschen aufwecken. Schreib deine Idee auf, bevor sie verfliegt.',
    task:'Notiere heute eine eigene Idee als Song- oder Video-Skizze: Titel, Gefühl, erste Zeile.',
    qa:[['Was ist Krevolution?','Kreativität als friedliche Veränderung: erst im Herzen, dann in der Welt.'],
        ['Wie entsteht ein Song?','Aus einem ehrlichen Gefühl, einer Melodie und dem Mut, sie zu zeigen.'],
        ['Was ist RealTalk?','Echte Gespräche ohne Maske – zuhören, fragen, verstehen.']]},
+  {id:'doris',name:'Doris Meyer',role:'welTVision · Begegnung & Programm',col:'#22c55e',
+   hi:'Hallo, ich bin Doris Meyer. Schön, dass du auf dem grünen welTVision Planeten bist – lauf gern mit mir zu den Content-Stationen.',
+   task:'Sprich heute mit einem Menschen, den du noch nicht gut kennst, und höre wirklich zu.',
+   qa:[['Was gibt es hier?','Content-Stationen wie AUF!tauen, RealTalk und Show!UP – tippe eine Karte an, sie öffnet erst dann die Seite.'],
+       ['Worum geht es bei welTVision?','Um Begegnung, Musik und Menschen mit eigenem Weg. Das inspirierende Medienportal.'],
+       ['Deine Tagesaufgabe?','Einem Menschen zuhören, ohne zu unterbrechen. Das ist seltener, als man denkt.']]},
   {id:'nova3',name:'Nova von welTVision',role:'Redaktion · Programm',col:'#86efac',
    hi:'Ich führe dich durchs Programm. Jede Format-Karte öffnet erst auf dein Tippen die Seite.',
    task:'Schau dir heute ein Format an und notiere einen Satz, der dich inspiriert.',
@@ -12966,7 +13090,12 @@ const CREW=[
   hi:'Sternensuppe macht fit! Sechs Spiel-Coins, Energie satt.',
   qa:[['Was gibt es heute?','Sternensuppe, Mondbrot und Kometentee. Alles frisch aus der Bordküche.'],
       ['Rezept verraten?','Geheimnis der Crew. Nur so viel: eine Prise Sternenstaub.'],
-      ['Crew hungrig?','Nach jedem Flug. Darum steht der Topf immer bereit.']]}];
+      ['Crew hungrig?','Nach jedem Flug. Darum steht der Topf immer bereit.']]},
+ {id:'doris',name:'Doris Meyer',role:'welTVision · Begegnung',col:'#16a34a',room:'Brücke',
+  hi:'Hallo, ich bin Doris Meyer. Ich laufe gern über die Brücke und schaue, wem ich begegne.',
+  qa:[['Was machst du auf der Brücke?','Menschen verbinden. Ein gutes Gespräch ist der Anfang von fast allem.'],
+      ['Was ist welTVision für dich?','Der grüne Planet mit Simon Cordier, Stella und den Content-Stationen. Schau vorbei!'],
+      ['Dein Rat für heute?','Höre einem Menschen wirklich zu. Ohne Handy, ohne Eile.']]}];
 const cockpit={open:false,mode:'idle',dest:null,targets:false,raf:0,crewLine:0};
 let crewChat={id:'nova',topic:-1};
 function cockpitStatus(html){const el=$('cockpitStatus');if(el)el.innerHTML=html;}
@@ -12976,6 +13105,7 @@ function renderCockpitBtns(){
   :(cockpit.mode==='orbit'&&cockpit.dest?'⬇ Landen: '+cockpit.dest.name:'⬇ Landen · Raumhafen');
  $('cockpitBtns').innerHTML=
   '<button type="button" class="cockpitBtn gold" data-ck="fly"'+(locked?' disabled':'')+'>✦ Fliegen</button>'+
+  '<button type="button" class="cockpitBtn" data-ck="bridge">🛰️ Brücke</button>'+
   '<button type="button" class="cockpitBtn" data-ck="rooms">⌂ An Bord · 2D-Räume</button>'+
   '<button type="button" class="cockpitBtn" data-ck="crew">💬 Crew</button>'+
   '<button type="button" class="cockpitBtn" data-ck="board"'+(locked?' disabled':'')+'>⚓ Bord an Bord</button>'+
@@ -13023,9 +13153,11 @@ function enterCockpit(){
  player.mode='walk';teleport(IX+32,IZ,'interior',0,Math.PI/2);
  cockpit.mode=G.flight?'fly':(G.orbit?'orbit':'idle');
  cockpit.dest=G.flight?G.flight.dest:G.orbit;
+ /* R.Brandt startet direkt im Flugmodus: Ziele sind ohne Extra-Tippen offen */
+ cockpit.targets=cockpit.mode==='idle';
  openCockpit(cockpit.mode);
  if(cockpit.mode==='idle')
-  cockpitStatus('Du sitzt im Cockpit · <b>Fliegen</b> oder an Bord in die 2D-Räume');
+  cockpitStatus('✦ Flugmodus · <b>Ziel antippen und losfliegen</b> · Brücke, An Bord oder Trading unten');
  if(cockpit.mode==='orbit'&&cockpit.dest)
   cockpitStatus('Orbit: <b>'+cockpit.dest.name+'</b> · Landen oder weiterfliegen');
  return true;
@@ -13076,6 +13208,9 @@ function openPlanetPerson(planetId,personId,topic=-1){
    p.id+':'+person.id+':'+i+'">'+esc(q[0])+'</button>').join('')+
   '<button type="button" class="crewAsk" data-act="planetTask" data-id="'+p.id+':'+person.id+'"'+
   (done?' disabled':'')+'>'+(done?'✓ Tagesaufgabe heute erledigt':'✓ Tagesaufgabe erledigt · 25 Coins')+'</button>'+
+  (p.id==='abundance'||['tool','services','hosting','questionnaire'].includes(p.id)?
+   '<button type="button" class="crewAsk" data-act="planetGold">✦ Personal Development: '+
+   'Direktflug zum goldenen Planeten<small> · Gespräch dort fortsetzen</small></button>':'')+
   '<button type="button" class="crewAsk" data-act="planetBack" data-id="'+p.id+'">← Zurück auf den Planeten</button>');
 }
 function claimPlanetTask(planetId,personId){
@@ -13199,6 +13334,7 @@ $('cockpitDash').addEventListener('click',e=>{
  else if(act==='preview'){cockpit.targets=false;flyPreview(id);}
  else if(act==='deck'){closeCockpit();goOnBoard(0);}
  else if(act==='rooms'){closeCockpit();openShipWalk(0);}
+ else if(act==='bridge'){closeCockpit();openBridgeHQ();}
  else if(act==='crew'){closeCockpit();openCrewList();}
  else if(act==='board'){cockpit.targets=false;if(id)boardGo(id);else{closeCockpit();openBoardMenu();}}
  else if(act==='brandt'){window.open(ACCESS_LINKS[0].url,'_blank','noopener');}
@@ -13484,6 +13620,7 @@ function stratEl(){let el=$('stratScreen');if(el)return el;
 function openStrategy(){stratLoad();closeSheet();const el=stratEl();el.classList.add('on');stratOpen=true;
  if(!S.discoveries.includes('strat_full')){S.discoveries.push('strat_full');save();}
  clearInterval(stratTimer);stratTimer=setInterval(stratTick,1000);renderStrategy();
+ (function anim(){if(stratOpen){drawStrategy();requestAnimationFrame(anim);}})();
  try{if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}catch(e){}
  toast('🏕️ Steinzeit: Du bist komplett eingestiegen – baue deine Siedlung!',4200);}
 function closeStrategy(){stratSave();stratOpen=false;clearInterval(stratTimer);
@@ -13527,7 +13664,13 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;const c=cv.getContex
  for(const b of strat.buildings){const p=stratTileXY(b.x,b.y);
   const d=STRAT_BUILD.find(z=>z.id===b.type);
   c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(p.x,p.y+12,30,10,0,0,7);c.fill();
-  c.font=(b.type==='rathaus'?'52px':'40px')+' system-ui';c.fillText(d?d.icon:'🏠',p.x,p.y+8);
+  const bt=Date.now()/1000;
+  c.font=(b.type==='rathaus'?'52px':'40px')+' system-ui';
+  c.fillText(d?d.icon:'🏠',p.x,p.y+8+Math.sin(bt*2+b.x)*1.5);
+  c.font='15px system-ui';
+  c.fillText('🚩',p.x+22+Math.sin(bt*5+b.y)*2,p.y-24);
+  if(b.type==='feuer'||b.type==='rathaus'||b.type==='schmiede')
+   c.fillText('💨',p.x+8,p.y-30-((bt*14+b.x*7)%22));
   c.font='700 11px system-ui';c.fillStyle='#173a2a';
   c.fillText((d?d.name:b.type)+' ★'+(b.level||1),p.x,p.y+28);}
  /* Arbeiter als Punkte an Knoten */
@@ -13536,11 +13679,11 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;const c=cv.getContex
   const p=stratTileXY(x,y);const bob=Math.sin(Date.now()/300+i)*3;
   c.font='18px system-ui';c.fillText('🧑',p.x+((i*13)%30)-15,p.y+18+bob);wi++;}
  for(const u of strat.units){const p=stratTileXY(u.x,u.y);c.font='26px system-ui';
-  c.fillText(u.icon,p.x,p.y+6);
+  c.fillText(u.icon,p.x,p.y+6-Math.abs(Math.sin(Date.now()/280+u.x))*4);
   c.fillStyle='#173a2a';c.fillRect(p.x-14,p.y+10,28,5);
   c.fillStyle='#7ee787';c.fillRect(p.x-14,p.y+10,28*Math.max(0,u.hp)/50,5);}
  for(const w of strat.wolves){const p=stratTileXY(w.x,w.y);c.font='26px system-ui';
-  c.fillText('🐺',p.x,p.y+6);c.fillStyle='#7f1d1d';c.font='700 11px system-ui';
+  c.fillText('🐺',p.x+Math.sin(Date.now()/500+w.x)*7,p.y+6);c.fillStyle='#7f1d1d';c.font='700 11px system-ui';
   c.fillText(w.hp+' HP',p.x,p.y+24);}
  if(stratSel){const p=stratTileXY(stratSel.x,stratSel.y);
   c.strokeStyle='#ffd94d';c.lineWidth=4;c.beginPath();
@@ -13575,7 +13718,10 @@ function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawS
    (strat.era<4?'<button data-st="era" '+(strat.research>=(strat.era+1)*40?'':'disabled')+
    '>🧪 '+ERAS[strat.era+1]+' erforschen<small>'+((strat.era+1)*40)+' Forschung · neue Gebäude & Einheiten</small></button>'
    :'<p>Höchste Epoche erreicht: Sternenzeit ✨</p>')+
-   '<p>Feuerplatz und Tempel beschleunigen die Forschung.</p>',
+   '<p>Feuerplatz und Tempel beschleunigen die Forschung.</p>'+
+   '<h4>Startzeit wählen · frisch starten</h4><p>'+
+   ERAS.map((e,i)=>'<button data-st="startEra" data-id="'+i+'">'+
+    ['🏕️','🔨','🏺','🏙️','🚀'][i]+' '+e+'</button>').join('')+'</p>',
   quest:'<p>'+STRAT_QUESTS.map((qq,i)=>(i<strat.quest?'✅ ':i===strat.quest?'🎯 ':'⬜ ')+qq.text+' (+'+qq.reward+' Coins)').join('<br>')+'</p>',
   map:'<p>🗺️ Deine Siedlung: Rathaus in der Mitte, Wald im Norden, Stein im Osten, Felder im Süden, Fluss unten. Wölfe: '+strat.wolves.length+' · Gebäude: '+strat.buildings.length+' · Einheiten: '+strat.units.length+'</p>'+
    '<button data-st="save">💾 Jetzt speichern</button><button data-st="reset">↺ Siedlung neu starten</button>'};
@@ -13606,6 +13752,7 @@ function stratAction(act,id){
  else if(act==='era'){const need=(strat.era+1)*40;
   if(strat.research>=need&&strat.era<4){strat.research-=need;strat.era++;
    toast('🎉 Neue Epoche: '+ERAS[strat.era],4600);}}
+ else if(act==='startEra'){stratStartEra(Number(id));}
  else if(act==='save'){stratSave();toast('💾 Siedlung gespeichert');}
  else if(act==='reset'){strat=stratDefault();stratSave();toast('Neue Siedlung gegründet');}
  stratSave();renderStrategy();}
@@ -13648,7 +13795,11 @@ function planetExtraHtml(p){
   '<b>📺 '+f[0]+'</b><small>'+f[1]+'</small><small class="weltGo">Auf welTVision ansehen ↗</small></button>').join('')+'</div>';
  if(p.id==='composer')return '<button type="button" class="crewAsk" data-act="beatOpen">🎛️ Beat-Studio öffnen'+
   '<small> · 16-Step-Sequencer, Melodie-Pads, eigenen Beat aufnehmen & speichern</small></button>';
- if(p.id==='abundance')return '<div class="weltGrid">'+
+ if(p.id==='abundance')return '<p class="muted"><b>Hier nur Abundance Talk:</b> Fülle, '+
+  'Dankbarkeit und Action Board. Personal Development geht auf dem goldenen Planeten weiter.</p>'+
+  '<button type="button" class="crewAsk" data-act="planetGold">✦ Direktflug zum goldenen Planeten'+
+  '<small> · Personal-Development-Gespräch dort fortsetzen</small></button>'+
+  '<div class="weltGrid">'+
   [['garten','🌻 Dankbarkeits-Garten','3 Dinge eintragen, lokal gespeichert'],
    ['board','🎯 Action Board','Ziel + nächster Schritt'],
    ['denken','🌱 Fülle-Denken','Gedanken plus Handlung'],
@@ -13656,6 +13807,12 @@ function planetExtraHtml(p){
    ['geld','🪙 Geld-Mindset','Ruhe statt Druck, keine Anlageberatung']]
   .map(a=>'<button type="button" class="weltCard" data-act="abundStation" data-id="'+a[0]+'"><b>'+a[1]+
   '</b><small>'+a[2]+'</small></button>').join('')+'</div>';
+ if(['tool','services','hosting','questionnaire'].includes(p.id))
+  return '<p class="muted"><b>Business Tools bleiben hier auf den blauen Planeten.</b> '+
+  'Für Personal Development verweisen wir dich auf den goldenen Planeten – dort warten '+
+  'Jim Rohn und alle Coaches als Stationen.</p>'+
+  '<button type="button" class="crewAsk" data-act="planetGold">✦ Direktflug zum goldenen Planeten'+
+  '<small> · Gespräch dort fortsetzen</small></button>';
  if(p.id==='coaching'){const people=planetPeople(p);
   const done=people.filter(person=>S.discoveries.includes('coach_coaching_'+person.id+'_'+planetDayKey())).length;
   return '<p class="muted"><b>Stationen heute: '+done+' von '+people.length+'</b> · Station antippen = Gespräch & Tagesaufgabe</p>'+
@@ -13806,10 +13963,363 @@ function initCockpitSteer(){const cv=$('cockpitCv');if(!cv||cv.dataset.steer)ret
  updatePilot();}
 initCockpitSteer();
 
-window.__U20=window.__U21=window.__U22=window.__U23=window.__U24={version:24,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+
+/* ===== V24 Brücke / Kommandozentrale (eigenes Comic-Design) =====
+   R.Brandt startet direkt im Cockpit-Flugmodus; von dort oder übers Menü
+   auf die Brücke: herumlaufen, Steuer antippen = fliegen, General Feed,
+   Crew-Chat und Mikrofon sind lokal simulierte Platzhalter (kein Upload,
+   keine Aufnahme, kein echtes Online). Online-Server für 10 Leute ist ein
+   Spiel-Coins-Platzhalter, keine echte Zahlung. */
+const bridgeHQ={open:false,x:480,dir:1,move:0,walk:0,raf:0,panel:'',mic:false,chatId:'nova',
+ feed:(()=>{try{const f=JSON.parse(localStorage.getItem('u_bridge_feed')||'null');
+  if(Array.isArray(f)&&f.length)return f.slice(-30);}catch(e){}
+  return[{who:'Pilotin Nova',text:'Willkommen auf der Brücke! Steuer antippen zum Fliegen, links geht es in die 2D-Räume.'},
+   {who:'Händler Milo',text:'Trading Room ist rechts. Spiel-Kurse, nur Coins – schaut gern vorbei.'},
+   {who:'Koch Bruno',text:'Sternensuppe steht bereit. Wer fliegt, braucht Kraft!'}];})(),
+ chat:[{who:'Pilotin Nova',text:'Hallo auf der Brücke! Frag mich etwas oder schreib in den General Feed.'}],
+ server:(()=>{try{return JSON.parse(localStorage.getItem('u_bridge_server')||'null')||
+  {founded:false,code:'',members:1};}catch(e){return{founded:false,code:'',members:1};}})()};
+const BRIDGE_FEED_REPLIES=[
+ ['Pilotin Nova','Gute Meldung, Crew! Kurs bleibt stabil.'],
+ ['Händler Milo','Notiert. Im Trading Room gibt es dazu sicher einen Kurs.'],
+ ['Frachtmeisterin Ada','Verstanden. Ich trage es in die Bordliste ein.'],
+ ['Spieler Finn','Klingt nach einem Abenteuer. Ich bin dabei!'],
+ ['Sammlerin Zoe','Das gibt bestimmt eine seltene Karte.'],
+ ['Koch Bruno','Darauf eine Sternensuppe für alle!']];
+let bridgeReplyIdx=0;
+function bridgeSaveFeed(){try{localStorage.setItem('u_bridge_feed',
+ JSON.stringify(bridgeHQ.feed.slice(-30)));}catch(e){}}
+function bridgeSaveServer(){try{localStorage.setItem('u_bridge_server',
+ JSON.stringify(bridgeHQ.server));}catch(e){}}
+function openBridgeHQ(){
+ closeCockpit();closeSheet();bridgeHQ.open=true;bridgeHQ.panel='';
+ const el=$('bridgeScreen');if(el)el.classList.add('on');
+ renderBridgeBar();renderBridgePanel();drawBridgeHQ();
+ toast('🛰️ Brücke · Kommandozentrale – Steuer antippen zum Fliegen',4200);
+ return true;}
+function closeBridgeHQ(){bridgeHQ.open=false;bridgeHQ.move=0;
+ const el=$('bridgeScreen');if(el)el.classList.remove('on');
+ if(bridgeHQ.raf)cancelAnimationFrame(bridgeHQ.raf);bridgeHQ.raf=0;}
+function bridgeFly(){closeBridgeHQ();return enterCockpit();}
+function bridgeRooms(){closeBridgeHQ();return goOnBoard(0);}
+function bridgeTrading(){closeBridgeHQ();openShipRooms('trading');return true;}
+function renderBridgeBar(){
+ const bar=$('bridgeBar');if(!bar)return;
+ const b=(act,label,cls)=>'<button type="button" class="bridgeBtn '+(cls||'')+
+  '" data-bridge="'+act+'">'+label+'</button>';
+ bar.innerHTML=b('left','◀ Laufen','plain')+b('right','Laufen ▶','plain')+
+  b('fly','🕹️ Steuer · Fliegen','gold')+b('feed','📣 General Feed')+
+  b('chat','💬 Chat')+b('mic',bridgeHQ.mic?'🎙️ Mikrofon an (Simulation)':'🎙️ Mikrofon')+
+  b('server','🌐 Online-Server · 10 Leute')+b('trading','📈 Trading Room')+
+  b('rooms','▦ 2D-Räume')+b('close','✕ Schließen','plain');
+ bar.querySelectorAll('[data-bridge]').forEach(btn=>{
+  const act=btn.dataset.bridge;
+  if(act==='left'||act==='right'){const dir=act==='left'?-1:1;
+   const on=e=>{e.preventDefault();bridgeHQ.move=dir;bridgeHQ.dir=dir;};
+   const off=()=>{if(bridgeHQ.move===dir)bridgeHQ.move=0;};
+   btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);
+   btn.addEventListener('pointerleave',off);btn.addEventListener('pointercancel',off);
+   return;}
+  btn.onclick=()=>{
+   if(act==='fly')bridgeFly();
+   else if(act==='rooms')bridgeRooms();
+   else if(act==='trading')bridgeTrading();
+   else if(act==='close'){closeBridgeHQ();toast('Du bist an Bord der Universal One');}
+   else if(act==='mic'){bridgeHQ.mic=!bridgeHQ.mic;renderBridgeBar();
+    toast(bridgeHQ.mic?'🎙️ Mikrofon-Platzhalter an · Simulation, keine Aufnahme, kein Upload'
+     :'🎙️ Mikrofon aus',4200);}
+   else{bridgeHQ.panel=bridgeHQ.panel===act?'':act;renderBridgePanel();}};});}
+function bridgeFeedHtml(){
+ return '<h3>📣 General Feed <small>· lokal simuliert, nur auf diesem Gerät</small></h3>'+
+  '<div class="bridgeMsgs" id="bridgeMsgs">'+bridgeHQ.feed.map(m=>
+   '<div class="bridgeMsg"><b>'+esc(m.who)+'</b><span>'+esc(m.text)+'</span></div>').join('')+'</div>'+
+  '<div class="bridgeSend"><input id="bridgeFeedIn" maxlength="180" '+
+  'placeholder="Nachricht an alle auf der Brücke …">'+
+  '<button type="button" class="bridgeBtn gold" id="bridgeFeedSend">Senden</button></div>';}
+function bridgeChatHtml(){
+ const crew=CREW.find(c=>c.id===bridgeHQ.chatId)||CREW[0];
+ return '<h3>💬 Crew-Chat <small>· simuliert, eigene Texte</small></h3>'+
+  '<div class="chipRow">'+CREW.map(c=>'<button type="button" class="chip'+
+   (c.id===crew.id?' on':'')+'" data-bridge-chat="'+c.id+'">'+esc(c.name)+'</button>').join('')+'</div>'+
+  '<div class="bridgeMsgs" id="bridgeMsgs">'+bridgeHQ.chat.map(m=>
+   '<div class="bridgeMsg"><b>'+esc(m.who)+'</b><span>'+esc(m.text)+'</span></div>').join('')+'</div>'+
+  '<div class="bridgeSend"><input id="bridgeChatIn" maxlength="180" '+
+  'placeholder="Nachricht an '+esc(crew.name)+' …">'+
+  '<button type="button" class="bridgeBtn gold" id="bridgeChatSend">Senden</button></div>'+
+  '<p class="muted">Mikrofon ist ein Platzhalter: keine Aufnahme, kein Upload. '+
+  'Echtes Online kommt später.</p>';}
+function bridgeServerHtml(){
+ const s=bridgeHQ.server;
+ const slots=Array.from({length:10},(_,i)=>'<span class="bridgeSlot'+
+  (i<s.members?' full':'')+'">'+(i===0?'🧑 Du':i<s.members?'👤 Freund '+(i+1):'· frei ·')+'</span>').join('');
+ return '<h3>🌐 Online-Server · bis 10 Leute</h3>'+
+  '<p class="muted">Platzhalter mit Spiel-Coins, keine echte Zahlung und noch kein echtes Online. '+
+  'Server gründen: <b>1000 Spiel-Coins</b>. Gemeinsam spielen in der Antike (Griechenland) '+
+  'oder in der Steinzeit – Startzeit ist wählbar.</p>'+
+  '<div class="bridgeSlots">'+slots+'</div>'+
+  '<p><b>'+s.members+'/10 Plätze</b>'+(s.founded?' · Server-Code: <b>'+esc(s.code)+'</b>':' · noch kein Server')+'</p>'+
+  '<div class="chipRow">'+
+  (s.founded?'<button type="button" class="chip" id="bridgeInvite">➕ Freund einladen (Simulation)</button>'+
+   '<button type="button" class="chip" id="bridgeCopyCode">📋 Code kopieren</button>'
+   :'<button type="button" class="chip" id="bridgeFound">🌐 Server gründen · 1000 Coins</button>')+
+  '</div><h4>Gemeinsam starten · Startzeit wählen</h4><div class="chipRow">'+
+  ERAS.map((e,i)=>'<button type="button" class="chip" data-bridge-era="'+i+'">'+
+   ['🏕️','🔨','🏺','🏙️','🚀'][i]+' '+e+'</button>').join('')+
+  '<button type="button" class="chip" id="bridgeAthens">🏛️ Antike · Athen (Welt)</button></div>'+
+  '<p class="muted">Strategie startet frisch in der gewählten Zeit, von Steinzeit bis Sternenzeit. '+
+  'Deine bisherige Siedlung wird dabei ersetzt.</p>';}
+function renderBridgePanel(){
+ const p=$('bridgePanel');if(!p)return;
+ if(!bridgeHQ.panel){p.className='';p.innerHTML='';return;}
+ p.className='on';
+ p.innerHTML='<button type="button" class="bridgePanelClose" id="bridgePanelClose" '+
+  'aria-label="Panel schließen">✕</button>'+
+  (bridgeHQ.panel==='feed'?bridgeFeedHtml():
+   bridgeHQ.panel==='chat'?bridgeChatHtml():bridgeServerHtml());
+ const close=p.querySelector('#bridgePanelClose');
+ if(close)close.onclick=()=>{bridgeHQ.panel='';renderBridgePanel();};
+ const msgs=p.querySelector('#bridgeMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;
+ const feedSend=p.querySelector('#bridgeFeedSend');
+ if(feedSend){const send=()=>{const inp=p.querySelector('#bridgeFeedIn');
+   const text=(inp.value||'').trim();if(!text)return;
+   const prof=profileOf(player.id);
+   bridgeHQ.feed.push({who:prof.name+' (du)',text});bridgeSaveFeed();renderBridgePanel();
+   setTimeout(()=>{const r=BRIDGE_FEED_REPLIES[bridgeReplyIdx++%BRIDGE_FEED_REPLIES.length];
+    bridgeHQ.feed.push({who:r[0],text:r[1]});bridgeSaveFeed();
+    if(bridgeHQ.open&&bridgeHQ.panel==='feed')renderBridgePanel();},900);};
+  feedSend.onclick=send;
+  p.querySelector('#bridgeFeedIn').addEventListener('keydown',e=>{if(e.key==='Enter')send();});}
+ p.querySelectorAll('[data-bridge-chat]').forEach(btn=>btn.onclick=()=>{
+  bridgeHQ.chatId=btn.dataset.bridgeChat;
+  const crew=CREW.find(c=>c.id===bridgeHQ.chatId);
+  if(crew)bridgeHQ.chat.push({who:crew.name,text:crew.hi});
+  renderBridgePanel();});
+ const chatSend=p.querySelector('#bridgeChatSend');
+ if(chatSend){const send=()=>{const inp=p.querySelector('#bridgeChatIn');
+   const text=(inp.value||'').trim();if(!text)return;
+   const prof=profileOf(player.id);const crew=CREW.find(c=>c.id===bridgeHQ.chatId)||CREW[0];
+   bridgeHQ.chat.push({who:prof.name+' (du)',text});renderBridgePanel();
+   setTimeout(()=>{const qa=crew.qa&&crew.qa.length?
+     crew.qa[Math.floor(Math.random()*crew.qa.length)][1]:crew.hi;
+    bridgeHQ.chat.push({who:crew.name,text:qa});
+    if(bridgeHQ.open&&bridgeHQ.panel==='chat')renderBridgePanel();},800);};
+  chatSend.onclick=send;
+  p.querySelector('#bridgeChatIn').addEventListener('keydown',e=>{if(e.key==='Enter')send();});}
+ const found=p.querySelector('#bridgeFound');
+ if(found)found.onclick=()=>{
+  if(!spendCoins(1000)){toast('Server gründen kostet 1000 Spiel-Coins · du hast '+fmt(S.coins));return;}
+  bridgeHQ.server={founded:true,members:Math.max(1,bridgeHQ.server.members),
+   code:'UNIVERSAL-'+Math.random().toString(36).slice(2,7).toUpperCase()};
+  bridgeSaveServer();save();
+  toast('🌐 Online-Server gegründet (Platzhalter) · Code '+bridgeHQ.server.code,4600);
+  renderBridgePanel();};
+ const invite=p.querySelector('#bridgeInvite');
+ if(invite)invite.onclick=()=>{
+  if(bridgeHQ.server.members>=10){toast('Server voll: 10/10 Leute');return;}
+  bridgeHQ.server.members++;bridgeSaveServer();
+  toast('👤 Freund beigetreten (Simulation) · '+bridgeHQ.server.members+'/10');
+  renderBridgePanel();};
+ const copy=p.querySelector('#bridgeCopyCode');
+ if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(bridgeHQ.server.code);
+   toast('Server-Code kopiert');}catch(e){toast('Server-Code: '+bridgeHQ.server.code);}};
+ p.querySelectorAll('[data-bridge-era]').forEach(btn=>btn.onclick=()=>{
+  const era=Number(btn.dataset.bridgeEra);closeBridgeHQ();
+  stratStartEra(era);openStrategy();});
+ const athens=p.querySelector('#bridgeAthens');
+ if(athens)athens.onclick=()=>{closeBridgeHQ();teleportToPlace('athen');};}
+function stratStartEra(era){
+ stratLoad();era=clamp(Math.round(era)||0,0,4);
+ strat=stratDefault();strat.era=era;strat.research=era*40;
+ strat.res={nahrung:60+era*40,holz:50+era*35,stein:30+era*30,
+  eisen:5+era*10,gold:2+era*4};
+ strat.workers=3+era;strat.jobs={holz:1,stein:1,nahrung:1,eisen:era>0?1:0,gold:0};
+ strat.quest=era===0?0:era===1?3:era===2?6:7;
+ stratSave();
+ toast('🏕️ Strategie startet in der Zeit: '+ERAS[era],4200);
+ return stratState();}
+function drawBridgeHQ(){
+ const cv=$('bridgeCv');if(!cv||!bridgeHQ.open)return;
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,t=performance.now()/1000;
+ if(bridgeHQ.move){bridgeHQ.x=clamp(bridgeHQ.x+bridgeHQ.move*5,70,W-70);
+  bridgeHQ.walk+=0.34;}
+ /* Wand, Boden, Comic-Panel */
+ g.fillStyle='#8fc1e3';g.fillRect(0,0,W,H*0.64);
+ g.fillStyle='#33465e';g.fillRect(0,H*0.64,W,H*0.36);
+ g.fillStyle='rgba(20,16,12,.15)';
+ for(let hy=70;hy<H*0.60;hy+=26)for(let hx=18+(hy%52?13:0);hx<W-10;hx+=26){
+  g.beginPath();g.arc(hx,hy,3.2,0,7);g.fill();}
+ g.fillStyle='#2563eb';g.fillRect(0,0,W,52);
+ g.fillStyle='#fff';g.font='900 27px system-ui';g.textAlign='center';
+ g.fillText('🛰️ Brücke · Kommandozentrale',W/2,36);
+ g.lineWidth=14;g.strokeStyle='#fff';g.strokeRect(7,7,W-14,H-14);
+ g.lineWidth=7;g.strokeStyle='#14100c';g.strokeRect(14,14,W-28,H-28);
+ /* Panorama-Fenster: Sterne, Planeten (grün = welTVision), Fluggefühl */
+ for(let i=0;i<3;i++){const x=60+i*300;
+  g.fillStyle='#04050b';g.beginPath();g.roundRect(x,68,260,150,44);g.fill();
+  g.lineWidth=5;g.strokeStyle='#14100c';g.stroke();
+  g.fillStyle='#fff';
+  for(let j=0;j<26;j++){const sx=x+18+((j*47+i*31+t*14)%224),
+   sy=84+((j*37+i*17)%112);g.beginPath();g.arc(sx,sy,2,0,7);g.fill();}
+  const cols=['#8fd3ff','#57c785','#D8C38A'],names=['Tools','welTVision','Coaching'];
+  g.fillStyle=cols[i];g.beginPath();
+  g.arc(x+178,128+Math.sin(t*1.3+i)*6,30,0,7);g.fill();g.stroke();
+  if(i===1){g.strokeStyle='#86efac';g.lineWidth=5;g.beginPath();
+   g.ellipse(x+178,128+Math.sin(t*1.3+i)*6,48,13,-0.35,0,7);g.stroke();}
+  g.fillStyle='#fff';g.font='900 17px system-ui';
+  g.fillText(names[i],x+178,196);}
+ /* Feed-Screen links, Server-Konsole rechts */
+ const screen=(x,label,sub,col)=>{g.fillStyle='#0b1e33';
+  g.beginPath();g.roundRect(x,238,196,96,16);g.fill();
+  g.lineWidth=5;g.strokeStyle='#14100c';g.stroke();
+  g.fillStyle=col;g.beginPath();g.roundRect(x+12,250,172,44,10);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();
+  for(let j=0;j<=7;j++){const px=x+20+j*23,
+   py=284-Math.abs(Math.sin(t*2+j))*24;j?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();
+  g.fillStyle='#fff';g.font='900 16px system-ui';g.fillText(label,x+98,316);
+  g.font='800 12px system-ui';g.fillStyle='#8fd3ff';g.fillText(sub,x+98,330);};
+ screen(52,'📣 General Feed','antippen · alle lesen','#db2777');
+ screen(712,'🌐 Online-Server','10 Leute · Coins-Platzhalter','#0f766e');
+ /* Türen: 2D-Räume / Trading */
+ const door=(x,label)=>{g.fillStyle='#123a6d';
+  g.beginPath();g.roundRect(x,352,86,150,16);g.fill();
+  g.fillStyle='#67e8f9';g.beginPath();g.roundRect(x+9,362,68,130,12);g.fill();
+  g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+  g.fillStyle='#123a6d';g.font='900 15px system-ui';
+  g.fillText(label,x+43,432);};
+ door(18,'▦ Räume');door(856,'📈 Trading');
+ /* Steuer in der Mitte: antippen = fliegen */
+ g.fillStyle='#fff';g.beginPath();g.roundRect(392,352,176,74,18);g.fill();
+ g.lineWidth=5;g.strokeStyle='#14100c';g.stroke();
+ g.save();g.translate(480,389);g.rotate(Math.sin(t*1.6)*0.22);
+ g.strokeStyle='#123a6d';g.lineWidth=9;
+ g.beginPath();g.arc(0,0,30,0,7);g.stroke();
+ g.beginPath();g.moveTo(-30,0);g.lineTo(30,0);g.moveTo(0,0);g.lineTo(0,30);g.stroke();
+ g.fillStyle='#D8C38A';g.beginPath();g.arc(0,0,9,0,7);g.fill();g.restore();
+ g.fillStyle='#123a6d';g.font='900 17px system-ui';
+ g.fillText('🕹️ Steuer · Fliegen',480,448);
+ /* Crew auf der Brücke */
+ const crewFig=(x,col,name,dir)=>{drawCartoonFigure(g,x,502-Math.abs(Math.sin(t*2.2+x))*3,col,dir,0);
+  g.fillStyle='#fff';g.font='800 15px system-ui';
+  g.shadowColor='#000';g.shadowBlur=4;g.fillText(name,x,352);g.shadowBlur=0;};
+ crewFig(300,'#0f766e','Pilotin Nova',1);
+ crewFig(664,'#7c3aed','Händler Milo',-1);
+ /* Doris Meyer läuft über die Brücke, antippen = Chat */
+ bridgeHQ.dorisX=480+Math.sin(t*0.32)*255;
+ drawCartoonFigure(g,bridgeHQ.dorisX,502,'#16a34a',Math.cos(t*0.32)>=0?1:-1,t*3);
+ g.fillStyle='#fff';g.font='800 15px system-ui';g.shadowColor='#000';g.shadowBlur=4;
+ g.fillText('Doris Meyer',bridgeHQ.dorisX,352);g.shadowBlur=0;
+ /* Sprechblase */
+ g.font='800 15px system-ui';
+ const say=bridgeHQ.mic?'🎙️ Mikrofon an (Simulation)':'Bereit für den nächsten Flug?';
+ const sayW=g.measureText(say).width+36;
+ g.fillStyle='#fff';g.beginPath();g.roundRect(300-sayW/2,306,sayW,36,18);g.fill();
+ g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+ g.fillStyle='#10233f';g.fillText(say,300,329);
+ /* Spielfigur: dieselbe Figur wie überall */
+ const prof=profileOf(player.id);
+ const col=prof.css&&prof.css[0]==='#'?prof.css:'#7c3aed';
+ drawCartoonFigure(g,bridgeHQ.x,506,col,bridgeHQ.dir,bridgeHQ.walk,prof);
+ g.fillStyle='#fff';g.font='800 16px system-ui';
+ g.shadowColor='#000';g.shadowBlur=4;g.fillText(prof.name,bridgeHQ.x,352);g.shadowBlur=0;
+ bridgeHQ.raf=requestAnimationFrame(drawBridgeHQ);}
+{const cv=$('bridgeCv');
+ if(cv)cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*960,py=(e.clientY-r.top)/r.height*540;
+  if(px>392&&px<568&&py>340&&py<460){bridgeFly();return;}
+  if(px<112&&py>340){bridgeRooms();return;}
+  if(px>848&&py>340){bridgeTrading();return;}
+  if(px>40&&px<260&&py>230&&py<345){bridgeHQ.panel='feed';renderBridgePanel();return;}
+  if(px>700&&px<920&&py>230&&py<345){bridgeHQ.panel='server';renderBridgePanel();return;}
+  if(px>230&&px<370&&py>340){bridgeHQ.chatId='nova';bridgeHQ.panel='chat';renderBridgePanel();return;}
+  if(px>594&&px<734&&py>340){bridgeHQ.chatId='milo';bridgeHQ.panel='chat';renderBridgePanel();return;}
+  if(bridgeHQ.dorisX&&Math.abs(px-bridgeHQ.dorisX)<62&&py>340){bridgeHQ.chatId='doris';bridgeHQ.panel='chat';renderBridgePanel();return;}
+  bridgeHQ.dir=px<bridgeHQ.x?-1:1;bridgeHQ.move=bridgeHQ.dir;
+  setTimeout(()=>bridgeHQ.move=0,460);});}
+function bridgeState(){return{open:bridgeHQ.open,x:Math.round(bridgeHQ.x),
+ panel:bridgeHQ.panel,mic:bridgeHQ.mic,feed:bridgeHQ.feed.length,
+ server:{...bridgeHQ.server}};}
+
+
+/* ===== Reel-Studio: eigenes Kamera-Symbol, lokale Aufnahme =====
+   Erzeugt ein vertikales Reel (540x960) aus dem aktuellen Spielbild mit
+   Begleitern als Einblendung. Alles lokal; Teilen/Download nur auf Tippen. */
+const reelStudio={rec:null,chunks:[],url:'',companions:['Pilotin Nova','Koch Bruno'],raf:0};
+function openReelStudio(){
+ openSheet('🎬 Reel-Studio · Begleiter-Animation',
+  '<p class="muted">Nimm 5 Sekunden Spielbild als vertikales Reel auf – mit deinen '+
+  'Begleitern als Einblendung. Die Aufnahme bleibt lokal auf diesem Gerät; '+
+  'Teilen oder Herunterladen passiert nur, wenn du es antippst.</p>'+
+  '<h4>Begleiter im Reel</h4><div class="chipRow">'+
+  CREW.map(c=>'<button type="button" class="chip'+
+   (reelStudio.companions.includes(c.name)?' on':'')+
+   '" data-act="reelComp" data-id="'+esc(c.name)+'">'+esc(c.name)+'</button>').join('')+'</div>'+
+  '<div class="chipRow"><button type="button" class="pillBtn" data-act="reelRecord">'+
+  '⏺ Reel aufnehmen (5 Sekunden)</button></div>'+
+  '<div id="reelOut">'+(reelStudio.url?
+   '<video src="'+reelStudio.url+'" controls playsinline style="width:min(300px,80vw);'+
+   'border:4px solid #14100c;border-radius:18px"></video>'+
+   '<div class="chipRow"><button type="button" class="chip" data-act="reelShare">↗ Teilen</button>'+
+   '<a class="chip" href="'+reelStudio.url+'" download="universal-reel.webm">⬇ Herunterladen</a></div>'
+   :'<p class="muted">Noch kein Reel aufgenommen.</p>')+'</div>');
+}
+function reelSourceCanvas(){
+ if(bridgeHQ.open&&$('bridgeCv'))return $('bridgeCv');
+ const sw=document.querySelector('#shipWalkCv');if(sw)return sw;
+ if(cockpit.open&&$('cockpitCv'))return $('cockpitCv');
+ return renderer.domElement;}
+function recordReel(){
+ const src=reelSourceCanvas();
+ if(!src||!src.captureStream||typeof MediaRecorder==='undefined'){
+  toast('Aufnahme wird auf diesem Gerät nicht unterstützt');return;}
+ const cv=document.createElement('canvas');cv.width=540;cv.height=960;
+ const g=cv.getContext('2d');const t0=performance.now();
+ const draw=()=>{const t=(performance.now()-t0)/1000;
+  g.fillStyle='#04050b';g.fillRect(0,0,540,960);
+  const sw=src.width,sh=src.height,scale=Math.max(540/sw,760/sh);
+  const dw=sw*scale,dh=sh*scale;
+  try{g.drawImage(src,(540-dw)/2,90+(760-dh)/2,dw,dh);}catch(e){}
+  g.fillStyle='#2563eb';g.fillRect(0,0,540,90);
+  g.fillStyle='#fff';g.font='900 34px system-ui';g.textAlign='center';
+  g.fillText('✦ UNIVERSAL V24',270,56);
+  g.fillStyle='rgba(4,5,11,.88)';g.fillRect(0,850,540,110);
+  g.fillStyle='#D8C38A';g.font='900 25px system-ui';
+  g.fillText('Mit: '+reelStudio.companions.join(' · '),270,896,510);
+  g.fillStyle='#8fd3ff';g.font='800 20px system-ui';
+  g.fillText('Brücke · Crew · Abenteuer',270,928);
+  reelStudio.companions.forEach((n,i)=>{
+   const x=90+i*120,y=812+Math.sin(t*6+i*1.7)*10;
+   g.font='44px system-ui';g.fillText(['🧑‍🚀','👨‍🍳','🧑‍🎨','🕵️','🧑‍💻'][i%5],x,y);});
+  if(t<5.2)reelStudio.raf=requestAnimationFrame(draw);};
+ draw();
+ reelStudio.chunks=[];
+ let rec;try{rec=new MediaRecorder(cv.captureStream(30),
+  {mimeType:MediaRecorder.isTypeSupported('video/webm')?'video/webm':''});}
+ catch(e){toast('Aufnahme konnte nicht starten');return;}
+ reelStudio.rec=rec;
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)reelStudio.chunks.push(e.data);};
+ rec.onstop=()=>{cancelAnimationFrame(reelStudio.raf);
+  if(reelStudio.url)URL.revokeObjectURL(reelStudio.url);
+  reelStudio.url=URL.createObjectURL(new Blob(reelStudio.chunks,{type:'video/webm'}));
+  toast('🎬 Reel fertig · nur lokal, Teilen nur auf dein Tippen',4600);
+  openReelStudio();};
+ rec.start();toast('⏺ Reel läuft … 5 Sekunden',5200);
+ setTimeout(()=>{if(rec.state!=='inactive')rec.stop();},5000);}
+async function shareReel(){
+ if(!reelStudio.url){toast('Erst ein Reel aufnehmen');return;}
+ try{const blob=await(await fetch(reelStudio.url)).blob();
+  const file=new File([blob],'universal-reel.webm',{type:'video/webm'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))
+   await navigator.share({files:[file],title:'Universal Reel'});
+  else toast('Teilen geht hier nicht – bitte herunterladen');}
+ catch(e){if(e&&e.name!=='AbortError')toast('Teilen abgebrochen');}}
+
+{const b=$('reelBtn');if(b)b.onclick=()=>openReelStudio();}
+
+window.__U20=window.__U21=window.__U22=window.__U23=window.__U24={version:24,openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:false,onBoard:shipWalk.open,cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
-  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),cockpitSteer:{...cockpit.steer}})};
+  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),bridge:bridgeState(),cockpitSteer:{...cockpit.steer}})};
 
 window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
 window.__U17={
