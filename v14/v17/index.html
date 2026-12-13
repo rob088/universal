@@ -323,7 +323,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 (function(){
  var CHARS=[
   ['magic_eric','Magic Eric','Ordensmeister','Arcane Conduit','#4c3fd6'],
-  ['laura','Laura','Hüterin des Lichts','Lichtsegen','#f6dd8f'],
+  ['laura','Maya','Herrin der 4 Elemente','Element-Herrschaft','#f6dd8f'],
   ['robin_adult','Robin','Erwachsen · Anzug','Gale Dash','#2c4470'],
   ['christine_fee','Christine Fee','Fee · Orden','Aether Bloom','#0f766e'],
   ['robin','Robin Hood','Wald · Flügel','Gale Dash','#1d7a44'],
@@ -503,8 +503,8 @@ const ABILITIES={
   desc:'Fächer aus 3 Projektilen (−15°, 0°, +15°) des letzten Elements, 1,4× Tempo.'},
  siva:{id:'chakra_nova',name:'Chakra Nova',cooldown:12.0,cost:25,duration:4.0,burst:0xA855F7,
   desc:'Schockwelle Radius 5, Chakra-Multiplikator +0,75 für 4 s.'},
- laura:{id:'lichtsegen',name:'Lichtsegen',cooldown:9.0,cost:16,duration:4.0,burst:0xF6DD8F,
-  desc:'Warmes Licht: +55 Energie, 4 s Schutzfeld und Element-Puffer hält länger.'}
+ laura:{id:'element_herrschaft',name:'Element-Herrschaft',cooldown:11.0,cost:18,duration:4.0,burst:0xF6DD8F,
+  desc:'Maya ruft alle vier Elemente zugleich: Wasser, Erde, Feuer und Luft fliegen los, der Aether Surge zündet und +40 Energie.'}
 };
 const abilityCost=(charId,mult)=>ABILITIES[charId].cost/mult;
 /* Elemente: 0 Wasser, 1 Erde, 2 Feuer, 3 Luft */
@@ -581,10 +581,10 @@ const PROFILES={
  siva:{name:'Siva',model:'knight',tex:null,color:0x7E22CE,css:'#9333ea',tint:0xb45ff0,
   role:'Chakra-Resonanz · Flächen-Effekte',prop:'frame',burst:0xA855F7,
   desc:'Violetter Ritter mit schwebendem Rahmen, der bei der Nova expandiert.'},
- laura:{name:'Laura',model:'rogue',tex:null,color:0xD9A83C,css:'#f6dd8f',tint:0xfff3da,
-  role:'Hüterin des Lichts · Erwachsen',prop:'none',burst:0xF6DD8F,ability:'laura',
+ laura:{name:'Maya',model:'rogue',tex:null,color:0xD9A83C,css:'#f6dd8f',tint:0xfff3da,
+  role:'Herrin der 4 Elemente · Erwachsen',prop:'none',burst:0xF6DD8F,ability:'laura',
   adult:true,style:'dress',hair:0xe8c87a,size:1.1,
-  desc:'Erwachsene Hüterin des Lichts: langes blondes Lockenhaar, weißes fließendes Kleid mit weiten Ärmeln.'},
+  desc:'Maya, Herrin der 4 Elemente: Sie allein beherrscht Wasser, Erde, Feuer und Luft über ihre sieben Chakra-Knoten. Langes blondes Lockenhaar, weißes fließendes Kleid, ihre Katze begleitet sie.'},
  robin_adult:{name:'Robin',model:'rogue',tex:null,color:0x1B2A4A,css:'#2c4470',tint:0x51648c,
   role:'Erwachsen · Moderner Anzug',prop:'none',burst:0x84CC16,ability:'robin',
   adult:true,style:'suit',hair:0xd9b36a,size:1.12,
@@ -663,7 +663,7 @@ function sanitizeSave(raw){
  const num=(v,f,min=0,max=1e9)=>Number.isFinite(+v)?clamp(+v,min,max):f;
  const str=(v,f)=>typeof v==='string'&&v.length<80?v:f;
  const out=d;
- out.character=(CHAR_ORDER.includes(raw.character)||raw.character==='custom')?raw.character:d.character;
+ out.character=raw.character==='maya'?'laura':(CHAR_ORDER.includes(raw.character)||raw.character==='custom')?raw.character:d.character;
  if(raw.custom&&typeof raw.custom==='object'){
   const c=raw.custom;
   out.custom={name:str(c.name,d.custom.name).slice(0,24),
@@ -671,7 +671,7 @@ function sanitizeSave(raw){
    color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:d.custom.color,
    accent:/^#[0-9a-f]{6}$/i.test(c.accent||'')?c.accent:d.custom.accent,
    accessory:str(c.accessory,'staff'),outfit:str(c.outfit,'alltag'),
-   ability:ABILITIES[c.ability]?c.ability:'magic_eric',
+   ability:c.ability==='maya'?'laura':(ABILITIES[c.ability]?c.ability:'magic_eric'),
    size:num(c.size,1,0.8,1.25),
    skin:/^#[0-9a-f]{6}$/i.test(c.skin||'')?c.skin:d.custom.skin,
    hairColor:/^#[0-9a-f]{6}$/i.test(c.hairColor||'')?c.hairColor:d.custom.hairColor,
@@ -759,48 +759,48 @@ loadSave();
 /* ---------- Missionen (Hauptkette, Lichtstrahl) & Aufträge ---------- */
 const MISSIONS=[
  {id:'m_eric',chapter:'Kapitel 1 · Der Mentor',title:'Sprich mit Magic Eric',goal:1,reward:30,
-  text:'Magic Eric wartet am Marktplatz in Heidelberg. Er führt als Ordensmeister den geheimen Orden der Sieben Zufluchten; Christine Fee, seine Partnerin, steht an seiner Seite – seine Arkane Leitung und ihre Ätherblüte ergänzen sich. Der Orden sucht Laura, die Hüterin des Lichts.',
+  text:'Magic Eric wartet am Marktplatz in Heidelberg. Er führt als Ordensmeister den geheimen Orden der Sieben Zufluchten; Christine Fee, seine Partnerin, steht an seiner Seite – seine Arkane Leitung und ihre Ätherblüte ergänzen sich. Der Orden sucht Maya, die Herrin der 4 Elemente.',
   target:{x:6,z:6,place:'heidelberg'}},
- {id:'m_laura',chapter:'Kapitel 2 · Hüterin des Lichts',title:'Finde Laura am Access Point',goal:1,reward:50,
-  text:'Am Access Point östlich des Raumhafens schimmert ein weißes Kleid im Neonlicht. Laura, die Hüterin des Lichts, wartet dort auf dich.',
+ {id:'m_laura',chapter:'Kapitel 2 · Herrin der 4 Elemente',title:'Finde Maya am Access Point',goal:1,reward:50,
+  text:'Am Access Point östlich des Raumhafens schimmert ein weißes Kleid im Neonlicht. Maya, die Herrin der 4 Elemente, wartet dort auf dich.',
   target:{x:60,z:-24,place:'heidelberg'}},
  {id:'m_cast',chapter:'Kapitel 3 · Vier Elemente',title:'Wirke 4 Elemente',goal:4,reward:40,
-  text:'Laura: „Wasser, Erde, Feuer, Luft – die Chakra-Ringe antworten nur, wenn alle vier klingen.“ Wirke die vier Elemente, bis der Aether Surge zündet.',
+  text:'Maya: „Wasser, Erde, Feuer, Luft – die Chakra-Ringe antworten nur, wenn alle vier klingen.“ Wirke die vier Elemente, bis der Aether Surge zündet.',
   target:null,
-  dialog:'Laura lächelt: „Siehst du? Die Ringe erinnern sich an dich. Robin sucht mich seit dem ersten Licht – zwischen den Epochen, sagt Eric. Finde den ersten Schrein, dann findet er uns.“'},
+  dialog:'Maya lächelt: „Siehst du? Die Ringe erinnern sich an dich. Robin sucht mich seit dem ersten Licht – zwischen den Epochen, sagt Eric. Finde den ersten Schrein, dann findet er uns.“'},
  {id:'m_shrine',chapter:'Kapitel 4 · Aufnahme in den Orden',title:'Finde einen Schrein',goal:1,reward:40,
-  text:'Eric ist Ordensmeister des geheimen Ordens der Sieben Zufluchten – Christine an seiner Seite, Doris, Simon, Siva, Robin und Laura als Hüter. Am Schrein am Philosophenweg wirst du aufgenommen.',
+  text:'Eric ist Ordensmeister des geheimen Ordens der Sieben Zufluchten – Christine an seiner Seite, Doris, Simon, Siva, Robin und Maya als Hüter. Am Schrein am Philosophenweg wirst du aufgenommen.',
   target:{x:-34,z:-52,place:'heidelberg'},
   dialog:'Eric zeichnet das geheime Zeichen des Ordens in die Luft – sieben Ringe, ein Licht. Christine legt ihre Hand auf seine: „Willkommen im Orden der Sieben Zufluchten.“ In der Ferne steht ein Mann im dunkelblauen Anzug. Robin ist nah.'},
- {id:'m_robin',chapter:'Kapitel 5 · Robin sucht Laura',title:'Sprich mit Robin',goal:1,reward:60,
-  text:'Robin – erwachsen, im dunkelblauen Anzug – sucht Laura zwischen den Epochen. Er wartet in Heidelberg nahe dem Marktplatz.',
+ {id:'m_robin',chapter:'Kapitel 5 · Robin sucht Maya',title:'Sprich mit Robin',goal:1,reward:60,
+  text:'Robin – erwachsen, im dunkelblauen Anzug – sucht Maya zwischen den Epochen. Er wartet in Heidelberg nahe dem Marktplatz.',
   target:{x:2,z:16,place:'heidelberg'}},
  {id:'m_sail',chapter:'Kapitel 6 · Über das Meer',title:'Segle nach Athen',goal:1,reward:80,
-  text:'Robin: „Laura folgt den Seven Refuges. In Athen wartet Christine – Eric vermisst sie schon, auch wenn er es nie zugeben würde.“ Segle nach Piräus.',
+  text:'Robin: „Maya folgt den Seven Refuges. In Athen wartet Christine – Eric vermisst sie schon, auch wenn er es nie zugeben würde.“ Segle nach Piräus.',
   target:{x:238,z:34,place:'athen'},
   dialog:'Christine Fee empfängt dich an der Agora: „Eric hat dich geschickt? Dann geht es ihm gut. Sag ihm, seine Ätherblüte blüht auch ohne ihn – aber schöner mit ihm.“'},
  {id:'m_akro',chapter:'Kapitel 7 · Licht über Athen',title:'Erklimme die Akropolis',goal:1,reward:80,
   text:'Vom Parthenon aus sieht man das Licht der Zufluchten. Steige zur Akropolis hinauf.',
   target:{x:322,z:-62,place:'athen'},
-  dialog:'Über Athen glüht ein feiner Lichtstrahl Richtung Westen. Laura war hier – und Robin folgt ihrer Spur durch die Epochen.'},
+  dialog:'Über Athen glüht ein feiner Lichtstrahl Richtung Westen. Maya war hier – und Robin folgt ihrer Spur durch die Epochen.'},
  {id:'m_stein',chapter:'Kapitel 8 · Seven Refuges',title:'Besuche die Steinzeit',goal:1,reward:80,
   text:'Segle zur Steinzeit-Insel und entdecke die Seven Refuges im Wald – die Schlüssel zu den Chakra-Ringen.',
   target:{x:-260,z:-170,place:'steinzeit'},
-  dialog:'Robin Hood grüßt aus dem Wald: „Mein erwachsenes Ich sucht Laura, ich hüte die Zufluchten. Zwei Robins, ein Herz.“'},
+  dialog:'Robin Hood grüßt aus dem Wald: „Mein erwachsenes Ich sucht Maya, ich hüte die Zufluchten. Zwei Robins, ein Herz.“'},
  {id:'m_build',chapter:'Kapitel 9 · Eine Stadt wächst',title:'Baue ein Gebäude',goal:1,reward:90,
   text:'Doris: „Struktur ist Freundschaft mit der Zeit.“ Sammle Holz und Stein und errichte ein Gebäude auf dem Bauplatz.',
   target:{x:-238,z:-146,place:'steinzeit'},
-  dialog:'Die erste Wand steht. Simon pfeift vom Hafen: „Ein Zuhause für alle Epochen – Laura wird staunen.“'},
+  dialog:'Die erste Wand steht. Simon pfeift vom Hafen: „Ein Zuhause für alle Epochen – Maya wird staunen.“'},
  {id:'m_ship',chapter:'Kapitel 10 · Universal One',title:'Schalte das Raumschiff frei',goal:1,reward:120,
   text:'Siva: „Drei Aufträge und 120 Coins – dann gehören dir die Sterne.“ Schalte am Raumhafen die Universal One frei.',
   target:{x:52,z:-38,place:'heidelberg'},
-  dialog:'Die Universal One erwacht. Laura steht im Licht des Access Points: „Jetzt suchen wir einander nicht mehr – jetzt reisen wir zusammen.“'},
+  dialog:'Die Universal One erwacht. Maya steht im Licht des Access Points: „Jetzt suchen wir einander nicht mehr – jetzt reisen wir zusammen.“'},
  {id:'m_planet',chapter:'Kapitel 11 · Element-Planeten',title:'Lande auf einem Planeten',goal:1,reward:150,
   text:'Fliege von der Brücke zu einem Element-Planeten, lande und sammle Kristalle für die Chakra-Ringe.',
   target:null,
-  dialog:'Robin nimmt Lauras Hand: „Durch Steinzeit, Athen, Heidelberg und bis zu den Sternen – ich hätte dich überall gefunden.“'},
+  dialog:'Robin nimmt Mayas Hand: „Durch Steinzeit, Athen, Heidelberg und bis zu den Sternen – ich hätte dich überall gefunden.“'},
  {id:'m_free',chapter:'Kapitel 12 · Freie Reise',title:'Freie Reise',goal:1,reward:0,
-  text:'Robin und Laura sind vereint, Eric und Christine Fee ebenso. Alle Wege stehen offen: Aufträge, Händler, Stadtbau, Pferde, Autos, fremde Schiffe und Access Points.',
+  text:'Robin und Maya sind vereint, Eric und Christine Fee ebenso. Alle Wege stehen offen: Aufträge, Händler, Stadtbau, Pferde, Autos, fremde Schiffe und Access Points.',
   target:null}
 ];
 const QUESTS=[
@@ -827,7 +827,7 @@ const GOODS=[
  {id:'gold',name:'Gold',base:45},{id:'kristall',name:'Kristall',base:60}
 ];
 const BUILDINGS=[
- {id:'huette',name:'Hütte',era:0,cost:{holz:8,stein:2},desc:'Wohnraum für die ersten Siedler.'},
+ {id:'huette',name:'Hütte',era:0,cost:{holz:8,stein:2},desc:'Wohnraum für die ersten Bewohner.'},
  {id:'lager',name:'Lager',era:0,cost:{holz:10},desc:'Vorräte sicher verstaut.'},
  {id:'feld',name:'Feld',era:0,cost:{holz:4},desc:'Nahrung aus eigener Ernte.'},
  {id:'schmiede',name:'Schmiede',era:1,cost:{holz:8,stein:12,eisen:4},desc:'Eisen wird zu Werkzeug.'},
@@ -5501,21 +5501,25 @@ anims:(
 await bootStep(14,'Welt wird gebaut');
 /* ---------- 3D-Grundlage ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,LITE?1.5:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,LITE?1.75:2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.14;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!LITE;
+renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('app').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(COMIC?0x8fd3f7:0xa8d4f0);
 scene.fog=new THREE.Fog(COMIC?0x8fd3f7:0xa8d4f0,COMIC?260:200,COMIC?860:760);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.1,1600);
-const hemi=new THREE.HemisphereLight(0xeaf6ff,0x5a8a4a,COMIC?1.3:1.05);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff2d8,COMIC?1.35:1.9);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,1600);
+const hemi=new THREE.HemisphereLight(0xeaf6ff,0x5a8a4a,0.95);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff2d8,2.7);
 sun.position.set(120,180,60);
-if(!LITE){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
- sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;
- sun.shadow.camera.far=520;}
+sun.castShadow=true;sun.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);
+sun.shadow.camera.left=-52;sun.shadow.camera.right=52;sun.shadow.camera.top=52;sun.shadow.camera.bottom=-52;
+sun.shadow.camera.near=20;sun.shadow.camera.far=620;
+sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.55;sun.shadow.radius=3;
 scene.add(sun);scene.add(sun.target);
 const MATS={};
 function mat(color,opts={}){
@@ -5525,7 +5529,7 @@ function mat(color,opts={}){
   let c=color;
   if(COMIC){const col=new THREE.Color(color);const hsl={h:0,s:0,l:0};col.getHSL(hsl);
    col.setHSL(hsl.h,Math.min(1,hsl.s*1.35+0.06),Math.min(0.82,hsl.l*1.06+0.02));c=col;}
-  MATS[key]=new THREE.MeshLambertMaterial({color:c,
+  MATS[key]=new THREE.MeshStandardMaterial({color:c,roughness:0.84,metalness:0.02,
   emissive:opts.e?color:0x000000,emissiveIntensity:opts.e||0,
   transparent:(opts.op??1)<1,opacity:opts.op??1,side:opts.ds?THREE.DoubleSide:THREE.FrontSide});
  }
@@ -5536,7 +5540,7 @@ const animProps={doors:[],rings:[],birds:[],pigeons:[],clouds:[],sails:[],flags:
 function addBox(parent,x,y,z,w,h,d,color,o={}){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.material||mat(color,o));
  m.position.set(x,y,z);if(o.rotY)m.rotation.y=o.rotY;if(o.rotX)m.rotation.x=o.rotX;if(o.rotZ)m.rotation.z=o.rotZ;
- m.castShadow=!LITE&&o.shadow!==false;m.receiveShadow=true;parent.add(m);
+ m.castShadow=o.shadow!==false;m.receiveShadow=true;parent.add(m);
  if(o.collide)colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,top:y+h/2});
  if(o.platform)platforms.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,top:y+h/2});
  return m;
@@ -5544,19 +5548,19 @@ function addBox(parent,x,y,z,w,h,d,color,o={}){
 function addCyl(parent,x,y,z,r1,r2,h,color,o={}){
  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,o.seg||(COMIC?10:14)),o.material||mat(color,o));
  m.position.set(x,y,z);if(o.rotZ)m.rotation.z=o.rotZ;if(o.rotX)m.rotation.x=o.rotX;
- m.castShadow=!LITE&&o.shadow!==false;m.receiveShadow=true;parent.add(m);
+ m.castShadow=o.shadow!==false;m.receiveShadow=true;parent.add(m);
  if(o.collide)colliders.push({x1:x-r2,x2:x+r2,z1:z-r2,z2:z+r2,top:y+h/2});
  if(o.platform)platforms.push({x1:x-r1,x2:x+r1,z1:z-r1,z2:z+r1,top:y+h/2});
  return m;
 }
 function addCone(parent,x,y,z,r,h,color,o={}){
  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,o.seg||(COMIC?10:14)),o.material||mat(color,o));
- m.position.set(x,y,z);m.castShadow=!LITE;m.receiveShadow=true;parent.add(m);return m;
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
 function addSphere(parent,x,y,z,r,color,o={}){
  const m=new THREE.Mesh(new THREE.SphereGeometry(r,o.seg||(COMIC?12:16),Math.max(7,((o.seg||(COMIC?12:16))*0.7)|0)),o.material||mat(color,o));
  m.position.set(x,y,z);if(o.scale)m.scale.set(...o.scale);
- m.castShadow=!LITE&&o.shadow!==false;parent.add(m);return m;
+ m.castShadow=o.shadow!==false;parent.add(m);return m;
 }
 const labelSprites=[];const _labelPos=new THREE.Vector3();
 function groundText(parent,text,x,y,z,scale=1,color='#ffffff'){
@@ -5816,7 +5820,7 @@ function addCampfire(x,z,scale=1,name='Lagerfeuer',opts={}){
   burst(x,y+logBase+0.5*s,z,0x6aa8ff,8,1.4);
   if(opts.bowl&&!S.discoveries.includes('akro_feuer')){
    S.discoveries.push('akro_feuer');
-   toast('Das große Feuer der Akropolis: helle Flammen, blaue Basis – wie ein Zeichen an Laura. Energie +55',5200);
+   toast('Das große Feuer der Akropolis: helle Flammen, blaue Basis – wie ein Zeichen an Maya. Energie +55',5200);
   }else toast('Aufgewärmt am '+name+' · Energie +'+(opts.bowl?55:38));
   save();
  });
@@ -5897,30 +5901,266 @@ function surfaceH(x,z,py){
  return h;
 }
 
+
+/* ---------- Boden: prozedurale Texturen, Zonenfarben, Wege, Deko ----------
+   Comic bleibt lesbar (klare Zonen), aber keine leeren Einfarb-Flaechen mehr:
+   Canvas-Detailtextur + Vertex-Farben nach Hoehe/Hang/Zone, Wege als
+   terrainfolgende Baender, Plaetze als Scheiben, Instanced-Deko (1 Draw-Call
+   je Typ), Schaumrand am Ufer, Wellen-Textur auf dem Meer, Himmels-Verlauf. */
+let _gSeed=987654321;const gRnd=()=>{_gSeed=(_gSeed*16807)%2147483647;return _gSeed/2147483647};
+function canvasTex(size,draw,rep=1){
+ const cv=document.createElement('canvas');cv.width=cv.height=size;
+ draw(cv.getContext('2d'),size);
+ const t=new THREE.CanvasTexture(cv);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);
+ t.anisotropy=4;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const groundDetailTex=canvasTex(256,(g,s)=>{
+ g.fillStyle='#f4f4ec';g.fillRect(0,0,s,s);
+ for(let i=0;i<2400;i++){const x=gRnd()*s,y=gRnd()*s;
+  g.fillStyle=gRnd()<0.5?'rgba(66,92,48,0.20)':'rgba(255,255,246,0.38)';
+  g.beginPath();g.arc(x,y,0.6+gRnd()*1.9,0,7);g.fill();}
+ g.strokeStyle='rgba(56,108,52,0.38)';g.lineWidth=1.4;g.lineCap='round';
+ for(let i=0;i<460;i++){const x=gRnd()*s,y=gRnd()*s,h=3+gRnd()*5.5;
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+(gRnd()-0.5)*3.4,y-h);g.stroke();}
+});
+const sandTex=canvasTex(256,(g,s)=>{
+ g.fillStyle='#eed49e';g.fillRect(0,0,s,s);
+ for(let i=0;i<2200;i++){const x=gRnd()*s,y=gRnd()*s;
+  g.fillStyle=gRnd()<0.5?'rgba(186,146,84,0.30)':'rgba(255,246,214,0.45)';
+  g.beginPath();g.arc(x,y,0.6+gRnd()*1.7,0,7);g.fill();}
+ g.strokeStyle='rgba(196,156,92,0.34)';g.lineWidth=2.2;
+ for(let r=0;r<7;r++){g.beginPath();
+  for(let x=0;x<=s;x+=8){const y=r*38+14+Math.sin(x*0.055+r*1.7)*5;
+   x===0?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}
+},9);
+function pflasterTexture(stone){
+ return canvasTex(256,(g,s)=>{
+  if(!g.roundRect)g.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+  g.fillStyle='#a08a68';g.fillRect(0,0,s,s);
+  const rows=5,rh=s/rows;
+  for(let r=0;r<rows;r++){
+   const off=(r%2)*0.5;
+   for(let cx=-1;cx<4;cx++){
+    const w=s/3,x=(cx+off)*w+3,y=r*rh+3;
+    g.fillStyle=stone[Math.floor(gRnd()*stone.length)];
+    g.beginPath();g.roundRect(x,y,w-6,rh-6,9);g.fill();
+    g.fillStyle='rgba(255,255,255,0.13)';
+    g.beginPath();g.roundRect(x+4,y+3,w-14,rh*0.34,7);g.fill();
+   }
+  }
+  for(let i=0;i<700;i++){g.fillStyle=gRnd()<0.5?'rgba(90,74,52,0.20)':'rgba(255,250,230,0.25)';
+   g.beginPath();g.arc(gRnd()*s,gRnd()*s,0.6+gRnd()*1.4,0,7);g.fill();}
+ });
+}
+const pflasterTex=pflasterTexture(['#d8c8a8','#cdbb98','#e2d4b4','#c4ae86']);
+const plazaTex=pflasterTexture(['#e4d6b8','#dccbaa','#eadfc6','#d2c09c']);
+const dirtTex=canvasTex(256,(g,s)=>{
+ g.fillStyle='#c9a876';g.fillRect(0,0,s,s);
+ for(let i=0;i<1800;i++){const x=gRnd()*s,y=gRnd()*s;
+  g.fillStyle=gRnd()<0.5?'rgba(140,104,62,0.32)':'rgba(238,214,170,0.40)';
+  g.beginPath();g.arc(x,y,0.7+gRnd()*2.1,0,7);g.fill();}
+ for(let i=0;i<130;i++){const x=gRnd()*s,y=18+gRnd()*(s-36);
+  g.fillStyle='rgba(150,138,120,0.55)';
+  g.beginPath();g.ellipse(x,y,2.5+gRnd()*4,1.8+gRnd()*2.6,gRnd()*3,0,7);g.fill();}
+ g.fillStyle='rgba(120,90,54,0.85)';g.fillRect(0,0,s,7);g.fillRect(0,s-7,s,7);
+ g.fillStyle='rgba(255,240,200,0.5)';g.fillRect(0,7,s,3);g.fillRect(0,s-10,s,3);
+});
+const seaTex=canvasTex(256,(g,s)=>{
+ g.fillStyle='#ffffff';g.fillRect(0,0,s,s);
+ g.strokeStyle='rgba(190,228,250,0.55)';g.lineWidth=3;g.lineCap='round';
+ for(let r=0;r<9;r++)for(let cx=0;cx<4;cx++){
+  const x=cx*64+(r%2)*30,y=r*30+12;
+  g.beginPath();g.arc(x,y,15,Math.PI*0.12,Math.PI*0.88);g.stroke();
+  g.beginPath();g.arc(x+26,y+7,10,Math.PI*0.12,Math.PI*0.88);g.stroke();
+ }
+},46);
+const gNoise=(x,z)=>0.5+0.5*Math.sin(x*0.16+Math.sin(z*0.13)*2.4)*Math.sin(z*0.15+Math.cos(x*0.11)*2.0);
+const gHash=(x,z)=>{const v=Math.sin(x*127.1+z*311.7)*43758.5453;return v-Math.floor(v)};
+function terrainColor(p,x,z,h,slope,out){
+ const n=gNoise(x,z),n2=gNoise(x*2.7+40,z*2.7-25);
+ let c;
+ if(p.name==='Athen')c=new THREE.Color(0x8fb457).lerp(new THREE.Color(0xc6b36c),n*0.68);
+ else if(p.name==='Steinzeit')c=new THREE.Color(0x479e4e).lerp(new THREE.Color(0x7fbf5a),n);
+ else c=new THREE.Color(0x4fa34c).lerp(new THREE.Color(0x86c65e),n);
+ c.lerp(new THREE.Color(0x3c8a44),Math.max(0,n2-0.6)*0.85);
+ if(p.name==='Athen')c.lerp(new THREE.Color(0xd9c07a),Math.max(0,n2-0.66)*1.1);
+ const sandK=1-smooth((h+0.15)/1.2);
+ c.lerp(new THREE.Color(0xeed49e),sandK*0.96);
+ if(h<-0.7)c.lerp(new THREE.Color(0x8fb08a),0.5);
+ c.lerp(new THREE.Color(0x8d7a62),clamp((slope-0.48)/0.95,0,1)*0.88);
+ if(h>8)c.lerp(new THREE.Color(0xb9a67f),clamp((h-8)/5,0,0.72));
+ if(h>12.2)c.lerp(new THREE.Color(0xe8dec4),clamp((h-12.2)/1.6,0,0.82));
+ const sd=dist2d(x,z,-26,36);
+ if(sd<17)c.lerp(new THREE.Color(0xeef4fb),(1-sd/17)*0.92);
+ const j=0.93+gHash(Math.round(x*2),Math.round(z*2))*0.14;
+ out.setRGB(c.r*j,c.g*j,c.b*j);return out;
+}
+function groundRibbon(pts,width,tex,yOff=0.07){
+ const path=[];
+ for(let i=0;i<pts.length-1;i++){
+  const x1=pts[i][0],z1=pts[i][1],x2=pts[i+1][0],z2=pts[i+1][1];
+  const steps=Math.max(1,Math.ceil(dist2d(x1,z1,x2,z2)/3));
+  for(let k=0;k<steps;k++)path.push([lerp(x1,x2,k/steps),lerp(z1,z2,k/steps)]);
+ }
+ path.push(pts[pts.length-1]);
+ const pos=[],uv=[],idx=[];let dist=0;
+ for(let i=0;i<path.length;i++){
+  const x=path[i][0],z=path[i][1];
+  const px=path[Math.max(0,i-1)][0],pz=path[Math.max(0,i-1)][1];
+  const nx=path[Math.min(path.length-1,i+1)][0],nz=path[Math.min(path.length-1,i+1)][1];
+  let dx=nx-px,dz=nz-pz;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  if(i>0)dist+=dist2d(x,z,path[i-1][0],path[i-1][1]);
+  for(const side of[-1,1]){
+   const vx=x-dz*width/2*side,vz=z+dx*width/2*side;
+   pos.push(vx,Math.max(groundH(vx,vz),-0.55)+yOff,vz);
+   uv.push(dist/4.5,side<0?0:1);
+  }
+  if(i>0){const a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ geo.setIndex(idx);geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:0.96,
+  side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+ m.receiveShadow=true;m.renderOrder=1;scene.add(m);return m;
+}
+function groundDisc(x,z,r,tex,yOff=0.06){
+ const geo=new THREE.RingGeometry(0.01,r,40,7);geo.rotateX(-Math.PI/2);
+ const tp=geo.attributes.position,uv=geo.attributes.uv;
+ for(let i=0;i<tp.count;i++){
+  const wx=x+tp.getX(i),wz=z+tp.getZ(i);
+  tp.setY(i,Math.max(groundH(wx,wz),-0.55)+yOff);
+  uv.setXY(i,(tp.getX(i)/r+1)*r/4.5,(tp.getZ(i)/r+1)*r/4.5);
+ }
+ geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:0.96,
+  side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+ m.position.set(x,0,z);m.receiveShadow=true;m.renderOrder=1;scene.add(m);return m;
+}
+const foamRings=[];
+function buildGroundDetail(){
+ groundRibbon([[6,6],[8,20],[8,33]],4.6,pflasterTex);
+ groundRibbon([[2,14],[-6,38],[-12,60],[-14,72]],4.2,dirtTex);
+ groundRibbon([[-4,0],[-24,-16],[-42,-32],[-50,-40]],4.0,dirtTex);
+ groundRibbon([[10,8],[24,14],[38,20]],4.2,pflasterTex);
+ groundRibbon([[14,-2],[32,-18],[48,-32]],4.0,dirtTex);
+ groundRibbon([[-2,16],[-18,28],[-26,36]],3.8,dirtTex);
+ groundRibbon([[16,20],[27,30],[34,36]],3.8,dirtTex);
+ groundRibbon([[6,6],[-16,14],[-28,20]],3.6,pflasterTex);
+ groundDisc(6,6,11.4,plazaTex,0.09);
+ groundDisc(-26,36,12.5,plazaTex,0.05);
+ groundRibbon([[300,-16],[310,-30],[322,-41]],5.2,pflasterTex);
+ groundRibbon([[292,-24],[278,-38],[269,-45]],4.2,dirtTex);
+ groundRibbon([[294,-6],[272,12],[252,26],[240,33]],4.4,dirtTex);
+ groundRibbon([[306,-12],[316,0],[326,16]],3.8,dirtTex);
+ groundRibbon([[300,-24],[290,-36],[283,-43]],3.6,pflasterTex);
+ groundRibbon([[312,-20],[330,-24],[344,-24]],3.6,dirtTex);
+ groundDisc(300,-16,14.2,plazaTex,0.09);
+ groundDisc(322,-49,9,plazaTex,0.05);
+ groundRibbon([[-252,-158],[-246,-150],[-238,-146]],4.4,dirtTex);
+ groundRibbon([[-258,-166],[-250,-182],[-242,-194]],4.0,dirtTex);
+ groundRibbon([[-244,-152],[-222,-136],[-204,-122],[-197,-118]],4.2,dirtTex);
+ groundRibbon([[-266,-176],[-278,-162],[-282,-151]],3.6,dirtTex);
+ groundDisc(-268,-182,12,dirtTex,0.06);
+ for(const p of Object.values(PLACES)){
+  const foam=new THREE.Mesh(new THREE.RingGeometry(p.r*0.985,p.r*1.055,72),
+   new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,
+    depthWrite:false,side:THREE.DoubleSide}));
+  foam.rotation.x=-Math.PI/2;foam.position.set(p.x,-0.74,p.z);
+  foam.renderOrder=2;scene.add(foam);foamRings.push(foam);
+ }
+ const dummy=new THREE.Object3D(),tmpC=new THREE.Color();
+ const spots={grass:[],flower:[],stone:[],bush:[],shell:[]};
+ const avoid=[[6,6,13],[300,-16,16],[322,-62,26],[-268,-182,14],[-238,-146,23],
+  [-52,-42,18],[52,-38,15],[34,36,12],[-26,36,13],[268,-50,13]];
+ const clearOf=(x,z)=>avoid.every(a=>dist2d(x,z,a[0],a[1])>a[2]);
+ let guard=0;
+ const want={grass:LITE?850:1300,flower:260,stone:240,bush:150,shell:200};
+ while(guard++<26000){
+  if(Object.keys(want).every(k=>spots[k].length>=want[k]))break;
+  const places=Object.values(PLACES);
+  const p=places[Math.floor(gRnd()*places.length)];
+  const a=gRnd()*Math.PI*2,d=Math.sqrt(gRnd())*p.r*0.99;
+  const x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d,h=groundH(x,z);
+  if(!clearOf(x,z))continue;
+  const slope=Math.abs(groundH(x+1.4,z)-h)+Math.abs(groundH(x,z+1.4)-h);
+  if(h>0.55&&h<9&&slope<1.1){
+   if(spots.grass.length<want.grass&&gRnd()<0.62)spots.grass.push([x,h,z]);
+   else if(spots.flower.length<want.flower&&gRnd()<0.3)spots.flower.push([x,h,z]);
+   else if(spots.bush.length<want.bush&&slope<0.6)spots.bush.push([x,h,z]);
+   else if(spots.stone.length<want.stone)spots.stone.push([x,h,z]);
+  }else if(h>-0.75&&h<0.55){
+   if(spots.shell.length<want.shell&&gRnd()<0.55)spots.shell.push([x,Math.max(h,-0.5),z]);
+   else if(spots.stone.length<want.stone)spots.stone.push([x,Math.max(h,-0.4),z]);
+  }else if(h>=9&&spots.stone.length<want.stone&&slope<2.2)spots.stone.push([x,h,z]);
+ }
+ const mkInst=(list,geo,matFn,place)=>{
+  if(!list.length)return;
+  const im=new THREE.InstancedMesh(geo,matFn(),list.length);
+  list.forEach((s,i)=>{place(s,i);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
+   if(dummy.userData.col)im.setColorAt(i,dummy.userData.col);});
+  im.instanceMatrix.needsUpdate=true;
+  if(im.instanceColor)im.instanceColor.needsUpdate=true;
+  im.receiveShadow=true;scene.add(im);return im;
+ };
+ const std=(rough=0.95)=>new THREE.MeshStandardMaterial({roughness:rough,flatShading:true});
+ mkInst(spots.grass,new THREE.ConeGeometry(0.3,0.72,6),std,s=>{
+  dummy.position.set(s[0],s[1]+0.3,s[2]);dummy.rotation.set((gRnd()-0.5)*0.24,gRnd()*6.3,(gRnd()-0.5)*0.24);
+  const k=0.75+gRnd()*0.9;dummy.scale.set(k,k*(0.85+gRnd()*0.6),k);
+  dummy.userData.col=tmpC.setHSL(0.29+gRnd()*0.05,0.55,0.3+gRnd()*0.16).clone();});
+ mkInst(spots.flower,new THREE.SphereGeometry(0.17,8,6),()=>std(0.7),s=>{
+  dummy.position.set(s[0],s[1]+0.34,s[2]);dummy.rotation.set(0,gRnd()*6.3,0);
+  const k=0.8+gRnd()*0.8;dummy.scale.set(k,k*0.72,k);
+  dummy.userData.col=tmpC.set([0xf59e0b,0xec4899,0xffffff,0xef4444,0xa78bfa][Math.floor(gRnd()*5)]).clone();});
+ mkInst(spots.stone,new THREE.DodecahedronGeometry(0.42,0),std,s=>{
+  dummy.position.set(s[0],s[1]+0.14,s[2]);dummy.rotation.set(gRnd()*3,gRnd()*3,gRnd()*3);
+  const k=0.55+gRnd()*1.25;dummy.scale.set(k,k*0.66,k*(0.7+gRnd()*0.5));
+  dummy.userData.col=tmpC.setHSL(0.09,0.1+gRnd()*0.12,0.42+gRnd()*0.2).clone();});
+ mkInst(spots.bush,new THREE.SphereGeometry(0.78,10,8),std,s=>{
+  dummy.position.set(s[0],s[1]+0.42,s[2]);dummy.rotation.set(0,gRnd()*6.3,0);
+  const k=0.75+gRnd()*0.85;dummy.scale.set(k,k*0.68,k);
+  dummy.userData.col=tmpC.setHSL(0.31+gRnd()*0.04,0.5,0.24+gRnd()*0.12).clone();});
+ mkInst(spots.shell,new THREE.SphereGeometry(0.2,9,6),()=>std(0.55),s=>{
+  dummy.position.set(s[0],s[1]+0.07,s[2]);dummy.rotation.set(0,gRnd()*6.3,0);
+  const k=0.7+gRnd()*0.9;dummy.scale.set(k,k*0.34,k*0.8);
+  dummy.userData.col=tmpC.set([0xfff1e0,0xf6c9d4,0xfde68a,0xe7e5e4][Math.floor(gRnd()*4)]).clone();});
+ return spots;
+}
+
 await bootStep(26,'Inseln');
 /* ---------- Meer, Himmel, Inseln ---------- */
 const seaGeo=new THREE.PlaneGeometry(1500,1500,LITE?24:52,LITE?24:52);
-const sea=new THREE.Mesh(seaGeo,new THREE.MeshLambertMaterial({color:0x1d6fa8,transparent:true,opacity:0.92}));
+const sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x1d7fb8,map:seaTex,roughness:0.32,metalness:0.08,transparent:true,opacity:0.94}));
 sea.rotation.x=-Math.PI/2;sea.position.y=-0.9;scene.add(sea);
 const seaBase=seaGeo.attributes.position.array.slice();
 for(const p of Object.values(PLACES)){
- const isl=addCyl(scene,p.x,-1.72,p.z,p.r*0.94,p.r*1.1,3.44,0xd9c28f,{seg:44,shadow:false});
+ const isl=addCyl(scene,p.x,-1.72,p.z,p.r*0.94,p.r*1.1,3.44,0xd9c28f,{seg:44,shadow:false,
+  material:new THREE.MeshStandardMaterial({map:sandTex,color:0xe8d9ae,roughness:1})});
  isl.receiveShadow=true;
- const beach=addCyl(scene,p.x,-0.85,p.z,p.r*0.93,p.r*1.16,1.7,0xe6d3a3,{seg:44,shadow:false});
+ const beach=addCyl(scene,p.x,-0.85,p.z,p.r*0.93,p.r*1.16,1.7,0xe6d3a3,{seg:44,shadow:false,
+  material:new THREE.MeshStandardMaterial({map:sandTex,color:0xffffff,roughness:1})});
  beach.receiveShadow=true;
  /* Sichtbares Terrain folgt exakt groundH() - sonst schweben Figuren ueber der
     flachen Insel, weil groundH Huegel addiert (Spawn ca. +1,5 m). */
  const tg=new THREE.PlaneGeometry(p.r*2.05,p.r*2.05,LITE?56:96,LITE?56:96);
  tg.rotateX(-Math.PI/2);
- const tp=tg.attributes.position;
+ const tp=tg.attributes.position,tuv=tg.attributes.uv;
+ const tcols=new Float32Array(tp.count*3),tc=new THREE.Color();
  for(let i=0;i<tp.count;i++){
   const wx=p.x+tp.getX(i),wz=p.z+tp.getZ(i);
   const h=groundH(wx,wz);
   tp.setY(i,h<-0.7?-2.45:h+0.02);
+  const slope=(Math.abs(groundH(wx+2.2,wz)-h)+Math.abs(groundH(wx,wz+2.2)-h))/2.2;
+  terrainColor(p,wx,wz,h,slope,tc);
+  tcols[i*3]=tc.r;tcols[i*3+1]=tc.g;tcols[i*3+2]=tc.b;
+  tuv.setXY(i,tuv.getX(i)*p.r*2.05/7,tuv.getY(i)*p.r*2.05/7);
  }
+ tg.setAttribute('color',new THREE.BufferAttribute(tcols,3));
  tg.computeVertexNormals();
- const terrain=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({
-  color:p.name==='Athen'?0x9db877:p.name==='Steinzeit'?0x6fae5a:0x5da85e,flatShading:true,side:THREE.DoubleSide}));
+ const terrain=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({
+  map:groundDetailTex,vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide}));
  terrain.position.set(p.x,0,p.z);terrain.receiveShadow=true;scene.add(terrain);
 }
 /* Solide Hügelkörper unter dem Terrain: keine schwebenden Platten */
@@ -5933,6 +6173,7 @@ hillBody(-52,-42,20,38,11,0x6f8a58);   /* Schlossberg */
 hillBody(-6,72,16,36,7.5,0x6f9a5c);    /* Philosophenweg */
 hillBody(52,-38,15,30,5,0x7a9a68);     /* Raumhafen-Hügel */
 hillBody(-272,-190,18,36,4.5,0x6fae5a);/* Steinzeit-Hügel */
+buildGroundDetail();
 /* Neckar-Fläche + Alte Brücke */
 const river=new THREE.Mesh(new THREE.PlaneGeometry(176,20),
  new THREE.MeshLambertMaterial({color:0x2a7fb8,transparent:true,opacity:0.94}));
@@ -5950,6 +6191,14 @@ river.rotation.x=-Math.PI/2;river.position.set(0,-0.55,42);scene.add(river);
  groundText(scene,'Alte Brücke',8,6.4,42,0.9);
  addDiscovery('bruecke','Alte Brücke',8,42,12);
 }
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(880,24,14),
+ new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  map:canvasTex(256,(g,s)=>{
+   const gr=g.createLinearGradient(0,0,0,s);
+   gr.addColorStop(0,'#2f7fd0');gr.addColorStop(0.45,'#7ec3ee');
+   gr.addColorStop(0.72,'#cfeafb');gr.addColorStop(1,'#fdf3d8');
+   g.fillStyle=gr;g.fillRect(0,0,s,s);})}));
+skyDome.renderOrder=-10;scene.add(skyDome);
 /* Wolken + Sterne */
 for(let i=0;i<(LITE?8:16);i++){
  const c=new THREE.Group();
@@ -6737,7 +6986,7 @@ function defaultLook(id){
 }
 function buildProp(type,color,accent){
  const g=new THREE.Group();const parts={};
- const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:0.68,metalness:0.05,side:THREE.DoubleSide,
   emissive:o.e?c:0x000000,emissiveIntensity:o.e||0,transparent:!!o.op,opacity:o.op||1});
  const add=(geo,c,x,y,z,o={})=>{const m=new THREE.Mesh(geo,M(c,o));m.position.set(x,y,z);
   if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;m.castShadow=!LITE;
@@ -6764,7 +7013,7 @@ function buildProp(type,color,accent){
    cg.computeVertexNormals();}
   const capeMesh=new THREE.Mesh(cg,new THREE.MeshLambertMaterial(
    {color,side:THREE.DoubleSide,transparent:true,opacity:0.96}));
-  capeMesh.castShadow=!LITE;capeMesh.frustumCulled=false;capePivot.add(capeMesh);
+  capeMesh.castShadow=true;capeMesh.frustumCulled=false;capePivot.add(capeMesh);
   add(new THREE.TorusGeometry(0.3,0.05,8,20),accent,0,1.78,-0.1).rotation.x=Math.PI/2.3;
  }else if(type==='wings'){
   /* Fluegel: geformte, gebogene Federflaechen am oberen Ruecken-Anker,
@@ -6799,10 +7048,10 @@ function buildProp(type,color,accent){
    pivot.rotation.y=side*1.12; /* angelegt: Spitzen nach hinten gefaltet */
    pivot.rotation.z=side*0.1;g.add(pivot);
    const main=new THREE.Mesh(wingGeo(1.45,0.95),wingMat);
-   main.scale.x=side;main.castShadow=!LITE;main.frustumCulled=false;pivot.add(main);
+   main.scale.x=side;main.castShadow=true;main.frustumCulled=false;pivot.add(main);
    const lower=new THREE.Mesh(wingGeo(1.0,0.68),wingMat);
    lower.scale.x=side;lower.position.set(side*0.05,-0.34,-0.05);
-   lower.rotation.z=side*-0.28;lower.castShadow=!LITE;lower.frustumCulled=false;pivot.add(lower);
+   lower.rotation.z=side*-0.28;lower.castShadow=true;lower.frustumCulled=false;pivot.add(lower);
    if(side<0)parts.wingL=pivot;else parts.wingR=pivot;
   }
  }else if(type==='sensor'){
@@ -6856,11 +7105,11 @@ function figurePalette(p){
 }
 function paintFigure(model,p){
  const pal=figurePalette(p);const cache={};
- const mat=c=>cache[c]||(cache[c]=new THREE.MeshLambertMaterial(
-  {color:c,flatShading:true}));
+ const mat=c=>cache[c]||(cache[c]=new THREE.MeshStandardMaterial(
+  {color:c,roughness:0.72,metalness:0.03}));
  model.traverse(o=>{
   if(!(o.isMesh||o.isSkinnedMesh))return;
-  o.castShadow=!LITE;o.frustumCulled=false;
+  o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const n=(o.name||'').toLowerCase();
   if(['dress','gown','suit'].includes(p.style)&&/hat|helmet|hood|cape/.test(n))o.visible=false;
   if(['lang','kurz','keine','hut'].includes(p.hairStyle)&&/hat|helmet|hood/.test(n))o.visible=false;
@@ -6884,8 +7133,8 @@ class Figure{
   this.mixer=null;this.actions={};this.current=null;this.state='idle';
   this.modelLoaded=false;this.fallback=false;this.prop=null;this.rings=[];
   this.castT=0;this.abilityT=0;this.waveT=0;this.phase=Math.random()*9;
-  this.shadowDisc=new THREE.Mesh(new THREE.CircleGeometry(0.58,24),
-   new THREE.MeshBasicMaterial({color:0x10231a,transparent:true,opacity:0.34,depthWrite:false}));
+  this.shadowDisc=new THREE.Mesh(new THREE.CircleGeometry(0.66,24),
+   new THREE.MeshBasicMaterial({color:0x0c1f16,transparent:true,opacity:0.42,depthWrite:false}));
   this.shadowDisc.rotation.x=-Math.PI/2;this.shadowDisc.position.y=0.05; /* Welt: Oberflaeche+0.03, kein Z-Fighting */
   this.shadowDisc.renderOrder=2;this.root.add(this.shadowDisc);
   if(opts.nameLabel)groundText(this.root,this.prof.name,0,2.7,0,0.42);
@@ -6909,8 +7158,9 @@ class Figure{
    paintFigure(model,this.prof);
    const sz=this.prof.size||1;
    const bw=this.prof.build==='schlank'?0.82:this.prof.build==='kraeftig'?1.24:1;
-   if(this.prof.adult)model.scale.set(sz*0.86*bw,sz*1.1,sz*0.86*bw);
-   else model.scale.set(sz*bw,sz,sz*bw);
+   model.traverse(o=>{if(o.isBone&&/head/i.test(o.name||''))o.scale.setScalar(0.87);});
+   if(this.prof.adult)model.scale.set(sz*0.8*bw,sz*1.2,sz*0.8*bw);
+   else model.scale.set(sz*0.87*bw,sz*1.15,sz*0.87*bw);
    /* Fuesse exakt auf Boden: Bounding-Box-Unterkante auf y=0 */
    model.updateMatrixWorld(true);
    /* Boden-Kontakt: NUR Beine messen - Umhang-Geometrie haengt unter den Fuessen
@@ -6964,7 +7214,7 @@ class Figure{
  }
  buildAdultOverlay(){
   const p=this.prof;if(!p.adult||this.overlay)return;
-  const g=new THREE.Group();this.overlay=g;const osz=p.size||1;g.scale.set(osz*0.9,osz*1.08,osz*0.9);this.root.add(g);
+  const g=new THREE.Group();this.overlay=g;const osz=p.size||1;g.scale.set(osz*0.84,osz*1.18,osz*0.84);this.root.add(g);
   const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
   const add=(geo,c,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,M(c));
    m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=!LITE;g.add(m);return m;};
@@ -7023,7 +7273,7 @@ class Figure{
   if(p.adult&&['lang','kurz'].includes(hs))return; /* Erwachsenen-Overlay macht das Haar */
   const g=new THREE.Group();const osz=p.size||1;
   const bw=p.build==='schlank'?0.82:p.build==='kraeftig'?1.24:1;
-  g.scale.set(osz*bw,osz,osz*bw);this.root.add(g);this.hairOverlay=g;
+  g.scale.set(osz*bw*0.9,osz*1.13,osz*bw*0.9);this.root.add(g);this.hairOverlay=g;
   const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
   const add=(geo,c,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,M(c));
    m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=!LITE;
@@ -7105,7 +7355,7 @@ class Figure{
   }
   if(this.shadowDisc){
    const air=info.airborne?0.45:1;
-   this.shadowDisc.material.opacity=0.34*air;
+   this.shadowDisc.material.opacity=0.42*air;
    const ss=info.airborne?0.75:1+spd*0.012;
    this.shadowDisc.scale.set(ss,ss,1);
   }
@@ -7361,7 +7611,7 @@ const G={
  wind:{dir:2.2,strength:5.2,t:0},
  dayT:0.36,weather:'klar',weatherT:50,
  flight:null,planet:null,alien:null,orbit:null,
- camYaw:Math.PI,camPitch:0.34,camDist:8.6,
+ camYaw:Math.PI,camPitch:0.27,camDist:7.4,
  keys:{},stick:{x:0,y:0,active:false,id:null},
  interactTarget:null,monolith:null,monolithT:0,
  bridgeAnim:null,sheetOpen:false,selectOpen:true
@@ -7546,11 +7796,13 @@ function useAbility(){
   pushBuffer(1);
  }else if(ab.id==='harmonic_volley'){
   for(const off of[-15,0,15])spawnProjectile(G.lastElement,off*Math.PI/180,1.4);
- }else if(ab.id==='lichtsegen'){
-  G.energy=clamp(G.energy+55,0,100);G.buffs.lichtsegen=ab.duration;
-  G.bufferTimer=Math.max(G.bufferTimer,3.0);
+ }else if(ab.id==='element_herrschaft'){
+  G.energy=clamp(G.energy+40,0,100);G.buffs.element_herrschaft=ab.duration;
+  G.cds=[0,0,0,0];
+  for(let e=0;e<4;e++)spawnProjectile(e,(e-1.5)*0.16,1.15);
+  G.buffer=[0,1,2,3];fireCombo('Aether Surge');
   const ring=new THREE.Mesh(new THREE.TorusGeometry(3.6,0.13,8,44),
-   new THREE.MeshLambertMaterial({color:0xf6dd8f,emissive:0xf6dd8f,emissiveIntensity:1}));
+   new THREE.MeshStandardMaterial({color:0xf6dd8f,emissive:0xf6dd8f,emissiveIntensity:1,roughness:0.4}));
   ring.rotation.x=Math.PI/2;ring.position.set(player.x,player.y+0.35,player.z);scene.add(ring);
   bursts.push({pts:ring,vel:null,life:ab.duration,ring:true});
  }else if(ab.id==='chakra_nova'){
@@ -7721,12 +7973,12 @@ function registerInteractions(){
  addInteract(306,-12,4,'Sprechen: Christine Fee',()=>openNpcDialog('Christine Fee',
   '„Die Agora atmet langsam. Eric sagt, meine Ätherblüte und seine Arkane Leitung seien zwei Hälften eines Rings. Er übertreibt – aber nur ein bisschen. Meditiere hier, dann fließt deine Energie doppelt so ruhig zurück.“'));
  addInteract(-252,-158,4,'Sprechen: Robin Hood',()=>openNpcDialog('Robin Hood',
-  '„Die Seven Refuges halten den Wald zusammen. Vom Bauplatz aus wächst deine Stadt, Epoche für Epoche. Mein erwachsenes Ich sucht Laura – ich hüte den Ordenswald.“'));
+  '„Die Seven Refuges halten den Wald zusammen. Vom Bauplatz aus wächst deine Stadt, Epoche für Epoche. Mein erwachsenes Ich sucht Maya – ich hüte den Ordenswald.“'));
  addInteract(-236,-192,4,'Sprechen: Doris',()=>openNpcDialog('Doris',
   '„Struktur ist Freundschaft mit der Zeit. Erde in den Puffer, dann Luft – Sandstorm trägt dich.“'));
  addInteract(-10,68,4,'Sprechen: Simon',()=>openNpcDialog('Simon',
   '„Wind ist nur Wasser, das es eilig hat. Trimm das Segel auf etwa zwei Drittel, dann läuft das Schiff.“'));
- addInteract(60,-24,4.4,'Sprechen: Laura',()=>openLauraDialog());
+ addInteract(60,-24,4.4,'Sprechen: Maya · Herrin der 4 Elemente',()=>openMayaDialog());
  addInteract(2,16,4.4,'Sprechen: Robin',()=>openRobinDialog());
  addInteract(39,-23,4.4,'Sprechen: Siva',()=>openNpcDialog('Siva',
   '„Handeln heißt: Wert erkennen, bevor andere ihn sehen. Drei Aufträge und 120 Coins – dann gehören dir die Sterne.“'));
@@ -7941,6 +8193,55 @@ function refreshWeapon(){
  addBox(g,0,0.42,0,0.42,0.07,0.07,0xd9a83c);
  g.rotation.z=0.5;scene.add(g);weaponMesh=g;weaponId=id;
 }
+
+/* Mayas Katze: Begleiterin der Herrin der 4 Elemente.
+   Folgt Maya als Spielfigur, sitzt sonst bei Maya am Access Point. */
+function buildCat(){
+ const g=new THREE.Group();
+ const fur=0x3f3a44,cream=0xf3e9d2;
+ addSphere(g,0,0.34,0,0.34,fur,{scale:[0.82,0.72,1.3]});
+ addSphere(g,0,0.52,0.42,0.24,fur);
+ addSphere(g,0,0.44,0.58,0.13,cream,{scale:[0.9,0.7,0.7],shadow:false});
+ for(const sx of[-1,1]){
+  const ear=addCone(g,sx*0.14,0.78,0.38,0.1,0.26,fur);ear.rotation.z=sx*-0.16;
+  addSphere(g,sx*0.09,0.56,0.62,0.035,0x7dd3fc,{e:0.9,shadow:false});
+  addCyl(g,sx*0.16,0.16,0.3,0.055,0.065,0.32,fur);
+  addCyl(g,sx*0.16,0.16,-0.3,0.055,0.065,0.32,fur);
+  addSphere(g,sx*0.16,0.05,0.38,0.085,cream,{scale:[1,0.55,1.3],shadow:false});
+ }
+ const tail=new THREE.Group();tail.position.set(0,0.42,-0.42);g.add(tail);
+ const t1=addCyl(tail,0,0.16,-0.1,0.045,0.06,0.5,fur);t1.rotation.x=0.85;
+ const t2=addCyl(tail,0,0.42,-0.28,0.04,0.05,0.42,fur);t2.rotation.x=0.25;
+ addSphere(tail,0,0.62,-0.32,0.07,cream,{shadow:false});
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(0.42,20),
+  new THREE.MeshBasicMaterial({color:0x10231a,transparent:true,opacity:0.3,depthWrite:false}));
+ disc.rotation.x=-Math.PI/2;disc.position.y=0.04;disc.renderOrder=2;g.add(disc);
+ g.userData.tail=tail;return g;
+}
+const mayaCat=buildCat();mayaCat.position.set(61.6,groundH(61.6,-22.4),-22.4);scene.add(mayaCat);
+function updateMayaCat(dt,tNow){
+ const asPlayer=player.id==='laura'&&player.mode==='walk';
+ mayaCat.visible=player.zone==='world'||asPlayer;
+ if(!mayaCat.visible)return;
+ let tx,tz,ty;
+ if(asPlayer){
+  tx=player.x-Math.sin(player.heading)*1.9+Math.cos(player.heading)*1.15;
+  tz=player.z-Math.cos(player.heading)*1.9-Math.sin(player.heading)*1.15;
+  ty=player.zone==='world'?surfaceH(tx,tz,mayaCat.position.y+1.6):player.y;
+ }else{tx=61.6;tz=-22.4;ty=surfaceH(tx,tz,groundH(tx,tz)+1.6);}
+ const d=dist2d(mayaCat.position.x,mayaCat.position.z,tx,tz);
+ const k=d>16?1:Math.min(1,dt*(d>3?3.4:2.0));
+ const ox=mayaCat.position.x,oz=mayaCat.position.z;
+ mayaCat.position.x=lerp(mayaCat.position.x,tx,k);
+ mayaCat.position.z=lerp(mayaCat.position.z,tz,k);
+ const moving=dist2d(ox,oz,mayaCat.position.x,mayaCat.position.z)>0.004;
+ mayaCat.position.y=lerp(mayaCat.position.y,
+  ty+(moving?Math.abs(Math.sin(tNow*9))*0.07:0),Math.min(1,dt*7));
+ if(moving)mayaCat.rotation.y=Math.atan2(mayaCat.position.x-ox,mayaCat.position.z-oz);
+ else if(!asPlayer)mayaCat.rotation.y=-2.2+Math.sin(tNow*0.6)*0.25;
+ if(mayaCat.userData.tail)mayaCat.userData.tail.rotation.z=Math.sin(tNow*2.6)*0.32;
+}
+
 function updateCompanion(dt,tNow){
  refreshCompanion();refreshWeapon();
  if(companionMesh){
@@ -7951,7 +8252,7 @@ function updateCompanion(dt,tNow){
   companionMesh.position.x=lerp(companionMesh.position.x,tx,k);
   companionMesh.position.z=lerp(companionMesh.position.z,tz,k);
   const fly=companionId==='sterneneule'||companionId==='sternendrache';
-  const baseY=player.zone==='world'?groundH(companionMesh.position.x,companionMesh.position.z):player.y;
+  const baseY=player.zone==='world'?surfaceH(companionMesh.position.x,companionMesh.position.z,companionMesh.position.y+1.6):player.y;
   companionMesh.position.y=lerp(companionMesh.position.y,
    baseY+(fly?1.9+Math.sin(tNow*3.1)*0.22:Math.abs(Math.sin(tNow*7))*0.09),Math.min(1,dt*5));
   companionMesh.rotation.y=player.heading;
@@ -8330,8 +8631,8 @@ function openEricDialog(){
   '<p>„Willkommen in Universal. Drei Inseln, ein Meer und über uns die Sterne – '+
   'und du bleibst immer dieselbe Figur, wohin du auch gehst.“</p>'+
   '<p>„Ich führe den Orden der Sieben Zufluchten – geheim, versteht sich. Christine steht an meiner Seite, '+
-  'Doris, Simon, Siva, Robin und Laura sind unsere Hüter. Unser Zeichen: sieben Ringe, ein Licht. '+
-  'Laura ist am Access Point erschienen, und Robin sucht sie durch alle Epochen.“</p>'+
+  'Doris, Simon, Siva, Robin und Maya sind unsere Hüter. Unser Zeichen: sieben Ringe, ein Licht. '+
+  'Maya ist am Access Point erschienen, und Robin sucht sie durch alle Epochen.“</p>'+
   '<p>„Wirke die vier Elemente: Wasser, Erde, Feuer, Luft. Wasser mit Feuer wird Steam, '+
   'Erde mit Luft wird Sandstorm – und alle vier zusammen zünden den Aether Surge. '+
   'Warte kurz, wenn eine Teil-Kombo leuchtet: Kommt der Rest dazu, gewinnt der Surge.“</p>'+
@@ -8342,11 +8643,11 @@ function openEricDialog(){
   '<button class="chip" data-act="ericQuest">Aufträge ansehen</button>'+
   '<button class="chip" data-act="close">Bis später</button></div>');
 }
-function openLauraDialog(){
+function openMayaDialog(){
  const npc=NPCS.find(n=>n.id==='laura');if(npc)npc.fig.waveT=1.8;
  missionEvent('talk_laura');
- openSheet('Laura · Hüterin des Lichts',
-  '<p>„Du hast mich gefunden. Ich bin Laura – der Orden der Sieben Zufluchten nennt mich seine Hüterin des Lichts, '+
+ openSheet('Maya · Herrin der 4 Elemente',
+  '<p>„Du hast mich gefunden. Ich bin Maya – der Orden der Sieben Zufluchten nennt mich seine Herrin der 4 Elemente, '+
   'doch mein Licht gehört niemandem. Es leuchtet für alle, die suchen.“</p>'+
   '<p>„Robin sucht mich zwischen den Epochen. Eric und Christine halten den Orden zusammen, '+
   'Doris, Simon und Siva hüten die Ringe. Wirke die vier Elemente, dann antworten die Chakra-Ringe.“</p>'+
@@ -8356,7 +8657,7 @@ function openRobinDialog(){
  const npc=NPCS.find(n=>n.id==='robin_adult');if(npc)npc.fig.waveT=1.8;
  missionEvent('talk_robin');
  openSheet('Robin',
-  '<p>„Du hast Laura gesehen? Weißes Kleid, blondes Lockenhaar, Licht wie Morgengrauen? '+
+  '<p>„Du hast Maya gesehen? Weißes Kleid, blondes Lockenhaar, Licht wie Morgengrauen? '+
   'Ich suche sie durch Steinzeit, Athen und Heidelberg – der Orden schickt mich, aber mein Herz wäre auch allein gegangen.“</p>'+
   '<p>„Sag ihr: Robin kommt. Über das Meer nach Athen zuerst – Christine wartet dort, '+
   'und Eric vermisst sie mehr, als ein Ordensmeister zugeben darf.“</p>'+
@@ -8367,7 +8668,7 @@ function openStoryIntro(){
   '<p>Ein geheimer Orden hütet die sieben Zufluchten und die Chakra-Ringe: '+
   '<b>Magic Eric</b>, der Ordensmeister, und <b>Christine Fee</b> an seiner Seite – '+
   'seine Arkane Leitung, ihre Ätherblüte. Doris, Simon und Siva sind seine Hüter.</p>'+
-  '<p><b>Laura</b>, die Hüterin des Lichts im weißen Kleid, ist am Access Point erschienen. '+
+  '<p><b>Maya</b>, die Herrin der 4 Elemente im weißen Kleid, ist am Access Point erschienen. '+
   '<b>Robin</b> im dunkelblauen Anzug sucht sie zwischen Steinzeit, Athen, Heidelberg und den Element-Planeten.</p>'+
   '<p>Deine Reise beginnt in Heidelberg. Folge dem feinen Lichtstrahl unten – er zeigt deine Story-Mission.</p>'+
   '<p><button class="pillBtn" data-act="close">Reise beginnen</button> '+
@@ -8978,19 +9279,28 @@ function updatePlayer(dt){
    player.vy=8.8;player.grounded=false;player.coyote=0;player.jumpBuffer=0;
   }
   const glide=G.buffs.gale_dash>0?0.35:1;
-  if(player.grounded&&player.vy<=0&&player.y<=floorY+0.08&&player.y>=floorY-0.4){
-   /* Grounding pro Frame: y = surfaceH(x,z) - footSink 0.02, Lerp 0.4.
-      Nur am Boden; Sprung/Flug/Gale Dash (grounded=false) bleibt frei. */
-   player.y=lerp(player.y,floorY-0.02,1-Math.pow(0.6,dt*60));
+  /* Grounding: Fuesse immer auf dem Boden. Step-up bis 0,9 m (Treppen/
+     Plattformen), hoehere Kante am Boden = Wand, bergab Kontakt bis 2,4 m,
+     Sprung/Flug/Gale Dash bleibt frei. */
+  if(player.grounded&&player.vy<=0&&floorY>player.y+0.92&&player.zone==='world'){
+   if(player._px!==undefined){player.x=player._px;player.z=player._pz;}
+  }
+  const floor2=zoneGroundY(player.x,player.z);
+  const floorY2=waterY!==null?Math.max(floor2,waterY):floor2;
+  if(player.grounded&&player.vy<=0&&player.y<=floorY2+0.92&&player.y>=floorY2-2.4){
+   const targetY=floorY2-0.02,diff=targetY-player.y;
+   player.y=Math.abs(diff)<0.015?targetY
+    :lerp(player.y,targetY,1-Math.pow(0.35,dt*60));
    player.vy=0;
   }else{
    player.vy-=22*glide*dt;
    if(glide<1)player.vy=Math.max(player.vy,-3.2);
    player.y+=player.vy*dt;
-   if(player.y<=floorY){
-    player.y=floorY;player.vy=0;player.grounded=true;
-   }else if(player.y>floorY+0.08)player.grounded=false;
+   if(player.y<=floorY2&&player.vy<=0){
+    player.y=floorY2-0.02;player.vy=0;player.grounded=true;
+   }else if(player.y>floorY2+0.08)player.grounded=false;
   }
+  player._px=player.x;player._pz=player.z;
   }
   /* Zonengrenzen */
   if(player.zone==='interior'){player.x=clamp(player.x,IX-41,IX+41);player.z=clamp(player.z,IZ-15,IZ+15);}
@@ -9059,6 +9369,13 @@ function updatePlayer(dt){
  if(player.fig){
   player.fig.root.position.set(player.x,player.y,player.z);
   player.fig.root.rotation.y=player.heading;
+  if(player.mode==='walk'&&player.zone==='world'&&player.grounded&&!player.swimming){
+   const hx=Math.sin(player.heading),hz=Math.cos(player.heading);
+   const ahead=groundH(player.x+hx*0.9,player.z+hz*0.9);
+   const behind=groundH(player.x-hx*0.9,player.z-hz*0.9);
+   const tilt=clamp(Math.atan2(behind-ahead,1.8),-0.2,0.2);
+   player.fig.root.rotation.x=lerp(player.fig.root.rotation.x,tilt,Math.min(1,dt*8));
+  }
   player.fig.update(dt,{speed:player.mode==='walk'?player.speed:0,
    airborne:!player.grounded&&player.mode==='walk',
    chakra:S.chakra,meditating:player.meditating,baseY:player.y});
@@ -9239,7 +9556,10 @@ function updateSystems(dt){
   pos.needsUpdate=true;
  }
  if(shipFlagMesh)shipFlagMesh.rotation.y=Math.sin(tNow*5)*0.4;
- /* Meer-Wellen */
+ /* Meer-Wellen + Textur + Schaumrand */
+ seaTex.offset.x=(tNow*0.008)%1;seaTex.offset.y=(tNow*0.005)%1;
+ foamRings.forEach((f,i)=>{const k=1+Math.sin(tNow*1.15+i*2.1)*0.006;
+  f.scale.set(k,k,1);f.material.opacity=0.38+0.18*Math.sin(tNow*1.15+i*2.1);});
  if(!LITE||Math.random()<0.5){
   const pos=seaGeo.attributes.position;
   for(let i=0;i<pos.count;i++){
@@ -9269,7 +9589,7 @@ function updateSystems(dt){
   }
   p.g.position.set(p.x,0.32+Math.abs(Math.sin(tNow*7+p.phase))*0.045,p.z);
  }
- updateCompanion(dt,tNow);
+ updateCompanion(dt,tNow);updateMayaCat(dt,tNow);
  /* NPCs: ansehen + winken */
  for(const npc of NPCS){
   const d=dist2d(player.x,player.z,npc.x,npc.z);
@@ -9281,7 +9601,9 @@ function updateSystems(dt){
   }
   /* Grounding pro Frame: y = surfaceH - footSink, sanft gelerpt */
   {const gy=npc.fixedY!==null?npc.fixedY:surfaceH(npc.x,npc.z,npc.fig.root.position.y+2)-0.02;
-   npc.fig.root.position.y=lerp(npc.fig.root.position.y,gy,1-Math.pow(0.6,dt*60));}
+   const dy=gy-npc.fig.root.position.y;
+   npc.fig.root.position.y=Math.abs(dy)<0.02?gy
+    :lerp(npc.fig.root.position.y,gy,1-Math.pow(0.3,dt*60));}
   npc.fig.update(dt,{speed:0,chakra:3});
  }
  /* Wetter + Tag/Nacht */
@@ -9294,10 +9616,13 @@ function updateSystems(dt){
  if(player.diving){bg.set(0x155e8a);}
  scene.background.copy(bg);
  scene.fog.color.copy(bg);
+ skyDome.visible=!inSpace&&!player.diving;
+ skyDome.position.set(player.x,0,player.z);
+ skyDome.material.color.setScalar(0.12+0.88*dayF);
  scene.fog.near=player.diving?2:inSpace?260:180;
  scene.fog.far=player.diving?90:inSpace?1100:720;
- sun.intensity=inSpace?1.5:1.9*dayF;
- hemi.intensity=inSpace?0.55:0.32+0.68*dayF;
+ sun.intensity=inSpace?1.9:2.7*dayF;
+ hemi.intensity=inSpace?0.6:0.3+0.65*dayF;
  stars.material.opacity=inSpace?1:clamp(0.85-dayF,0,0.9);
  stars.position.set(player.x,0,player.z);
  sun.position.set(player.x+Math.cos(sunA)*220,Math.max(28,Math.sin(sunA)*260),player.z+90);
@@ -9353,7 +9678,7 @@ function updateHud(dt){
 }
 const camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
 function updateCamera(dt){
- camTarget.set(player.x,player.y+1.75,player.z);
+ camTarget.set(player.x,player.y+1.88,player.z);
  const dist=player.mode==='sail'?17:player.mode==='car'?13:G.camDist;
  camPos.set(
   camTarget.x-Math.sin(G.camYaw)*Math.cos(G.camPitch)*dist,
@@ -9463,7 +9788,8 @@ window.__U17={
  openTrader:(id='mara')=>{openTrader(id,'Händler');return getState();},
  story:()=>({chapter:currentMission().chapter||null,mission:currentMission().id,
   chapters:MISSIONS.map(m=>m.chapter||m.title)}),
- talkLaura:()=>{teleport(60,-21,'world');openLauraDialog();return getState();},
+ talkMaya:()=>{teleport(60,-21,'world');openMayaDialog();return getState();},
+  talkLaura:()=>{teleport(60,-21,'world');openMayaDialog();return getState();},
  talkRobin:()=>{teleport(2,13,'world');openRobinDialog();return getState();},
  openMenu:()=>{openMenu();return getState();},
  openShop:()=>{openShop();return getState();},
