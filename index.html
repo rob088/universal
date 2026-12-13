@@ -441,6 +441,52 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cityZoom{position:absolute;right:10px;top:52px;display:flex;flex-direction:column;gap:6px}
 .cityZoom button{width:44px;height:44px;border-radius:12px;border:3px solid #7c4a12;background:linear-gradient(#f2b35c,#d98a2b);color:#3a2408;font-size:20px;font-weight:950;cursor:pointer;box-shadow:0 3px 0 #7c4a12}
 .cityCanvas{touch-action:none;transform-origin:50% 50%}
+
+/* Steinzeit separat + R.Brandt Ausbau */
+#stratScreen{position:fixed;inset:0;z-index:60;display:none;background:#79b657;flex-direction:column}
+#stratScreen.on{display:flex}
+#stratTop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:calc(8px + var(--sat)) 10px 8px;background:#173a2a;color:#fff;font-weight:800;font-size:14px}
+#stratTop span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px}
+#stratTop .stratQuest{background:#ffd94d;color:#173a2a}
+#stratCv{flex:1;width:100%;min-height:0;object-fit:cover;touch-action:manipulation}
+#stratPanel{background:#fff8e6;border-top:4px solid #173a2a;padding:10px;display:flex;flex-wrap:wrap;gap:8px;max-height:32dvh;overflow-y:auto}
+#stratPanel button{border:3px solid #173a2a;border-radius:14px;background:#fff;padding:10px 12px;font-weight:850;box-shadow:3px 3px 0 #173a2a;cursor:pointer;text-align:left}
+#stratPanel button small{display:block;font-weight:650;color:#38618c}
+#stratPanel button:disabled{opacity:.45}
+#stratPanel p{width:100%;margin:2px 0;font-weight:700;color:#173a2a}
+#stratBar{display:flex;flex-wrap:wrap;gap:7px;padding:9px calc(9px + var(--sar)) calc(9px + var(--sab));background:#173a2a}
+#stratBar button{flex:1;min-width:96px;border:3px solid #000;border-radius:14px;background:#e8d9b8;padding:12px 6px;font-weight:900;cursor:pointer}
+#stratBar button.on{background:#ffd94d}
+#stratBar .stratExit{background:#8fd3ff}
+.weltMark{text-align:center;font-family:"Philosopher",serif;font-size:38px;font-weight:900;color:#14532d;letter-spacing:.02em;margin:8px 0}
+.weltMark span{color:#16a34a;font-size:46px}
+.weltMark small{display:block;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#38618c}
+.weltGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin:10px 0}
+.weltCard{border:3px solid #14532d;border-radius:16px;background:#f0fff4;padding:12px;text-align:left;font-weight:850;box-shadow:3px 3px 0 #14532d;cursor:pointer;color:#173a2a}
+.weltCard small{display:block;font-weight:650;color:#38618c;margin-top:3px}
+.weltCard .weltGo{color:#16a34a;font-weight:900}
+.coachPath{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;margin:10px 0}
+.coachStation{flex:1;min-width:128px;border:3.5px solid #000;border-radius:18px;background:#fff;padding:12px;font-weight:850;box-shadow:3px 3px 0 #000;cursor:pointer;color:#10233f}
+.coachStation span{display:flex;width:42px;height:42px;border-radius:50%;background:var(--cc);border:3px solid #000;align-items:center;justify-content:center;font-size:20px;margin-bottom:6px}
+.coachStation small{display:block;color:#38618c;font-weight:650}
+.coachStation.big{flex:1.5;background:#fff3c4}
+.abundIn{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:13px;border:3px solid #7c3aed;border-radius:14px;font-size:16px;font-weight:700}
+.beatCtl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0;font-weight:800}
+.beatGrid{overflow-x:auto;padding-bottom:6px}
+.beatRow{display:flex;gap:3px;align-items:center;margin:4px 0;min-width:560px}
+.beatRow>span{width:86px;flex:none;font-weight:850}
+.beatCell{flex:1;height:34px;border:2.5px solid #123a6d;border-radius:8px;background:#e8fbff;cursor:pointer;padding:0}
+.beatCell.beat4{border-color:#000}
+.beatCell.on{background:#ffd94d}
+.beatCell.now{outline:3px solid #e11d48}
+.beatPads{display:flex;gap:8px;margin:12px 0}
+.beatPads button{flex:1;padding:20px 4px;border:3px solid #123a6d;border-radius:14px;background:#fff;font-weight:900;box-shadow:3px 3px 0 #123a6d;cursor:pointer}
+.cockpitSteer{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;margin-top:9px;color:#eaf2ff;font-weight:800}
+.cockpitSteer input{width:130px;vertical-align:middle}
+#cockpitPilot{color:#8fd3ff}
+.pilotDot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;vertical-align:-2px;margin-right:5px}
+#cockpitScreen.boot #cockpitDash{animation:ckBoot .7s ease-out}
+@keyframes ckBoot{from{transform:translateY(46px);opacity:.2}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -10302,6 +10348,7 @@ function openCity(sel){
  const quest='<button type="button" class="cityQuest" data-city="quest" aria-label="Quest ansehen">'+
   '<span class="face">🧙<span class="bang">!</span></span><span class="qlab">Quest</span></button>';
  const bar='<div class="cityBar"><button type="button" class="back3d" data-city="back3d">🌍 Zur 3D-Welt</button>'+
+  '<button type="button" class="back3d" data-city="full">▶ Komplett einsteigen</button>'+
   '<button type="button" data-city="buildmenu">🔨 Bau-Menü</button>'+
   '<button type="button" data-city="research">🧪 Forschung</button>'+
   '<button type="button" data-city="map">🧭 Karte</button>'+
@@ -10367,6 +10414,7 @@ function openCity(sel){
    body.querySelectorAll('[data-city]').forEach(btn=>btn.onclick=()=>{
     const act=btn.dataset.city;
     if(act==='back3d'){closeSheet();toast('🌍 Zurück in der 3D-Welt',2600);return;}
+    if(act==='full'){openStrategy();return;}
     if(act==='zoomin'||act==='zoomout'||act==='zoomreset'){
      const v=city2d.view;
      if(act==='zoomin')v.z=Math.min(2.6,v.z*1.25);
@@ -11354,6 +11402,10 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='planetAsk'){const [pp,pe,ti]=String(id).split(':');openPlanetPerson(pp,pe,Number(ti));}
  else if(act==='planetTask'){const [pp,pe]=String(id).split(':');claimPlanetTask(pp,pe);}
  else if(act==='planetBack'){const pp=PREVIEW_PLANETS.find(x=>x.id===id);if(pp)openPreviewPlanet(pp);}
+ else if(act==='weltFormat'){window.open('https://weltvision.org/','_blank','noopener');}
+ else if(act==='beatOpen')openBeatStudio();
+ else if(act==='abundStation')openAbundStation(id);
+ else if(act==='abundSave')saveAbundStation(id);
  else if(act==='planetYt'){window.open('https://www.youtube.com/results?search_query=Leon+Hendrix+How+to+fix+your+life','_blank','noopener');}
  else if(act==='crew')openCrewChat(id);
  else if(act==='crewList')openCrewList();
@@ -12028,7 +12080,7 @@ function updateSystems(dt){
  }else windLine.style.display='none';
  /* Flug */
  if(G.flight){
-  G.flight.t+=dt;
+  G.flight.t+=dt*((typeof cockpit!=='undefined'&&cockpit.steer)?cockpit.steer.throttle:1);
   const dest=G.flight.dest,sph=planetSpheres[dest.id];
   if(sph){
    const k=1+Math.sin(Math.min(1,G.flight.t/G.flight.dur)*Math.PI)*0.55;
@@ -12745,7 +12797,11 @@ const PREVIEW_PLANETS=[
  {id:'composer',name:'Composer Planet',side:'mitte',col:'#a7c8f2',x:0.57,y:0.52,r:24,
   desc:'Beethoven und Mozart, live im Browser synthetisiert. Tippen zum Dirigieren.'},
  {id:'abundance',name:'Abundance Planet',side:'mitte',col:'#c3a7f2',x:0.45,y:0.66,r:22,
-  desc:'Ein Ort für Fülle-Denken: Dankbarkeit, Wachstum und Großzügigkeit.'}];
+  desc:'Ein Ort für Fülle-Denken: Dankbarkeit, Wachstum und Großzügigkeit.'},
+ {id:'weltvision',name:'welTVision Planet',side:'mitte',col:'#57c785',x:0.50,y:0.16,r:28,
+  desc:'welTVision – das inspirierende Medienportal. Stella die Fee und Simon / Courtier begrüßen dich.'},
+ {id:'aiplanet',name:'AI Planet · kommt später',side:'mitte',col:'#cbd5e1',x:0.64,y:0.18,r:15,locked:true,
+  desc:'Reservierter Orbit-Platz. Der AI Planet kommt später.'}];
 
 /* R.Brandt-Planeten gefuellt: sprechbare NPCs, Coaching-Stationen,
    Tagesaufgaben, Fortschritt/Coins. Eigene Texte, keine Zitate,
@@ -12813,7 +12869,29 @@ const PLANET_PEOPLE={
   {id:'sokrates2',name:'Sokrates',role:'Fülle · Dankbarkeit',col:'#c3a7f2',hi:'Fülle beginnt mit dem Blick auf das, was schon da ist.',
    task:'Notiere heute drei Dinge, für die du dankbar bist.',qa:[['Was ist Fülle?','Genug erkennen, teilen können und weiter wachsen.']]},
   {id:'hermetik2',name:'Hermetik',role:'Fülle · Ausgleich',col:'#a78bfa',hi:'Geben und Nehmen stehen in Beziehung. Suche den Ausgleich.',
-   task:'Tue heute jemandem einen kleinen Gefallen ohne Gegenleistung.',qa:[['Warum teilen?','Weil Verbindung wächst, wenn man nicht alles festhält.']]}],
+   task:'Tue heute jemandem einen kleinen Gefallen ohne Gegenleistung.',qa:[['Warum teilen?','Weil Verbindung wächst, wenn man nicht alles festhält.']]},
+  {id:'tara',name:'Dr. Tara Swart',role:'Abundance · Denken & Handeln',col:'#e9d5ff',
+   hi:'Fülle beginnt im Kopf und wird durch Handlung echt. Dankbarkeit und ein Action Board helfen dabei.',
+   task:'Schreibe drei Dinge auf, für die du dankbar bist, und einen nächsten Schritt auf dein Action Board.',
+   qa:[['Abundance oder Scarcity?','Mangel-Denken verengt, Fülle-Denken öffnet. Prüfe deine Gedanken und handle dann konkret.'],
+       ['Was ist ein Action Board?','Ziel sichtbar machen, nächsten Schritt festhalten, täglich kurz ansehen und handeln.']]}],
+ weltvision:[
+  {id:'stella',name:'Stella, die Fee',role:'welTVision · Licht & Wünsche',col:'#57c785',
+   hi:'Willkommen auf dem welTVision Planeten! Ich zeige dir unsere Formate: AUF!tauen, AUF!leuchten, RealTalk und mehr.',
+   task:'Wünsche dir heute etwas Gutes für einen anderen Menschen und tue einen kleinen Schritt dafür.',
+   qa:[['Was ist welTVision?','Das inspirierende Medienportal: Gespräche, Musik und Menschen mit eigenem Weg.'],
+       ['Welche Formate gibt es?','AUF!tauen, AUF!leuchten, RealTalk, Show!UP, Blitz!Licht, Up!Date und Xchange. Tippe eine Karte an.'],
+       ['Deine Licht-Mission?','Einen Wunsch für jemand anderen wählen und heute einen kleinen Schritt dafür tun.']]},
+  {id:'courtier',name:'Simon / Courtier',role:'Musik · RealTalk · Krevolution',col:'#16a34a',
+   hi:'Musik kann Menschen aufwecken. Schreib deine Idee auf, bevor sie verfliegt.',
+   task:'Notiere heute eine eigene Idee als Song- oder Video-Skizze: Titel, Gefühl, erste Zeile.',
+   qa:[['Was ist Krevolution?','Kreativität als friedliche Veränderung: erst im Herzen, dann in der Welt.'],
+       ['Wie entsteht ein Song?','Aus einem ehrlichen Gefühl, einer Melodie und dem Mut, sie zu zeigen.'],
+       ['Was ist RealTalk?','Echte Gespräche ohne Maske – zuhören, fragen, verstehen.']]},
+  {id:'nova3',name:'Nova von welTVision',role:'Redaktion · Programm',col:'#86efac',
+   hi:'Ich führe dich durchs Programm. Jede Format-Karte öffnet erst auf dein Tippen die Seite.',
+   task:'Schau dir heute ein Format an und notiere einen Satz, der dich inspiriert.',
+   qa:[['Wo schaue ich?','Tippe unten eine Format-Karte an – sie öffnet welTVision in einem neuen Tab.']]}],
  comic:[
   {id:'blip',name:'Blip',role:'Comic-Crew',col:'#f2a7c3',hi:'Piep! Bereit für ein Abenteuer in Panels?',task:'Zeichne heute eine kleine Szene aus deinem Tag.',
    qa:[['Was machen wir hier?','Geschichten erfinden, lachen und die Planeten erkunden.']]}],
@@ -12897,12 +12975,12 @@ function renderCockpitBtns(){
   '<h4>Free Flight · rechts Coachings (gold)</h4>'+
   PREVIEW_PLANETS.filter(p=>p.side==='rechts').map(p=>chip('preview',p.id,'● '+p.name,'#D8C38A')).join('')+
   '<h4>Free Flight · Mitte</h4>'+
-  PREVIEW_PLANETS.filter(p=>p.side==='mitte').map(p=>chip('preview',p.id,'● '+p.name,p.col)).join('');
+  PREVIEW_PLANETS.filter(p=>p.side==='mitte').map(p=>p.locked?'<button type="button" class="cockpitChip" disabled style="background:#cbd5e1;opacity:.65">● '+p.name+'</button>':chip('preview',p.id,'● '+p.name,p.col)).join('');
 }
 function openCockpit(mode){
- cockpit.open=true;cockpit.mode=mode||cockpit.mode||'idle';
+ cockpit.open=true;cockpit.mode=mode||cockpit.mode||'idle';cockpit.steer&&(cockpit.steer.boot=Date.now());
  closeSheet();
- $('cockpitScreen').classList.add('on');
+ $('cockpitScreen').classList.add('on');$('cockpitScreen').classList.remove('boot');void $('cockpitScreen').offsetWidth;$('cockpitScreen').classList.add('boot');if(typeof updatePilot==='function')updatePilot();
  if(cockpit.mode==='fly'&&G.flight)cockpit.dest=G.flight.dest;
  renderCockpitBtns();drawCockpit();
 }
@@ -12935,8 +13013,8 @@ function flyPreview(id){
  G.flight={dest:{id:'pv_'+p.id,name:p.name,preview:p},t:0,dur:7,kind:'preview'};
  S.stats.flights++;questEvent('fly');save();closeSheet();
  if(player.zone==='world')teleport(IX+32,IZ,'interior',0,Math.PI/2);
- cockpit.dest=G.flight.dest;cockpit.targets=false;openCockpit('fly');
- toast('Flug: '+p.name+' …',3600);
+ cockpit.dest=G.flight.dest;cockpit.targets=false;if(cockpit.steer)cockpit.steer.lock=p.name;openCockpit('fly');
+ toast('🎯 Ziel-Lock: '+p.name+' · Ziehen lenkt, Schub-Regler unten',3600);
  return true;
 }
 function openPreviewPlanet(p){
@@ -12946,7 +13024,7 @@ function openPreviewPlanet(p){
  openSheet('● '+p.name+' · Free Flight',
   '<div class="crewPanel"><div class="crewBubble">'+esc(p.desc)+'</div></div>'+
   '<p class="muted">Betretbare 2D-Szene: Sprich mit den Personen, besuche Coaching-Stationen '+
-  'und erledige Tagesaufgaben. Fortschritt: <b>'+planetProgress()+' Aufgaben</b> · je 25 Spiel-Coins.</p>'+
+  'und erledige Tagesaufgaben. Fortschritt: <b>'+planetProgress()+' Aufgaben</b> · je 25 Spiel-Coins.</p>'+planetExtraHtml(p)+
   (people.length?people.map(person=>
    '<button type="button" class="crewAsk" data-act="planetPerson" data-id="'+p.id+':'+person.id+'">'+
    '<b style="color:'+person.col+'">● '+esc(person.name)+'</b> · '+esc(person.role)+
@@ -13005,7 +13083,7 @@ function drawCockpit(){
  for(let i=0;i<170;i++){
   const sx=((i*137.5)%100)/100,sy=((i*89.3)%100)/100;
   let x=sx*W,y=sy*H;
-  if(flying){const sp=0.25+p*1.6;x=((sx+ (t*sp*(0.3+(i%5)/6)))%1)*W;}
+  if(flying){const sp=(0.25+p*1.6)*(cockpit.steer?cockpit.steer.throttle:1);x=((sx+ (t*sp*(0.3+(i%5)/6)))%1)*W;}
   g.fillStyle='rgba(234,242,255,'+(0.35+((i*13)%10)/15)+')';
   if(flying)g.fillRect(x,y,10+p*46,2);else g.fillRect(x,y,2.2,2.2);
  }
@@ -13024,7 +13102,7 @@ function drawCockpit(){
   const dest=cockpit.dest||(G.flight&&G.flight.dest)||G.orbit;
   const col=dest&&dest.preview?dest.preview.col:(dest&&dest.css)||'#8fd3ff';
   const r=cockpit.mode==='orbit'?Math.min(W,H)*0.21:26+p*Math.min(W,H)*0.19;
-  planet(W/2,H*0.42,r,col,dest?dest.name:'Ziel',true);
+  planet(W/2+(cockpit.steer?cockpit.steer.x*46:0),H*0.42+(cockpit.steer?cockpit.steer.y*26:0),r,col,dest?dest.name:'Ziel',true);
   if(flying){
    const phase=p<0.22?'Start':p<0.72?'Anflug':'Landung vorbereiten';
    cockpitStatus('<b>'+phase+'</b> · '+(dest?dest.name:'')+' · '+
@@ -13032,7 +13110,7 @@ function drawCockpit(){
   }
  }else{
   for(const pl of PREVIEW_PLANETS)
-   planet(pl.x*W,pl.y*H,pl.r*(W<520?0.72:1),pl.col,pl.name,pl.id==='comic');
+   planet(pl.x*W+(cockpit.steer?cockpit.steer.x*22:0),pl.y*H+(cockpit.steer?cockpit.steer.y*14:0),pl.r*(W<520?0.72:1),pl.col,pl.name,pl.id==='comic'||pl.id==='weltvision');
   planet(W/2,H*0.42,20,'#8fd3ff','Universal One',true);
  }
  /* Comic-Cockpit-Rahmen: Panel, Säulen, Dashboard */
@@ -13343,10 +13421,377 @@ addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
  ()=>player.zone==='station');
 {const b=$('shipAccessBtn');if(b)b.onclick=()=>enterCockpit();}
 {const b=$('cityAccessBtn');if(b)b.onclick=()=>openCity();}
-window.__U20=window.__U21=window.__U22=window.__U23={version:23,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+
+/* ===== V23+ Steinzeit separat + R.Brandt Ausbau (eigenes Design) ===== */
+const STRAT_KEY='u_strat_v1';
+const STRAT_BUILD=[
+ {id:'rathaus',name:'Rathaus',icon:'🏛️',era:0,cost:{holz:20,stein:10},desc:'Zentrum, Arbeiter ausbilden'},
+ {id:'huette',name:'Hütte',icon:'🛖',era:0,cost:{holz:8},desc:'+4 Bevölkerung'},
+ {id:'feld',name:'Feld',icon:'🌾',era:0,cost:{holz:4},desc:'Nahrung laufend'},
+ {id:'lager',name:'Lager',icon:'📦',era:0,cost:{holz:10},desc:'+Sammeln'},
+ {id:'feuer',name:'Feuerplatz',icon:'🔥',era:0,cost:{stein:6,holz:4},desc:'+Zufriedenheit, Forschung'},
+ {id:'schmiede',name:'Schmiede',icon:'⚒️',era:1,cost:{holz:8,stein:12,eisen:2},desc:'Einheiten stärker'},
+ {id:'markt',name:'Markt',icon:'🧺',era:2,cost:{holz:14,stein:8},desc:'Coins laufend'},
+ {id:'tempel',name:'Tempel',icon:'🏺',era:2,cost:{stein:20,gold:2},desc:'Forschung schnell'},
+ {id:'mauer',name:'Mauer',icon:'🧱',era:2,cost:{stein:18},desc:'Schutz'},
+ {id:'haus',name:'Stadthaus',icon:'🏘️',era:3,cost:{stein:16,eisen:4},desc:'+8 Bevölkerung'},
+ {id:'werkstatt',name:'Werkstatt',icon:'🛠️',era:3,cost:{stein:12,eisen:8},desc:'Produktion'},
+ {id:'turm',name:'Sternenturm',icon:'🗼',era:4,cost:{stein:20,eisen:8,gold:3},desc:'Sternenzeit'}];
+const STRAT_UNITS=[
+ {id:'speer',name:'Speerträger',icon:'🗡️',era:0,cost:{nahrung:8,holz:4},hp:30,atk:6},
+ {id:'bogen',name:'Bogenschütze',icon:'🏹',era:1,cost:{nahrung:8,holz:8},hp:22,atk:9},
+ {id:'reiter',name:'Reiter',icon:'🐎',era:2,cost:{nahrung:14,gold:2},hp:45,atk:12}];
+const STRAT_QUESTS=[
+ {text:'Baue 2 Gebäude',check:s=>s.buildings.length>=2,reward:40},
+ {text:'Sammle 40 Holz',check:s=>s.res.holz>=40,reward:50},
+ {text:'Bilde 5 Arbeiter aus',check:s=>s.workers>=5,reward:60},
+ {text:'Erforsche die Bronzezeit',check:s=>s.era>=1,reward:100},
+ {text:'Stelle 3 Einheiten auf',check:s=>s.units.length>=3,reward:80},
+ {text:'Besiege alle Wölfe auf der Karte',check:s=>s.wolves.length===0,reward:120},
+ {text:'Erreiche die Antike',check:s=>s.era>=2,reward:150}];
+function stratDefault(){return{era:0,res:{nahrung:60,holz:50,stein:30,eisen:5,gold:2},
+ workers:3,jobs:{holz:1,stein:1,nahrung:1,eisen:0,gold:0},
+ buildings:[{type:'rathaus',x:6,y:4,level:1}],units:[],research:0,quest:0,tick:0,
+ wolves:[{x:11,y:2,hp:24},{x:2,y:8,hp:24},{x:12,y:8,hp:30}]};}
+let strat=null,stratOpen=false,stratTimer=null,stratMode='info',stratSel=null,stratBuildId=null,stratPanel='build';
+function stratLoad(){if(strat)return strat;
+ try{const r=JSON.parse(localStorage.getItem(STRAT_KEY)||'null');
+  if(r&&r.res&&Array.isArray(r.buildings)){strat=Object.assign(stratDefault(),r);
+   strat.res=Object.assign(stratDefault().res,r.res);strat.jobs=Object.assign(stratDefault().jobs,r.jobs||{});
+   return strat;}}catch(e){}
+ strat=stratDefault();return strat;}
+function stratSave(){try{localStorage.setItem(STRAT_KEY,JSON.stringify(strat));}catch(e){} save();}
+function stratPopCap(){return 6+strat.buildings.reduce((a,b)=>a+(b.type==='huette'?4:b.type==='haus'?8:0),0);}
+function stratAfford(c){return Object.entries(c).every(([k,v])=>(strat.res[k]||0)>=v);}
+function stratPay(c){for(const[k,v]of Object.entries(c))strat.res[k]-=v;}
+function stratCost(c){return Object.entries(c).map(([k,v])=>v+' '+k).join(' · ');}
+function stratEl(){let el=$('stratScreen');if(el)return el;
+ el=document.createElement('section');el.id='stratScreen';el.setAttribute('aria-label','Steinzeit Strategiespiel');
+ el.innerHTML='<div id="stratTop"></div><canvas id="stratCv" width="960" height="600"></canvas>'+
+ '<div id="stratPanel"></div><div id="stratBar"></div>';
+ document.body.appendChild(el);
+ el.querySelector('#stratCv').addEventListener('pointerdown',stratTap);
+ return el;}
+function openStrategy(){stratLoad();closeSheet();const el=stratEl();el.classList.add('on');stratOpen=true;
+ if(!S.discoveries.includes('strat_full')){S.discoveries.push('strat_full');save();}
+ clearInterval(stratTimer);stratTimer=setInterval(stratTick,1000);renderStrategy();
+ toast('🏕️ Steinzeit: Du bist komplett eingestiegen – baue deine Siedlung!',4200);}
+function closeStrategy(){stratSave();stratOpen=false;clearInterval(stratTimer);
+ const el=$('stratScreen');if(el)el.classList.remove('on');openCity();}
+function stratTick(){if(!stratOpen)return;strat.tick++;
+ const gain={holz:1.2,stein:0.9,nahrung:1.4,eisen:0.35,gold:0.18};
+ for(const k of Object.keys(gain))strat.res[k]+= (strat.jobs[k]||0)*gain[k];
+ for(const b of strat.buildings){
+  if(b.type==='feld')strat.res.nahrung+=0.8*(b.level||1);
+  if(b.type==='feuer')strat.research+=0.25;
+  if(b.type==='tempel')strat.research+=0.7;
+  if(b.type==='markt')S.coins+=0.2;
+  if(b.type==='lager')strat.res.holz+=0.3;}
+ strat.research+=0.12+strat.workers*0.02;
+ strat.res.nahrung-= (strat.workers+strat.units.length)*0.08;
+ if(strat.res.nahrung<0)strat.res.nahrung=0;
+ /* Einheiten kaempfen gegen Woelfe in Reichweite */
+ for(const u of strat.units){const w=strat.wolves.find(w=>Math.abs(w.x-u.x)+Math.abs(w.y-u.y)<=2);
+  if(w){w.hp-=u.atk;u.hp-=2;}}
+ strat.wolves=strat.wolves.filter(w=>w.hp>0);
+ strat.units=strat.units.filter(u=>u.hp>0);
+ const q=STRAT_QUESTS[strat.quest];
+ if(q&&q.check(strat)){strat.quest++;addCoins(q.reward,'Steinzeit-Quest');
+  toast('🎉 Quest geschafft: '+q.text+' · +'+q.reward+' Coins',4600);}
+ if(strat.tick%5===0)stratSave();
+ renderStrategy();}
+function stratTileXY(x,y){return{x:480+(x-y)*34,y:70+(x+y)*17};}
+function drawStrategy(){const cv=$('stratCv');if(!cv)return;const c=cv.getContext('2d');
+ c.fillStyle='#79b657';c.fillRect(0,0,960,600);
+ for(let y=0;y<10;y++)for(let x=0;x<14;x++){const p=stratTileXY(x,y);
+  c.beginPath();c.moveTo(p.x,p.y-17);c.lineTo(p.x+34,p.y);c.lineTo(p.x,p.y+17);c.lineTo(p.x-34,p.y);c.closePath();
+  c.fillStyle=(x+y)%2?'#83c05e':'#74ad52';c.fill();c.strokeStyle='rgba(60,90,40,.35)';c.stroke();}
+ /* Fluss + Ufer */
+ c.strokeStyle='#5db9e8';c.lineWidth=26;c.beginPath();c.moveTo(0,520);c.quadraticCurveTo(420,430,960,540);c.stroke();
+ /* Rohstoff-Knoten */
+ const nodes=[[1,1,'🌲'],[2,1,'🌲'],[12,1,'🌲'],[1,6,'🪨'],[12,5,'🪨'],[4,8,'🌾'],[9,8,'🌾'],[12,3,'⛏️'],[3,3,'🌲'],[10,1,'🪨']];
+ c.font='26px system-ui';c.textAlign='center';
+ for(const[x,y,ic]of nodes){const p=stratTileXY(x,y);c.fillText(ic,p.x,p.y+6);}
+ for(const b of strat.buildings){const p=stratTileXY(b.x,b.y);
+  const d=STRAT_BUILD.find(z=>z.id===b.type);
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(p.x,p.y+12,30,10,0,0,7);c.fill();
+  c.font=(b.type==='rathaus'?'52px':'40px')+' system-ui';c.fillText(d?d.icon:'🏠',p.x,p.y+8);
+  c.font='700 11px system-ui';c.fillStyle='#173a2a';
+  c.fillText((d?d.name:b.type)+' ★'+(b.level||1),p.x,p.y+28);}
+ /* Arbeiter als Punkte an Knoten */
+ let wi=0;const spots=[[1,1],[12,5],[4,8],[12,3],[2,1]];
+ for(let i=0;i<Math.min(strat.workers,14);i++){const[x,y]=spots[i%spots.length];
+  const p=stratTileXY(x,y);const bob=Math.sin(Date.now()/300+i)*3;
+  c.font='18px system-ui';c.fillText('🧑',p.x+((i*13)%30)-15,p.y+18+bob);wi++;}
+ for(const u of strat.units){const p=stratTileXY(u.x,u.y);c.font='26px system-ui';
+  c.fillText(u.icon,p.x,p.y+6);
+  c.fillStyle='#173a2a';c.fillRect(p.x-14,p.y+10,28,5);
+  c.fillStyle='#7ee787';c.fillRect(p.x-14,p.y+10,28*Math.max(0,u.hp)/50,5);}
+ for(const w of strat.wolves){const p=stratTileXY(w.x,w.y);c.font='26px system-ui';
+  c.fillText('🐺',p.x,p.y+6);c.fillStyle='#7f1d1d';c.font='700 11px system-ui';
+  c.fillText(w.hp+' HP',p.x,p.y+24);}
+ if(stratSel){const p=stratTileXY(stratSel.x,stratSel.y);
+  c.strokeStyle='#ffd94d';c.lineWidth=4;c.beginPath();
+  c.moveTo(p.x,p.y-20);c.lineTo(p.x+38,p.y);c.lineTo(p.x,p.y+20);c.lineTo(p.x-38,p.y);c.closePath();c.stroke();}
+ c.fillStyle='rgba(255,255,255,.92)';c.font='800 15px system-ui';c.textAlign='left';
+ c.fillText('🧭 '+ERAS[strat.era]+' · Karte 14×10 · Tippen: Feld wählen / bauen / Einheit bewegen',16,28);}
+function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawStrategy();
+ const r=strat.res,q=STRAT_QUESTS[strat.quest];
+ $('stratTop').innerHTML='<b>🏕️ Steinzeit · '+ERAS[strat.era]+'</b>'+
+  '<span>🌾 '+Math.floor(r.nahrung)+'</span><span>🪵 '+Math.floor(r.holz)+'</span>'+
+  '<span>🪨 '+Math.floor(r.stein)+'</span><span>⚙️ '+Math.floor(r.eisen)+'</span>'+
+  '<span>🪙 '+Math.floor(r.gold)+'</span><span>👥 '+strat.workers+'/'+stratPopCap()+'</span>'+
+  '<span>🧪 '+Math.floor(strat.research)+'</span><span>◉ '+fmt(S.coins)+'</span>'+
+  '<span class="stratQuest">🎯 '+(q?q.text+' (+'+q.reward+')':'Alle Quests geschafft!')+'</span>';
+ const panels={
+  build:STRAT_BUILD.map(b=>{const locked=b.era>strat.era;
+   return '<button data-st="build" data-id="'+b.id+'" '+(locked||!stratAfford(b.cost)?'disabled':'')+
+   '>'+b.icon+' '+b.name+'<small>'+(locked?'ab '+ERAS[b.era]:b.desc+' · '+stratCost(b.cost))+'</small></button>';}).join('')+
+   '<p>Gebäude wählen, dann freies Feld auf der Karte antippen.</p>',
+  workers:'<p>Arbeiter: <b>'+strat.workers+'</b> · Nahrung je Arbeiter. Job antippen = +1, lang = alle zurück.</p>'+
+   Object.keys(strat.jobs).map(k=>'<button data-st="job" data-id="'+k+'">'+({holz:'🪵 Holz',stein:'🪨 Stein',nahrung:'🌾 Nahrung',eisen:'⚙️ Eisen',gold:'🪙 Gold'}[k])+
+   ': '+strat.jobs[k]+'<small>tippen +1 Arbeiter</small></button>').join('')+
+   '<button data-st="trainWorker" '+(strat.res.nahrung>=15&&strat.workers<stratPopCap()?'':'disabled')+
+   '>🧑 Arbeiter ausbilden<small>15 Nahrung · Bevölkerung '+strat.workers+'/'+stratPopCap()+'</small></button>'+
+   '<button data-st="jobReset">↩ Jobs zurücksetzen</button>',
+  units:STRAT_UNITS.map(u=>{const locked=u.era>strat.era;
+   return '<button data-st="unit" data-id="'+u.id+'" '+(locked||!stratAfford(u.cost)?'disabled':'')+
+   '>'+u.icon+' '+u.name+'<small>'+(locked?'ab '+ERAS[u.era]:u.hp+' HP · Angriff '+u.atk+' · '+stratCost(u.cost))+'</small></button>';}).join('')+
+   '<p>Einheit auf der Karte antippen, dann Zielfeld antippen. In Reichweite von Wölfen kämpfen sie automatisch.</p>',
+  research:'<p>Epoche: <b>'+ERAS[strat.era]+'</b> · Forschungspunkte: '+Math.floor(strat.research)+'</p>'+
+   (strat.era<4?'<button data-st="era" '+(strat.research>=(strat.era+1)*40?'':'disabled')+
+   '>🧪 '+ERAS[strat.era+1]+' erforschen<small>'+((strat.era+1)*40)+' Forschung · neue Gebäude & Einheiten</small></button>'
+   :'<p>Höchste Epoche erreicht: Sternenzeit ✨</p>')+
+   '<p>Feuerplatz und Tempel beschleunigen die Forschung.</p>',
+  quest:'<p>'+STRAT_QUESTS.map((qq,i)=>(i<strat.quest?'✅ ':i===strat.quest?'🎯 ':'⬜ ')+qq.text+' (+'+qq.reward+' Coins)').join('<br>')+'</p>',
+  map:'<p>🗺️ Deine Siedlung: Rathaus in der Mitte, Wald im Norden, Stein im Osten, Felder im Süden, Fluss unten. Wölfe: '+strat.wolves.length+' · Gebäude: '+strat.buildings.length+' · Einheiten: '+strat.units.length+'</p>'+
+   '<button data-st="save">💾 Jetzt speichern</button><button data-st="reset">↺ Siedlung neu starten</button>'};
+ $('stratPanel').innerHTML=panels[stratPanel]||panels.build;
+ $('stratBar').innerHTML=[['build','🔨 Bauen'],['workers','🧑 Arbeiter'],['units','🗡️ Einheiten'],
+  ['research','🧪 Forschung'],['quest','🎯 Quests'],['map','🗺️ Karte']]
+  .map(([id,lab])=>'<button data-st="panel" data-id="'+id+'" class="'+(stratPanel===id?'on':'')+'">'+lab+'</button>').join('')+
+  '<button data-st="exit" class="stratExit">🌍 Zurück zur Welt</button>';
+ $('stratScreen').querySelectorAll('[data-st]').forEach(btn=>btn.onclick=()=>stratAction(btn.dataset.st,btn.dataset.id));}
+function stratAction(act,id){
+ if(act==='panel'){stratPanel=id;}
+ else if(act==='exit'){closeStrategy();return;}
+ else if(act==='build'){stratBuildId=id;toast('Jetzt freies Feld auf der Karte antippen');return;}
+ else if(act==='job'){const assigned=Object.values(strat.jobs).reduce((a,b)=>a+b,0);
+  if(assigned<strat.workers)strat.jobs[id]++;else toast('Alle Arbeiter sind eingeteilt');}
+ else if(act==='jobReset'){for(const k of Object.keys(strat.jobs))strat.jobs[k]=0;}
+ else if(act==='trainWorker'){if(strat.res.nahrung>=15&&strat.workers<stratPopCap()){
+   strat.res.nahrung-=15;strat.workers++;toast('🧑 Neuer Arbeiter bereit');}}
+ else if(act==='unit'){const u=STRAT_UNITS.find(z=>z.id===id);
+  if(u&&stratAfford(u.cost)){stratPay(u.cost);
+   strat.units.push({type:u.id,icon:u.icon,x:6,y:6+strat.units.length%3,hp:u.hp,atk:u.atk});
+   toast(u.icon+' '+u.name+' bereit');}}
+ else if(act==='era'){const need=(strat.era+1)*40;
+  if(strat.research>=need&&strat.era<4){strat.research-=need;strat.era++;
+   toast('🎉 Neue Epoche: '+ERAS[strat.era],4600);}}
+ else if(act==='save'){stratSave();toast('💾 Siedlung gespeichert');}
+ else if(act==='reset'){strat=stratDefault();stratSave();toast('Neue Siedlung gegründet');}
+ stratSave();renderStrategy();}
+function stratTap(e){const cv=$('stratCv'),r=cv.getBoundingClientRect();
+ const mx=(e.clientX-r.left)*960/r.width,my=(e.clientY-r.top)*600/r.height;
+ let best=null,bd=1e9;
+ for(let y=0;y<10;y++)for(let x=0;x<14;x++){const p=stratTileXY(x,y);
+  const d=Math.abs(mx-p.x)/34+Math.abs(my-p.y)/17;if(d<bd){bd=d;best={x,y};}}
+ if(!best||bd>1.4)return;
+ const unitHere=strat.units.find(u=>u.x===best.x&&u.y===best.y);
+ if(stratBuildId){const d=STRAT_BUILD.find(z=>z.id===stratBuildId);
+  if(d&&stratAfford(d.cost)&&!strat.buildings.some(b=>b.x===best.x&&b.y===best.y)){
+   stratPay(d.cost);strat.buildings.push({type:d.id,x:best.x,y:best.y,level:1});
+   toast(d.icon+' '+d.name+' gebaut');stratBuildId=null;}
+  else toast('Hier geht das nicht – freies Feld und genug Rohstoffe nötig');}
+ else if(stratSel&&stratSel.unit){stratSel.unit.x=best.x;stratSel.unit.y=best.y;
+  toast('Einheit bewegt');stratSel=null;}
+ else if(unitHere){stratSel={x:best.x,y:best.y,unit:unitHere};toast('Einheit gewählt – Zielfeld antippen');}
+ else{stratSel=best;
+  const b=strat.buildings.find(b=>b.x===best.x&&b.y===best.y);
+  if(b)toast('Gebäude: '+(STRAT_BUILD.find(z=>z.id===b.type)||{}).name);}
+ stratSave();renderStrategy();}
+function stratState(){stratLoad();return{open:stratOpen,era:ERAS[strat.era],workers:strat.workers,
+ buildings:strat.buildings.length,units:strat.units.length,wolves:strat.wolves.length,
+ quest:strat.quest,res:Object.fromEntries(Object.entries(strat.res).map(([k,v])=>[k,Math.floor(v)]))};}
+
+/* ===== R.Brandt: welTVision, Beat-Studio, Abundance, Coaching, Cockpit ===== */
+const WELT_FORMATS=[
+ ['AUF!tauen','Herz-zu-Herz-Gespräche, die wirklich berühren.'],
+ ['AUF!leuchten','Menschen mit eigenem Weg zeigen ihr Licht.'],
+ ['RealTalk','Echte Online-Gespräche ohne Maske.'],
+ ['Show!UP','Poetry Slam und Keynotes mit Energie.'],
+ ['Blitz!Licht','Die stärksten Highlights auf einen Blick.'],
+ ['Up!Date','Zukunftsprojekte und neue Ideen.'],
+ ['Xchange','Austausch, der Menschen verbindet.']];
+function weltWordmark(){return '<div class="weltMark">wel<span>TV</span>ision<small>das inspirierende Medienportal</small></div>';}
+function planetExtraHtml(p){
+ if(p.id==='weltvision')return weltWordmark()+
+  '<div class="weltGrid">'+WELT_FORMATS.map((f,i)=>'<button type="button" class="weltCard" data-act="weltFormat" data-id="'+i+'">'+
+  '<b>📺 '+f[0]+'</b><small>'+f[1]+'</small><small class="weltGo">Auf welTVision ansehen ↗</small></button>').join('')+'</div>';
+ if(p.id==='composer')return '<button type="button" class="crewAsk" data-act="beatOpen">🎛️ Beat-Studio öffnen'+
+  '<small> · 16-Step-Sequencer, Melodie-Pads, eigenen Beat aufnehmen & speichern</small></button>';
+ if(p.id==='abundance')return '<div class="weltGrid">'+
+  [['garten','🌻 Dankbarkeits-Garten','3 Dinge eintragen, lokal gespeichert'],
+   ['board','🎯 Action Board','Ziel + nächster Schritt'],
+   ['denken','🌱 Fülle-Denken','Gedanken plus Handlung'],
+   ['geben','🤲 Großzügigkeit','Geben ohne Gegenleistung'],
+   ['geld','🪙 Geld-Mindset','Ruhe statt Druck, keine Anlageberatung']]
+  .map(a=>'<button type="button" class="weltCard" data-act="abundStation" data-id="'+a[0]+'"><b>'+a[1]+
+  '</b><small>'+a[2]+'</small></button>').join('')+'</div>';
+ if(p.id==='coaching'){const people=planetPeople(p);
+  const done=people.filter(person=>S.discoveries.includes('coach_coaching_'+person.id+'_'+planetDayKey())).length;
+  return '<p class="muted"><b>Stationen heute: '+done+' von '+people.length+'</b> · Station antippen = Gespräch & Tagesaufgabe</p>'+
+  '<div class="coachPath">'+people.map((person,i)=>'<button type="button" class="coachStation'+(person.id==='jim'?' big':'')+
+  '" data-act="planetPerson" data-id="coaching:'+person.id+'" style="--cc:'+person.col+'">'+
+  '<span>'+['★','◆','▲','●','?','✦'][i%6]+'</span><b>'+esc(person.name)+'</b><small>'+esc(person.role)+'</small></button>').join('')+'</div>';}
+ return '';}
+function openAbundStation(id){
+ const store=JSON.parse(localStorage.getItem('u_abund')||'{}');
+ const titles={garten:'🌻 Dankbarkeits-Garten',board:'🎯 Action Board',denken:'🌱 Fülle-Denken',
+  geben:'🤲 Großzügigkeit',geld:'🪙 Geld-Mindset'};
+ const texts={garten:'Trage drei Dinge ein, für die du heute dankbar bist. Sie bleiben nur auf diesem Gerät.',
+  board:'Ein Ziel, ein nächster kleiner Schritt. Gedanken plus Handlung – mehr braucht es nicht.',
+  denken:'Fülle-Denken heißt: sehen, was da ist, und dann handeln. Keine Magie, kein Versprechen.',
+  geben:'Tue heute jemandem einen kleinen Gefallen, ohne etwas zurück zu erwarten.',
+  geld:'Geld in Ruhe betrachten: Einnahmen, Ausgaben, ein kleiner Puffer. Das ist keine Anlageberatung.'};
+ openSheet(titles[id]||'Abundance',
+  '<div class="crewPanel"><div class="crewBubble">'+texts[id]+'</div></div>'+
+  (id==='garten'?[0,1,2].map(i=>'<input class="abundIn" id="abund'+i+'" placeholder="Dankbar für …" value="'+
+    esc((store.garten||[])[i]||'')+'">').join(''):'')+
+  (id==='board'?'<input class="abundIn" id="abundZiel" placeholder="Mein Ziel" value="'+esc(store.ziel||'')+'">'+
+    '<input class="abundIn" id="abundSchritt" placeholder="Nächster Schritt heute" value="'+esc(store.schritt||'')+'">':'')+
+  '<button type="button" class="crewAsk" data-act="abundSave" data-id="'+id+'">💾 Speichern · Übung erledigt (+15 Coins, 1×/Tag)</button>'+
+  '<button type="button" class="crewAsk" data-act="planetBack" data-id="abundance">← Zurück auf den Planeten</button>');}
+function saveAbundStation(id){const store=JSON.parse(localStorage.getItem('u_abund')||'{}');
+ if(id==='garten')store.garten=[0,1,2].map(i=>($('abund'+i)||{}).value||'');
+ if(id==='board'){store.ziel=($('abundZiel')||{}).value||'';store.schritt=($('abundSchritt')||{}).value||'';}
+ localStorage.setItem('u_abund',JSON.stringify(store));
+ const key='abund_'+id+'_'+planetDayKey();
+ if(!S.discoveries.includes(key)){S.discoveries.push(key);save();addCoins(15,'Abundance-Übung');}
+ toast('Gespeichert · nur auf diesem Gerät');openAbundStation(id);}
+/* Beat-Studio */
+const BEAT_ROWS=[['kick','🥁 Kick'],['snare','👏 Snare'],['hat','🎩 HiHat'],['bass','🎸 Bass'],['synth','🎹 Synth']];
+const BEAT_PRESETS={
+ 'Leon Groove':{bpm:96,pat:{kick:[0,7,8],snare:[4,12],hat:[0,2,4,6,8,10,12,14],bass:[0,3,8,11],synth:[2,10]}},
+ 'Klassik Remix':{bpm:112,pat:{kick:[0,8],snare:[4,12],hat:[2,6,10,14],bass:[0,4,8,12],synth:[0,4,7,11]}},
+ 'Sternenbeat':{bpm:124,pat:{kick:[0,4,8,12],snare:[4,12],hat:[0,4,8,12,14],bass:[0,6,8,14],synth:[3,7,11,15]}}};
+let beat={bpm:96,step:0,playing:false,timer:null,ac:null,vol:0.7,rec:[],recording:false,
+ pat:Object.fromEntries(BEAT_ROWS.map(([id])=>[id,new Array(16).fill(false)]))};
+function beatLoadPreset(name){const p=BEAT_PRESETS[name];if(!p)return;beat.bpm=p.bpm;
+ for(const[id]of BEAT_ROWS){beat.pat[id]=new Array(16).fill(false);
+  (p.pat[id]||[]).forEach(i=>beat.pat[id][i]=true);}}
+beatLoadPreset('Leon Groove');
+function beatAudio(){if(!beat.ac)beat.ac=new (window.AudioContext||window.webkitAudioContext)();
+ if(beat.ac.state==='suspended')beat.ac.resume();return beat.ac;}
+function beatTone(freq,dur,type,vol){const ac=beatAudio(),o=ac.createOscillator(),g=ac.createGain();
+ o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol*beat.vol,ac.currentTime);
+ g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+ o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}
+function beatNoise(dur,vol,hp){const ac=beatAudio(),len=ac.sampleRate*dur,
+ buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ const src=ac.createBufferSource();src.buffer=buf;
+ const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
+ const g=ac.createGain();g.gain.value=vol*beat.vol;
+ src.connect(f).connect(g).connect(ac.destination);src.start();}
+function beatPlayStep(s){if(beat.pat.kick[s])beatTone(120,0.18,'sine',0.9);
+ if(beat.pat.snare[s])beatNoise(0.12,0.5,1200);
+ if(beat.pat.hat[s])beatNoise(0.04,0.25,6000);
+ if(beat.pat.bass[s])beatTone([55,55,65.4,49][Math.floor(s/4)%4],0.22,'triangle',0.7);
+ if(beat.pat.synth[s])beatTone([261.6,329.6,392,523.3][s%4],0.18,'sawtooth',0.16);
+ for(const r of beat.rec)if(r.step===s)beatTone(r.freq,0.35,'triangle',0.4);
+ document.querySelectorAll('.beatCell').forEach(el=>{
+  el.classList.toggle('now',+el.dataset.step===s);});}
+function beatTogglePlay(){beat.playing=!beat.playing;
+ if(beat.playing){beatAudio();const tick=()=>{if(!beat.playing)return;
+   beatPlayStep(beat.step);beat.step=(beat.step+1)%16;
+   beat.timer=setTimeout(tick,60000/beat.bpm/4);};tick();}
+ else clearTimeout(beat.timer);
+ const b=$('beatPlayBtn');if(b)b.textContent=beat.playing?'⏸ Stop':'▶ Play';}
+function beatTracks(){try{return JSON.parse(localStorage.getItem('u_beats')||'[]');}catch(e){return[];}}
+function openBeatStudio(){const tracks=beatTracks();
+ openSheet('🎛️ Beat-Studio · Composer Planet',
+ '<p class="muted">16 Schritte, 5 Spuren. Zellen antippen, Play drücken, mit den Pads dazu spielen. '+
+ 'Aufnahme speichert Beat + Pads lokal auf diesem Gerät – nichts wird hochgeladen.</p>'+
+ '<div class="beatCtl"><button class="pillBtn" id="beatPlayBtn">'+(beat.playing?'⏸ Stop':'▶ Play')+'</button>'+
+ '<label>Tempo <input type="range" id="beatBpm" min="70" max="140" value="'+beat.bpm+'"> <b id="beatBpmVal">'+beat.bpm+'</b></label>'+
+ '<label>Lautstärke <input type="range" id="beatVol" min="0" max="100" value="'+Math.round(beat.vol*100)+'"></label></div>'+
+ '<div class="chipRow">'+Object.keys(BEAT_PRESETS).map(n=>'<button class="chip" data-beat="preset" data-id="'+n+'">'+n+'</button>').join('')+'</div>'+
+ '<div class="beatGrid">'+BEAT_ROWS.map(([id,lab])=>'<div class="beatRow"><span>'+lab+'</span>'+
+  beat.pat[id].map((on,i)=>'<button class="beatCell'+(on?' on':'')+(i%4===0?' beat4':'')+
+  '" data-beat="cell" data-id="'+id+':'+i+'" data-step="'+i+'" aria-label="'+lab+' Schritt '+(i+1)+'"></button>').join('')+'</div>').join('')+'</div>'+
+ '<div class="beatPads">'+[261.6,293.7,329.6,392,440,523.3].map((f,i)=>
+  '<button data-beat="pad" data-id="'+f+'">'+['Do','Re','Mi','Sol','La','Do′'][i]+'</button>').join('')+'</div>'+
+ '<div class="beatCtl"><button class="pillBtn" data-beat="rec">'+(beat.recording?'⏹ Aufnahme läuft … Pads spielen!':'● Pads aufnehmen')+'</button>'+
+ '<button class="pillBtn" data-beat="save">💾 Track speichern</button></div>'+
+ (tracks.length?'<h3>Meine Tracks</h3>'+tracks.map((t,i)=>'<div class="rowItem"><div class="grow"><div class="t">🎵 '+
+  esc(t.name)+'</div><div class="d">'+esc(t.date)+' · '+t.bpm+' BPM</div></div>'+
+  '<button class="pillBtn" data-beat="load" data-id="'+i+'">Laden</button>'+
+  '<button class="pillBtn plain" data-beat="del" data-id="'+i+'">Löschen</button></div>').join(''):'')+
+ '<button type="button" class="crewAsk" data-act="planetBack" data-id="composer">← Zurück auf den Planeten</button>',
+ body=>{
+  body.querySelector('#beatPlayBtn').onclick=beatTogglePlay;
+  body.querySelector('#beatBpm').oninput=e=>{beat.bpm=+e.target.value;
+   body.querySelector('#beatBpmVal').textContent=beat.bpm;};
+  body.querySelector('#beatVol').oninput=e=>{beat.vol=+e.target.value/100;};
+  body.querySelectorAll('[data-beat]').forEach(btn=>btn.onclick=()=>{
+   const act=btn.dataset.beat,id=btn.dataset.id;
+   if(act==='cell'){const[row,i]=id.split(':');beat.pat[row][+i]=!beat.pat[row][+i];
+    btn.classList.toggle('on',beat.pat[row][+i]);if(beat.pat[row][+i])beatPlayStep(+i);}
+   else if(act==='pad'){const f=+id;beatTone(f,0.4,'triangle',0.45);
+    if(beat.recording)beat.rec.push({step:beat.step,freq:f});}
+   else if(act==='preset'){beatLoadPreset(id);openBeatStudio();}
+   else if(act==='rec'){beat.recording=!beat.recording;if(beat.recording&&!beat.playing)beatTogglePlay();
+    toast(beat.recording?'Aufnahme läuft – Pads spielen!':'Aufnahme gestoppt');openBeatStudio();}
+   else if(act==='save'){const list=beatTracks();
+    list.unshift({name:'Mein Beat '+(list.length+1),date:new Date().toLocaleDateString('de-DE'),
+     bpm:beat.bpm,pat:JSON.parse(JSON.stringify(beat.pat)),rec:beat.rec.slice()});
+    localStorage.setItem('u_beats',JSON.stringify(list.slice(0,20)));
+    const key='beat_'+planetDayKey();
+    if(!S.discoveries.includes(key)){S.discoveries.push(key);save();addCoins(25,'Beat fertig');}
+    toast('🎵 Track lokal gespeichert');openBeatStudio();}
+   else if(act==='load'){const t=beatTracks()[+id];if(t){beat.bpm=t.bpm;beat.pat=t.pat;beat.rec=t.rec||[];}
+    openBeatStudio();}
+   else if(act==='del'){const list=beatTracks();list.splice(+id,1);
+    localStorage.setItem('u_beats',JSON.stringify(list));openBeatStudio();}
+  });});}
+/* Cockpit-Steuerung: ziehen = lenken, Schub, Ziel-Lock, Autopilot */
+cockpit.steer={x:0,y:0,bank:0,throttle:1,auto:false,lock:null,boot:0};
+function updatePilot(){const el=$('cockpitPilot');if(!el)return;
+ const ch=(typeof PROFILES!=='undefined'&&PROFILES[S.character])||{};
+ el.innerHTML='<span class="pilotDot" style="background:'+(ch.css||ch.color||'#8fd3ff')+'"></span>'+
+  'Pilot: <b>'+esc(ch.name||'Du')+'</b> · Triebwerk '+(cockpit.steer.throttle>1.2?'🔥 Schub':cockpit.steer.throttle<0.7?'🐢 langsam':'bereit')+
+  (cockpit.steer.auto?' · 🤖 Autopilot':'')+(cockpit.steer.lock?' · 🎯 '+esc(cockpit.steer.lock):'');}
+function initCockpitSteer(){const cv=$('cockpitCv');if(!cv||cv.dataset.steer)return;cv.dataset.steer='1';
+ let drag=null;
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;
+  cockpit.steer.x=Math.max(-1,Math.min(1,(e.clientX-drag.x)/120));
+  cockpit.steer.y=Math.max(-1,Math.min(1,(e.clientY-drag.y)/120));
+  cockpit.steer.bank=cockpit.steer.x*28;updatePilot();});
+ const end=()=>{drag=null;cockpit.steer.x*=0.3;cockpit.steer.y*=0.3;cockpit.steer.bank*=0.3;};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ const dash=$('cockpitDash');
+ const ctl=document.createElement('div');ctl.className='cockpitSteer';
+ ctl.innerHTML='<label>🚀 Schub <input type="range" id="ckThrottle" min="40" max="200" value="100"></label>'+
+  '<button type="button" class="cockpitBtn" id="ckAuto">🤖 Autopilot</button>'+
+  '<button type="button" class="cockpitBtn" id="ckAbort">↩ Abbrechen</button>'+
+  '<span id="cockpitPilot"></span>';
+ dash.appendChild(ctl);
+ ctl.querySelector('#ckThrottle').oninput=e=>{cockpit.steer.throttle=+e.target.value/100;updatePilot();};
+ ctl.querySelector('#ckAuto').onclick=()=>{cockpit.steer.auto=!cockpit.steer.auto;
+  if(cockpit.steer.auto){cockpit.steer.x=0;cockpit.steer.y=0;cockpit.steer.bank=0;}
+  toast(cockpit.steer.auto?'🤖 Autopilot an':'Steuerung wieder bei dir');updatePilot();};
+ ctl.querySelector('#ckAbort').onclick=()=>{if(G.flight){G.flight=null;cockpit.mode='idle';
+   cockpitStatus('Flug abgebrochen · Ziel neu wählen oder an Deck');renderCockpitBtns();}
+  else closeCockpit();};
+ updatePilot();}
+initCockpitSteer();
+
+window.__U20=window.__U21=window.__U22=window.__U23={version:23,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:player.zone==='deck',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
-  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true}})};
+  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),cockpitSteer:{...cockpit.steer}})};
 
 window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
 window.__U17={
