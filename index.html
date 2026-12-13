@@ -13600,5 +13600,69 @@ if(window.__U17_PROGRESS)window.__U17_PROGRESS(100,'Bereit');
 requestAnimationFrame(frame);
 if(window.__U17_START_QUEUED){window.__U17_START_QUEUED=false;setTimeout(startGame,60);}
 </script>
+
+<!-- Handy-Test-Modus V23 -->
+<style>
+#uTestBtn{position:fixed;right:calc(12px + var(--sar,0px));top:calc(76px + var(--sat,0px));z-index:60;min-width:52px;min-height:52px;border-radius:16px;border:2.5px solid #0b1e3a;background:rgba(13,34,66,.94);color:#fff;font:700 13px system-ui;box-shadow:4px 4px 0 rgba(5,18,38,.45);touch-action:manipulation}
+#uTestBtn small{display:block;font-size:10px;color:#8fd3ff}
+#uTestPanel{position:fixed;inset:auto 10px calc(10px + var(--sab,0px)) 10px;z-index:61;max-height:82dvh;overflow:auto;background:rgba(8,22,44,.97);color:#eaf2ff;border:3px solid #0b1e3a;border-radius:20px;padding:16px;font:15px/1.45 system-ui;display:none}
+#uTestPanel.on{display:block}
+#uTestPanel h2{margin:0 44px 8px 0;font-size:20px}
+#uTestClose{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:12px;border:0;font-size:20px}
+.uTestRow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(255,255,255,.18)}
+.uTestRow input{width:30px;height:30px;flex:0 0 auto}
+#uTestList label{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
+#uTestList input{width:28px;height:28px;flex:0 0 auto}
+#uTestCopy{width:100%;min-height:54px;border-radius:14px;border:0;background:#e8c15a;color:#14213d;font:800 16px system-ui;margin-top:12px;touch-action:manipulation}
+#uTestMsg{min-height:22px;color:#8fd3ff;margin-top:8px}
+.uTestBad{color:#ffb4b4}.uTestOk{color:#9be7b0}
+</style>
+<button id="uTestBtn" type="button" aria-label="Handy-Test öffnen">📱 Test<small id="uTestFpsBadge">– FPS</small></button>
+<section id="uTestPanel" aria-label="Handy-Test-Modus">
+<button id="uTestClose" type="button" aria-label="Handy-Test schließen">✕</button>
+<h2>📱 Handy-Test</h2>
+<div id="uTestVersion"></div>
+<div class="uTestRow"><span><b>Lite-Modus</b><br><small>Weniger Effekte, flüssiger. Umschalten lädt neu.</small></span><input id="uTestLite" type="checkbox" aria-label="Lite-Modus"></div>
+<div class="uTestRow"><span>FPS</span><b id="uTestFps">–</b></div>
+<div class="uTestRow"><span>Fehler</span><b id="uTestErr" class="uTestOk">keine</b></div>
+<h3>Checkliste</h3><div id="uTestList"></div>
+<button id="uTestCopy" type="button">Bericht kopieren</button>
+<div id="uTestMsg" role="status"></div>
+<small>Der Bericht wird nur kopiert, wenn du tippst. Es wird nichts gesendet.</small>
+</section>
+<script>
+(function(){
+"use strict";
+var VERSION=(document.title||"Universal").trim();
+var params=new URLSearchParams(location.search);
+var liteOn=params.get("lite")==="1"||params.get("comic")!=="0";
+var errors=[],fps=0,fpsAvg=0,frames=0,last=performance.now(),samples=[];
+function noteError(m){m=String(m||"Unbekannter Fehler").slice(0,240);if(errors[errors.length-1]!==m)errors.push(m);if(errors.length>20)errors.shift();renderStatus();}
+window.addEventListener("error",function(e){noteError(e.message||"Fehler");});
+window.addEventListener("unhandledrejection",function(e){noteError((e.reason&&e.reason.message)||e.reason||"Fehler");});
+function loop(t){frames++;if(t-last>=500){fps=Math.round(frames*1000/(t-last));samples.push(fps);if(samples.length>20)samples.shift();fpsAvg=Math.round(samples.reduce(function(a,b){return a+b},0)/samples.length);frames=0;last=t;renderStatus();}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+var items=["Start lädt ohne Hänger","Charakter als 3D sichtbar","Laufen und Kamera gehen","Erste Mission bei Eric gefunden","Stadt-Icon öffnet Steinzeit-Stadt","Raumschiff und An Deck gehen","2D-Räume und Bildschirme gehen","Ton startet nach Tippen"];
+var key="universal-handytest-"+VERSION.replace(/\s+/g,"-").toLowerCase();
+var checked={};try{checked=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+var list=document.getElementById("uTestList");
+items.forEach(function(text,i){var lab=document.createElement("label");var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!checked[i];cb.addEventListener("change",function(){checked[i]=cb.checked;try{localStorage.setItem(key,JSON.stringify(checked))}catch(e){}});lab.appendChild(cb);lab.appendChild(document.createTextNode(text));list.appendChild(lab);});
+document.getElementById("uTestVersion").textContent=VERSION;
+var liteBox=document.getElementById("uTestLite");liteBox.checked=liteOn;
+liteBox.addEventListener("change",function(){var p=new URLSearchParams(location.search);if(liteBox.checked){p.set("lite","1");p.delete("comic");}else{p.set("comic","0");p.delete("lite");}location.search=p.toString();});
+function figureError(){try{var s=window.__U23&&window.__U23.getState&&window.__U23.getState();return s&&s.modelError?String(s.modelError):"";}catch(e){return "";}}
+function allErrors(){var f=figureError();return f&&errors.indexOf(f)<0?errors.concat([f]):errors.slice();}
+function renderStatus(){var b=document.getElementById("uTestFpsBadge");if(b)b.textContent=(fps||"–")+" FPS";var f=document.getElementById("uTestFps");if(f)f.textContent=fps?fps+" (Ø "+fpsAvg+")":"–";var e=document.getElementById("uTestErr");if(e){var a=allErrors();e.textContent=a.length?a.length+": "+a[a.length-1]:"keine";e.className=a.length?"uTestBad":"uTestOk";}}
+function report(){var a=allErrors();var lines=["Universal Handy-Test","Version: "+VERSION,"Lite-Modus: "+(liteOn?"an":"aus"),"FPS: "+(fps||"–")+" (Ø "+(fpsAvg||"–")+")","Fehler: "+(a.length?a.join(" | "):"keine"),"Checkliste:"];items.forEach(function(t,i){lines.push((checked[i]?"[x] ":"[ ] ")+t);});return lines.join("\n");}
+var panel=document.getElementById("uTestPanel");
+document.getElementById("uTestBtn").addEventListener("click",function(){panel.classList.toggle("on");renderStatus();});
+document.getElementById("uTestClose").addEventListener("click",function(){panel.classList.remove("on");});
+document.getElementById("uTestCopy").addEventListener("click",function(){var text=report(),msg=document.getElementById("uTestMsg");function done(){msg.textContent="Bericht kopiert – einfach hier im Chat einfügen.";}function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){msg.textContent=text;}ta.remove();}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fallback);else fallback();});
+window.__U23_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
+renderStatus();
+})();
+</script>
+<!-- /Handy-Test-Modus V23 -->
 </body>
 </html>
