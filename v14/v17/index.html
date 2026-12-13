@@ -83,6 +83,64 @@ button{font:inherit;color:inherit;cursor:pointer}
  background:#eef7ff;padding:3px}
 .fRow input[type=range]{flex:1;accent-color:var(--gold)}
 
+
+/* ---------- Intro-Animation: kurz, gross, ueberspringbar ---------- */
+#introScreen{position:fixed;inset:0;z-index:40;display:none;overflow:hidden;background:#071226}
+#introScreen.on{display:block}
+.introSlide{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;padding:calc(28px + var(--sat)) 26px calc(118px + var(--sab))}
+.introSlide.on{display:flex;animation:introIn .55s ease both}
+@keyframes introIn{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+.introSlide.s1{background:radial-gradient(80% 55% at 50% 8%,#fff3b0 0%,rgba(255,243,176,0) 55%),linear-gradient(180deg,#4aa8e8,#a8e0ff 58%,#2e7d5b 58.2%,#1d5c40)}
+.introSlide.s2{background:radial-gradient(70% 50% at 50% 16%,rgba(246,221,143,.55),rgba(246,221,143,0) 60%),linear-gradient(180deg,#241b52,#4c3fd6 55%,#10294f)}
+.introSlide.s3{background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 42%,#0e7490 42.2%,#155e75 72%,#0b2a4a)}
+.introSlide.s4{background:linear-gradient(180deg,#f6dd8f,#f0b64a 46%,#7c4a21 46.2%,#4a2f14)}
+.introSlide.s5{background:radial-gradient(75% 52% at 50% 10%,#fff8e1 0%,rgba(255,248,225,0) 55%),linear-gradient(180deg,#5db9f2,#cdeffd 56%,#3f9e63 56.2%,#256b42)}
+.introArt{position:relative;width:min(300px,76vw);height:190px;margin-bottom:20px;flex:none}
+.introSun{position:absolute;left:50%;top:6px;width:92px;height:92px;margin-left:-46px;border-radius:50%;
+ background:radial-gradient(circle,#fff8e1,#ffd94d 62%,#f0b64a);box-shadow:0 0 54px 18px rgba(255,217,77,.55);
+ animation:introFloat 3.2s ease-in-out infinite}
+.introRing{position:absolute;left:50%;top:52%;border:4px solid rgba(246,221,143,.9);border-radius:50%;
+ transform:translate(-50%,-50%);animation:introPulse 2.6s ease-in-out infinite}
+.introRing.r1{width:118px;height:118px}.introRing.r2{width:168px;height:168px;border-color:rgba(125,211,252,.75);animation-delay:.45s}
+.introRing.r3{width:220px;height:220px;border-color:rgba(168,85,247,.55);animation-delay:.9s}
+@keyframes introPulse{0%,100%{transform:translate(-50%,-50%) scale(.94);opacity:.65}50%{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
+@keyframes introFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+.introIcon{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:86px;line-height:1;
+ color:#fff8e1;text-shadow:0 5px 0 rgba(5,18,38,.35),0 0 34px rgba(246,221,143,.8);animation:introFloat 3s ease-in-out infinite}
+.introHills{position:absolute;left:-8%;right:-8%;bottom:-4px;height:74px;background:#1d5c40;
+ border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.92}
+.introHills::after{content:"";position:absolute;left:18%;right:8%;bottom:0;height:52px;background:#256b42;
+ border-radius:50% 50% 0 0/100% 100% 0 0}
+.introDotsRow{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:9px}
+.introDotsRow i{width:15px;height:15px;border-radius:50%;border:2.5px solid #10233f;display:block;animation:introFloat 2.4s ease-in-out infinite}
+.introKicker{font-size:12px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:#fff;
+ text-shadow:0 2px 10px rgba(5,18,38,.55)}
+.introSlide h2{margin:8px 0 10px;font-size:clamp(30px,8.5vw,46px);line-height:1.08;font-weight:950;color:#fff;
+ text-shadow:3px 3px 0 rgba(5,18,38,.38);max-width:640px}
+.introSlide p{margin:0;font-size:clamp(16px,4.4vw,20px);line-height:1.45;font-weight:700;color:#fff;
+ text-shadow:0 2px 12px rgba(5,18,38,.6);max-width:560px}
+.introChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;max-width:560px}
+.introChips span{background:rgba(255,255,255,.94);color:#123a6d;border:2.5px solid #10233f;border-radius:999px;
+ padding:7px 13px;font-size:13.5px;font-weight:850;box-shadow:3px 3px 0 rgba(5,18,38,.35)}
+#introBar{position:absolute;top:calc(14px + var(--sat));left:22px;right:22px;height:8px;border:2px solid rgba(16,35,63,.75);
+ border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden;z-index:2}
+#introFill{height:100%;width:0;background:#ffd94d;border-radius:99px}
+#introFill.run{animation:introTimer 5.2s linear both}
+@keyframes introTimer{from{width:0}to{width:100%}}
+#introFoot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:12px;
+ padding:16px calc(18px + var(--sar)) calc(20px + var(--sab)) calc(18px + var(--sal))}
+#introDots{display:flex;gap:7px;margin:0 auto}
+#introDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5);border:1.5px solid rgba(16,35,63,.6);display:block}
+#introDots i.on{background:#ffd94d;transform:scale(1.3)}
+.introBtn{border:3px solid #10233f;border-radius:16px;padding:14px 20px;font-size:16px;font-weight:900;
+ background:#fff;color:#123a6d;box-shadow:4px 4px 0 rgba(5,18,38,.45)}
+.introBtn:disabled{opacity:.38}
+#introNext{background:#ffd94d;min-width:132px}
+#introSkip{background:rgba(255,255,255,.88)}
+@media(max-height:700px){.introArt{height:132px;margin-bottom:10px}.introIcon{font-size:62px}
+ .introSlide{padding-bottom:104px}.introSlide p{font-size:15.5px}}
+
 /* ---------- HUD (minimal) ---------- */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
 #hud.on{display:block}
@@ -433,6 +491,52 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 })();
 </script>
 
+
+<!-- Intro-Animation -->
+<section id="introScreen" aria-label="Einführung">
+ <div id="introBar"><div id="introFill"></div></div>
+ <div class="introSlide s1 on">
+  <div class="introArt"><div class="introSun"></div><div class="introHills"></div></div>
+  <div class="introKicker">Willkommen</div>
+  <h2>Universal V17</h2>
+  <p>Heidelberg, Athen, Steinzeit und die Sterne – eine Welt, viele Epochen. Deine Figur bleibt überall dieselbe.</p>
+  <div class="introChips"><span>Heidelberg</span><span>Athen</span><span>Steinzeit</span><span>Sterne</span></div>
+ </div>
+ <div class="introSlide s2">
+  <div class="introArt"><div class="introRing r3"></div><div class="introRing r2"></div><div class="introRing r1"></div><div class="introIcon">✦</div></div>
+  <div class="introKicker">Die Geschichte</div>
+  <h2>Sieben Ringe, ein Licht</h2>
+  <p>Magic Eric und Christine Fee führen den geheimen Orden der Sieben Zufluchten. Maya, die Herrin der 4 Elemente, ist erschienen – und Robin sucht sie durch alle Epochen. Du hilfst ihnen, die Zufluchten wieder zu erleuchten.</p>
+ </div>
+ <div class="introSlide s3">
+  <div class="introArt"><div class="introIcon">⛵</div>
+   <div class="introDotsRow"><i style="background:#38bdf8"></i><i style="background:#a8a29e"></i><i style="background:#f97316"></i><i style="background:#a5f3fc"></i></div></div>
+  <div class="introKicker">Was du tun kannst</div>
+  <h2>Laufen, bändigen, segeln, fliegen</h2>
+  <p>Erkunde Inseln, rede mit den Hütern, wirke Wasser, Erde, Feuer und Luft, baue eine Stadt, segle über das Meer und fliege später mit der Universal One zu den Planeten.</p>
+  <div class="introChips"><span>Elemente</span><span>Segeln</span><span>Bauen</span><span>Raumschiff</span></div>
+ </div>
+ <div class="introSlide s4">
+  <div class="introArt"><div class="introIcon">◎</div></div>
+  <div class="introKicker">So spielst du</div>
+  <h2>Der goldene Knopf hilft</h2>
+  <p>Links ziehen zum Laufen, rechts wischen für die Kamera. Der goldene Knopf redet und benutzt. Die feine Lichtsäule und der Lichtstrahl unten zeigen immer deine Mission – mit Entfernung in Metern.</p>
+  <div class="introChips"><span>Laufen</span><span>Springen</span><span>Reden</span><span>Karte</span></div>
+ </div>
+ <div class="introSlide s5">
+  <div class="introArt"><div class="introSun"></div><div class="introHills"></div></div>
+  <div class="introKicker">Dein erster Schritt</div>
+  <h2>Ganz leicht: Eric ist nah</h2>
+  <p>Du startest am Marktplatz in Heidelberg. Magic Eric steht nur wenige Meter entfernt – folge der goldenen Lichtsäule und sprich mit ihm. Danach lernst du alles Schritt für Schritt.</p>
+ </div>
+ <div id="introFoot">
+  <button id="introSkip" class="introBtn" type="button">Überspringen</button>
+  <button id="introPrev" class="introBtn" type="button">Zurück</button>
+  <div id="introDots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <button id="introNext" class="introBtn" type="button">Weiter</button>
+ </div>
+</section>
+
 <!-- HUD -->
 <div id="hud">
  <div id="placeBox" class="glass"><div id="placeName">Heidelberg</div><div id="placeEra">Moderne</div><div id="windLine"></div></div>
@@ -678,7 +782,7 @@ const DEFAULT_SAVE=()=>({
  settings:{minimap:true,weather:true,dayNight:true,ads:true,music:true,musicVol:0.35},
  shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
- stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false,
+ stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false,introSeen:false,missionV:2,
  events:{market:0,marketDone:false,geminids:0,geminidsDone:false},
  tutorial:{step:0,done:false,skipped:false,elements:[],hints:[],seenPlaces:['heidelberg']}
 });
@@ -716,7 +820,7 @@ function sanitizeSave(raw){
     size:num(L.size,1,0.8,1.25),propOn:L.propOn!==false,
     variant:['original','hell','dunkel','festlich'].includes(L.variant)?L.variant:'original'};}
  }
- out.coins=num(raw.coins,d.coins,0,999999);out.storySeen=!!raw.storySeen;
+ out.coins=num(raw.coins,d.coins,0,999999);out.storySeen=!!raw.storySeen;out.introSeen=!!raw.introSeen;out.missionV=2;
  if(raw.tutorial&&typeof raw.tutorial==='object'){
   const tu=raw.tutorial;
   out.tutorial={step:Math.round(num(tu.step,0,0,7)),done:!!tu.done,skipped:!!tu.skipped,
@@ -736,6 +840,10 @@ function sanitizeSave(raw){
  out.chakra=Math.round(num(raw.chakra,1,1,7));
  out.energy=num(raw.energy,100,0,100);
  out.missionIdx=Math.round(num(raw.missionIdx,0,0,99));
+ /* Missions-Reihenfolge v2: Maya erst nach Eric/Robin/Element/Schrein.
+    Alte Staende (Maya als 2. Mission) werden auf die leichten Schritte gesetzt. */
+ if(raw.missionV!==2){const mmap=[0,1,2,3,5,5,6,7,8,9,10,11];
+  out.missionIdx=mmap[clamp(out.missionIdx,0,11)];}
  out.missionCount=num(raw.missionCount,0,0,9999);
  out.missionsDone=Math.round(num(raw.missionsDone,0,0,9999));
  if(raw.quests&&typeof raw.quests==='object')out.quests=raw.quests;
@@ -794,23 +902,24 @@ loadSave();
 
 /* ---------- Missionen (Hauptkette, Lichtstrahl) & Aufträge ---------- */
 const MISSIONS=[
- {id:'m_eric',chapter:'Kapitel 1 · Der Mentor',title:'Sprich mit Magic Eric',goal:1,reward:60,
-  text:'Magic Eric wartet am Marktplatz in Heidelberg. Er führt als Ordensmeister den geheimen Orden der Sieben Zufluchten; Christine Fee, seine Partnerin, steht an seiner Seite – seine Arkane Leitung und ihre Ätherblüte ergänzen sich. Der Orden sucht Maya, die Herrin der 4 Elemente.',
-  target:{x:6,z:6,place:'heidelberg'}},
- {id:'m_laura',chapter:'Kapitel 2 · Herrin der 4 Elemente',title:'Finde Maya am Access Point',goal:1,reward:80,
-  text:'Am Access Point östlich des Raumhafens schimmert ein weißes Kleid im Neonlicht. Maya, die Herrin der 4 Elemente, wartet dort auf dich.',
-  target:{x:60,z:-24,place:'heidelberg'}},
- {id:'m_cast',chapter:'Kapitel 3 · Vier Elemente',title:'Wirke ein Element für Maya',goal:1,reward:70,
-  text:'Maya: „Du kennst jetzt Wasser, Erde, Feuer und Luft. Wirke ein Element deiner Wahl – die Chakra-Ringe antworten.“',
+ {id:'m_eric',chapter:'Kapitel 1 · Der Mentor',title:'Sprich mit Magic Eric am Marktplatz',goal:1,reward:60,
+  text:'Ganz leicht: Du stehst am Marktplatz in Heidelberg, Magic Eric ist nur wenige Meter entfernt. Folge der goldenen Lichtsäule und tippe den goldenen Knopf, um mit ihm zu sprechen. Er führt den geheimen Orden der Sieben Zufluchten; Christine Fee steht an seiner Seite.',
+  target:{x:7,z:11,place:'heidelberg'}},
+ {id:'m_robin',chapter:'Kapitel 2 · Robin sucht Maya',title:'Sprich mit Robin am Marktplatz',goal:1,reward:60,
+  text:'Robin im dunkelblauen Anzug steht gleich hier am Marktplatz. Er sucht Maya, die Herrin der 4 Elemente, zwischen den Epochen. Folge der Lichtsäule – es sind nur wenige Schritte.',
+  target:{x:2,z:16,place:'heidelberg'},
+  dialog:'Robin: „Eric schickt dich? Dann bist du jetzt eine Hüterin oder ein Hüter des Ordens. Maya ist am Access Point erschienen – aber erst musst du die Elemente kennen, sonst findet dich ihr Licht nicht.“'},
+ {id:'m_cast',chapter:'Kapitel 3 · Vier Elemente',title:'Wirke ein Element',goal:1,reward:70,
+  text:'Tippe einen der vier Element-Knöpfe rechts: Wasser, Erde, Feuer oder Luft. Kein Ziel nötig – die Chakra-Ringe antworten.',
   target:null,
-  dialog:'Maya lächelt: „Siehst du? Die Ringe erinnern sich an dich. Robin sucht mich seit dem ersten Licht – zwischen den Epochen, sagt Eric. Finde den ersten Schrein, dann findet er uns.“'},
- {id:'m_shrine',chapter:'Kapitel 4 · Aufnahme in den Orden',title:'Finde einen Schrein',goal:1,reward:70,
-  text:'Eric ist Ordensmeister des geheimen Ordens der Sieben Zufluchten – Christine an seiner Seite, Doris, Simon, Siva, Robin und Maya als Hüter. Am Schrein am Philosophenweg wirst du aufgenommen.',
+  dialog:'Eric nickt zufrieden: „Siehst du? Die Ringe erinnern sich an dich. Jetzt der Schrein am Philosophenweg – dort wirst du in den Orden aufgenommen.“'},
+ {id:'m_shrine',chapter:'Kapitel 4 · Aufnahme in den Orden',title:'Finde den Schrein am Philosophenweg',goal:1,reward:70,
+  text:'Folge der goldenen Lichtsäule zum Schrein am Philosophenweg. Dort wirst du in den Orden der Sieben Zufluchten aufgenommen.',
   target:{x:-34,z:-52,place:'heidelberg'},
-  dialog:'Eric zeichnet das geheime Zeichen des Ordens in die Luft – sieben Ringe, ein Licht. Christine legt ihre Hand auf seine: „Willkommen im Orden der Sieben Zufluchten.“ In der Ferne steht ein Mann im dunkelblauen Anzug. Robin ist nah.'},
- {id:'m_robin',chapter:'Kapitel 5 · Robin sucht Maya',title:'Sprich mit Robin',goal:1,reward:60,
-  text:'Robin – erwachsen, im dunkelblauen Anzug – sucht Maya zwischen den Epochen. Er wartet in Heidelberg nahe dem Marktplatz.',
-  target:{x:2,z:16,place:'heidelberg'}},
+  dialog:'Eric zeichnet das geheime Zeichen des Ordens in die Luft – sieben Ringe, ein Licht. Christine legt ihre Hand auf seine: „Willkommen im Orden.“ Am Himmel über dem Raumhafen flackert blaues Neonlicht: Maya wartet am Access Point.'},
+ {id:'m_laura',chapter:'Kapitel 5 · Herrin der 4 Elemente',title:'Finde Maya am Access Point',goal:1,reward:80,
+  text:'Jetzt bist du bereit: Maya wartet am Access Point östlich des Raumhafens. Die goldene Lichtsäule und der Wegpunkt auf der Karte führen dich hin, die Entfernung steht unten am Lichtstrahl.',
+  target:{x:60,z:-24,place:'heidelberg'}},
  {id:'m_sail',chapter:'Kapitel 6 · Über das Meer',title:'Segle nach Athen',goal:1,reward:80,
   text:'Robin: „Maya folgt den Seven Refuges. In Athen wartet Christine – Eric vermisst sie schon, auch wenn er es nie zugeben würde.“ Segle nach Piräus.',
   target:{x:238,z:34,place:'athen'},
@@ -7484,7 +7593,7 @@ function addNpc(id,x,z,heading=0,opts={}){
  const npc={id,fig,x,z,fixedY,name:opts.name||profileOf(id).name,lines:opts.lines||[]};
  NPCS.push(npc);return npc;
 }
-addNpc('magic_eric',10.5,10.5,-2.4);
+addNpc('magic_eric',7,11,-2.4);
 addNpc('christine_fee',306,-12,2.6);
 addNpc('robin',-252,-158,0.8);
 addNpc('doris',-236,-192,2.2);
@@ -7651,7 +7760,7 @@ const G={
  camYaw:Math.PI,camPitch:0.15,camDist:10.8,
  keys:{},stick:{x:0,y:0,active:false,id:null},
  interactTarget:null,monolith:null,monolithT:0,
- bridgeAnim:null,sheetOpen:false,selectOpen:true
+ bridgeAnim:null,sheetOpen:false,selectOpen:true,introOpen:false
 };
 const projectiles=[],bursts=[];
 function toast(msg,ms=2800){
@@ -7746,7 +7855,7 @@ const TUTORIAL_STEPS=[
  {id:'ability',title:'Q-Fähigkeit',text:'Löse deine besondere Q-Fähigkeit aus.',
   sub:'Handy: Stern-Knopf rechts · Computer: Taste Q'},
  {id:'interact',title:'Reden & benutzen',text:'Gehe zu einer Person oder einem Ort und benutze den goldenen Knopf.',
-  sub:'Magic Eric ist ganz nah am Marktplatz. Computer: Taste F'},
+  sub:'Magic Eric steht an der goldenen Lichtsäule am Marktplatz. Computer: Taste F'},
  {id:'map',title:'Karte & Wegpunkt',text:'Öffne die Karte und tippe auf ein Ziel.',
   sub:'Kleine Karte oben links antippen, dann auf die große Karte tippen.'}
 ];
@@ -7761,10 +7870,35 @@ function tutorialState(){
  return S.tutorial;
 }
 function tutorialActive(){const t=tutorialState();return G.started&&!t.done&&!t.skipped;}
+
+/* Goldene Lichtsäule am Missionsziel: von Weitem sichtbar */
+const missionPillar=new THREE.Group();
+{
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.95,30,20,1,true),
+  new THREE.MeshBasicMaterial({color:0xf6dd8f,transparent:true,opacity:0.26,
+   blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ beam.position.y=15;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.6,0.09,10,36),
+  new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0.9}));
+ ring.rotation.x=Math.PI/2;ring.position.y=0.25;
+ missionPillar.add(beam,ring);
+ missionPillar.visible=false;
+ scene.add(missionPillar);
+}
+function updateMissionPillar(){
+ const m=currentMission();
+ const show=!!(G.started&&!G.introOpen&&player.zone==='world'&&m&&m.target);
+ missionPillar.visible=show;
+ if(!show)return;
+ const y=surfaceH(m.target.x,m.target.z,groundH(m.target.x,m.target.z)+2);
+ missionPillar.position.set(m.target.x,y,m.target.z);
+ const k=1+Math.sin(performance.now()/420)*0.14;
+ missionPillar.scale.set(k,1,k);
+}
 function guideMission(){
  const m=currentMission();
  if(m&&m.target&&player.zone==='world')setWaypoint(m.target.x,m.target.z);
- updateMissionBeam();
+ updateMissionBeam();updateMissionPillar();
 }
 function updateTutorialCard(check=false){
  const card=$('tutorialCard'),t=tutorialState();
@@ -7793,7 +7927,7 @@ function finishTutorial(skipped=false){
   addCoins(60,'Tutorial geschafft');
   toast('Tutorial geschafft ✓ · Jetzt beginnt deine Geschichte',4800);
  }
- if(!S.storySeen){S.storySeen=true;save();setTimeout(openStoryIntro,650);}
+ if(!S.introSeen)setTimeout(openIntro,650);else guideMission();
 }
 function tutorialEvent(kind,data=null){
  if(!tutorialActive())return;
@@ -8135,7 +8269,7 @@ function dockAlien(id){
 
 /* ---------- Interaktionen registrieren ---------- */
 function registerInteractions(){
- addInteract(10.5,10.5,4.2,'Sprechen: Magic Eric',()=>openEricDialog());
+ addInteract(7,11,4.6,'Sprechen: Magic Eric',()=>openEricDialog());
  addInteract(306,-12,4,'Sprechen: Christine Fee',()=>openNpcDialog('Christine Fee',
   '„Die Agora atmet langsam. Eric sagt, meine Ätherblüte und seine Arkane Leitung seien zwei Hälften eines Rings. Er übertreibt – aber nur ein bisschen. Meditiere hier, dann fließt deine Energie doppelt so ruhig zurück.“'));
  addInteract(-252,-158,4,'Sprechen: Robin Hood',()=>openNpcDialog('Robin Hood',
@@ -8504,6 +8638,7 @@ function openMenu(){
   ['⚙','Einstellungen','Minimap, Wetter, Tag & Nacht','settings'],
   ['☯','Meditation',player.meditating?'Beenden':'Energie sammeln (C)','meditate'],
   ['›','Tutorial','Steuerung Schritt für Schritt lernen','tutorial'],
+  ['✦','Intro','Geschichte und Steuerung ansehen','intro'],
   ['✦','Sternkarte','Geminiden · Radiant Zwillinge · Phaethon','starchart']
  ];
  openSheet('Menü','<p class="muted">Alles an einem Ort – die Welt bleibt ruhig.</p><div class="menuGrid">'+
@@ -8831,17 +8966,44 @@ function openRobinDialog(){
   'und Eric vermisst sie mehr, als ein Ordensmeister zugeben darf.“</p>'+
   '<p><button class="pillBtn" data-act="close">Ich richte es aus</button></p>');
 }
-function openStoryIntro(){
- openSheet('Universal · Die Sieben Zufluchten',
-  '<p>Ein geheimer Orden hütet die sieben Zufluchten und die Chakra-Ringe: '+
-  '<b>Magic Eric</b>, der Ordensmeister, und <b>Christine Fee</b> an seiner Seite – '+
-  'seine Arkane Leitung, ihre Ätherblüte. Doris, Simon und Siva sind seine Hüter.</p>'+
-  '<p><b>Maya</b>, die Herrin der 4 Elemente im weißen Kleid, ist am Access Point erschienen. '+
-  '<b>Robin</b> im dunkelblauen Anzug sucht sie zwischen Steinzeit, Athen, Heidelberg und den Element-Planeten.</p>'+
-  '<p>Deine Reise beginnt in Heidelberg. Folge dem feinen Lichtstrahl unten – er zeigt deine Story-Mission.</p>'+
-  '<p><button class="pillBtn" data-act="close">Reise beginnen</button> '+
-  '<button class="pillBtn plain" data-act="close">Überspringen</button></p>');
+/* ---------- Intro-Animation (5 Karten, auto + manuell) ---------- */
+let introIdx=0,introTimer=null;
+const INTRO_SLIDES=5,INTRO_MS=5200;
+function showIntroSlide(i){
+ introIdx=clamp(i,0,INTRO_SLIDES-1);
+ const slides=document.querySelectorAll('#introScreen .introSlide');
+ slides.forEach((s,j)=>s.classList.toggle('on',j===introIdx));
+ const dots=document.querySelectorAll('#introDots i');
+ dots.forEach((d,j)=>d.classList.toggle('on',j===introIdx));
+ $('introPrev').disabled=introIdx===0;
+ $('introNext').textContent=introIdx>=INTRO_SLIDES-1?"Los zu Eric":'Weiter';
+ const fill=$('introFill');
+ fill.classList.remove('run');void fill.offsetWidth;fill.classList.add('run');
+ clearTimeout(introTimer);
+ introTimer=setTimeout(introNext,INTRO_MS);
 }
+function openIntro(){
+ G.introOpen=true;
+ $('introScreen').classList.add('on');
+ showIntroSlide(0);
+}
+function closeIntro(){
+ clearTimeout(introTimer);
+ G.introOpen=false;
+ $('introScreen').classList.remove('on');
+ S.introSeen=true;S.storySeen=true;save(true);
+ guideMission();
+ if(tutorialActive())updateTutorialCard(false);
+ toast('Erste Mission: '+currentMission().title+' · folge der goldenen Lichtsäule',5200);
+}
+function introNext(){
+ if(introIdx>=INTRO_SLIDES-1)closeIntro();
+ else showIntroSlide(introIdx+1);
+}
+$('introNext').onclick=introNext;
+$('introPrev').onclick=()=>showIntroSlide(introIdx-1);
+$('introSkip').onclick=closeIntro;
+function openStoryIntro(){if(!S.introSeen)openIntro();}
 function openAccessPanel(){
  openSheet('Access Point',
   '<p>Ein schwebender Ring aus blauem Neon. Von hier geht es weiter in die anderen '+
@@ -9006,6 +9168,7 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='chars')openChars();
  else if(act==='mission')openMission();
  else if(act==='tutorial')restartTutorial();
+ else if(act==='intro'){closeSheet();openIntro();}
  else if(act==='quests')openQuests();
  else if(act==='starchart')openStarChart();
  else if(act==='marketBuy'){if(spendCoins(8)){G.energy=clamp(G.energy+35,0,100);toast(id+' genossen · Energie +35');}closeSheet();}
@@ -9314,13 +9477,17 @@ async function startGame(){
  $('selStart').textContent="Los geht's";
  resize();
  const m=currentMission();
- if(tutorialActive()){
+ guideMission();
+ if(!S.introSeen){
+  /* Erster Start (oder alter Stand ohne Intro): sicher am Marktplatz,
+     Eric in Sichtweite, dann die kurze Intro-Animation. */
+  if(S.missionIdx<=4){teleport(0,18,'world',null,2.2);guideMission();}
+  openIntro();
+ }else if(tutorialActive()){
   toast('Willkommen, '+profileOf(id).name+' · erst kurz die Steuerung lernen',4600);
   updateTutorialCard(false);
  }else{
   toast('Willkommen, '+profileOf(id).name+' · Mission: '+m.title,4600);
-  guideMission();
-  if(!S.storySeen){S.storySeen=true;save();setTimeout(openStoryIntro,500);}
  }
  updateMissionBeam();updatePlaceHud();updateStatusHud();updateAbilityHud();
  }catch(e){
@@ -9565,6 +9732,7 @@ function updatePlayer(dt){
  }
 }
 function updateSystems(dt){
+ updateMissionPillar();
  /* Abklingzeiten, Puffer, Grace, Buffs */
  for(let i=0;i<4;i++)G.cds[i]=Math.max(0,G.cds[i]-dt);
  G.abilityCd=Math.max(0,G.abilityCd-dt);
@@ -9907,6 +10075,7 @@ function getState(){
   questsDone:completedQuests(),discoveries:S.discoveries.length,
   crystals:S.crystals.length,era:ERAS[S.city.era],
   waypoint:S.waypoint,started:G.started,selectOpen:G.selectOpen,
+  intro:{seen:!!S.introSeen,open:!!G.introOpen,slide:introIdx},
   resources:{...S.resources},swimming:!!player.swimming,diving:!!player.diving,air:Math.round(player.air),
   events:{market:S.events.market,marketDone:!!S.events.marketDone,
    geminids:S.events.geminids,geminidsDone:!!S.events.geminidsDone,
@@ -9982,6 +10151,9 @@ window.__U17={
   talkLaura:()=>{teleport(60,-21,'world');openMayaDialog();return getState();},
  talkRobin:()=>{teleport(2,13,'world');openRobinDialog();return getState();},
  openMenu:()=>{openMenu();return getState();},
+ openIntro:()=>{openIntro();return getState();},
+ introNext:()=>{introNext();return getState();},
+ closeIntro:()=>{closeIntro();return getState();},
  openShop:()=>{openShop();return getState();},
  setCompanion:id=>{if(!S.shop.companions.includes(id))S.shop.companions.push(id);
   S.shop.companion=id;save();refreshCompanion();return getState();},
@@ -10218,7 +10390,7 @@ function frame(now){
   renderer.render(selScene,selCam);
   return;
  }
- if(!G.sheetOpen){
+ if(!G.sheetOpen&&!G.introOpen){
   updatePlayer(dt);
  }
  updateSystems(dt);
