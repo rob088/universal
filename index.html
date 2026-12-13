@@ -159,7 +159,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #topRight{position:absolute;top:calc(10px + var(--sat));right:calc(12px + var(--sar));
  display:flex;gap:9px;align-items:center;pointer-events:auto}
 #coinsBox{padding:8px 14px;border-radius:999px;font-weight:750;color:var(--gold2);font-size:15px}
-#menuBtn{width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink)}
+#menuBtn{width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink)}#camResetBtn{width:46px;height:46px;border-radius:50%;font-size:20px;color:var(--ink)}
 #menuBtn:active{background:var(--glass2)}
 #toast{position:absolute;top:calc(74px + var(--sat));left:50%;transform:translateX(-50%);
  max-width:88vw;text-align:center;padding:9px 18px;border-radius:999px;font-size:14px;
@@ -218,7 +218,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  border:2.5px solid #0b1e3a;position:relative;overflow:hidden;
  box-shadow:3px 3px 0 rgba(5,18,38,.4)}
 .elBtn small{position:absolute;left:0;right:0;bottom:2px;font-size:8px;letter-spacing:.04em;opacity:.9}
-.elBtn.cd{opacity:.42}
+.elBtn.cd{opacity:.42}.elBtn.eigen{border-color:#ffd94d;box-shadow:0 0 0 2px #ffd94d,3px 3px 0 rgba(5,18,38,.4)}.elBtn.resonanz{filter:saturate(.45) brightness(.82)}
 #actRow{display:flex;gap:11px;align-items:flex-end;pointer-events:auto}
 #interactBtn{display:none;border:1px solid rgba(246,221,143,.65);border-radius:999px;
  padding:13px 18px;font-weight:700;font-size:14.5px;color:#2a1e04;
@@ -412,14 +412,14 @@ button{font:inherit;color:inherit;cursor:pointer}
    das Modul uebernimmt danach Figur, Editor und Spielstart. */
 (function(){
  var CHARS=[
-  ['magic_eric','Magic Eric','Ordensmeister','Arcane Conduit','#4c3fd6'],
-  ['laura','Maya','Herrin der 4 Elemente','Element-Herrschaft','#f6dd8f'],
+  ['magic_eric','Magic Eric','Orden · Erde Stufe 1','Arcane Conduit','#4c3fd6'],
+  ['laura','Maya','Herrin der 4 Elemente · alle','Element-Herrschaft','#f6dd8f'],
   ['robin_adult','Robin','Erwachsen · Anzug','Gale Dash','#2c4470'],
-  ['christine_fee','Christine Fee','Fee · Orden','Aether Bloom','#0f766e'],
-  ['robin','Robin Hood','Wald · Flügel','Gale Dash','#1d7a44'],
-  ['doris','Doris','Erde · Struktur','Tectonic Anchor','#8a8378'],
-  ['simon','Simon','Wasserfreund','Harmonic Volley','#0284c7'],
-  ['siva','Siva','Chakra · Ritter','Chakra Nova','#9333ea'],
+  ['christine_fee','Christine Fee','Orden · Erde Stufe 1','Aether Bloom','#0f766e'],
+  ['robin','Robin Hood','Wald · Luft','Gale Dash','#1d7a44'],
+  ['doris','Doris','Erde + Wasser','Tectonic Anchor','#8a8378'],
+  ['simon','Simon','Luft + Feuer','Harmonic Volley','#0284c7'],
+  ['siva','Siva','Chakra · Erde Stufe 1','Chakra Nova','#9333ea'],
   ['nora','Nora','Erwachsen · Rosenrot','Aether Bloom','#c94f72'],
   ['leon','Leon','Erwachsen · Bordeaux','Gale Dash','#8a3a4f'],
   ['mia','Mia','Erwachsen · Lagunenblau','Harmonic Volley','#22a7c9'],
@@ -557,6 +557,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <canvas id="minimap" width="148" height="148" title="Karte öffnen"></canvas>
  <div id="topRight">
   <div id="coinsBox" class="glass">◉ <span id="coinsVal">0</span></div>
+  <button id="camResetBtn" class="glass" type="button" aria-label="Kamera und Spawn zurücksetzen" title="Kamera/Spawn Reset">⌂</button>
   <button id="menuBtn" class="glass" type="button" aria-label="Menü öffnen">☰</button>
  </div>
  <div id="toast" class="glass"></div>
@@ -707,25 +708,25 @@ const missionProgress=(count,goal)=>goal>0?clamp(count/goal,0,1):1;
 const CHAR_ORDER=['magic_eric','laura','robin_adult','christine_fee','robin','doris','simon','siva','nora','leon','mia','theo'];
 const PROFILES={
  magic_eric:{name:'Magic Eric',model:'mage',tex:null,color:0x1E1B4B,css:'#4c3fd6',tint:0x6a5fd0,
-  role:'Arkaner Fokus · Dialog-Anker',prop:'staff',burst:0xFBBF24,
-  desc:'Ruhiger Magier mit Stab und goldener Spitze. Er wartet am Marktplatz in Heidelberg.'},
+  role:'Orden der Sieben Zufluchten · Erde Stufe 1',prop:'staff',burst:0xFBBF24,
+  desc:'Ordensmeister mit tiefviolettem Gewand (0x1E1B4B), Stab mit goldener Spitze. Mit Christine Fee ein Paar; er wartet am Marktplatz.'},
  christine_fee:{name:'Christine Fee',model:'mage',tex:null,color:0x0F766E,css:'#0f766e',tint:0x2fbfae,
-  role:'Fließende Bewegung · Energie-Synergie',prop:'cape',burst:0x0F766E,
+  role:'Orden · Erde Stufe 1 · Erics Partnerin',prop:'cape',burst:0x0F766E,
   desc:'Helle Fee in Petrol. Ihr Umhang stellt sich beim Laufen und Springen an.'},
  robin:{name:'Robin Hood',model:'rogue_hooded',tex:null,color:0x14532D,css:'#1d7a44',tint:0x3fae5f,
-  role:'Schnelle Mobilität · Sprung & Luft',prop:'wings',burst:0x84CC16,
+  role:'Luft · Schnelle Mobilität · Flügel',prop:'wings',burst:0x84CC16,
   desc:'Waldgrüner Kapuzen-Wanderer. Seine Flügel spreizen sich im Sprung.'},
  doris:{name:'Doris',model:'rogue',tex:null,color:0x57534E,css:'#8a8378',tint:0xa39a8d,
-  role:'Struktur · Erdung · Timing',prop:'sensor',burst:0xA8A29E,
+  role:'Erde + Wasser · Struktur · Timing',prop:'sensor',burst:0xA8A29E,
   desc:'Steingraue Meisterin der Elemente mit pulsierendem Sensorstab.'},
  simon:{name:'Simon',model:'rogue',tex:null,color:0x0284C7,css:'#0284c7',tint:0x38b6f0,
-  role:'Dynamik · Rhythmus · Projektile',prop:'bow',burst:0x0284C7,
+  role:'Luft + Feuer · Rhythmus · Projektile',prop:'bow',burst:0x0284C7,
   desc:'Himmelblauer Wasserfreund, meist am Hafen oder an Bord.'},
  siva:{name:'Siva',model:'knight',tex:null,color:0x7E22CE,css:'#9333ea',tint:0xb45ff0,
-  role:'Chakra-Resonanz · Flächen-Effekte',prop:'frame',burst:0xA855F7,
+  role:'Erde Stufe 1 · Chakra-Resonanz',prop:'frame',burst:0xA855F7,
   desc:'Violetter Ritter mit schwebendem Rahmen, der bei der Nova expandiert.'},
  laura:{name:'Maya',model:'rogue',tex:null,color:0xD9A83C,css:'#f6dd8f',tint:0xfff3da,
-  role:'Herrin der 4 Elemente · Erwachsen',prop:'none',burst:0xF6DD8F,ability:'laura',
+  role:'Herrin der 4 Elemente · Erwachsen',prop:'maya',burst:0xF6DD8F,ability:'laura',
   adult:true,style:'dress',hair:0xe8c87a,size:1.1,
   desc:'Maya, Herrin der 4 Elemente: Sie allein beherrscht Wasser, Erde, Feuer und Luft über ihre sieben Chakra-Knoten. Langes blondes Lockenhaar, weißes fließendes Kleid, ihre Katze begleitet sie.'},
  robin_adult:{name:'Robin',model:'rogue',tex:null,color:0x1B2A4A,css:'#2c4470',tint:0x51648c,
@@ -755,6 +756,23 @@ const ELEMENTS=[
  {key:'F',name:'Feuer',icon:'🔥',color:0xf97316,css:'#9a3412'},
  {key:'A',name:'Luft',icon:'≋',color:0xa5f3fc,css:'#3d7a8a'}
 ];
+/* Shiva: Elemente je Figur (0 Wasser,1 Erde,2 Feuer,3 Luft).
+   Maya alle vier; Doris Erde+Wasser; Robin Hood Luft; Simon Luft+Feuer;
+   Eric/Christine/Siva Erde Stufe 1. Erde ist Basis fuer alle. */
+const CHAR_ELEMENTS={magic_eric:[1],christine_fee:[1],robin:[3],doris:[1,0],
+ simon:[3,2],siva:[1],laura:[0,1,2,3],robin_adult:[3],nora:[1],leon:[3],
+ mia:[3,2],theo:[1],custom:[0,1,2,3]};
+function charElements(id){return CHAR_ELEMENTS[id]||[1];}
+function charElementLabel(id){
+ if(id==='laura')return 'Alle vier Elemente · sieben Chakra-Knoten';
+ const names=charElements(id).map(i=>ELEMENTS[i].name).join(' + ');
+ return names+(charElements(id).length===1&&charElements(id)[0]===1?' Stufe 1':'');
+}
+function elementAffinity(id,element){
+ if(charElements(id).includes(element))return 'eigen';
+ if(element===1)return 'basis'; /* Erde-Basis, schwaecher, blockiert nie */
+ return 'resonanz'; /* fremd: teurer/schwaecher, Tutorial bleibt machbar */
+}
 const PLACES={
  heidelberg:{name:'Heidelberg',era:'Moderne',x:0,z:0,r:96},
  athen:{name:'Athen',era:'Antike',x:300,z:-30,r:92},
@@ -7243,6 +7261,18 @@ function buildProp(type,color,accent){
   mk(1.5,0.07,0.07,0,2.25,-0.42);mk(1.5,0.07,0.07,0,0.35,-0.42);
   mk(0.07,1.97,0.07,-0.75,1.3,-0.42);mk(0.07,1.97,0.07,0.75,1.3,-0.42);
   parts.glow=add(new THREE.OctahedronGeometry(0.16),accent,0,2.5,-0.42,{e:1});
+ }else if(type==='maya'){
+  /* Maya: vier Element-Kugeln + sieben Chakra-Knoten als leuchtender Bogen */
+  parts.orbs=[];
+  [0x38bdf8,0xa8a29e,0xf97316,0xa5f3fc].forEach((c,i)=>{
+   const o=add(new THREE.SphereGeometry(0.13,14,12),c,0,1.55,0,{e:1.1});
+   o.userData.i=i;parts.orbs.push(o);});
+  parts.knots=[];
+  for(let i=0;i<7;i++){
+   const k=add(new THREE.OctahedronGeometry(0.07),CHAKRA_COLORS[i],0,0.45+i*0.24,-0.42,{e:1});
+   parts.knots.push(k);}
+  parts.glow=add(new THREE.TorusGeometry(0.55,0.03,8,36),0xf6dd8f,0,1.55,-0.1,{e:0.9});
+  parts.glow.rotation.x=Math.PI/2;
  }else if(type==='crown'){
   add(new THREE.CylinderGeometry(0.3,0.34,0.24,10,1,true),0xfbbf24,0,2.06,0,{e:0.35});
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
@@ -7629,6 +7659,14 @@ class Figure{
    }else if(type==='bow'){
     this.prop.rotation.z=lerp(this.prop.rotation.z,this.abilityT>0?-0.4:0,Math.min(1,dt*7));
     if(p.glow)p.glow.scale.setScalar(this.abilityT>0?1.8:1);
+   }else if(type==='maya'){
+    const boost=this.abilityT>0||this.castT>0?1.7:1;
+    (p.orbs||[]).forEach((o,i)=>{const a=this.phase*1.6+i*Math.PI/2;
+     o.position.set(Math.cos(a)*0.72,1.55+Math.sin(this.phase*2.4+i)*0.14,Math.sin(a)*0.72);
+     o.scale.setScalar(boost);});
+    (p.knots||[]).forEach((k,i)=>{k.rotation.y+=dt*2.4;
+     k.scale.setScalar((i<(info.chakra||S.chakra)?1.35:0.8)*boost);});
+    if(p.glow){p.glow.rotation.z+=dt*1.4;p.glow.scale.setScalar(boost);}
    }else if(type==='frame'&&p.frame){
     const ex=this.abilityT>0?1.45:1+Math.sin(this.phase*1.8)*0.04;
     p.frame.scale.setScalar(lerp(p.frame.scale.x,ex,Math.min(1,dt*6)));
@@ -7726,7 +7764,7 @@ async function showSelectFigure(id){
  const prof=profileOf(id);
  $('selNameText').textContent=prof.name;
  $('selDot').style.background=prof.css;
- $('selRole').textContent=prof.role;
+ $('selRole').textContent=prof.role+' · '+charElementLabel(id);
  const ab=ABILITIES[prof.abilityId]||ABILITIES.magic_eric;
  $('selAbility').textContent='Q · '+ab.name+' — '+ab.desc;
  const fb=$('selFallback'),ld=$('selLoading');
@@ -8132,17 +8170,22 @@ function pushBuffer(element){
 }
 function castElement(element,free=false){
  if(!G.started||G.sheetOpen)return false;
+ const aff=elementAffinity(player.id,element);
+ const affCost=aff==='eigen'?1:aff==='basis'?1.3:1.8;
+ const affSpeed=aff==='eigen'?1:aff==='basis'?0.85:0.72;
  if(!free){
   if(G.cds[element]>0){toast(ELEMENTS[element].name+' lädt noch ('+G.cds[element].toFixed(1)+' s)');return false;}
   let cost=castCost(currentMult());
   const rune=RUNES.find(r=>r.element===element&&S.shop.runes.includes(r.id));
   if(rune)cost*=0.85;
+  cost*=affCost;
   if(G.energy<cost){toast('Nicht genug Energie – meditiere (C) oder warte kurz');return false;}
-  G.energy-=cost;G.cds[element]=rune?0.85:1.2;
+  G.energy-=cost;G.cds[element]=(rune?0.85:1.2)*(aff==='resonanz'?1.35:1);
  }
  G.lastElement=element;
  if(player.fig)player.fig.castT=0.55;
- spawnProjectile(element);
+ spawnProjectile(element,0,affSpeed);
+ if(aff==='resonanz'&&!castElement._hint){castElement._hint=1;toast(ELEMENTS[element].name+' ist nicht dein Element – Resonanz kostet mehr. Deine Elemente: '+charElementLabel(player.id),4200);}
  S.stats.casts++;questEvent('cast');missionEvent('cast');tutorialEvent('element',element);
  pushBuffer(element);
  save();return true;
@@ -8260,7 +8303,7 @@ function teleport(x,z,zone='world',y=null,heading=null,allowWater=false){
  if(heading!==null)player.heading=heading;
  player.y=y!==null?y:zoneGroundY(x,z);
  if(player.fig){player.fig.root.position.set(x,player.y,z);player.fig.root.rotation.y=player.heading;}
- G.camYaw=player.heading+Math.PI;
+ G.camYaw=player.heading+Math.PI;camSnap=true;
  updatePlaceHud();
 }
 function zoneGroundY(x,z){
@@ -8493,6 +8536,11 @@ function updateAbilityHud(){
   'conic-gradient(rgba(7,18,38,.72) '+(frac*360)+'deg, transparent 0deg)';
  document.querySelectorAll('.elBtn').forEach((b,i)=>{
   b.classList.toggle('cd',G.cds[i]>0);
+  const aff=elementAffinity(player.id,i);
+  b.classList.toggle('eigen',aff==='eigen');
+  b.classList.toggle('basis',aff==='basis');
+  b.classList.toggle('resonanz',aff==='resonanz');
+  b.title=ELEMENTS[i].name+(aff==='eigen'?' · dein Element':aff==='basis'?' · Erde-Basis':' · Resonanz (teurer)');
  });
 }
 function buildElementButtons(){
@@ -9775,7 +9823,7 @@ async function startGame(){
  G.selectOpen=false;G.started=true;
  $('app').appendChild(renderer.domElement);
  $('selectScreen').style.display='none';
- $('hud').classList.add('on');
+ $('hud').classList.add('on');camSnap=true;updateCamera(1);
  $('selStart').textContent="Los geht's";
  resize();
  const m=currentMission();
@@ -10280,7 +10328,7 @@ function updateSystems(dt){
  skyDome.visible=!inSpace&&!player.diving;
  skyDome.position.set(player.x,0,player.z);
  skyDome.material.color.setScalar(0.12+0.88*dayF);
- scene.fog.near=player.diving?2:inSpace?260:180;
+ scene.fog.near=player.diving?2:inSpace?260:220;
  scene.fog.far=player.diving?90:inSpace?1100:720;
  sun.intensity=inSpace?1.9:2.7*dayF;
  hemi.intensity=inSpace?0.6:0.3+0.65*dayF;
@@ -10338,17 +10386,52 @@ function updateHud(dt){
  }
 }
 const camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
+let camSnap=true;
+function resetCameraSpawn(toMarket=false){
+ if(toMarket||!isFinite(player.x)||!isFinite(player.z)||
+    (player.zone==='world'&&groundH(player.x,player.z)<-0.7)){
+  player.zone='world';player.mode='walk';player.x=0;player.z=18;
+  player.heading=2.2;player.swimming=false;player.diving=false;
+ }
+ player.y=player.zone==='world'?surfaceH(player.x,player.z,groundH(player.x,player.z)+2)-0.02:player.y;
+ player.vy=0;G.camYaw=player.heading+Math.PI;G.camPitch=0.22;G.camDist=10.8;
+ if(player.fig){player.fig.root.position.set(player.x,player.y,player.z);
+  player.fig.root.rotation.set(0,player.heading,0);}
+ camSnap=true;updateCamera(1);
+ toast('Kamera zurückgesetzt · du stehst sicher am Boden',2600);
+}
 function updateCamera(dt){
+ if(!isFinite(player.x)||!isFinite(player.y)||!isFinite(player.z))resetCameraSpawn(true);
  camTarget.set(player.x,player.y+1.32,player.z);
- const dist=player.mode==='sail'?17:player.mode==='car'?13:G.camDist;
+ let dist=player.mode==='sail'?17:player.mode==='car'?13:G.camDist;
+ let pitch=clamp(G.camPitch,0.08,0.62);
+ /* Terrain-Sichtlinie: Kamera nie im Berg/Boden, Sicht nie durch Huegel.
+    Bei Hindernis Kamera naeher ziehen und anheben statt Gruenbild. */
+ if(player.zone==='world'){
+  for(let tries=0;tries<7;tries++){
+   const cx=camTarget.x-Math.sin(G.camYaw)*Math.cos(pitch)*dist;
+   const cz=camTarget.z-Math.cos(G.camYaw)*Math.cos(pitch)*dist;
+   const cy=camTarget.y+Math.sin(pitch)*dist;
+   let blocked=groundH(cx,cz)+0.7>cy;
+   for(let t=0.18;t<0.96&&!blocked;t+=0.13){
+    const sx=lerp(camTarget.x,cx,t),sz=lerp(camTarget.z,cz,t);
+    const sy=lerp(camTarget.y,cy,t);
+    if(groundH(sx,sz)+0.45>sy)blocked=true;
+   }
+   if(!blocked)break;
+   dist*=0.72;pitch=Math.min(0.62,pitch+0.09);
+  }
+ }
  camPos.set(
-  camTarget.x-Math.sin(G.camYaw)*Math.cos(G.camPitch)*dist,
-  camTarget.y+Math.sin(G.camPitch)*dist,
-  camTarget.z-Math.cos(G.camYaw)*Math.cos(G.camPitch)*dist);
- camera.position.lerp(camPos,Math.min(1,dt*7.5));
- const minY=(player.zone==='deck'?DECK_Y:player.zone==='world'?groundH(camera.position.x,camera.position.z):0)+0.55;
+  camTarget.x-Math.sin(G.camYaw)*Math.cos(pitch)*dist,
+  camTarget.y+Math.sin(pitch)*dist,
+  camTarget.z-Math.cos(G.camYaw)*Math.cos(pitch)*dist);
+ if(camSnap||camera.position.distanceTo(camPos)>60)camera.position.copy(camPos);
+ else camera.position.lerp(camPos,Math.min(1,dt*7.5));
+ camSnap=false;
+ const minY=(player.zone==='deck'?DECK_Y:player.zone==='world'?groundH(camera.position.x,camera.position.z):0)+0.7;
  if(camera.position.y<minY)camera.position.y=minY;
- if(player.swimming&&!player.diving&&camera.position.y<0.4)camera.position.y=0.4;
+ if(player.swimming&&!player.diving&&camera.position.y<0.45)camera.position.y=0.45;
  camera.lookAt(camTarget);
 }
 
@@ -10361,6 +10444,7 @@ function getState(){
    ms:window.__U17_BOOT_T0?Date.now()-window.__U17_BOOT_T0:null,
    npcQueued:figQueue.length},
   character:player.id,characterName:profileOf(player.id).name,
+  elements:charElements(player.id).map(i=>ELEMENTS[i].name),elementLabel:charElementLabel(player.id),
   modelLoaded:!!(player.fig&&player.fig.modelLoaded),
   modelFallback:!!(player.fig&&player.fig.fallback),
   modelName:player.fig?player.fig.prof.model:null,footOffset:player.fig&&player.fig.footOffset!==undefined?+player.fig.footOffset.toFixed(3):null,
@@ -10680,6 +10764,7 @@ function resize(){
 }
 addEventListener('resize',resize);
 buildElementButtons();
+{const rb=$('camResetBtn');if(rb)rb.onclick=()=>resetCameraSpawn(true);}
 registerInteractions();
 armMusic();
 $('coinsVal').textContent=fmt(S.coins);
@@ -10703,13 +10788,16 @@ function frame(now){
   renderer.render(selScene,selCam);
   return;
  }
- if(!G.sheetOpen&&!G.introOpen){
-  updatePlayer(dt);
+ try{
+  if(!G.sheetOpen&&!G.introOpen)updatePlayer(dt);
+  updateSystems(dt);
+  updateCamera(dt);
+  updateHud(dt);
+  if(G.bridgeAnim)drawBridge();
+ }catch(e){
+  console.error('Universal Frame:',e);
+  if(!frame._recovered){frame._recovered=1;resetCameraSpawn(true);}
  }
- updateSystems(dt);
- updateCamera(dt);
- updateHud(dt);
- if(G.bridgeAnim)drawBridge();
  renderer.render(scene,camera);
 }
 window.__U17_READY=true;
