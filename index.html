@@ -432,6 +432,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cityEraRow span{flex:1;text-align:center;background:#e8dcc0;color:#6b5636;border-radius:9px;padding:5px 2px;font-size:12px;font-weight:800;min-width:64px}
 .cityEraRow span.on{background:#4a7c2f;color:#fff}
 .cityEraRow span.done{background:#8fbf6a;color:#173a12}
+/* Stadtbau: Ansicht wechselt komplett auf 2D isometrisch (Strategie), zurueck in 3D per Knopf */
+#sheetWrap.cityMode{background:#2c4a22}
+#sheetWrap.cityMode #sheet{left:0;right:0;top:0;bottom:0;max-height:none;width:auto;transform:none;border-radius:0}
+#sheetWrap.cityMode #sheetBody{padding:4px 10px calc(14px + var(--sab))}
+#sheetWrap.cityMode .cityWrap{max-width:1180px;margin:0 auto}
+.cityBar button.back3d{background:linear-gradient(#7dd3fc,#2563eb);border-color:#173a6b;color:#fff;box-shadow:0 4px 0 #173a6b}
+.cityZoom{position:absolute;right:10px;top:52px;display:flex;flex-direction:column;gap:6px}
+.cityZoom button{width:44px;height:44px;border-radius:12px;border:3px solid #7c4a12;background:linear-gradient(#f2b35c,#d98a2b);color:#3a2408;font-size:20px;font-weight:950;cursor:pointer;box-shadow:0 3px 0 #7c4a12}
+.cityCanvas{touch-action:none;transform-origin:50% 50%}
 </style>
 </head>
 <body>
@@ -5947,6 +5956,9 @@ function house(parent,x,z,w,d,h,wall,roof,rotY=0){
     Balkon, Markise, Tuer mit Stufe, Dach mit Kamin und Gaube. */
  const y=groundH(x,z);const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;parent.add(g);
  const seed=Math.abs(Math.round(x*13+z*7))%5;
+ /* Wandton je Haus leicht variieren, damit keine zwei gleich aussehen */
+ wall=new THREE.Color(wall).lerp(new THREE.Color([0xffffff,0xffe9c9,0xdbeafe,0xfde8e8,0xe7f5e0][seed]),0.22).getHex();
+ roof=new THREE.Color(roof).lerp(new THREE.Color([0x7c2d12,0x334155,0x713f12,0x14532d,0x581c87][seed]),0.25).getHex();
  const trim=[0xf3e5c8,0xe8dcc0,0xffffff,0xd8c8a8,0xf0e0d0][seed];
  const shutter=[0x2f5d50,0x7f1d2d,0x1b3a5c,0x5b4632,0x375a3a][seed];
  addBox(g,0,-1.6,0,w+0.7,3.6,d+0.7,0x8a7a62,{shadow:false});
@@ -5989,6 +6001,15 @@ function house(parent,x,z,w,d,h,wall,roof,rotY=0){
    const diag2=addBox(g,w/4,h/2,bz,0.15,h*0.72,0.06,beam,{shadow:false});diag2.rotation.z=-0.6;
   }
  }
+ /* Seitenfenster links/rechts mit Rahmen und Laeden */
+ if(!LITE)for(const side of[-1,1])for(let f=0;f<floors;f++){
+  const fy=1.55+f*(h/floors);if(fy>h-0.7)continue;
+  const fx=side*(w/2+0.045);
+  addBox(g,fx,fy,0,0.09,1.18,0.92,trim,{shadow:false});
+  addBox(g,fx+side*0.035,fy,0,0.05,1.0,0.74,(f+seed)%3?0xbfd9e8:0xffe9a8,{e:0.4,shadow:false});
+  addBox(g,fx+side*0.07,fy,0,0.04,1.0,0.07,trim,{shadow:false});
+  for(const sz of[-1,1])addBox(g,fx,fy,sz*0.66,0.06,1.14,0.32,shutter,{shadow:false});
+ }
  /* Vorgarten: Hecke, Blumen, Steinweg zur Tuer */
  if(!LITE){
   for(const sx of[-1,1]){
@@ -5997,6 +6018,17 @@ function house(parent,x,z,w,d,h,wall,roof,rotY=0){
     [0xe35d7a,0xf2c14e,0xffffff][(k+seed)%3],{shadow:false,seg:8});
   }
   for(let k=0;k<3;k++)addBox(g,0,0.05,d/2+1.15+k*0.72,1.05-k*0.1,0.1,0.55,0xcbbfa8,{shadow:false});
+ }
+ /* Gartenzaun mit Torluecke + zwei Weglaternen */
+ if(!LITE){
+  const fz=d/2+1.9;
+  for(const sx of[-1,1]){
+   for(let k=0;k<4;k++)addBox(g,sx*(1.15+k*0.72),0.42,fz,0.11,0.84,0.11,0x8a6a3d,{shadow:false});
+   addBox(g,sx*(1.15+1.08),0.62,fz,2.3,0.09,0.07,0xa37c4c,{shadow:false});
+   addBox(g,sx*(1.15+1.08),0.3,fz,2.3,0.09,0.07,0xa37c4c,{shadow:false});
+   addCyl(g,sx*1.35,0.55,d/2+1.35,0.05,0.06,1.1,0x334155,{shadow:false});
+   addSphere(g,sx*1.35,1.22,d/2+1.35,0.14,0xffe9a8,{e:0.95,shadow:false});
+  }
  }
  /* Balkon mit Gelaender + Markise ueber der Tuer */
  if(floors>1&&!LITE){
@@ -6013,15 +6045,47 @@ function house(parent,x,z,w,d,h,wall,roof,rotY=0){
  addSphere(g,0.38,1.1,d/2+0.17,0.07,0xe8c15a,{e:0.6,shadow:false});
  addBox(g,0,0.12,d/2+0.55,1.9,0.24,1.1,0xb8a888,{shadow:false});
  addSphere(g,0.95,2.45,d/2+0.22,0.15,0xffe9a8,{e:0.95,shadow:false});
+ /* Tuerkranz + Hausnummern-Schild */
+ if(!LITE){
+  const wreath=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.07,8,20),
+   new THREE.MeshLambertMaterial({color:0x2e7d46}));
+  wreath.position.set(0,1.62,d/2+0.16);g.add(wreath);
+  for(let k=0;k<5;k++){const a=k/5*Math.PI*2;
+   addSphere(g,Math.cos(a)*0.26,1.62+Math.sin(a)*0.26,d/2+0.22,0.055,
+    [0xe35d7a,0xf2c14e,0xffffff][k%3],{shadow:false,seg:8});}
+  addBox(g,-0.92,1.95,d/2+0.1,0.42,0.3,0.05,0x1b3a5c,{shadow:false});
+  addBox(g,-0.92,1.95,d/2+0.14,0.3,0.18,0.02,0xf6dd8f,{e:0.35,shadow:false});
+ }
  /* Dach: Ueberstand, Ziegelkanten, Kamin, Gaube */
- const rh=Math.min(w,d)*0.55;
+ const rh=Math.min(w,d)*0.62;
  addBox(g,0,h+0.08,0,w+0.65,0.18,d+0.65,trim,{shadow:false});
- const roofMesh=addCone(g,0,h+rh/2+0.1,0,Math.hypot(w,d)/2*0.8,rh,roof,{seg:4});
- /* Dachfirst + Ziegelreihen als Kanten */
- addBox(g,0,h+rh+0.14,0,Math.max(w,d)*0.34,0.16,0.3,trim,{shadow:false});
- if(!LITE)for(let k=1;k<=2;k++)
-  addBox(g,0,h+rh*k/3,d/2*(1-k/3)+0.28,w*(1-k/4),0.09,0.12,trim,{shadow:false});
- roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(w/Math.hypot(w,d)*1.46,1,d/Math.hypot(w,d)*1.46);
+ /* Satteldach: zwei Dachflaechen + Giebelwaende in Wandfarbe */
+ const rw=w/2+0.42,rd=d/2+0.42,ry=h+0.16;
+ const prism=(pts,idx,color)=>{
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,mat(color,{shadow:false,ds:true}));m.castShadow=!LITE;g.add(m);return m;};
+ /* Ecken: A(-rw,ry,-rd) B(rw,ry,-rd) C(rw,ry,rd) D(-rw,ry,rd), First E(-rw,ry+rh,0) F(rw,ry+rh,0) */
+ prism([[-rw,ry,-rd],[rw,ry,-rd],[rw,ry,rd],[-rw,ry,rd],[-rw,ry+rh,0],[rw,ry+rh,0]],
+  [3,2,5, 3,5,4, 1,0,4, 1,4,5],roof); /* vordere + hintere Dachflaeche */
+ prism([[-w/2,h,-d/2],[-w/2,h,d/2],[-w/2,h+rh*0.92,0],
+        [w/2,h,d/2],[w/2,h,-d/2],[w/2,h+rh*0.92,0]],
+  [0,1,2, 3,4,5],wall); /* Giebel links + rechts */
+ /* Firstbalken + Ziegelreihen auf beiden Flaechen */
+ addBox(g,0,ry+rh+0.05,0,w+0.95,0.15,0.3,trim,{shadow:false});
+ if(!LITE)for(let k=1;k<=3;k++)for(const side of[1,-1]){
+  const row=addBox(g,0,ry+rh*k/4+0.03,side*rd*(1-k/4),w+0.8,0.07,0.16,
+   new THREE.Color(roof).multiplyScalar(0.78).getHex(),{shadow:false});
+  row.rotation.x=side*Math.atan2(rh,rd);
+ }
+ /* Giebel-Fenster rund */
+ if(!LITE)for(const side of[-1,1]){
+  const gw=addCyl(g,side*(w/2+0.04),h+rh*0.42,0,0.3,0.3,0.09,trim,{shadow:false});
+  gw.rotation.z=Math.PI/2;
+  const gg=addCyl(g,side*(w/2+0.08),h+rh*0.42,0,0.22,0.22,0.06,0xffe9a8,{e:0.5,shadow:false});
+  gg.rotation.z=Math.PI/2;
+ }
  addBox(g,w*0.26,h+rh*0.72,0,0.62,1.15,0.62,0x9a5a48,{shadow:false});
  addBox(g,w*0.26,h+rh*0.72+0.66,0,0.78,0.18,0.78,0x6b4a3a,{shadow:false});
  if(!LITE){
@@ -8157,8 +8221,8 @@ function figurePalette(p){
 let _celGrad=null;
 function celGradient(){
  if(_celGrad)return _celGrad;
- const data=new Uint8Array([90,150,205,255]);
- _celGrad=new THREE.DataTexture(data,4,1,THREE.RedFormat);
+ const data=new Uint8Array([70,120,165,210,255]);
+ _celGrad=new THREE.DataTexture(data,5,1,THREE.RedFormat);
  _celGrad.minFilter=THREE.NearestFilter;_celGrad.magFilter=THREE.NearestFilter;
  _celGrad.generateMipmaps=false;_celGrad.needsUpdate=true;
  return _celGrad;
@@ -8177,6 +8241,8 @@ function paintFigure(model,p){
   if(/cape/.test(n))c=pal.dark;
   else if(/hat|helmet|hood/.test(n))c=p.hatColor||pal.main;
   else if(/head/.test(n))c=/hood/.test(n)?pal.main:pal.skin;
+  else if(/foot|boot|shoe/.test(n))c=pal.boots;
+  else if(/belt|strap/.test(n))c=pal.accent;
   else if(/leg/.test(n))c=pal.legs;
   else if(/arm/.test(n))c=(p.style==='dress'||p.style==='gown')?pal.skin:pal.main;
   else if(/body/.test(n))c=pal.main;
@@ -8264,6 +8330,10 @@ function drawComicChar(g,x,footY,h,prof,pose={}){
  g.fillStyle=dark;g.beginPath();
  g.roundRect(x-h*0.17*bw,shY,h*0.34*bw,h*0.1,h*0.05);g.fill();
  g.fillStyle='#D8C38A';g.fillRect(x-h*0.17*bw,shY+h*0.1,h*0.34*bw,h*0.028);
+ g.fillStyle=accent;g.beginPath();
+ g.ellipse(x,shY+h*0.015,h*0.13*bw,h*0.045,0,0,7);g.fill();out(h*0.014);g.stroke();
+ g.fillStyle='#38271a';g.fillRect(x-h*0.17*bw,hipY-h*0.045,h*0.34*bw,h*0.05);
+ g.fillStyle='#e8c15a';g.fillRect(x-h*0.04,hipY-h*0.04,h*0.08,h*0.04);
  g.beginPath();g.arc(x+h*0.09*bw,shY+h*0.19,h*0.032,0,7);g.fill();
  out(h*0.012);g.stroke();
  if(prof.style==='suit'){
@@ -8447,7 +8517,7 @@ class Figure{
      ol.bind(o.skeleton,o.bindMatrix);}
     else ol=new THREE.Mesh(o.geometry,outlineMat);
     ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);
-    ol.scale.copy(o.scale).multiplyScalar(1.045);
+    ol.scale.copy(o.scale).multiplyScalar(1.035);
     ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;
     outlines.push([o.parent,ol]);
    });
@@ -8473,7 +8543,7 @@ class Figure{
     cast:pick('Interact','Cheer'),wave:pick('Cheer','Interact')};
    for(const [k,clip] of Object.entries(defs))if(clip){
     const a=this.mixer.clipAction(clip);a.enabled=true;this.actions[k]=a;}
-   this.buildAdultOverlay();this.buildFaceOverlay();this.buildHairOverlay();
+   this.buildAdultOverlay();this.buildFaceOverlay();this.buildHairOverlay();this.buildTrimOverlay();
    this.attachProp(model);
    if(!this.actions.idle||!this.actions.walk)throw new Error('GLB-Animationen fehlen: '+this.prof.model);
    this.modelLoaded=true;this.fallback=false;this.footOffset=0;this.groundOffset=0;
@@ -8594,8 +8664,9 @@ class Figure{
   const add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,M(c));
    m.position.set(x,y,z);m.frustumCulled=false;g.add(m);return m;};
   const hy=p.adult?2.62:2.42,hz=p.adult?0.3:0.32;
+  this.eyes=[];
   for(const sx of[-1,1]){
-   add(new THREE.SphereGeometry(0.042,10,8),0x1f2937,sx*0.12,hy,hz);
+   this.eyes.push(add(new THREE.SphereGeometry(0.042,10,8),0x1f2937,sx*0.12,hy,hz));
    add(new THREE.SphereGeometry(0.014,8,6),0xffffff,sx*0.105,hy+0.018,hz+0.032);
    const brow=add(new THREE.BoxGeometry(0.13,0.025,0.02),p.hair||0x4a3220,sx*0.12,hy+0.1,hz+0.01);
    brow.rotation.z=sx*-0.12;
@@ -8606,6 +8677,24 @@ class Figure{
   nose.rotation.x=Math.PI/2.3;
   const mouth=add(new THREE.TorusGeometry(0.075,0.016,8,18,Math.PI),0x9d4a4a,0,hy-0.16,hz+0.015);
   mouth.rotation.z=Math.PI;
+ }
+ buildTrimOverlay(){
+  /* Neuer Look: Kragen in Akzentfarbe, Guertel, Brust-Abzeichen */
+  if(this.trimOverlay)return;
+  const p=this.prof,osz=p.size||1,pal=figurePalette(p);
+  const g=new THREE.Group();g.scale.set(osz,osz,osz);this.root.add(g);this.trimOverlay=g;
+  const M=c=>new THREE.MeshLambertMaterial({color:c});
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(p.adult?0.3:0.34,0.075,10,24),M(pal.accent));
+  collar.position.set(0,p.adult?2.28:2.08,0.02);collar.rotation.x=Math.PI/2.15;collar.frustumCulled=false;g.add(collar);
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.055,8,24),M(0x38271a));
+  belt.position.set(0,p.adult?1.42:1.28,0);belt.rotation.x=Math.PI/2;belt.scale.set(1,1,0.82);
+  belt.frustumCulled=false;g.add(belt);
+  const buckle=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.12,0.05),
+   new THREE.MeshLambertMaterial({color:0xe8c15a,emissive:0x8a6a1a,emissiveIntensity:0.5}));
+  buckle.position.set(0,p.adult?1.42:1.28,0.36);buckle.frustumCulled=false;g.add(buckle);
+  const badge=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.04,6),
+   new THREE.MeshLambertMaterial({color:pal.accent,emissive:pal.accent,emissiveIntensity:0.35}));
+  badge.position.set(0.24,p.adult?1.95:1.8,0.34);badge.rotation.x=Math.PI/2;badge.frustumCulled=false;g.add(badge);
  }
  buildHairOverlay(){
   const p=this.prof,hs=p.hairStyle||'original';
@@ -8699,6 +8788,10 @@ class Figure{
   this.modelGroup.scale.set(1,breathe,1);
   this.modelGroup.rotation.x=lerp(this.modelGroup.rotation.x,
    this.castT>0?0.16:(moving?0.06:0),Math.min(1,dt*7));
+  if(this.eyes){const bl=(this.phase%3.4)>3.28?0.12:1;
+   for(const e of this.eyes)e.scale.y=bl;}
+  if(this.trimOverlay)this.trimOverlay.position.y=bobY*0.9;
+  if(this.faceOverlay)this.faceOverlay.position.y=bobY*0.9;
   if(this.overlay){
    this.overlay.rotation.x=moving?Math.sin(this.bobPhase)*0.045:Math.sin(this.phase*1.8)*0.012;
    this.overlay.rotation.z=moving?Math.sin(this.bobPhase+1)*0.03:0;
@@ -10020,7 +10113,7 @@ function openSheet(title,html,onMount){
  if(onMount)onMount($('sheetBody'));
 }
 function closeSheet(){
- $('sheetWrap').classList.remove('on');
+ $('sheetWrap').classList.remove('on');$('sheetWrap').classList.remove('cityMode');
  $('sheetBody').innerHTML='';
  G.sheetOpen=false;sheetMount=null;G.bridgeAnim=null;
 }
@@ -10143,7 +10236,7 @@ function openTraders(){
    '<button class="pillBtn" data-act="trader" data-id="'+t[0]+'" data-title="'+t[1]+'">Öffnen</button></div>').join(''));
 }
 /* ---------- Stadtbau: gezeichnete isometrische 2D-Stadtkarte ---------- */
-const city2d={sel:null,centers:[],residents:[],t:0,collectors:[],floats:[],showPal:true,showResearch:false,showMap:false};
+const city2d={sel:null,centers:[],residents:[],t:0,collectors:[],floats:[],showPal:true,showResearch:false,showMap:false,view:{z:1,x:0,y:0}};
 for(let i=0;i<14;i++)city2d.residents.push({x:Math.random(),y:Math.random(),tx:Math.random(),ty:Math.random(),sp:0.025+Math.random()*0.035,col:['#dc2626','#2563eb','#65a30d','#b45309','#7c3aed','#0f766e'][i%6],ph:i*1.7});
 function cityPlotXY(i){const col=i%4,row=Math.floor(i/4);return{x:480+(col-row)*108,y:185+(col+row)*54};}
 const CITY_NAMES={steinzeit:'🏕️ Steinzeit-Stadt',heidelberg:'🏙️ Heidelberg-Stadt',athen:'🏛️ Athen-Stadt'};
@@ -10208,7 +10301,8 @@ function openCity(sel){
   '<span>◉ '+fmt(S.coins)+'</span><span>🔨 '+tools+'</span></div>';
  const quest='<button type="button" class="cityQuest" data-city="quest" aria-label="Quest ansehen">'+
   '<span class="face">🧙<span class="bang">!</span></span><span class="qlab">Quest</span></button>';
- const bar='<div class="cityBar"><button type="button" data-city="buildmenu">🔨 Bau-Menü</button>'+
+ const bar='<div class="cityBar"><button type="button" class="back3d" data-city="back3d">🌍 Zur 3D-Welt</button>'+
+  '<button type="button" data-city="buildmenu">🔨 Bau-Menü</button>'+
   '<button type="button" data-city="research">🧪 Forschung</button>'+
   '<button type="button" data-city="map">🧭 Karte</button>'+
   '<span class="eraTag">'+ERAS[S.city.era]+'</span></div>';
@@ -10235,11 +10329,30 @@ function openCity(sel){
    '<button class="chip'+(S.activeCity===cid?' on':'')+'" data-act="citySwitch" data-id="'+cid+'">'+CITY_NAMES[cid]+'</button>').join('')+'</div>';
  openSheet('Stadt bauen · '+ERAS[S.city.era],
   '<div class="cityWrap"><canvas id="cityCanvas" class="cityCanvas" width="960" height="600"></canvas>'+
-  hud+quest+bar+'</div>'+mapRow+research+resHtml+selHtml+pal+
-  '<p class="muted">Von der Steinzeit durch Bronzezeit, Antike und Moderne bis zur Sternenzeit. Jede Stadt wird gespeichert – einfach weitermachen.</p>',
+  hud+quest+bar+'<div class="cityZoom"><button type="button" data-city="zoomin" aria-label="Vergrößern">＋</button>'+
+  '<button type="button" data-city="zoomout" aria-label="Verkleinern">－</button>'+
+  '<button type="button" data-city="zoomreset" aria-label="Ansicht zurücksetzen">◎</button></div></div>'+mapRow+research+resHtml+selHtml+pal+
+  '<p class="muted">2D-Strategieansicht: ziehen zum Schwenken, ＋/－ zum Zoomen, 🌍 bringt dich zurück in die 3D-Welt. Von der Steinzeit bis zur Sternenzeit – jede Stadt wird gespeichert.</p>',
   body=>{
+   $('sheetWrap').classList.add('cityMode');
    const cv=body.querySelector('#cityCanvas');
+   const applyView=()=>{const v=city2d.view;
+    cv.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.z+')';};
+   applyView();
+   let drag=null;
    cv.addEventListener('pointerdown',e=>{
+    drag={sx:e.clientX,sy:e.clientY,x:city2d.view.x,y:city2d.view.y,moved:false};
+    cv.setPointerCapture&&e.pointerId!=null&&cv.setPointerCapture(e.pointerId);});
+   cv.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+    if(Math.hypot(dx,dy)>9)drag.moved=true;
+    if(drag.moved){city2d.view.x=drag.x+dx;city2d.view.y=drag.y+dy;applyView();}});
+   cv.addEventListener('wheel',e=>{e.preventDefault();
+    city2d.view.z=Math.max(1,Math.min(2.6,city2d.view.z*(e.deltaY<0?1.12:0.9)));applyView();},{passive:false});
+   cv.addEventListener('pointerup',e=>{
+    const wasDrag=drag&&drag.moved;drag=null;
+    if(wasDrag)return;
     const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*960/r.width,y=(e.clientY-r.top)*600/r.height;
     for(const col of city2d.collectors){
      if(Math.hypot(x-col.x,y-col.y)<40){
@@ -10253,6 +10366,14 @@ function openCity(sel){
    });
    body.querySelectorAll('[data-city]').forEach(btn=>btn.onclick=()=>{
     const act=btn.dataset.city;
+    if(act==='back3d'){closeSheet();toast('🌍 Zurück in der 3D-Welt',2600);return;}
+    if(act==='zoomin'||act==='zoomout'||act==='zoomreset'){
+     const v=city2d.view;
+     if(act==='zoomin')v.z=Math.min(2.6,v.z*1.25);
+     if(act==='zoomout')v.z=Math.max(1,v.z/1.25);
+     if(act==='zoomreset'){v.z=1;v.x=0;v.y=0;}
+     if(v.z<=1){v.x=0;v.y=0;}
+     cv.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+v.z+')';return;}
     if(act==='quest'){toast('🧙 Quest: '+cityQuestText(),5200);return;}
     if(act==='buildmenu'){city2d.showPal=city2d.showPal===false;openCity();return;}
     if(act==='research'){city2d.showResearch=!city2d.showResearch;openCity();return;}
@@ -10454,6 +10575,23 @@ function drawCity2D(cv){
   c.strokeText(f.txt,ctr.x,ctr.y-140-f.t*46);c.fillText(f.txt,ctr.x,ctr.y-140-f.t*46);
   c.globalAlpha=1;
  }
+ /* Minimap unten links + Kompass: Strategie-Uebersicht */
+ c.fillStyle='rgba(20,40,25,.82)';c.beginPath();c.roundRect(14,462,150,124,14);c.fill();
+ c.strokeStyle='#d8b36a';c.lineWidth=2.5;c.stroke();
+ c.fillStyle='#79b657';c.beginPath();c.roundRect(20,492,138,88,9);c.fill();
+ c.fillStyle='#35a8cf';c.fillRect(118,492,40,20);c.fillRect(20,562,138,18);
+ c.fillStyle='#fff';c.font='bold 12px system-ui';c.textAlign='left';
+ c.fillText('🧭 '+CITY_NAMES[S.activeCity].replace(/^\S+ /,''),22,482);
+ for(let i=0;i<12;i++){const q=cityPlotXY(i);
+  const bb=S.city.buildings.find(b2=>b2.plot===i);
+  c.fillStyle=bb?'#ffd23f':'rgba(255,255,255,.55)';
+  c.beginPath();c.arc(20+q.x/960*138,492+q.y/600*88,bb?4.5:3,0,7);c.fill();}
+ c.fillStyle='#dc2626';c.beginPath();c.arc(89,536,4,0,7);c.fill();
+ c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke();
+ c.fillStyle='#fff';c.font='950 15px system-ui';c.textAlign='center';
+ c.fillText('N',930,44);
+ c.fillStyle='#dc2626';c.beginPath();c.moveTo(930,50);c.lineTo(922,72);c.lineTo(938,72);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.moveTo(930,92);c.lineTo(922,72);c.lineTo(938,72);c.fill();
  /* Spieler nur als Icon unten rechts, Stamm in deinen Farben */
  c.fillStyle='#fff';c.beginPath();c.arc(905,505,32,0,7);c.fill();
  c.lineWidth=3.5;c.strokeStyle='#000';c.stroke();
@@ -13208,7 +13346,7 @@ addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
 window.__U20=window.__U21=window.__U22=window.__U23={version:23,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:player.zone==='deck',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
-  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length}})};
+  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true}})};
 
 window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
 window.__U17={
