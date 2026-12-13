@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V19</title>
+<title>Universal V20</title>
 <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -156,7 +156,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #topRight{position:absolute;top:calc(10px + var(--sat));right:calc(12px + var(--sar));
  display:flex;gap:9px;align-items:center;pointer-events:auto}
 #coinsBox{padding:8px 14px;border-radius:999px;font-weight:750;color:var(--gold2);font-size:15px}
-#menuBtn{width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink)}#camResetBtn{width:46px;height:46px;border-radius:50%;font-size:20px;color:var(--ink)}
+#shipAccessBtn{width:46px;height:46px;border-radius:50%;font-size:21px;color:#a5f3fc;background:rgba(8,80,140,.55);border:2px solid rgba(103,232,249,.85);box-shadow:0 0 14px rgba(56,189,248,.75);animation:shipPulse 1.8s ease-in-out infinite}@keyframes shipPulse{0%,100%{transform:scale(1);box-shadow:0 0 10px rgba(56,189,248,.55)}50%{transform:scale(1.09);box-shadow:0 0 22px rgba(56,189,248,.95)}}#menuBtn{width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink)}#camResetBtn{width:46px;height:46px;border-radius:50%;font-size:20px;color:var(--ink)}
 #menuBtn:active{background:var(--glass2)}
 #toast{position:absolute;top:calc(74px + var(--sat));left:50%;transform:translateX(-50%);
  max-width:88vw;text-align:center;padding:9px 18px;border-radius:999px;font-size:14px;
@@ -352,7 +352,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V19</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
+ <div id="selHead"><h1>UNIVERSAL V20</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -554,6 +554,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
  <canvas id="minimap" width="148" height="148" title="Karte öffnen"></canvas>
  <div id="topRight">
   <div id="coinsBox" class="glass">◉ <span id="coinsVal">0</span></div>
+  <button id="shipAccessBtn" class="glass" type="button" aria-label="Raumschiff-Menü öffnen" title="Raumschiff">🚀</button>
   <button id="camResetBtn" class="glass" type="button" aria-label="Kamera und Spawn zurücksetzen" title="Kamera/Spawn Reset">⌂</button>
   <button id="menuBtn" class="glass" type="button" aria-label="Menü öffnen">☰</button>
  </div>
@@ -8767,6 +8768,7 @@ function placeAt(x,z){
  if(player.zone==='deck')return{name:'Raumschiff',era:'Außendeck'};
  if(player.zone==='alien')return{name:'Fremdes Schiff',era:'Handel'};
  if(player.zone==='planet')return{name:G.planet?G.planet.name:'Planet',era:'Oberfläche'};
+ if(player.zone==='station')return{name:'Raumstation',era:'Orbit'};
  let best=null,bd=1e9;
  for(const p of Object.values(PLACES)){
   const d=dist2d(x,z,p.x,p.z)-p.r;
@@ -8801,7 +8803,7 @@ function teleport(x,z,zone='world',y=null,heading=null,allowWater=false){
  updatePlaceHud();
 }
 function zoneGroundY(x,z){
- if(player.zone==='interior'||player.zone==='alien'||player.zone==='planet')return 0;
+ if(player.zone==='interior'||player.zone==='alien'||player.zone==='planet'||player.zone==='station')return 0;
  if(player.zone==='deck')return DECK_Y;
  return surfaceH(x,z,player.y+2);
 }
@@ -8852,7 +8854,11 @@ function startFlight(destId){
  return true;
 }
 function finishFlight(){
- const dest=G.flight.dest;G.flight=null;G.orbit=dest;
+ const dest=G.flight.dest,kind=G.flight.kind;G.flight=null;
+ if(kind==='station'){dockStation();return;}
+ if(kind){player.mode='walk';teleportToPlace(kind);
+  toast('Gelandet: '+dest.name+' · Inseln von oben gesehen',4200);return;}
+ G.orbit=dest;
  toast(dest.name+' erreicht · Orbit',4200);
  openPortalPanel(dest,false);
 }
@@ -9264,6 +9270,7 @@ function openMenu(){
   ['☰','Aufträge',completedQuests()+' abgeschlossen','quests'],
   ['⌂','Stadt bauen',ERAS[S.city.era]+' · '+S.city.buildings.length+' Gebäude','city'],
   ['⛵','Schiff',S.ship.name+' · Design & Trimm','ship'],
+  ['🚀','Raumschiff','Fliegen · Raumstation · 2D-Räume','shipAccess'],
   ['✦','Raumschiff-Räume','Trading · Handeln · Gaming · Packs','shipRooms'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
   ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
@@ -9641,7 +9648,7 @@ function openAccessPanel(){
  openSheet('Access Point',
   '<p>Ein schwebender Ring aus blauem Neon. Von hier geht es weiter in die anderen '+
   'Universal-Welten – sie öffnen in einem neuen Tab, dein Spiel bleibt hier.</p>'+
-  '<p><button class="pillBtn" data-act="shipRooms">Raumschiff-Räume öffnen</button></p>'+
+  '<p><button class="pillBtn" data-act="shipAccess">🚀 Raumschiff-Menü öffnen</button></p>'+
   ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
    esc(l.name)+' ↗</a>').join('')+
   '<p class="muted">Interner Zugang, bitte nicht öffentlich teilen.</p>');
@@ -9985,6 +9992,16 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='starchart')openStarChart();
  else if(act==='marketBuy'){if(spendCoins(8)){G.energy=clamp(G.energy+35,0,100);toast(id+' genossen · Energie +35');}closeSheet();}
 
+ else if(act==='shipAccess')openShipAccess();
+ else if(act==='shipFlyMenu')openShipFly();
+ else if(act==='flyV20')flyV20(id);
+ else if(act==='shipStation'){closeSheet();dockStation();}
+ else if(act==='shipBoard'){closeSheet();enterShip();}
+ else if(act==='shipWalk')openShipWalk();
+ else if(act==='shipWalkRoom')openShipWalk(Number(id));
+ else if(act==='shipWalkUse')shipWalkUse();
+ else if(act==='stationShip'){closeSheet();leaveStation(true);}
+ else if(act==='stationHome'){closeSheet();leaveStation(false);}
  else if(act==='shipRooms')openShipRooms();
  else if(act==='shipRoom')openShipRooms(id);
  else if(act==='shipTick'){shipTickPrices();openShipRooms('trading');}
@@ -10510,6 +10527,7 @@ function updatePlayer(dt){
   /* Zonengrenzen */
   if(player.zone==='interior'){player.x=clamp(player.x,IX-41,IX+41);player.z=clamp(player.z,IZ-15,IZ+15);}
   if(player.zone==='alien'){player.x=clamp(player.x,AX-15,AX+15);player.z=clamp(player.z,AZ-10,AZ+10);}
+   if(player.zone==='station'){const d=dist2d(player.x,player.z,-700,-700);if(d>24){player.x=-700+(player.x+700)/d*24;player.z=-700+(player.z+700)/d*24;}}
   if(player.zone==='planet'){
    const d=dist2d(player.x,player.z,PX,PZ);
    if(d>58){player.x=PX+(player.x-PX)/d*58;player.z=PZ+(player.z-PZ)/d*58;}
@@ -10745,6 +10763,14 @@ function updateSystems(dt){
   a.core.position.y=a.mesh.position.y;
   a.core.scale.setScalar(1+Math.sin(tNow*3.4)*0.22);
  }
+ if(typeof shipIcon!=='undefined'){
+  shipIcon.g.position.y=shipIcon.baseY+Math.sin(tNow*1.7)*0.35;
+  shipIcon.g.rotation.y=Math.sin(tNow*0.6)*0.45;
+  shipIcon.g.scale.setScalar(1+Math.sin(tNow*2.6)*0.08);
+  if(shipIcon.ring)shipIcon.ring.rotation.z+=dt*1.4;
+ }
+ if(typeof stationRing!=='undefined'&&stationRing.mesh)
+  stationRing.mesh.rotation.z+=dt*0.05;
  /* Welt-Labels nur in der Naehe, sanft ein-/ausblenden */
  for(const sp of labelSprites){
   sp.getWorldPosition(_labelPos);
@@ -10938,7 +10964,7 @@ function updateCamera(dt){
 function getState(){
  const m=currentMission();
  return{
-  version:19,comic:COMIC,
+  version:20,comic:COMIC,
   boot:{ready:!!window.__U17_READY,step:window.__U17_BOOT_STEP||'',
    ms:window.__U17_BOOT_T0?Date.now()-window.__U17_BOOT_T0:null,
    npcQueued:figQueue.length},
@@ -10959,7 +10985,7 @@ function getState(){
   place:placeAt(player.x,player.z).name,zone:player.zone,mode:player.mode,
   position:{x:+player.x.toFixed(1),y:+player.y.toFixed(1),z:+player.z.toFixed(1)},
   coins:S.coins,shipUnlocked:S.ship.unlocked,
-  insideShip:player.zone==='interior'||player.zone==='deck'||player.zone==='alien',
+  insideShip:player.zone==='interior'||player.zone==='deck'||player.zone==='alien'||player.zone==='station',
   energy:+G.energy.toFixed(1),chakra:S.chakra,chakraMult:+currentMult().toFixed(2),
   ability:{...abilityFor(player.id),cooldownRemaining:+G.abilityCd.toFixed(2)},
   wind:{dir:+G.wind.dir.toFixed(2),strength:+G.wind.strength.toFixed(2),trim:sailState.trim},
@@ -10987,7 +11013,261 @@ function getState(){
    companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
 }
-window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:19};
+
+/* ================= V20: Spaceship Access, Raumstation, 2D-Laufräume =================
+   Eigenes Cartoon-Design. R.Brandt Free Flight bleibt externer Link (neuer Tab),
+   alles andere läuft im Spiel. Nur Spiel-Coins, kein echtes Geld. */
+const STX=-700,STZ=-700;
+const shipWalk={room:1,x:320,dir:1,move:0,walk:0,open:false};
+const SHIP_WALK_ROOMS=[
+ {id:'bridge',name:'Brücke',col:'#2563eb',npc:'Pilotin Nova',say:'Bereit für den nächsten Flug?'},
+ {id:'trading',name:'Trading Room',col:'#7c3aed',npc:'Händler Milo',say:'Spiel-Kurse, nur Coins!'},
+ {id:'trade',name:'Handelsraum',col:'#0f766e',npc:'Frachtmeisterin Ada',say:'Rohstoffe tauschen?'},
+ {id:'gaming',name:'Gaming Room',col:'#dc2626',npc:'Spieler Finn',say:'Sternenfang gefällig?'},
+ {id:'packs',name:'Pack-Raum',col:'#b45309',npc:'Sammlerin Zoe',say:'Neue Karten warten!'},
+ {id:'kantine',name:'Kantine',col:'#65a30d',npc:'Koch Bruno',say:'Sternensuppe macht fit!'}];
+/* Schwebendes neonblaues Raumschiff-Icon (Hologramm) am Raumhafen */
+const shipIcon={g:new THREE.Group(),baseY:0,ring:null};
+{
+ const iy=groundH(44,-30)+4.6;shipIcon.baseY=iy;
+ shipIcon.g.position.set(44,iy,-30);scene.add(shipIcon.g);
+ const holo={e:1.2,op:0.55,shadow:false};
+ addSphere(shipIcon.g,0,0,0,1.15,0x38bdf8,{...holo,scale:[1.7,0.55,0.8],seg:18});
+ addSphere(shipIcon.g,1.15,0.42,0,0.55,0xa5f3fc,{...holo,scale:[1.1,0.7,0.9],seg:14});
+ addBox(shipIcon.g,-0.7,-0.15,1.35,1.7,0.12,1.15,0x38bdf8,{...holo,rotY:0.5});
+ addBox(shipIcon.g,-0.7,-0.15,-1.35,1.7,0.12,1.15,0x38bdf8,{...holo,rotY:-0.5});
+ addSphere(shipIcon.g,-1.95,0,0,0.34,0x67e8f9,{e:1.6,op:0.8,shadow:false});
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.5,0.09,8,40),
+  new THREE.MeshLambertMaterial({color:0x38bdf8,emissive:0x38bdf8,
+   emissiveIntensity:1.3,transparent:true,opacity:0.75}));
+ ring.rotation.x=Math.PI/2.4;shipIcon.g.add(ring);shipIcon.ring=ring;
+ groundText(scene,'Raumschiff',44,iy+2.6,-30,0.7,'#a5f3fc');
+}
+/* Raumstation im All: Ringstation mit Kuppel, Konsolen, Aussicht */
+const stationRing={mesh:null};
+{
+ addCyl(scene,STX,-0.3,STZ,27,27,0.6,0x33465e,{seg:36,platform:true,shadow:false});
+ addCyl(scene,STX,0.06,STZ,9,9,0.12,0x67e8f9,{seg:28,e:0.35,shadow:false});
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(24,1.1,10,48),
+  mat(0x8fa3b8,{e:0.25}));
+ ring.position.set(STX,7.5,STZ);ring.rotation.x=Math.PI/2;scene.add(ring);
+ stationRing.mesh=ring;
+ const dome=addSphere(scene,STX,0,STZ,27,0x38bdf8,{e:0.4,op:0.13,shadow:false,seg:24});
+ dome.scale.set(1,0.42,1);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+  addCyl(scene,STX+Math.cos(a)*24,3.6,STZ+Math.sin(a)*24,0.45,0.55,7.2,0x46586e,{shadow:false});
+  addSphere(scene,STX+Math.cos(a)*24,7.5,STZ+Math.sin(a)*24,0.8,0xa5f3fc,{e:1.1,shadow:false});}
+ addCyl(scene,STX,3.4,STZ,1.6,2.1,6.8,0x46586e,{collide:true,shadow:false});
+ addSphere(scene,STX,7.6,STZ,1.5,0xf6dd8f,{e:1.0,shadow:false});
+ /* Konsolen, Kisten, Pflanzen, Sitzbänke */
+ const cons=[[-9,-9,'#38bdf8'],[9,-9,'#f6dd8f'],[-13,4,'#a78bfa'],[13,4,'#34d399']];
+ for(const [dx,dz] of cons){
+  addBox(scene,STX+dx,0.9,STZ+dz,4.4,1.8,1.6,0xe8eef7,{collide:true,shadow:false});
+  addBox(scene,STX+dx,1.95,STZ+dz,3.8,0.35,1.2,0x38bdf8,{e:0.8,shadow:false});}
+ for(const [dx,dz] of [[-17,-13],[17,-13],[-19,11],[19,11]]){
+  addBox(scene,STX+dx,0.8,STZ+dz,2.2,1.6,2.2,0x8a6a3d,{collide:true,shadow:false});
+  addSphere(scene,STX+dx+3,1.5,STZ+dz,1.25,0x22c55e,{shadow:false});}
+ for(let i=0;i<26;i++){const a=i/26*Math.PI*2,d=44+(i%5)*9;
+  addSphere(scene,STX+Math.cos(a)*d,4+(i%7)*2.2,STZ+Math.sin(a)*d,0.32,0xffffff,{e:1.4,shadow:false});}
+ groundText(scene,'Raumstation · Universal',STX,11.5,STZ,1.0,'#a5f3fc');
+ groundText(scene,'Aussicht',STX,4.6,STZ-20,0.65,'#a5f3fc');
+ groundText(scene,'Andockschleuse',STX,4.6,STZ+20,0.65,'#a5f3fc');
+}
+function dockStation(){
+ if(!tryUnlockShip())return false;
+ player.mode='walk';G.orbit=null;
+ teleport(STX,STZ+16,'station',0,Math.PI);
+ toast('Angedockt an der Raumstation · Konsolen antippen, ⌂ bringt dich zurück',4600);
+ if(!S.discoveries.includes('raumstation')){S.discoveries.push('raumstation');save();}
+ return true;
+}
+function leaveStation(toShip){
+ player.mode='walk';
+ if(toShip){teleport(IX-38,IZ,'interior',0,Math.PI/2);toast('Zurück an Bord der Universal One');}
+ else{teleport(44,-30,'world');toast('Gelandet am Raumhafen Heidelberg');}
+ return true;
+}
+function flyV20(destId){
+ if(destId==='station'||destId==='kristall'||destId==='urwald'||destId==='schmiede'){
+  if(!tryUnlockShip())return false;
+  const names={station:'Raumstation',kristall:'Kristallinsel',urwald:'Urwaldinsel',schmiede:'Schmiedeinsel'};
+  G.flight={dest:{id:destId,name:names[destId]},t:0,dur:6,kind:destId};
+  S.stats.flights++;questEvent('fly');save();closeSheet();
+  toast('Flug: '+names[destId]+' … Inseln und Sterne ziehen vorbei',3800);
+  if(player.zone==='world')teleport(IX+32,IZ,'interior',0,Math.PI/2);
+  return true;
+ }
+ return startFlight(destId);
+}
+function openShipAccess(){
+ const locked=!S.ship.unlocked;
+ openSheet('🚀 Raumschiff · Universal One',
+  '<p>Dein schwebendes Raumschiff-Symbol: Von hier fliegst du los, dockst an der '+
+  'Raumstation an oder läufst in 2D durch die Schiffsräume.</p>'+
+  (locked?'<div class="shipNote">Raumschiff noch gesperrt: '+completedQuests()+
+   '/3 Aufträge · '+fmt(S.coins)+'/120 Coins. Die 2D-Räume kannst du schon ansehen.</div>':'')+
+  '<div class="shipRooms">'+
+  '<button type="button" class="shipRoomBtn" data-act="shipFlyMenu">✦ Fliegen<small>Planeten · Inseln · Raumstation</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipStation">◎ Raumstation<small>Andocken &amp; herumlaufen</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Brücke · Trading · Gaming · Kantine</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipBoard">⌂ An Bord<small>3D-Innenraum &amp; Brücke</small></button></div>'+
+  '<h4>Im Hintergrund verlinkt</h4>'+
+  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
+   esc(l.name)+' ↗</button>').join('')+
+  '<p class="muted">R.Brandt Free Flight öffnet in einem neuen Tab, dein Spiel bleibt hier.</p>');
+}
+function openShipFly(){
+ openSheet('✦ Fliegen · Ziel wählen',
+  '<p class="muted">Start am Raumhafen, Flug wenige Sekunden, Landung am Ziel. '+
+  'Steuerung bleibt einfach: Ziel antippen, Rest macht der Autopilot.</p>'+
+  '<h4>Raumstation &amp; Inseln (von oben)</h4><div class="chipRow">'+
+  [['station','◎ Raumstation'],['kristall','◆ Kristallinsel'],['urwald','❀ Urwaldinsel'],
+   ['schmiede','▲ Schmiedeinsel']].map(d=>
+   '<button class="chip" data-act="flyV20" data-id="'+d[0]+'">'+d[1]+'</button>').join('')+'</div>'+
+  '<h4>Planeten</h4><div class="chipRow">'+PLANETS.map(p=>
+   '<button class="chip" data-act="flyV20" data-id="'+p.id+'"><span style="color:'+p.css+'">●</span> '+p.name+'</button>'
+  ).join('')+'</div>'+
+  (G.orbit?'<div class="rowItem"><div class="grow"><div class="t">Im Orbit: '+G.orbit.name+'</div>'+
+   '<div class="d">Landung möglich.</div></div><button class="pillBtn" data-act="land" data-id="'+
+   G.orbit.id+'">Landen</button></div>':'')+
+  '<p><button class="pillBtn plain" data-act="shipAccess">← Raumschiff-Menü</button></p>');
+}
+/* 2D-Laufräume: Figur läuft links/rechts, Türen an den Rändern, NPC + Konsole je Raum */
+function openShipWalk(roomIdx){
+ if(typeof roomIdx==='number')shipWalk.room=clamp(roomIdx,0,SHIP_WALK_ROOMS.length-1);
+ shipWalk.open=true;
+ const r=SHIP_WALK_ROOMS[shipWalk.room];
+ openSheet('▦ '+r.name+' · 2D',
+  '<canvas class="mapCv" id="shipWalkCv" width="640" height="380" style="touch-action:none"></canvas>'+
+  '<p class="muted" id="shipWalkHint">◀ ▶ laufen · an den Türen geht es in den nächsten Raum · '+
+  'bei '+r.npc+' oder der Konsole: Benutzen.</p>'+
+  '<div class="chipRow" style="justify-content:center">'+
+  '<button class="pillBtn plain" id="shipWalkL" type="button">◀ Laufen</button>'+
+  '<button class="pillBtn" data-act="shipWalkUse" type="button">Benutzen</button>'+
+  '<button class="pillBtn plain" id="shipWalkR" type="button">Laufen ▶</button></div>'+
+  '<div class="chipRow">'+SHIP_WALK_ROOMS.map((x,i)=>
+   '<button class="chip" data-act="shipWalkRoom" data-id="'+i+'">'+x.name+'</button>').join('')+'</div>',
+  body=>{
+   const cv=body.querySelector('#shipWalkCv');
+   const hold=(id,dir)=>{const b=body.querySelector(id);if(!b)return;
+    const on=e=>{e.preventDefault();shipWalk.move=dir;shipWalk.dir=dir;};
+    const off=()=>{if(shipWalk.move===dir)shipWalk.move=0;};
+    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
+    b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);};
+   hold('#shipWalkL',-1);hold('#shipWalkR',1);
+   if(cv)cv.addEventListener('pointerdown',e=>{
+    const rect=cv.getBoundingClientRect();
+    shipWalk.dir=(e.clientX-rect.left)<rect.width/2?-1:1;
+    shipWalk.move=shipWalk.dir;
+    setTimeout(()=>shipWalk.move=0,420);});
+   drawShipWalk(cv);
+  });
+}
+function shipWalkUse(){
+ const r=SHIP_WALK_ROOMS[shipWalk.room];
+ if(Math.abs(shipWalk.x-470)>150&&Math.abs(shipWalk.x-180)>150){
+  toast('Geh zu '+r.npc+' oder zur Konsole');return;}
+ if(r.id==='bridge')openBridge();
+ else if(r.id==='kantine'){
+  if(spendCoins(6)){G.energy=clamp(G.energy+45,0,100);updateStatusHud();
+   toast('Sternensuppe von Bruno · Energie +45');}
+  else toast('Sternensuppe kostet 6 Spiel-Coins');
+ }else openShipRooms(r.id);
+}
+function drawShipWalk(cv){
+ if(!cv||!cv.isConnected){shipWalk.open=false;return;}
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,t=performance.now()/1000;
+ const r=SHIP_WALK_ROOMS[shipWalk.room];
+ /* Bewegung + Türen */
+ if(shipWalk.move){
+  shipWalk.x+=shipWalk.move*4.6;shipWalk.walk+=0.32;
+  if(shipWalk.x<26){if(shipWalk.room>0){shipWalk.room--;shipWalk.x=W-60;openShipWalk();return;}
+   shipWalk.x=26;}
+  if(shipWalk.x>W-26){if(shipWalk.room<SHIP_WALK_ROOMS.length-1){
+   shipWalk.room++;shipWalk.x=60;openShipWalk();return;}shipWalk.x=W-26;}
+ }
+ /* Wand + Boden im eigenen Cartoon-Stil */
+ const wall=g.createLinearGradient(0,0,0,H);
+ wall.addColorStop(0,'#aee3ff');wall.addColorStop(0.62,'#dff4ff');
+ wall.addColorStop(0.63,'#f2d8a7');wall.addColorStop(1,'#d9a86c');
+ g.fillStyle=wall;g.fillRect(0,0,W,H);
+ g.fillStyle=r.col;g.fillRect(0,0,W,44);
+ g.fillStyle='#fff';g.font='900 25px system-ui';g.textAlign='center';
+ g.fillText(r.name,W/2,31);
+ g.strokeStyle='#123a6d';g.lineWidth=5;
+ /* Fenster mit Sternen + Planet */
+ for(let i=0;i<3;i++){const x=70+i*200;
+  g.fillStyle='#0b2a4a';g.beginPath();g.roundRect(x,62,140,104,40);g.fill();g.stroke();
+  g.fillStyle='#fff';
+  for(let j=0;j<12;j++){g.beginPath();
+   g.arc(x+18+((j*43+i*29)%104),80+((j*31+i*13)%68),2.1,0,7);g.fill();}
+  g.fillStyle=r.col;g.beginPath();g.arc(x+102,96+i*10,15,0,7);g.fill();g.stroke();}
+ /* Türen links/rechts */
+ for(const dx of[6,W-46]){
+  g.fillStyle='#123a6d';g.beginPath();g.roundRect(dx,196,40,142,14);g.fill();
+  g.fillStyle='#67e8f9';g.beginPath();g.roundRect(dx+7,206,26,122,10);g.fill();
+  g.fillStyle='#123a6d';g.font='900 22px system-ui';
+  g.fillText(dx<100?'◀':'▶',dx+20,272);}
+ /* Konsole + NPC */
+ g.fillStyle='#fff';g.beginPath();g.roundRect(408,238,132,76,16);g.fill();g.stroke();
+ g.fillStyle=r.col;g.beginPath();g.roundRect(422,252,104,34,9);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();
+ for(let j=0;j<=6;j++){const px=428+j*16,py=276-Math.abs(Math.sin(t*1.7+j))*17;
+  j?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();
+ const npcX=180,npcBob=Math.abs(Math.sin(t*2.4))*3;
+ drawCartoonFigure(g,npcX,338-npcBob,r.col,1,0);
+ g.fillStyle='#123a6d';g.font='800 17px system-ui';g.textAlign='center';
+ g.fillText(r.npc,npcX,196);
+ g.font='600 15px system-ui';g.fillText('„'+r.say+'“',npcX,216);
+ /* Spielfigur */
+ const prof=profileOf(player.id);
+ const col=prof.css&&prof.css[0]==='#'?prof.css:'#7c3aed';
+ drawCartoonFigure(g,shipWalk.x,342,col,shipWalk.dir,shipWalk.walk);
+ g.fillStyle='#123a6d';g.font='800 16px system-ui';
+ g.fillText(prof.name,shipWalk.x,206);
+ requestAnimationFrame(()=>drawShipWalk(cv));
+}
+function drawCartoonFigure(g,x,footY,col,dir,walkPhase){
+ const legSwing=walkPhase?Math.sin(walkPhase)*13:0;
+ g.fillStyle='rgba(18,58,109,.25)';
+ g.beginPath();g.ellipse(x,footY+8,40,8,0,0,7);g.fill();
+ g.strokeStyle='#123a6d';g.lineWidth=6;g.lineCap='round';
+ g.beginPath();
+ g.moveTo(x-11,footY-42);g.lineTo(x-11+legSwing,footY);
+ g.moveTo(x+11,footY-42);g.lineTo(x+11-legSwing,footY);g.stroke();
+ g.fillStyle=col;g.beginPath();g.roundRect(x-27,footY-104,54,66,20);g.fill();
+ g.lineWidth=4.5;g.stroke();
+ g.beginPath();
+ g.moveTo(x-25,footY-88);g.quadraticCurveTo(x-48,footY-70,x-42-legSwing*0.6,footY-46);
+ g.moveTo(x+25,footY-88);g.quadraticCurveTo(x+48,footY-74,x+42+legSwing*0.6,footY-48);
+ g.stroke();
+ g.fillStyle='#f2c79b';g.beginPath();g.arc(x,footY-128,27,0,7);g.fill();g.stroke();
+ g.fillStyle='#4a3220';g.beginPath();g.arc(x,footY-140,27,Math.PI*1.02,Math.PI*1.98);g.fill();
+ g.fillStyle='#123a6d';
+ g.beginPath();g.arc(x+dir*9-7,footY-128,3.2,0,7);g.arc(x+dir*9+8,footY-128,3.2,0,7);g.fill();
+ g.strokeStyle='#123a6d';g.lineWidth=3;g.beginPath();
+ g.arc(x+dir*5,footY-116,8,0.15*Math.PI,0.85*Math.PI);g.stroke();
+}
+/* Interaktionen: Icon + Station */
+addInteract(44,-30,7,'Raumschiff-Menü öffnen',()=>openShipAccess(),()=>player.zone==='world');
+addInteract(STX,STZ-9,6,'Aussicht & Konsolen',()=>openSheet('Raumstation · Aussicht',
+ '<p>Von hier siehst du Heidelberg, Athen, Steinzeit und die drei Inseln als kleine Lichter. '+
+ 'Die Konsolen steuern Andockschleuse, Flug und 2D-Räume.</p>'+
+ '<div class="shipRooms">'+
+ '<button type="button" class="shipRoomBtn" data-act="shipFlyMenu">✦ Weiterfliegen<small>Ziel wählen</small></button>'+
+ '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Herumlaufen</small></button>'+
+ '<button type="button" class="shipRoomBtn" data-act="stationShip">⌂ Zur Universal One<small>An Bord</small></button>'+
+ '<button type="button" class="shipRoomBtn" data-act="stationHome">⬇ Landen<small>Raumhafen Heidelberg</small></button></div>'),
+ ()=>player.zone==='station');
+addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
+ ()=>player.zone==='station');
+{const b=$('shipAccessBtn');if(b)b.onclick=()=>openShipAccess();}
+window.__U20={version:20,openShipAccess,openShipFly,flyV20,dockStation,leaveStation,
+ openShipWalk,shipWalkUse,shipWalk,station:{x:STX,z:STZ},
+ getState:()=>({...getState(),station:player.zone==='station',
+  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open}})};
+
+window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
 window.__U17={
  getState,
  selectCharacter:async id=>{await setPlayerCharacter(id);return getState();},
