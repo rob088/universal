@@ -131,6 +131,24 @@ button{font:inherit;color:inherit;cursor:pointer}
  transform:translateY(-50%);border-radius:50%;background:#fff8e1;
  box-shadow:0 0 12px 4px rgba(246,221,143,.9);animation:beamPulse 1.8s ease-in-out infinite}
 @keyframes beamPulse{0%,100%{opacity:.75}50%{opacity:1}}
+
+/* Tutorial-Karte: eine klare Anweisung, immer ueberspringbar */
+#tutorialCard{position:absolute;left:50%;transform:translateX(-50%);
+ bottom:calc(196px + var(--sab));width:min(520px,calc(100vw - 28px));z-index:7;
+ display:none;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;
+ color:#10233f;background:rgba(255,250,232,.94);border:2.5px solid #10233f;
+ box-shadow:4px 4px 0 rgba(5,18,38,.42);pointer-events:auto}
+#tutorialCard.on{display:flex}
+#tutorialCheck{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+ background:#fff;border:2.5px solid #10233f;font-size:21px;font-weight:900;color:#15803d}
+#tutorialCard.doneStep #tutorialCheck{background:#bbf7d0}
+#tutorialMain{flex:1;min-width:0}
+#tutorialStep{font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:#8a6420}
+#tutorialText{font-size:16px;line-height:1.32;font-weight:760;margin-top:2px}
+#tutorialSub{font-size:12.5px;line-height:1.3;color:#46617f;margin-top:3px}
+#tutorialSkip{flex:none;border:2px solid #10233f;border-radius:999px;background:#fff;
+ color:#10233f;font-weight:800;padding:9px 11px}
+@media(max-height:700px){#tutorialCard{bottom:calc(178px + var(--sab))}#tutorialText{font-size:14.5px}}
 /* Aktionsknöpfe rechts */
 #actions{position:absolute;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));
  display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
@@ -437,6 +455,13 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
   <span id="missionName">Mission</span>
   <span id="beamTrack"><span id="beamFill"></span></span>
  </button>
+
+ <div id="tutorialCard" role="status" aria-live="polite">
+  <div id="tutorialCheck">›</div>
+  <div id="tutorialMain"><div id="tutorialStep">Tutorial</div>
+   <div id="tutorialText"></div><div id="tutorialSub"></div></div>
+  <button id="tutorialSkip" type="button">Überspringen</button>
+ </div>
  <div id="actions">
   <div id="elementRow"></div>
   <div id="actRow">
@@ -654,7 +679,8 @@ const DEFAULT_SAVE=()=>({
  shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
  stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false,
- events:{market:0,marketDone:false,geminids:0,geminidsDone:false}
+ events:{market:0,marketDone:false,geminids:0,geminidsDone:false},
+ tutorial:{step:0,done:false,skipped:false,elements:[],hints:[],seenPlaces:['heidelberg']}
 });
 let S=DEFAULT_SAVE();
 function sanitizeSave(raw){
@@ -691,6 +717,16 @@ function sanitizeSave(raw){
     variant:['original','hell','dunkel','festlich'].includes(L.variant)?L.variant:'original'};}
  }
  out.coins=num(raw.coins,d.coins,0,999999);out.storySeen=!!raw.storySeen;
+ if(raw.tutorial&&typeof raw.tutorial==='object'){
+  const tu=raw.tutorial;
+  out.tutorial={step:Math.round(num(tu.step,0,0,7)),done:!!tu.done,skipped:!!tu.skipped,
+   elements:Array.isArray(tu.elements)?[...new Set(tu.elements.filter(x=>[0,1,2,3].includes(x)))]:[],
+   hints:Array.isArray(tu.hints)?tu.hints.filter(x=>typeof x==='string').slice(0,20):[],
+   seenPlaces:Array.isArray(tu.seenPlaces)?[...new Set(['heidelberg',...tu.seenPlaces.filter(x=>PLACES[x])])]:['heidelberg']};
+ }else if(num(raw.missionsDone,0,0,9999)>0){
+  /* Wer schon Story-Missionen geschafft hat, wird nicht ins Tutorial zurueckgesetzt. */
+  out.tutorial.done=true;out.tutorial.step=7;
+ }
  if(raw.events&&typeof raw.events==='object'){
   out.events.market=Math.round(num(raw.events.market,0,0,4));
   out.events.marketDone=!!raw.events.marketDone;
@@ -758,17 +794,17 @@ loadSave();
 
 /* ---------- Missionen (Hauptkette, Lichtstrahl) & Aufträge ---------- */
 const MISSIONS=[
- {id:'m_eric',chapter:'Kapitel 1 · Der Mentor',title:'Sprich mit Magic Eric',goal:1,reward:30,
+ {id:'m_eric',chapter:'Kapitel 1 · Der Mentor',title:'Sprich mit Magic Eric',goal:1,reward:60,
   text:'Magic Eric wartet am Marktplatz in Heidelberg. Er führt als Ordensmeister den geheimen Orden der Sieben Zufluchten; Christine Fee, seine Partnerin, steht an seiner Seite – seine Arkane Leitung und ihre Ätherblüte ergänzen sich. Der Orden sucht Maya, die Herrin der 4 Elemente.',
   target:{x:6,z:6,place:'heidelberg'}},
- {id:'m_laura',chapter:'Kapitel 2 · Herrin der 4 Elemente',title:'Finde Maya am Access Point',goal:1,reward:50,
+ {id:'m_laura',chapter:'Kapitel 2 · Herrin der 4 Elemente',title:'Finde Maya am Access Point',goal:1,reward:80,
   text:'Am Access Point östlich des Raumhafens schimmert ein weißes Kleid im Neonlicht. Maya, die Herrin der 4 Elemente, wartet dort auf dich.',
   target:{x:60,z:-24,place:'heidelberg'}},
- {id:'m_cast',chapter:'Kapitel 3 · Vier Elemente',title:'Wirke 4 Elemente',goal:4,reward:40,
-  text:'Maya: „Wasser, Erde, Feuer, Luft – die Chakra-Ringe antworten nur, wenn alle vier klingen.“ Wirke die vier Elemente, bis der Aether Surge zündet.',
+ {id:'m_cast',chapter:'Kapitel 3 · Vier Elemente',title:'Wirke ein Element für Maya',goal:1,reward:70,
+  text:'Maya: „Du kennst jetzt Wasser, Erde, Feuer und Luft. Wirke ein Element deiner Wahl – die Chakra-Ringe antworten.“',
   target:null,
   dialog:'Maya lächelt: „Siehst du? Die Ringe erinnern sich an dich. Robin sucht mich seit dem ersten Licht – zwischen den Epochen, sagt Eric. Finde den ersten Schrein, dann findet er uns.“'},
- {id:'m_shrine',chapter:'Kapitel 4 · Aufnahme in den Orden',title:'Finde einen Schrein',goal:1,reward:40,
+ {id:'m_shrine',chapter:'Kapitel 4 · Aufnahme in den Orden',title:'Finde einen Schrein',goal:1,reward:70,
   text:'Eric ist Ordensmeister des geheimen Ordens der Sieben Zufluchten – Christine an seiner Seite, Doris, Simon, Siva, Robin und Maya als Hüter. Am Schrein am Philosophenweg wirst du aufgenommen.',
   target:{x:-34,z:-52,place:'heidelberg'},
   dialog:'Eric zeichnet das geheime Zeichen des Ordens in die Luft – sieben Ringe, ein Licht. Christine legt ihre Hand auf seine: „Willkommen im Orden der Sieben Zufluchten.“ In der Ferne steht ein Mann im dunkelblauen Anzug. Robin ist nah.'},
@@ -5513,7 +5549,9 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(COMIC?0x8fd3f7:0xa8d4f0);
 scene.fog=new THREE.Fog(COMIC?0x8fd3f7:0xa8d4f0,COMIC?260:200,COMIC?860:760);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,1600);
-const hemi=new THREE.HemisphereLight(0xeaf6ff,0x5a8a4a,0.95);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xeaf6ff,0x5a8a4a,1.02);scene.add(hemi);
+const fillLight=new THREE.DirectionalLight(0xbfe3ff,0.55);
+fillLight.position.set(-90,70,-80);scene.add(fillLight);
 const sun=new THREE.DirectionalLight(0xfff2d8,2.7);
 sun.position.set(120,180,60);
 sun.castShadow=true;sun.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);
@@ -7105,7 +7143,7 @@ function figurePalette(p){
 function paintFigure(model,p){
  const pal=figurePalette(p);const cache={};
  const mat=c=>cache[c]||(cache[c]=new THREE.MeshStandardMaterial(
-  {color:c,roughness:0.72,metalness:0.03}));
+  {color:c,roughness:0.58,metalness:0.04}));
  model.traverse(o=>{
   if(!(o.isMesh||o.isSkinnedMesh))return;
   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
@@ -7471,12 +7509,12 @@ const selScene=new THREE.Scene();
 selScene.background=null;
 const selCam=new THREE.PerspectiveCamera(42,1,0.1,100);
 selCam.position.set(0,1.75,4.9);selCam.lookAt(0,1.12,0);
-selScene.add(new THREE.HemisphereLight(0xdbeafe,0x1e3a5f,1.15));
+selScene.add(new THREE.HemisphereLight(0xdbeafe,0x1e3a5f,1.25));
 const selKey=new THREE.DirectionalLight(0xfff2d8,2.1);selKey.position.set(3.5,6,4);selScene.add(selKey);
 const selRim=new THREE.DirectionalLight(0x7dd3fc,1.1);selRim.position.set(-4,3,-3);selScene.add(selRim);
 {
  const podium=new THREE.Mesh(new THREE.CylinderGeometry(1.65,1.95,0.34,40),
-  new THREE.MeshLambertMaterial({color:0x1d3a66}));
+  new THREE.MeshStandardMaterial({color:0x1d3a66,roughness:0.62,metalness:0.05}));
  podium.position.y=-0.17;selScene.add(podium);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.66,0.045,10,48),
   new THREE.MeshLambertMaterial({color:0xe8c15a,emissive:0xe8c15a,emissiveIntensity:0.75}));
@@ -7671,7 +7709,7 @@ function missionEvent(kind,amount=1,data={}){
    '<p><button class="pillBtn" data-act="close">Weiter</button></p>'),700);
   else if(next&&next.id!=='m_free')setTimeout(()=>toast('Neue Mission: '+next.title,4200),900);
  }
- save();updateMissionBeam();
+ save();guideMission();
 }
 function questEvent(kind,amount=1){
  for(const q of QUESTS){
@@ -7688,8 +7726,136 @@ function completedQuests(){
 }
 function updateMissionBeam(){
  const m=currentMission();
- $('missionName').textContent=m.id==='m_free'?m.title+' · '+m.text.split(':')[0]:m.title;
+ let label=m.id==='m_free'?m.title+' · '+m.text.split(':')[0]:m.title;
+ if(m.target&&player.zone==='world')
+  label+=' · '+Math.max(0,Math.round(dist2d(player.x,player.z,m.target.x,m.target.z)))+' m';
+ $('missionName').textContent=label;
  $('beamFill').style.width=(missionProgress(S.missionCount,m.goal)*100)+'%';
+}
+
+/* ---------- Tutorial: erst spielen lernen, dann Story ---------- */
+const TUTORIAL_STEPS=[
+ {id:'walk',title:'Laufen',text:'Bewege dich ein paar Schritte.',
+  sub:'Handy: links ziehen · Computer: W A S D oder Pfeiltasten'},
+ {id:'camera',title:'Kamera drehen',text:'Drehe die Kamera um deine Figur.',
+  sub:'Handy: rechts wischen · Computer: mit gedrückter Maustaste ziehen'},
+ {id:'jump',title:'Springen',text:'Springe einmal.',
+  sub:'Handy: Pfeil-Knopf rechts · Computer: Leertaste'},
+ {id:'elements',title:'Elemente bändigen',text:'Wirke Wasser, Erde, Feuer und Luft – je einmal.',
+  sub:'Tippe die vier runden Element-Knöpfe rechts. Kein Ziel nötig.'},
+ {id:'ability',title:'Q-Fähigkeit',text:'Löse deine besondere Q-Fähigkeit aus.',
+  sub:'Handy: Stern-Knopf rechts · Computer: Taste Q'},
+ {id:'interact',title:'Reden & benutzen',text:'Gehe zu einer Person oder einem Ort und benutze den goldenen Knopf.',
+  sub:'Magic Eric ist ganz nah am Marktplatz. Computer: Taste F'},
+ {id:'map',title:'Karte & Wegpunkt',text:'Öffne die Karte und tippe auf ein Ziel.',
+  sub:'Kleine Karte oben links antippen, dann auf die große Karte tippen.'}
+];
+let tutWalkDist=0,tutCamStart=null,tutLastPos=null;
+function tutorialState(){
+ if(!S.tutorial||typeof S.tutorial!=='object')
+  S.tutorial={step:0,done:false,skipped:false,elements:[],hints:[],seenPlaces:['heidelberg']};
+ if(!Array.isArray(S.tutorial.elements))S.tutorial.elements=[];
+ if(!Array.isArray(S.tutorial.hints))S.tutorial.hints=[];
+ if(!Array.isArray(S.tutorial.seenPlaces)||!S.tutorial.seenPlaces.length)
+  S.tutorial.seenPlaces=['heidelberg'];
+ return S.tutorial;
+}
+function tutorialActive(){const t=tutorialState();return G.started&&!t.done&&!t.skipped;}
+function guideMission(){
+ const m=currentMission();
+ if(m&&m.target&&player.zone==='world')setWaypoint(m.target.x,m.target.z);
+ updateMissionBeam();
+}
+function updateTutorialCard(check=false){
+ const card=$('tutorialCard'),t=tutorialState();
+ if(!tutorialActive()){card.classList.remove('on');return;}
+ const step=TUTORIAL_STEPS[Math.min(t.step,TUTORIAL_STEPS.length-1)];
+ card.classList.add('on');
+ card.classList.toggle('doneStep',!!check);
+ $('tutorialCheck').textContent=check?'✓':'›';
+ $('tutorialStep').textContent='Tutorial '+(t.step+1)+' / '+TUTORIAL_STEPS.length+' · '+step.title;
+ let extra='';
+ if(step.id==='elements'){
+  const names=ELEMENTS.map((e,i)=>(t.elements.includes(i)?'✓ ':'')+e.name);
+  extra=' · '+names.join(' · ');
+ }
+ $('tutorialText').textContent=step.text;
+ $('tutorialSub').textContent=step.sub+extra;
+}
+function finishTutorial(skipped=false){
+ const t=tutorialState();
+ if(t.done||t.skipped)return;
+ t.done=!skipped;t.skipped=!!skipped;t.step=TUTORIAL_STEPS.length;
+ $('tutorialCard').classList.remove('on');
+ save(true);guideMission();
+ if(skipped){toast('Tutorial übersprungen · im Menü jederzeit neu startbar',4200);}
+ else{
+  addCoins(60,'Tutorial geschafft');
+  toast('Tutorial geschafft ✓ · Jetzt beginnt deine Geschichte',4800);
+ }
+ if(!S.storySeen){S.storySeen=true;save();setTimeout(openStoryIntro,650);}
+}
+function tutorialEvent(kind,data=null){
+ if(!tutorialActive())return;
+ const t=tutorialState(),step=TUTORIAL_STEPS[t.step];
+ if(!step)return;
+ if(step.id==='elements'&&kind==='element'){
+  if(!t.elements.includes(data))t.elements.push(data);
+  save();updateTutorialCard(t.elements.length>=4);
+  if(t.elements.length<4)return;
+ }else if(step.id!==kind)return;
+ updateTutorialCard(true);
+ t.step++;tutWalkDist=0;tutCamStart=null;tutLastPos=null;save(true);
+ setTimeout(()=>{
+  if(t.step>=TUTORIAL_STEPS.length)finishTutorial(false);
+  else updateTutorialCard(false);
+ },650);
+}
+function tutorialHint(id,text){
+ const t=tutorialState();
+ if(t.hints.includes(id))return;
+ t.hints.push(id);save();setTimeout(()=>toast(text,5600),350);
+}
+function restartTutorial(){
+ const seen=tutorialState().seenPlaces;
+ S.tutorial={step:0,done:false,skipped:false,elements:[],hints:[],seenPlaces:seen};
+ tutWalkDist=0;tutCamStart=null;tutLastPos=null;save(true);
+ closeSheet();updateTutorialCard(false);
+ toast('Tutorial neu gestartet',3200);
+}
+function placeKnown(id){
+ const t=tutorialState();
+ if(id==='heidelberg'||t.seenPlaces.includes(id))return true;
+ const p=PLACES[id];
+ return !!(p&&player.zone==='world'&&dist2d(player.x,player.z,p.x,p.z)<p.r+38);
+}
+function discoverNearbyPlaces(){
+ if(player.zone!=='world')return;
+ const t=tutorialState();
+ for(const [id,p] of Object.entries(PLACES)){
+  if(t.seenPlaces.includes(id))continue;
+  if(dist2d(player.x,player.z,p.x,p.z)<p.r+38){
+   t.seenPlaces.push(id);save();
+   toast('Neuer Ort auf der Karte: '+p.name,4200);
+  }
+ }
+}
+function tutorialTick(){
+ if(!G.started)return;
+ discoverNearbyPlaces();
+ if(!tutorialActive())return;
+ const t=tutorialState(),step=TUTORIAL_STEPS[t.step];
+ if(!step)return;
+ if(step.id==='walk'){
+  if(tutLastPos)tutWalkDist+=dist2d(player.x,player.z,tutLastPos.x,tutLastPos.z);
+  tutLastPos={x:player.x,z:player.z};
+  if(tutWalkDist>3.2)tutorialEvent('walk');
+ }else if(step.id==='camera'){
+  if(tutCamStart===null)tutCamStart=G.camYaw;
+  let d=Math.abs(G.camYaw-tutCamStart)%(Math.PI*2);
+  if(d>Math.PI)d=Math.PI*2-d;
+  if(d>0.42)tutorialEvent('camera');
+ }
 }
 
 /* ---------- Elemente, Combos, Q-Fähigkeiten ---------- */
@@ -7758,7 +7924,7 @@ function castElement(element,free=false){
  G.lastElement=element;
  if(player.fig)player.fig.castT=0.55;
  spawnProjectile(element);
- S.stats.casts++;questEvent('cast');missionEvent('cast');
+ S.stats.casts++;questEvent('cast');missionEvent('cast');tutorialEvent('element',element);
  pushBuffer(element);
  save();return true;
 }
@@ -7772,7 +7938,7 @@ function useAbility(){
  if(player.fig){player.fig.abilityT=Math.max(ab.duration,0.8);player.fig.castT=0.6;}
  const p=playerPos3();burst(p.x,p.y+0.4,p.z,ab.burst,36,5.2);
  fireBurst(p.x,p.y-0.5,p.z,ab.id==='chakra_nova'?1.8:1.15);
- toast('Q · '+ab.name,2600);
+ toast('Q · '+ab.name,2600);tutorialEvent('ability');
  if(ab.id==='arcane_conduit'){
   G.cds=[0,0,0,0];G.bufferTimer=Math.max(G.bufferTimer,3.5);
  }else if(ab.id==='aether_bloom'){
@@ -7906,6 +8072,7 @@ function enterShip(){
  if(!tryUnlockShip())return false;
  player.mode='walk';teleport(IX-38,IZ,'interior',0,Math.PI/2);
  toast('Raumschiff · Korridor. Brücke ist am anderen Ende.');
+ tutorialHint('ship','Raumschiff: Brücke am anderen Ende · dort Ziel wählen · Außendeck über die Luke');
  return true;
 }
 function exitShip(){
@@ -8019,6 +8186,7 @@ function boardShip(h){
  sailState.mode='sailing';player.mode='sail';
  player.x=sailState.x;player.z=sailState.z;player.y=1.6;
  toast('An Bord der '+S.ship.name+' · Stick steuert, Trimm im Menü oder Taste T');
+ tutorialHint('sail','Segeln: Stick lenkt · Trimm etwa zwei Drittel · goldener Knopf legt im Hafen an');
  updatePlaceHud();
 }
 function dockShip(){
@@ -8335,6 +8503,7 @@ function openMenu(){
   ['♟','Konto','Profil & Spielstand-Code','account'],
   ['⚙','Einstellungen','Minimap, Wetter, Tag & Nacht','settings'],
   ['☯','Meditation',player.meditating?'Beenden':'Energie sammeln (C)','meditate'],
+  ['›','Tutorial','Steuerung Schritt für Schritt lernen','tutorial'],
   ['✦','Sternkarte','Geminiden · Radiant Zwillinge · Phaethon','starchart']
  ];
  openSheet('Menü','<p class="muted">Alles an einem Ort – die Welt bleibt ruhig.</p><div class="menuGrid">'+
@@ -8750,13 +8919,17 @@ function drawMap(cv,mini=false){
  g.strokeStyle='rgba(160,210,255,.14)';g.lineWidth=1;
  for(let i=0;i<9;i++){g.beginPath();g.moveTo(0,H*i/8);g.lineTo(W,H*i/8);g.stroke();
   g.beginPath();g.moveTo(W*i/8,0);g.lineTo(W*i/8,H);g.stroke();}
- for(const p of Object.values(PLACES)){
+ for(const [placeId,p] of Object.entries(PLACES)){
+  const known=placeKnown(placeId);
   const x=tr.x(p.x),y=tr.z(p.z),r=p.r*tr.scale;
   g.beginPath();g.ellipse(x,y,r,r*0.92,0,0,Math.PI*2);
-  g.fillStyle='#d9c28f';g.fill();
+  g.fillStyle=known?'#d9c28f':'rgba(148,176,205,.55)';g.fill();
   g.beginPath();g.ellipse(x,y,r*0.9,r*0.82,0,0,Math.PI*2);
-  g.fillStyle=p.name==='Athen'?'#a8bf82':'#6db06a';g.fill();
-  if(!mini){
+  g.fillStyle=known?(p.name==='Athen'?'#a8bf82':'#6db06a'):'rgba(100,132,168,.72)';g.fill();
+  if(!known){
+   g.fillStyle='rgba(234,242,255,.92)';g.font='900 '+Math.max(22,W*0.05)+'px system-ui';
+   g.textAlign='center';g.fillText('?',x,y+8);
+  }else if(!mini){
    g.fillStyle='#10233f';g.font='800 '+Math.max(13,W*0.026)+'px system-ui';
    g.textAlign='center';g.fillText(p.name,x,y+4);
    g.font='600 '+Math.max(10,W*0.018)+'px system-ui';g.fillStyle='#33506e';
@@ -8772,10 +8945,10 @@ function drawMap(cv,mini=false){
   if(label&&!mini){g.fillStyle='#eaf2ff';g.font='600 12px system-ui';g.textAlign='left';
    g.fillText(label,tr.x(x)+9,tr.z(z)+4);}
  };
- for(const h of HARBORS)dot(h.x,h.z,'#38bdf8',mini?3.4:5.5,h.name);
+ for(const h of HARBORS)if(placeKnown(h.place))dot(h.x,h.z,'#38bdf8',mini?3.4:5.5,h.name);
  dot(52,-38,'#a855f7',mini?3.4:6,'Raumhafen');
- dot(322,-62,'#f6dd8f',mini?3:5,'Akropolis');
- dot(-268,-182,'#84cc16',mini?3:5,'Seven Refuges');
+ if(placeKnown('athen'))dot(322,-62,'#f6dd8f',mini?3:5,'Akropolis');
+ if(placeKnown('steinzeit'))dot(-268,-182,'#84cc16',mini?3:5,'Seven Refuges');
  dot(64,-28,'#22d3ee',mini?2.6:4.5,'Access Point');
  dot(6,6,'#ffd98a',mini?3:5.5,'Weihnachtsmarkt');
  dot(-26,36,'#dbeafe',mini?2.6:4.5,'Kornmarkt');
@@ -8803,11 +8976,11 @@ function openMap(){
  openSheet('Karte',
   '<canvas class="mapCv" id="mapCv" width="680" height="520"></canvas>'+
   '<p class="muted">Tippen setzt einen Wegpunkt. Goldener Ring = Missionsziel · '+
-  'Blau = Häfen · Violett = Raumhafen · Türkis = Access Point.</p>'+
+  '? = noch unentdeckt – nähere dich dem Ort, dann erscheint er auf der Karte.</p>'+
   '<div class="chipRow">'+
-  '<button class="chip" data-act="goto" data-id="heidelberg">Heidelberg</button>'+
-  '<button class="chip" data-act="goto" data-id="athen">Athen</button>'+
-  '<button class="chip" data-act="goto" data-id="steinzeit">Steinzeit</button>'+
+  ['heidelberg','athen','steinzeit'].map(id=>placeKnown(id)
+   ?'<button class="chip" data-act="goto" data-id="'+id+'">'+PLACES[id].name+'</button>'
+   :'<button class="chip" disabled>? Unentdeckt</button>').join('')+
   '<button class="chip" data-act="clearWaypoint">Wegpunkt löschen</button></div>',
   body=>{
    const cv=body.querySelector('#mapCv');drawMap(cv);
@@ -8821,7 +8994,7 @@ function openMap(){
   });
 }
 function setWaypoint(x,z){
- S.waypoint={x:Math.round(x),z:Math.round(z)};save();
+ S.waypoint={x:Math.round(x),z:Math.round(z)};save();tutorialEvent('map');
  return S.waypoint;
 }
 /* Panel-Aktionen */
@@ -8832,6 +9005,7 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='map')openMap();
  else if(act==='chars')openChars();
  else if(act==='mission')openMission();
+ else if(act==='tutorial')restartTutorial();
  else if(act==='quests')openQuests();
  else if(act==='starchart')openStarChart();
  else if(act==='marketBuy'){if(spendCoins(8)){G.energy=clamp(G.energy+35,0,100);toast(id+' genossen · Energie +35');}closeSheet();}
@@ -9140,8 +9314,14 @@ async function startGame(){
  $('selStart').textContent="Los geht's";
  resize();
  const m=currentMission();
- toast('Willkommen, '+profileOf(id).name+' · Mission: '+m.title,4600);
- if(!S.storySeen){S.storySeen=true;save();setTimeout(openStoryIntro,500);}
+ if(tutorialActive()){
+  toast('Willkommen, '+profileOf(id).name+' · erst kurz die Steuerung lernen',4600);
+  updateTutorialCard(false);
+ }else{
+  toast('Willkommen, '+profileOf(id).name+' · Mission: '+m.title,4600);
+  guideMission();
+  if(!S.storySeen){S.storySeen=true;save();setTimeout(openStoryIntro,500);}
+ }
  updateMissionBeam();updatePlaceHud();updateStatusHud();updateAbilityHud();
  }catch(e){
   console.error('Universal V17 Start:',e);
@@ -9160,6 +9340,7 @@ addEventListener('u17-select',e=>{
 /* Vorgemerkter Start laeuft am Modul-Ende, nach showSelect() */
 $('menuBtn').onclick=openMenu;
 $('missionBeam').onclick=openMission;
+$('tutorialSkip').onclick=()=>finishTutorial(true);
 $('minimap').onclick=openMap;
 $('abilityBtn').onclick=()=>useAbility();
 $('jumpBtn').onclick=()=>tryJump();
@@ -9167,6 +9348,7 @@ function toggleDive(){
  if(!player.swimming)return false;
  player.diving=!player.diving;
  toast(player.diving?'Tauchen – Luft im Blick behalten':'Aufgetaucht');
+ if(player.diving)tutorialHint('dive','Tauchen: Luftbalken im Blick behalten · Auftauchen-Knopf bringt dich hoch');
  return true;
 }
 $('diveBtn').onclick=()=>toggleDive();
@@ -9174,7 +9356,7 @@ $('interactBtn').onclick=()=>doInteract();
 function doInteract(){
  if(player.mode==='sail'){dockShip();return;}
  if(player.mode!=='walk'){leaveVehicle();return;}
- if(G.interactTarget)G.interactTarget.fn();
+ if(G.interactTarget){tutorialEvent('interact');G.interactTarget.fn();}
 }
 function nearestInteract(){
  if(player.mode==='sail'){
@@ -9255,7 +9437,9 @@ function updatePlayer(dt){
   }else player.speed=lerp(player.speed,0,Math.min(1,dt*10));
   /* Schwimmen & Tauchen */
   const deepWater=player.zone==='world'&&groundH(player.x,player.z)<-1.55;
+  const wasSwimming=player.swimming;
   player.swimming=deepWater;
+  if(deepWater&&!wasSwimming)tutorialHint('swim','Schwimmen: Stick bewegt dich · Tauchen-Knopf taucht · Luftbalken beachten');
   if(!deepWater){player.diving=false;player.air=Math.min(100,player.air+dt*30);}
   /* Schwerkraft, Coyote, Jump-Buffer */
   const groundY=zoneGroundY(player.x,player.z);
@@ -9275,7 +9459,7 @@ function updatePlayer(dt){
   if(player.grounded)player.coyote=0.12;else player.coyote-=dt;
   if(player.jumpBuffer>0)player.jumpBuffer-=dt;
   if(player.jumpBuffer>0&&(player.grounded||player.coyote>0)&&!player.meditating){
-   player.vy=8.8;player.grounded=false;player.coyote=0;player.jumpBuffer=0;
+   player.vy=8.8;player.grounded=false;player.coyote=0;player.jumpBuffer=0;tutorialEvent('jump');
   }
   const glide=G.buffs.gale_dash>0?0.35:1;
   /* Grounding: Fuesse immer auf dem Boden. Step-up bis 0,9 m (Treppen/
@@ -9649,7 +9833,7 @@ function updateSystems(dt){
 }
 let hudT=0,savePosT=0;
 function updateHud(dt){
- hudT+=dt;
+ hudT+=dt;tutorialTick();
  G.interactTarget=nearestInteract();
  const db=$('diveBtn');
  db.classList.toggle('on',!!player.swimming);
@@ -9664,7 +9848,7 @@ function updateHud(dt){
  }else btn.classList.remove('on');
  if(hudT>0.16){
   hudT=0;
-  updateStatusHud();updateAbilityHud();updatePlaceHud();
+  updateStatusHud();updateAbilityHud();updatePlaceHud();updateMissionBeam();
   if(S.settings.minimap)drawMap($('minimap'),true);
  }
  savePosT+=dt;
@@ -9705,8 +9889,12 @@ function getState(){
   activeBuffs:Object.fromEntries(Object.entries(G.buffs).map(([k,v])=>[k,+v.toFixed(2)])),
   pendingCombo:G.pending?{name:G.pending,remaining:+Math.max(0,G.pendingT).toFixed(3)}:null,
   buffer:G.buffer.map(i=>ELEMENTS[i].key),bufferTimer:+G.bufferTimer.toFixed(2),
-  mission:{id:m.id,title:m.title,count:S.missionCount,goal:m.goal,
+  mission:{id:m.id,title:m.title,count:S.missionCount,goal:m.goal,reward:m.reward,
    progress:missionProgress(S.missionCount,m.goal)},
+  tutorial:{step:tutorialState().step,done:!!tutorialState().done,
+   skipped:!!tutorialState().skipped,active:tutorialActive(),
+   elements:[...tutorialState().elements],hints:[...tutorialState().hints],
+   seenPlaces:[...tutorialState().seenPlaces]},
   place:placeAt(player.x,player.z).name,zone:player.zone,mode:player.mode,
   position:{x:+player.x.toFixed(1),y:+player.y.toFixed(1),z:+player.z.toFixed(1)},
   coins:S.coins,shipUnlocked:S.ship.unlocked,
@@ -9750,6 +9938,9 @@ window.__U17={
   return getState();
  },
  openMap:()=>{openMap();return getState();},
+ tutorialEvent:(kind,data)=>{tutorialEvent(kind,data);return getState();},
+ restartTutorial:()=>{restartTutorial();return getState();},
+ skipTutorial:()=>{finishTutorial(true);return getState();},
  setWaypoint:(x,z)=>{setWaypoint(x,z);return getState();},
  teleportToPlace:id=>{teleportToPlace(id);return getState();},
  startFlight:id=>{if(!startFlight(id))throw new Error('Flight not possible');return getState();},
