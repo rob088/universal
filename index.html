@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V23</title>
+<title>Universal V24</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <style>
 @font-face { font-family: "Philosopher"; src: url("./assets/fonts/philosopher-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -448,7 +448,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #stratTop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:calc(8px + var(--sat)) 10px 8px;background:#173a2a;color:#fff;font-weight:800;font-size:14px}
 #stratTop span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px}
 #stratTop .stratQuest{background:#ffd94d;color:#173a2a}
-#stratCv{flex:1;width:100%;min-height:0;object-fit:cover;touch-action:manipulation}
+#stratCv{flex:1;width:100%;min-height:0;touch-action:none}
 #stratPanel{background:#fff8e6;border-top:4px solid #173a2a;padding:10px;display:flex;flex-wrap:wrap;gap:8px;max-height:32dvh;overflow-y:auto}
 #stratPanel button{border:3px solid #173a2a;border-radius:14px;background:#fff;padding:10px 12px;font-weight:850;box-shadow:3px 3px 0 #173a2a;cursor:pointer;text-align:left}
 #stratPanel button small{display:block;font-weight:650;color:#38618c}
@@ -495,7 +495,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V23</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
+ <div id="selHead"><h1>UNIVERSAL V24</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -8734,6 +8734,13 @@ class Figure{
   const badge=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.04,6),
    new THREE.MeshLambertMaterial({color:pal.accent,emissive:pal.accent,emissiveIntensity:0.35}));
   badge.position.set(0.24,p.adult?1.95:1.8,0.34);badge.rotation.x=Math.PI/2;badge.frustumCulled=false;g.add(badge);
+  const aura=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.035,8,36),
+   new THREE.MeshLambertMaterial({color:pal.accent,emissive:pal.accent,emissiveIntensity:0.55,transparent:true,opacity:0.85}));
+  aura.position.set(0,0.06,0);aura.rotation.x=Math.PI/2;aura.frustumCulled=false;g.add(aura);this.auraRing=aura;
+  const chakraCols=[0xef4444,0xf97316,0xfacc15,0x22c55e,0x38bdf8,0x6366f1,0xa855f7];
+  this.chakraDots=chakraCols.map((cc,i)=>{const d=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),
+   new THREE.MeshLambertMaterial({color:cc,emissive:cc,emissiveIntensity:0.7}));
+   d.position.set(0,0.55+i*0.26,-0.42);d.frustumCulled=false;g.add(d);return d;});
  }
  buildHairOverlay(){
   const p=this.prof,hs=p.hairStyle||'original';
@@ -11164,6 +11171,12 @@ function drawMap(cv,mini=false){
   g.strokeStyle='#7dd3fc';g.lineWidth=2;
   g.beginPath();g.moveTo(x-7,y-7);g.lineTo(x+7,y+7);g.moveTo(x+7,y-7);g.lineTo(x-7,y+7);g.stroke();
  }
+ if(!mini){g.fillStyle='rgba(8,22,44,.75)';g.beginPath();g.arc(W-44,44,30,0,Math.PI*2);g.fill();
+  g.strokeStyle='#8fd3ff';g.lineWidth=2;g.stroke();
+  g.fillStyle='#ffd94d';g.beginPath();g.moveTo(W-44,22);g.lineTo(W-36,46);g.lineTo(W-44,40);g.lineTo(W-52,46);g.closePath();g.fill();
+  g.fillStyle='#eaf2ff';g.font='900 15px system-ui';g.textAlign='center';g.fillText('N',W-44,66);
+  g.font='700 12px system-ui';g.textAlign='left';g.fillStyle='rgba(234,242,255,.9)';
+  g.fillText('◉ Gold = Mission · ✕ Blau = Wegpunkt · ? = unentdeckt',14,H-14);}
  if(player.zone==='world'||mini){
   const x=tr.x(player.x),y=tr.z(player.z);
   g.save();g.translate(x,y);g.rotate(Math.atan2(Math.sin(player.heading),-Math.cos(player.heading))+Math.PI);
@@ -12391,7 +12404,7 @@ function updateCamera(dt){
 function getState(){
  const m=currentMission();
  return{
-  version:23,comic:COMIC,
+  version:24,comic:COMIC,
   boot:{ready:!!window.__U17_READY,step:window.__U17_BOOT_STEP||'',
    ms:window.__U17_BOOT_T0?Date.now()-window.__U17_BOOT_T0:null,
    npcQueued:figQueue.length},
@@ -13250,7 +13263,7 @@ const BOARD_TARGETS=[
         ['Was wird gebraucht?','Stein für den Ausbau der Aussichtsplattform. Dafür gibt es Coins aus der Stationskasse.']]},
    {name:'Dockmeister Orin',role:'Andockschleuse',col:'#fbbf24',hi:'Klammern, Schleuse, Druckausgleich – bei mir dockt jedes Schiff sanft an. Auch deins.',
     qa:[['Wie docke ich richtig an?','Langsam annähern, Ziel wählen, Autopilot macht den Rest. Dann Bord an Bord rübergehen.'],
-        ['Und zurück?','Ablegen-Knopf drücken, Schleuse öffnet sich, du bist wieder an Deck der Universal One.']]},
+        ['Und zurück?','Ablegen-Knopf drücken, Schleuse öffnet sich, du bist wieder an Bord der Universal One.']]},
    {name:'Funkerin Sela',role:'Funk & Nachrichten',col:'#c084fc',hi:'Ich höre alle Schiffe: Silberwind, Neugier, Weite. Jeder Gruß kommt bei mir vorbei.',
     qa:[['Gibt es Neuigkeiten?','Die Crew singt, die Planeten leuchten, und auf dem goldenen Planeten warten die Coachings.'],
         ['Handel auf der Station?','Gold gegen Coins, Coins gegen Nahrung für lange Flüge. Alles Spiel-Coins, alles fair.']]}],
@@ -13441,8 +13454,8 @@ const STRAT_QUESTS=[
  {text:'Erreiche die Antike',check:s=>s.era>=2,reward:150}];
 function stratDefault(){return{era:0,res:{nahrung:60,holz:50,stein:30,eisen:5,gold:2},
  workers:3,jobs:{holz:1,stein:1,nahrung:1,eisen:0,gold:0},
- buildings:[{type:'rathaus',x:6,y:4,level:1}],units:[],research:0,quest:0,tick:0,
- wolves:[{x:11,y:2,hp:24},{x:2,y:8,hp:24},{x:12,y:8,hp:30}]};}
+ buildings:[{type:'rathaus',x:8,y:5,level:1}],units:[],research:0,quest:0,tick:0,
+ wolves:[{x:15,y:2,hp:24},{x:2,y:10,hp:24},{x:16,y:10,hp:30},{x:5,y:1,hp:26}]};}
 let strat=null,stratOpen=false,stratTimer=null,stratMode='info',stratSel=null,stratBuildId=null,stratPanel='build';
 function stratLoad(){if(strat)return strat;
  try{const r=JSON.parse(localStorage.getItem(STRAT_KEY)||'null');
@@ -13457,17 +13470,25 @@ function stratPay(c){for(const[k,v]of Object.entries(c))strat.res[k]-=v;}
 function stratCost(c){return Object.entries(c).map(([k,v])=>v+' '+k).join(' · ');}
 function stratEl(){let el=$('stratScreen');if(el)return el;
  el=document.createElement('section');el.id='stratScreen';el.setAttribute('aria-label','Steinzeit Strategiespiel');
- el.innerHTML='<div id="stratTop"></div><canvas id="stratCv" width="960" height="600"></canvas>'+
+ el.innerHTML='<div id="stratTop"></div><canvas id="stratCv" width="1280" height="800"></canvas>'+
  '<div id="stratPanel"></div><div id="stratBar"></div>';
  document.body.appendChild(el);
- el.querySelector('#stratCv').addEventListener('pointerdown',stratTap);
+ const cv=el.querySelector('#stratCv');let drag=null;
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:stratView.ox,oy:stratView.oy,moved:false};});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>9)drag.moved=true;
+  if(drag.moved){const r=cv.getBoundingClientRect();
+   stratView.ox=drag.ox+dx*1280/r.width;stratView.oy=drag.oy+dy*800/r.height;drawStrategy();}});
+ cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved)stratTap(e);drag=null;});
  return el;}
 function openStrategy(){stratLoad();closeSheet();const el=stratEl();el.classList.add('on');stratOpen=true;
  if(!S.discoveries.includes('strat_full')){S.discoveries.push('strat_full');save();}
  clearInterval(stratTimer);stratTimer=setInterval(stratTick,1000);renderStrategy();
+ try{if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}catch(e){}
  toast('🏕️ Steinzeit: Du bist komplett eingestiegen – baue deine Siedlung!',4200);}
 function closeStrategy(){stratSave();stratOpen=false;clearInterval(stratTimer);
- const el=$('stratScreen');if(el)el.classList.remove('on');openCity();}
+ const el=$('stratScreen');if(el)el.classList.remove('on');
+ try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}openCity();}
 function stratTick(){if(!stratOpen)return;strat.tick++;
  const gain={holz:1.2,stein:0.9,nahrung:1.4,eisen:0.35,gold:0.18};
  for(const k of Object.keys(gain))strat.res[k]+= (strat.jobs[k]||0)*gain[k];
@@ -13490,16 +13511,17 @@ function stratTick(){if(!stratOpen)return;strat.tick++;
   toast('🎉 Quest geschafft: '+q.text+' · +'+q.reward+' Coins',4600);}
  if(strat.tick%5===0)stratSave();
  renderStrategy();}
-function stratTileXY(x,y){return{x:480+(x-y)*34,y:70+(x+y)*17};}
+const STRAT_W=18,STRAT_H=12;let stratView={z:1,ox:0,oy:0};
+function stratTileXY(x,y){return{x:640+(x-y)*36,y:56+(x+y)*18};}
 function drawStrategy(){const cv=$('stratCv');if(!cv)return;const c=cv.getContext('2d');
- c.fillStyle='#79b657';c.fillRect(0,0,960,600);
- for(let y=0;y<10;y++)for(let x=0;x<14;x++){const p=stratTileXY(x,y);
-  c.beginPath();c.moveTo(p.x,p.y-17);c.lineTo(p.x+34,p.y);c.lineTo(p.x,p.y+17);c.lineTo(p.x-34,p.y);c.closePath();
+ c.fillStyle='#79b657';c.fillRect(0,0,1280,800);c.save();c.translate(stratView.ox,stratView.oy);c.scale(stratView.z,stratView.z);
+ for(let y=0;y<STRAT_H;y++)for(let x=0;x<STRAT_W;x++){const p=stratTileXY(x,y);
+  c.beginPath();c.moveTo(p.x,p.y-18);c.lineTo(p.x+36,p.y);c.lineTo(p.x,p.y+18);c.lineTo(p.x-36,p.y);c.closePath();
   c.fillStyle=(x+y)%2?'#83c05e':'#74ad52';c.fill();c.strokeStyle='rgba(60,90,40,.35)';c.stroke();}
  /* Fluss + Ufer */
- c.strokeStyle='#5db9e8';c.lineWidth=26;c.beginPath();c.moveTo(0,520);c.quadraticCurveTo(420,430,960,540);c.stroke();
+ c.strokeStyle='#5db9e8';c.lineWidth=26;c.beginPath();c.moveTo(-80,700);c.quadraticCurveTo(560,560,1360,720);c.stroke();
  /* Rohstoff-Knoten */
- const nodes=[[1,1,'🌲'],[2,1,'🌲'],[12,1,'🌲'],[1,6,'🪨'],[12,5,'🪨'],[4,8,'🌾'],[9,8,'🌾'],[12,3,'⛏️'],[3,3,'🌲'],[10,1,'🪨']];
+ const nodes=[[1,1,'🌲'],[2,1,'🌲'],[16,1,'🌲'],[1,8,'🪨'],[16,6,'🪨'],[5,10,'🌾'],[12,10,'🌾'],[16,3,'⛏️'],[3,3,'🌲'],[14,1,'🪨'],[1,4,'🌲'],[10,2,'🌲'],[6,10,'🪨'],[15,9,'🌾']];
  c.font='26px system-ui';c.textAlign='center';
  for(const[x,y,ic]of nodes){const p=stratTileXY(x,y);c.fillText(ic,p.x,p.y+6);}
  for(const b of strat.buildings){const p=stratTileXY(b.x,b.y);
@@ -13509,7 +13531,7 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;const c=cv.getContex
   c.font='700 11px system-ui';c.fillStyle='#173a2a';
   c.fillText((d?d.name:b.type)+' ★'+(b.level||1),p.x,p.y+28);}
  /* Arbeiter als Punkte an Knoten */
- let wi=0;const spots=[[1,1],[12,5],[4,8],[12,3],[2,1]];
+ let wi=0;const spots=[[1,1],[16,6],[5,10],[16,3],[2,1]];
  for(let i=0;i<Math.min(strat.workers,14);i++){const[x,y]=spots[i%spots.length];
   const p=stratTileXY(x,y);const bob=Math.sin(Date.now()/300+i)*3;
   c.font='18px system-ui';c.fillText('🧑',p.x+((i*13)%30)-15,p.y+18+bob);wi++;}
@@ -13524,7 +13546,8 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;const c=cv.getContex
   c.strokeStyle='#ffd94d';c.lineWidth=4;c.beginPath();
   c.moveTo(p.x,p.y-20);c.lineTo(p.x+38,p.y);c.lineTo(p.x,p.y+20);c.lineTo(p.x-38,p.y);c.closePath();c.stroke();}
  c.fillStyle='rgba(255,255,255,.92)';c.font='800 15px system-ui';c.textAlign='left';
- c.fillText('🧭 '+ERAS[strat.era]+' · Karte 14×10 · Tippen: Feld wählen / bauen / Einheit bewegen',16,28);}
+ c.restore();c.fillStyle='rgba(255,255,255,.92)';c.font='800 16px system-ui';c.textAlign='left';
+ c.fillText('🧭 '+ERAS[strat.era]+' · Karte 18×12 · Ziehen = schwenken · Tippen = wählen/bauen',16,28);}
 function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawStrategy();
  const r=strat.res,q=STRAT_QUESTS[strat.quest];
  $('stratTop').innerHTML='<b>🏕️ Steinzeit · '+ERAS[strat.era]+'</b>'+
@@ -13560,11 +13583,16 @@ function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawS
  $('stratBar').innerHTML=[['build','🔨 Bauen'],['workers','🧑 Arbeiter'],['units','🗡️ Einheiten'],
   ['research','🧪 Forschung'],['quest','🎯 Quests'],['map','🗺️ Karte']]
   .map(([id,lab])=>'<button data-st="panel" data-id="'+id+'" class="'+(stratPanel===id?'on':'')+'">'+lab+'</button>').join('')+
+  '<button data-st="zin">＋ Zoom</button><button data-st="zout">－ Zoom</button>'+
+  '<button data-st="full">⛶ Vollbild</button>'+
   '<button data-st="exit" class="stratExit">🌍 Zurück zur Welt</button>';
  $('stratScreen').querySelectorAll('[data-st]').forEach(btn=>btn.onclick=()=>stratAction(btn.dataset.st,btn.dataset.id));}
 function stratAction(act,id){
  if(act==='panel'){stratPanel=id;}
  else if(act==='exit'){closeStrategy();return;}
+ else if(act==='zin'){stratView.z=Math.min(2.6,stratView.z*1.25);}
+ else if(act==='zout'){stratView.z=Math.max(0.7,stratView.z/1.25);if(stratView.z<=1){stratView.ox=0;stratView.oy=0;}}
+ else if(act==='full'){const el=$('stratScreen');try{if(document.fullscreenElement)document.exitFullscreen();else if(el&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});}catch(e){}}
  else if(act==='build'){stratBuildId=id;toast('Jetzt freies Feld auf der Karte antippen');return;}
  else if(act==='job'){const assigned=Object.values(strat.jobs).reduce((a,b)=>a+b,0);
   if(assigned<strat.workers)strat.jobs[id]++;else toast('Alle Arbeiter sind eingeteilt');}
@@ -13573,7 +13601,7 @@ function stratAction(act,id){
    strat.res.nahrung-=15;strat.workers++;toast('🧑 Neuer Arbeiter bereit');}}
  else if(act==='unit'){const u=STRAT_UNITS.find(z=>z.id===id);
   if(u&&stratAfford(u.cost)){stratPay(u.cost);
-   strat.units.push({type:u.id,icon:u.icon,x:6,y:6+strat.units.length%3,hp:u.hp,atk:u.atk});
+   strat.units.push({type:u.id,icon:u.icon,x:8,y:7+strat.units.length%3,hp:u.hp,atk:u.atk});
    toast(u.icon+' '+u.name+' bereit');}}
  else if(act==='era'){const need=(strat.era+1)*40;
   if(strat.research>=need&&strat.era<4){strat.research-=need;strat.era++;
@@ -13582,10 +13610,10 @@ function stratAction(act,id){
  else if(act==='reset'){strat=stratDefault();stratSave();toast('Neue Siedlung gegründet');}
  stratSave();renderStrategy();}
 function stratTap(e){const cv=$('stratCv'),r=cv.getBoundingClientRect();
- const mx=(e.clientX-r.left)*960/r.width,my=(e.clientY-r.top)*600/r.height;
+ const mx=((e.clientX-r.left)*1280/r.width-stratView.ox)/stratView.z,my=((e.clientY-r.top)*800/r.height-stratView.oy)/stratView.z;
  let best=null,bd=1e9;
- for(let y=0;y<10;y++)for(let x=0;x<14;x++){const p=stratTileXY(x,y);
-  const d=Math.abs(mx-p.x)/34+Math.abs(my-p.y)/17;if(d<bd){bd=d;best={x,y};}}
+ for(let y=0;y<STRAT_H;y++)for(let x=0;x<STRAT_W;x++){const p=stratTileXY(x,y);
+  const d=Math.abs(mx-p.x)/36+Math.abs(my-p.y)/18;if(d<bd){bd=d;best={x,y};}}
  if(!best||bd>1.4)return;
  const unitHere=strat.units.find(u=>u.x===best.x&&u.y===best.y);
  if(stratBuildId){const d=STRAT_BUILD.find(z=>z.id===stratBuildId);
@@ -13773,12 +13801,12 @@ function initCockpitSteer(){const cv=$('cockpitCv');if(!cv||cv.dataset.steer)ret
   if(cockpit.steer.auto){cockpit.steer.x=0;cockpit.steer.y=0;cockpit.steer.bank=0;}
   toast(cockpit.steer.auto?'🤖 Autopilot an':'Steuerung wieder bei dir');updatePilot();};
  ctl.querySelector('#ckAbort').onclick=()=>{if(G.flight){G.flight=null;cockpit.mode='idle';
-   cockpitStatus('Flug abgebrochen · Ziel neu wählen oder an Deck');renderCockpitBtns();}
+   cockpitStatus('Flug abgebrochen · Ziel neu wählen oder an Bord');renderCockpitBtns();}
   else closeCockpit();};
  updatePilot();}
 initCockpitSteer();
 
-window.__U20=window.__U21=window.__U22=window.__U23={version:23,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21=window.__U22=window.__U23=window.__U24={version:24,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:false,onBoard:shipWalk.open,cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),cockpitSteer:{...cockpit.steer}})};
@@ -14130,7 +14158,7 @@ function resize(){
  if(stage.clientWidth>0)selCam.aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
  selCam.updateProjectionMatrix();
 }
-addEventListener('resize',resize);
+let _rzT=0;const _rz=()=>{clearTimeout(_rzT);_rzT=setTimeout(resize,120);};addEventListener('resize',_rz);addEventListener('orientationchange',_rz);
 buildElementButtons();
 {const rb=$('camResetBtn');if(rb)rb.onclick=()=>resetCameraSpawn(true);}
 registerInteractions();
@@ -14143,8 +14171,15 @@ ensureLand();
 showSelect();
 resize();
 let lastT=performance.now();
+/* V24: adaptive Aufloesung + Pause im Hintergrund (Akku/Performance) */
+const _prMax=Math.min(devicePixelRatio||1,LITE?1.75:2);let _pr=_prMax,_ema=16,_prFrames=0;
+function _adaptPr(dtMs){_ema=_ema*0.95+dtMs*0.05;if(++_prFrames<90)return;_prFrames=0;
+ if(_ema>24&&_pr>1){_pr=Math.max(1,_pr-0.25);renderer.setPixelRatio(_pr);resize();}
+ else if(_ema<13&&_pr<_prMax){_pr=Math.min(_prMax,_pr+0.25);renderer.setPixelRatio(_pr);resize();}}
 function frame(now){
  requestAnimationFrame(frame);
+ if(document.hidden){lastT=now;return;}
+ _adaptPr(now-lastT);
  const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
  if(G.selectOpen){
   if(!selDrag)selRot+=dt*0.45;
@@ -14174,7 +14209,7 @@ requestAnimationFrame(frame);
 if(window.__U17_START_QUEUED){window.__U17_START_QUEUED=false;setTimeout(startGame,60);}
 </script>
 
-<!-- Handy-Test-Modus V23 -->
+<!-- Handy-Test-Modus V24 -->
 <style>
 #uTestBtn{position:fixed;right:calc(12px + var(--sar,0px));top:calc(76px + var(--sat,0px));z-index:60;min-width:52px;min-height:52px;border-radius:16px;border:2.5px solid #0b1e3a;background:rgba(13,34,66,.94);color:#fff;font:700 13px system-ui;box-shadow:4px 4px 0 rgba(5,18,38,.45);touch-action:manipulation}
 #uTestBtn small{display:block;font-size:10px;color:#8fd3ff}
@@ -14223,7 +14258,7 @@ items.forEach(function(text,i){var lab=document.createElement("label");var cb=do
 document.getElementById("uTestVersion").textContent=VERSION;
 var liteBox=document.getElementById("uTestLite");liteBox.checked=liteOn;
 liteBox.addEventListener("change",function(){var p=new URLSearchParams(location.search);if(liteBox.checked){p.set("lite","1");p.delete("comic");}else{p.set("comic","0");p.delete("lite");}location.search=p.toString();});
-function figureError(){try{var s=window.__U23&&window.__U23.getState&&window.__U23.getState();return s&&s.modelError?String(s.modelError):"";}catch(e){return "";}}
+function figureError(){try{var s=window.__U24&&window.__U24.getState&&window.__U23.getState();return s&&s.modelError?String(s.modelError):"";}catch(e){return "";}}
 function allErrors(){var f=figureError();return f&&errors.indexOf(f)<0?errors.concat([f]):errors.slice();}
 function renderStatus(){var b=document.getElementById("uTestFpsBadge");if(b)b.textContent=(fps||"–")+" FPS";var f=document.getElementById("uTestFps");if(f)f.textContent=fps?fps+" (Ø "+fpsAvg+")":"–";var e=document.getElementById("uTestErr");if(e){var a=allErrors();e.textContent=a.length?a.length+": "+a[a.length-1]:"keine";e.className=a.length?"uTestBad":"uTestOk";}}
 function report(){var a=allErrors();var lines=["Universal Handy-Test","Version: "+VERSION,"Lite-Modus: "+(liteOn?"an":"aus"),"FPS: "+(fps||"–")+" (Ø "+(fpsAvg||"–")+")","Fehler: "+(a.length?a.join(" | "):"keine"),"Checkliste:"];items.forEach(function(t,i){lines.push((checked[i]?"[x] ":"[ ] ")+t);});return lines.join("\n");}
@@ -14232,10 +14267,10 @@ document.getElementById("uTestBtn").addEventListener("click",function(){panel.cl
 document.getElementById("uTestClose").addEventListener("click",function(){panel.classList.remove("on");});
 document.getElementById("uTestCopy").addEventListener("click",function(){var text=report(),msg=document.getElementById("uTestMsg");function done(){msg.textContent="Bericht kopiert – einfach hier im Chat einfügen.";}function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){msg.textContent=text;}ta.remove();}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fallback);else fallback();});
-window.__U23_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
+window.__U23_TEST=window.__U24_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
 renderStatus();
 })();
 </script>
-<!-- /Handy-Test-Modus V23 -->
+<!-- /Handy-Test-Modus V24 -->
 </body>
 </html>
