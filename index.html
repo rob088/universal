@@ -724,7 +724,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <div id="topRight">
   <div id="coinsBox" class="glass">◉ <span id="coinsVal">0</span></div>
   <button id="cityAccessBtn" class="glass" type="button" aria-label="Stadtbau öffnen" title="Stadtbau · deine Stadt">🏕️</button>
-  <button id="shipAccessBtn" class="glass" type="button" aria-label="Raumschiff öffnen: Cockpit und An Deck" title="Raumschiff · Cockpit · An Deck">🚀</button>
+  <button id="shipAccessBtn" class="glass" type="button" aria-label="Raumschiff öffnen: Cockpit fliegen, an Bord in die 2D-Räume" title="Raumschiff · Cockpit · An Bord">🚀</button>
   <button id="camResetBtn" class="glass" type="button" aria-label="Kamera und Spawn zurücksetzen" title="Kamera/Spawn Reset">⌂</button>
   <button id="menuBtn" class="glass" type="button" aria-label="Menü öffnen">☰</button>
  </div>
@@ -7636,7 +7636,7 @@ const ZONES={
  interior:{x:700,z:700,label:'Raumschiff · Innenraum'},
  planet:{x:-700,z:700,label:'Planetenoberfläche'},
  alien:{x:700,z:-700,label:'Fremdes Schiff'},
- deck:{x:0,z:-560,label:'Raumschiff · Außendeck'}
+ deck:{x:0,z:-560,label:'Raumschiff · An Bord'}
 };
 const spaceShip=new THREE.Group();scene.add(spaceShip);
 {
@@ -7730,17 +7730,10 @@ const IX=ZONES.interior.x,IZ=ZONES.interior.z;
  groundText(scene,'Hallo, Crew!',IX,4.6,IZ+12,0.65,'#ffffff');
  groundText(scene,'Sternenfang!',IX+17,4.6,IZ-12,0.65,'#ffffff');
 }
-/* Außendeck im All + Planeten-Kugeln + fremde Schiffe */
+/* Kein Deck: nur Planeten-Kugeln + fremde Schiffe als Kulisse fuer Bord an Bord */
 const DX=ZONES.deck.x,DZ=ZONES.deck.z,DECK_Y=70;
 const planetSpheres={};
 {
- addCyl(scene,DX,DECK_Y-1.6,DZ,17,19,3.2,0x8fa3b8,{seg:26,platform:true,shadow:false});
- addSphere(scene,DX,DECK_Y+1.2,DZ-9,6.5,0xdbe7f5,{scale:[1,0.6,1],shadow:false});
- const ring=new THREE.Mesh(new THREE.TorusGeometry(21,0.7,10,48),
-  new THREE.MeshLambertMaterial({color:0x38bdf8,emissive:0x38bdf8,emissiveIntensity:0.6}));
- ring.rotation.x=Math.PI/2.2;ring.position.set(DX,DECK_Y+2,DZ);scene.add(ring);
- animProps.rings.push({mesh:ring,spin:0.18});
- groundText(scene,'Außendeck',DX,DECK_Y+9,DZ,1.0,'#a5f3fc');
  PLANETS.forEach((p,i)=>{
   const a=i/PLANETS.length*Math.PI*2+0.5;
   const s=addSphere(scene,DX+Math.cos(a)*150,DECK_Y+26+((i*13)%22),DZ+Math.sin(a)*150,
@@ -9554,7 +9547,7 @@ function gatherNode(mesh){
 /* ---------- Orte, Teleport, Zonen ---------- */
 function placeAt(x,z){
  if(player.zone==='interior')return{name:'Raumschiff',era:'Innenraum'};
- if(player.zone==='deck')return{name:'Raumschiff',era:'Außendeck'};
+ if(player.zone==='deck')return{name:'Raumschiff',era:'An Bord'};
  if(player.zone==='alien')return{name:'Fremdes Schiff',era:'Handel'};
  if(player.zone==='planet')return{name:G.planet?G.planet.name:'Planet',era:'Oberfläche'};
  if(player.zone==='station')return{name:'Raumstation',era:'Orbit'};
@@ -9620,32 +9613,35 @@ function enterShip(){
  if(!tryUnlockShip())return false;
  player.mode='walk';teleport(IX-38,IZ,'interior',0,Math.PI/2);
  toast('Raumschiff · Korridor. Brücke ist am anderen Ende.');
- tutorialHint('ship','Raumschiff: Brücke am anderen Ende · dort Ziel wählen · Außendeck über die Luke');
+ tutorialHint('ship','Raumschiff: Cockpit fliegen · An Bord = 2D-Räume mit Crew und Freunden');
  return true;
 }
 function exitShip(){
  player.mode='walk';teleport(44,-30,'world');
  toast('Raumhafen Heidelberg');
 }
-function toDeck(){
- /* An-Deck-Feature: immer erreichbar (Cockpit, Menue, Schiff-Icon) */
+function goOnBoard(roomIdx){
+ /* Kein Deck mehr: Cockpit fliegen, an Bord gehen = direkt 2D-Comic-Welt */
  if(typeof closeCockpit==='function')closeCockpit();
- closeSheet();player.mode='walk';player.meditating=false;
- teleport(DX,DZ,'deck',DECK_Y+0.05,0);
- toast('An Deck · Crew, Konsolen und Andockpunkte warten',4200);
+ player.mode='walk';player.meditating=false;
+ openShipWalk(typeof roomIdx==='number'?roomIdx:0);
+ toast('An Bord · 2D-Räume, Crew und Freunde-Lounge warten',4200);
  return true;
 }
-function openDeckConsole(){
- openSheet('◎ An Deck · Universal One',
-  '<p class="muted">Außendeck: Planeten und fremde Schiffe in Sicht. '+
-  'Laufe zu Crew und Konsolen oder wähle hier direkt.</p>'+
+function toDeck(){return goOnBoard(0);} /* alter QA-Name, kein Deck mehr */
+function openOnBoardMenu(){
+ openSheet('⌂ An Bord · Universal One',
+  '<p class="muted">Du bist an Bord: gezeichnete 2D-Räume, Crew und Freunde treffen. '+
+  'Durch Türen laufen oder Raum direkt wählen.</p>'+
   '<div class="shipRooms">'+
-  '<button type="button" class="shipRoomBtn" data-act="boardMenu">⚓ Bord an Bord<small>Andocken · Crew · Handel</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Brücke · Trading · Gaming · Kantine</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="friendsLounge">🛋️ Freunde-Lounge<small>Freunde treffen · bald online</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="crewList">💬 Crew<small>Mit allen sprechen</small></button>'+
-  '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Brücke · Trading · Ankleide</small></button>'+
-  '<button type="button" class="shipRoomBtn" data-act="shipAccess">🚀 Cockpit<small>Fliegen · Landen</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="boardMenu">⚓ Bord an Bord<small>Andocken · Crew · Handel</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipAccess">🚀 Cockpit<small>Spaceship fliegen · Landen</small></button>'+
   '</div>');
 }
+function openDeckConsole(){return openOnBoardMenu();} /* alter QA-Name */
 function startFlight(destId){
  const dest=PLANETS.find(p=>p.id===destId);
  if(!dest)return false;
@@ -9668,7 +9664,7 @@ function finishFlight(){
  if(kind){closeCockpit();player.mode='walk';teleportToPlace(kind);
   toast('Gelandet: '+dest.name+' · Inseln von oben gesehen',4200);return;}
  G.orbit=dest;cockpit.mode='orbit';cockpit.dest=dest;openCockpit('orbit');
- cockpitStatus('Orbit: <b>'+dest.name+'</b> · Landen, an Deck oder weiterfliegen');
+ cockpitStatus('Orbit: <b>'+dest.name+'</b> · Landen, an Bord gehen oder weiterfliegen');
  toast(dest.name+' erreicht · Orbit',4200);
 }
 function landOn(destId){
@@ -9739,16 +9735,13 @@ function registerInteractions(){
  addInteract(52,-38,9,'Raumschiff betreten',()=>enterShip());
  addInteract(IX-40,IZ,4.5,'Raumschiff verlassen',()=>exitShip());
  addInteract(IX+38,IZ,5.5,'Brückenschirm',()=>openBridge());
- addInteract(IX+17,IZ+12,5,'Zum Außendeck',()=>toDeck());
- addInteract(DX,DZ-9,7,'Ins Schiff zurück',()=>returnToShip());
- addInteract(PX+30,PZ+26,7,'Zurück aufs Schiff',()=>returnToShip());
- addInteract(AX-14,AZ,4.5,'Ablegen',()=>{player.mode='walk';teleport(DX,DZ,'deck',DECK_Y+0.05);});
+ addInteract(IX+17,IZ+12,5,'An Bord · 2D-Räume',()=>goOnBoard(0));
+  addInteract(PX+30,PZ+26,7,'Zurück aufs Schiff',()=>returnToShip());
+ addInteract(AX-14,AZ,4.5,'Ablegen · zurück an Bord',()=>boardReturn());
  addInteract(AX+6,AZ+4,4.5,'Händler Zor',()=>openTrader('zor','Händler Zor · Fremdes Schiff'));
  addInteract(AX,AZ-6,6,'Crew treffen · Bord an Bord',()=>openBoardPanel(G.board&&G.board!=='station'?G.board:'alien1'),()=>player.zone==='alien');
  addInteract(STX,STZ+6,6,'Stations-Crew · Bord an Bord',()=>openBoardPanel('station'),()=>player.zone==='station');
- for(const a of ALIEN_SHIPS)
-  addInteract(DX+(a.x>DX?13:-13),DZ+(a.z>DZ?10:-10),8,'Andocken: '+a.name,()=>dockAlien(a.id),()=>player.zone==='deck');
- const accessSpots=[[64,-28],[IX,IZ-9],[DX+12,DZ+8],[PX-24,PZ-18]];
+ const accessSpots=[[64,-28],[IX,IZ-9],[PX-24,PZ-18]];
  for(const [ax,az] of accessSpots)
   addInteract(ax,az,5,'Access Point öffnen',()=>openAccessPanel());
  addInteract(IX-17,IZ-9,6,'Trading Room öffnen',()=>openShipRooms('trading'),()=>player.zone==='interior');
@@ -10177,7 +10170,7 @@ function openMenu(){
   ['⌂','Stadt bauen',ERAS[S.city.era]+' · '+S.city.buildings.length+' Gebäude','city'],
   ['⛵','Schiff',S.ship.name+' · Design & Trimm','ship'],
   ['🚀','Raumschiff','Fliegen · Raumstation · 2D-Räume','shipAccess'],
-  ['◎','An Deck','Außendeck · Crew · Konsolen · Andockpunkte','deckGo'],
+  ['⌂','An Bord','2D-Räume · Crew · Freunde-Lounge','onBoard'],
   ['⚓','Bord an Bord','Andocken · Crew · Handel · Missionen','boardMenu'],
   ['✦','Raumschiff-Räume','Trading · Handeln · Gaming · Packs','shipRooms'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
@@ -11062,7 +11055,7 @@ function openPortalPanel(planet,landed){
 function openBridge(){enterCockpit();return;
  openSheet('Brücke · Universal One',
   '<canvas class="mapCv" id="bridgeCv" width="640" height="380"></canvas>'+
-  '<p class="muted">Ziel wählen. Der Flug dauert wenige Sekunden – vom Außendeck siehst du die Planeten.</p>'+
+  '<p class="muted">Ziel wählen. Der Flug dauert wenige Sekunden – im Cockpit siehst du die Planeten.</p>'+
   '<div class="chipRow">'+PLANETS.map(p=>
    '<button class="chip" data-act="fly" data-id="'+p.id+'"><span style="color:'+p.css+'">●</span> '+p.name+'</button>'
   ).join('')+'</div>'+
@@ -11070,8 +11063,8 @@ function openBridge(){enterCockpit();return;
    '<div class="d">Landung möglich.</div></div><button class="pillBtn" data-act="land" data-id="'+
    G.orbit.id+'">Landen</button></div>':'')+
   '<div class="rowItem"><div class="grow"><div class="t">Fremde Schiffe</div>'+
-  '<div class="d">Vom Außendeck aus andocken.</div></div>'+
-  '<button class="pillBtn blue" data-act="deck">Außendeck</button></div>'+
+  '<div class="d">Aus dem Cockpit Bord an Bord andocken.</div></div>'+
+  '<button class="pillBtn blue" data-act="onBoard">⌂ An Bord · 2D</button></div>'+
   '<div class="rowItem"><div class="grow"><div class="t">Raumschiff-Räume</div>'+
   '<div class="d">Trading, Handeln, Gaming und Packs in 2D.</div></div>'+
   '<button class="pillBtn" data-act="shipRooms">Öffnen</button></div>',
@@ -11390,11 +11383,12 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='marketBuy'){if(spendCoins(8)){G.energy=clamp(G.energy+35,0,100);toast(id+' genossen · Energie +35');}closeSheet();}
 
  else if(act==='shipAccess')openShipAccess();
- else if(act==='deckGo'){closeSheet();toDeck();}
+ else if(act==='onBoard'||act==='deckGo'){goOnBoard(0);}
+ else if(act==='friendsLounge'){goOnBoard(SHIP_WALK_ROOMS.findIndex(r=>r.id==='lounge'));}
  else if(act==='shipFlyMenu')openShipFly();
  else if(act==='flyV20')flyV20(id);
  else if(act==='shipStation'){closeSheet();dockStation();}
- else if(act==='shipBoard'){closeSheet();enterShip();}
+ else if(act==='shipBoard'){goOnBoard(0);}
  else if(act==='shipWalk')openShipWalk();
  else if(act==='shipWalkRoom')openShipWalk(Number(id));
  else if(act==='shipWalkUse')shipWalkUse();
@@ -11629,7 +11623,7 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='ericQuest')openQuests();
  else if(act==='fly'){startFlight(id);}
  else if(act==='land'){closeSheet();landOn(id);}
- else if(act==='deck'){closeSheet();toDeck();}
+ else if(act==='deck'){goOnBoard(0);}
  else if(act==='goto'){closeSheet();teleportToPlace(id);}
  else if(act==='clearWaypoint'){S.waypoint=null;save();openMap();}
 });
@@ -12459,7 +12453,8 @@ const SHIP_WALK_ROOMS=[
  {id:'gaming',name:'Gaming Room',col:'#dc2626',npc:'Spieler Finn',say:'Sternenfang gefällig?'},
  {id:'packs',name:'Pack-Raum',col:'#b45309',npc:'Sammlerin Zoe',say:'Neue Karten warten!'},
  {id:'ankleide',name:'Ankleideraum',col:'#be185d',npc:'Stylistin Zoe',say:'Neuer Anzug gefällig?'},
- {id:'kantine',name:'Kantine',col:'#65a30d',npc:'Koch Bruno',say:'Sternensuppe macht fit!'}];
+ {id:'kantine',name:'Kantine',col:'#65a30d',npc:'Koch Bruno',say:'Sternensuppe macht fit!'},
+ {id:'lounge',name:'Freunde-Lounge',col:'#db2777',npc:'Nova & Freunde',say:'Setz dich zu uns!'}];
 /* Schwebendes neonblaues Raumschiff-Icon (Hologramm) am Raumhafen */
 const shipIcon={g:new THREE.Group(),baseY:0,ring:null};
 {
@@ -12545,7 +12540,7 @@ function openShipAccess(){enterCockpit();return;
   '<button type="button" class="shipRoomBtn" data-act="shipFlyMenu">✦ Fliegen<small>Planeten · Inseln · Raumstation</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="shipStation">◎ Raumstation<small>Andocken &amp; herumlaufen</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Brücke · Trading · Gaming · Kantine</small></button>'+
-  '<button type="button" class="shipRoomBtn" data-act="shipBoard">⌂ An Bord<small>3D-Innenraum &amp; Brücke</small></button></div>'+
+  '<button type="button" class="shipRoomBtn" data-act="onBoard">⌂ An Bord<small>2D-Räume · Crew · Freunde</small></button></div>'+
   '<h4>Im Hintergrund verlinkt</h4>'+
   ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
    esc(l.name)+' ↗</button>').join('')+
@@ -12574,16 +12569,19 @@ function openShipWalk(roomIdx){
  if(typeof roomIdx==='number')shipWalk.room=clamp(roomIdx,0,SHIP_WALK_ROOMS.length-1);
  shipWalk.open=true;
  const r=SHIP_WALK_ROOMS[shipWalk.room];
- openSheet('▦ '+r.name+' · 2D',
+ openSheet('⌂ An Bord · '+r.name+' · 2D-Comic',
   '<canvas class="mapCv" id="shipWalkCv" width="640" height="380" style="touch-action:none;border:5px solid #14100c;border-radius:18px;background:#8fc1e3"></canvas>'+
   '<p class="muted" id="shipWalkHint">◀ ▶ laufen · an den Türen geht es in den nächsten Raum · '+
-  'Screen oder Konsole antippen = interaktiv · '+r.npc+' antippen = Chat.</p>'+
+  'Screen oder Konsole antippen = interaktiv · '+r.npc+' antippen = Chat · Freunde-Lounge: Freunde treffen (Online bald verfügbar, Coins-Platzhalter).</p>'+
   '<div class="chipRow" style="justify-content:center">'+
   '<button class="pillBtn plain" id="shipWalkL" type="button">◀ Laufen</button>'+
   '<button class="pillBtn" data-act="shipWalkUse" type="button">Benutzen</button>'+
   '<button class="pillBtn plain" id="shipWalkR" type="button">Laufen ▶</button></div>'+
   '<div class="chipRow">'+SHIP_WALK_ROOMS.map((x,i)=>
-   '<button class="chip" data-act="shipWalkRoom" data-id="'+i+'">'+x.name+'</button>').join('')+'</div>',
+   '<button class="chip" data-act="shipWalkRoom" data-id="'+i+'">'+x.name+'</button>').join('')+'</div>'+
+  '<div class="chipRow"><button class="chip" data-act="crewList">💬 Crew chatten</button>'+
+  '<button class="chip" data-act="boardMenu">⚓ Bord an Bord</button>'+
+  '<button class="chip" data-act="shipAccess">🚀 Cockpit fliegen</button></div>',
   body=>{
    const cv=body.querySelector('#shipWalkCv');
    const hold=(id,dir)=>{const b=body.querySelector(id);if(!b)return;
@@ -12600,7 +12598,7 @@ function openShipWalk(roomIdx){
     if((px>400&&px<548&&py>180&&py<330)||(px>386&&px<590&&py>50&&py<178)){shipWalk.x=470;shipWalkUse();return;}
     if(px>105&&px<255&&py>180&&py<345){
      const crewId={bridge:'nova',trading:'milo',trade:'ada',gaming:'finn',
-      packs:'zoe',ankleide:'zoe',kantine:'bruno'}[r.id];
+      packs:'zoe',ankleide:'zoe',kantine:'bruno',lounge:'nova'}[r.id];
      if(crewId){openCrewChat(crewId);return;}
     }
     shipWalk.dir=px<shipWalk.x?-1:1;
@@ -12613,7 +12611,8 @@ function shipWalkUse(){
  const r=SHIP_WALK_ROOMS[shipWalk.room];
  if(Math.abs(shipWalk.x-470)>150&&Math.abs(shipWalk.x-180)>150){
   toast('Geh zu '+r.npc+' oder zur Konsole');return;}
- if(r.id==='bridge')openBridge();
+ if(r.id==='lounge')openCrewList();
+ else if(r.id==='bridge')openBridge();
  else if(r.id==='ankleide')openWardrobe();
  else if(r.id==='kantine'){
   if(spendCoins(6)){G.energy=clamp(G.energy+45,0,100);updateStatusHud();
@@ -12635,7 +12634,8 @@ function drawShipWalk(cv){
  }
  /* Wand + Boden im eigenen Cartoon-Stil */
  /* Flache Comic-Farben statt Verlauf + Halftone-Punkte */
- g.fillStyle='#8fc1e3';g.fillRect(0,0,W,H*0.63);
+ const wallCols={bridge:'#8fc1e3',trading:'#c4b5fd',trade:'#99e5d6',gaming:'#fca5a5',packs:'#fcd9a8',ankleide:'#f9a8d4',kantine:'#bef264',lounge:'#fbcfe8'};
+ g.fillStyle=wallCols[r.id]||'#8fc1e3';g.fillRect(0,0,W,H*0.63);
  g.fillStyle='#5b7d99';g.fillRect(0,H*0.63,W,H*0.37);
  g.fillStyle='rgba(20,16,12,.16)';
  for(let hy=58;hy<H*0.60;hy+=26)for(let hx=18+(hy%52?13:0);hx<W-10;hx+=26){
@@ -12687,7 +12687,7 @@ function drawShipWalk(cv){
   r.id==='gaming'?'STERNENFANG':
   r.id==='packs'?'PACKS · 50 COINS':
   r.id==='trade'?'ROHSTOFF-TAUSCH':
-  r.id==='kantine'?'STERNENSUPPE':'FLUG · ZIELE',487,86);
+  r.id==='kantine'?'STERNENSUPPE':r.id==='lounge'?'FREUNDE · BALD ONLINE':'FLUG · ZIELE',487,86);
  /* Raum-Props */
  if(r.id==='ankleide'){
   g.strokeStyle='#5b4632';g.lineWidth=7;g.beginPath();
@@ -12714,6 +12714,17 @@ function drawShipWalk(cv){
   for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?15:34;
    const px=sx+Math.cos(a)*rr,py=sy+Math.sin(a)*rr;i?g.lineTo(px,py):g.moveTo(px,py);}
   g.closePath();g.fill();g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+ }
+ if(r.id==='lounge'){
+  /* Sofa, Tisch, Pflanzen, Freunde als Comic-Figuren (Platzhalter online) */
+  g.fillStyle='#7c2d4e';g.beginPath();g.roundRect(238,286,190,52,20);g.fill();
+  g.lineWidth=5;g.strokeStyle='#14100c';g.stroke();
+  g.fillStyle='#db2777';g.beginPath();g.roundRect(252,262,162,42,18);g.fill();g.stroke();
+  g.fillStyle='#f6dd8f';g.beginPath();g.ellipse(333,322,58,15,0,0,7);g.fill();g.stroke();
+  drawCartoonFigure(g,282,330,'#2563eb',1,0);
+  drawCartoonFigure(g,388,330,'#65a30d',-1,0);
+  g.fillStyle='#fff';g.font='800 14px system-ui';g.textAlign='center';
+  g.shadowColor='#000';g.shadowBlur=4;g.fillText('Freunde · bald online',333,238);g.shadowBlur=0;
  }
  /* Konsole + NPC */
  g.fillStyle='#fff';g.beginPath();g.roundRect(408,238,132,76,16);g.fill();g.stroke();
@@ -12917,7 +12928,7 @@ const CREW=[
   hi:'Bereit für den nächsten Flug? Ich halte Kurs, du entscheidest das Ziel.',
   qa:[['Wohin fliegen wir?','Links die blauen Tool-Planeten, rechts die goldenen Coaching-Planeten, in der Mitte Comic, Composer und Abundance. Einfach im Cockpit auf Fliegen tippen.'],
       ['Was ist die Raumstation?','Unser Andockpunkt im Orbit. Dort kannst du herumlaufen, Konsolen benutzen und weiterfliegen.'],
-      ['Geht es an Deck?','Klar: Im Cockpit auf An Deck, dann stehst du draußen und siehst Planeten und fremde Schiffe.']]},
+      ['Wie komme ich an Bord?','Im Cockpit auf An Bord tippen – dann bist du direkt in den gezeichneten 2D-Räumen bei Crew und Freunden.']]},
  {id:'milo',name:'Händler Milo',role:'Trading Room',col:'#7c3aed',room:'Trading Room',
   hi:'Spiel-Kurse, nur Coins! Sternenstaub steht heute gut.',
   qa:[['Ist das echtes Geld?','Nein, alles nur Spiel-Coins. Die Kurse sind erfunden und ändern sich zufällig.'],
@@ -12952,8 +12963,7 @@ function renderCockpitBtns(){
   :(cockpit.mode==='orbit'&&cockpit.dest?'⬇ Landen: '+cockpit.dest.name:'⬇ Landen · Raumhafen');
  $('cockpitBtns').innerHTML=
   '<button type="button" class="cockpitBtn gold" data-ck="fly"'+(locked?' disabled':'')+'>✦ Fliegen</button>'+
-  '<button type="button" class="cockpitBtn" data-ck="deck">◎ An Deck</button>'+
-  '<button type="button" class="cockpitBtn" data-ck="rooms">▦ 2D-Räume</button>'+
+  '<button type="button" class="cockpitBtn" data-ck="rooms">⌂ An Bord · 2D-Räume</button>'+
   '<button type="button" class="cockpitBtn" data-ck="crew">💬 Crew</button>'+
   '<button type="button" class="cockpitBtn" data-ck="board"'+(locked?' disabled':'')+'>⚓ Bord an Bord</button>'+
   '<button type="button" class="cockpitBtn dark" data-ck="land">'+landLabel+'</button>'+
@@ -13002,7 +13012,7 @@ function enterCockpit(){
  cockpit.dest=G.flight?G.flight.dest:G.orbit;
  openCockpit(cockpit.mode);
  if(cockpit.mode==='idle')
-  cockpitStatus('Du sitzt im Cockpit · <b>Fliegen</b>, an Deck oder in die 2D-Räume');
+  cockpitStatus('Du sitzt im Cockpit · <b>Fliegen</b> oder an Bord in die 2D-Räume');
  if(cockpit.mode==='orbit'&&cockpit.dest)
   cockpitStatus('Orbit: <b>'+cockpit.dest.name+'</b> · Landen oder weiterfliegen');
  return true;
@@ -13156,7 +13166,7 @@ function drawCockpit(){
  const lines=['Nova: Kurs steht. Ziel wählen, Kapitän!',
   'Nova: Links Tools in Blau, rechts Coachings in Gold.',
   'Bruno: Nach der Landung gibt es Sternensuppe!',
-  'Nova: An Deck ist die Aussicht am besten.'];
+  'Nova: An Bord wartet die Freunde-Lounge!'];
  const line=lines[Math.floor(t/6)%lines.length];
  g.font='800 14px system-ui';const tw=Math.min(W*0.62,g.measureText(line).width+34);
  const bx=W/2-tw/2,by=H*0.115;
@@ -13174,7 +13184,7 @@ $('cockpitDash').addEventListener('click',e=>{
  if(act==='fly'){cockpit.targets=!cockpit.targets;renderCockpitBtns();}
  else if(act==='go'){cockpit.targets=false;flyV20(id);}
  else if(act==='preview'){cockpit.targets=false;flyPreview(id);}
- else if(act==='deck'){closeCockpit();toDeck();}
+ else if(act==='deck'){closeCockpit();goOnBoard(0);}
  else if(act==='rooms'){closeCockpit();openShipWalk(0);}
  else if(act==='crew'){closeCockpit();openCrewList();}
  else if(act==='board'){cockpit.targets=false;if(id)boardGo(id);else{closeCockpit();openBoardMenu();}}
@@ -13350,8 +13360,8 @@ function boardMission(tid){
 function boardReturn(){
  const wasStation=G.board==='station';G.board=null;closeSheet();
  if(wasStation||player.zone==='station'){leaveStation(true);return true;}
- player.mode='walk';teleport(DX,DZ,'deck',DECK_Y+0.05);
- toast('Abgelegt · zurück an Deck der Universal One');
+ player.mode='walk';goOnBoard(0);
+ toast('Abgelegt · zurück an Bord der Universal One');
  return true;
 }
 
@@ -13359,7 +13369,7 @@ function boardReturn(){
 function openCrewList(){
  openSheet('💬 Crew an Bord · reden',
   '<p class="muted">Tippe eine Person an und rede mit ihr. Alle sind immer an Bord – '+
-  'auf der Brücke, in den 2D-Räumen und an Deck.</p>'+
+  'auf der Brücke und in den 2D-Räumen an Bord.</p>'+
   CREW.map(c=>'<button type="button" class="crewAsk" data-act="crew" data-id="'+c.id+'">'+
    '<span style="color:'+c.col+'">●</span> '+c.name+' <small>· '+c.role+'</small></button>').join('')+
   '<div class="chipRow"><button class="chip" data-act="crewSong">🎵 Crew-Song</button>'+
@@ -13384,26 +13394,6 @@ function openCrewChat(id,topic){
   '<button class="chip" data-act="shipWalk">▦ Zu den 2D-Räumen</button>'+
   '<button class="chip" data-act="shipAccess">🚀 Cockpit</button></div>');
 }
-/* Deck-Konsolen: Aussicht, 2D-Räume, Crew, Landen */
-{
- const consCols=[0x8fd3ff,0xd8c38a,0x2dd4bf];
- [[-10,8],[10,8],[0,13]].forEach(([dx,dz],i)=>{
-  addBox(scene,DX+dx,DECK_Y+0.82,DZ+dz,5.1,1.65,2.0,0x14100c,{shadow:false});
-  addBox(scene,DX+dx,DECK_Y+0.9,DZ+dz,4.6,1.8,1.6,0x16283f,{collide:true,shadow:false});
-  addBox(scene,DX+dx,DECK_Y+1.95,DZ+dz,4.1,0.35,1.25,consCols[i],{e:0.9,shadow:false});
- });
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
-  addCyl(scene,DX+Math.cos(a)*16,DECK_Y+1.1,DZ+Math.sin(a)*16,0.14,0.14,2.2,0xd8c38a,{shadow:false});}
- groundText(scene,'Deck · Universal One',DX,DECK_Y+10.5,DZ,1.0,'#D8C38A');
- groundText(scene,'2D-Räume',DX-10,DECK_Y+4.2,DZ+8,0.65,'#8fd3ff');
- groundText(scene,'Crew',DX+10,DECK_Y+4.2,DZ+8,0.65,'#D8C38A');
- groundText(scene,'Cockpit',DX,DECK_Y+4.2,DZ+13,0.65,'#2dd4bf');
-}
-addInteract(DX-10,DZ+8,6,'2D-Räume öffnen',()=>openShipWalk(0),()=>player.zone==='deck');
-addInteract(DX+10,DZ+8,6,'Mit der Crew reden',()=>openCrewList(),()=>player.zone==='deck');
-addInteract(DX,DZ+13,6,'Ins Cockpit',()=>enterCockpit(),()=>player.zone==='deck');
-addInteract(DX,DZ-13,6,'Landen · Raumhafen',()=>exitShip(),()=>player.zone==='deck');
-addInteract(DX,DZ,6,'Deck-Konsole',()=>openDeckConsole(),()=>player.zone==='deck');
 addInteract(IX+32,IZ,6,'Mit der Crew reden',()=>openCrewList(),()=>player.zone==='interior');
 
 /* Interaktionen: Icon + Station */
@@ -13788,9 +13778,9 @@ function initCockpitSteer(){const cv=$('cockpitCv');if(!cv||cv.dataset.steer)ret
  updatePilot();}
 initCockpitSteer();
 
-window.__U20=window.__U21=window.__U22=window.__U23={version:23,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21=window.__U22=window.__U23={version:23,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
- getState:()=>({...getState(),station:player.zone==='station',deck:player.zone==='deck',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
+ getState:()=>({...getState(),station:player.zone==='station',deck:false,onBoard:shipWalk.open,cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),cockpitSteer:{...cockpit.steer}})};
 
 window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
@@ -14225,7 +14215,7 @@ window.addEventListener("error",function(e){noteError(e.message||"Fehler");});
 window.addEventListener("unhandledrejection",function(e){noteError((e.reason&&e.reason.message)||e.reason||"Fehler");});
 function loop(t){frames++;if(t-last>=500){fps=Math.round(frames*1000/(t-last));samples.push(fps);if(samples.length>20)samples.shift();fpsAvg=Math.round(samples.reduce(function(a,b){return a+b},0)/samples.length);frames=0;last=t;renderStatus();}requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-var items=["Start lädt ohne Hänger","Charakter als 3D sichtbar","Laufen und Kamera gehen","Erste Mission bei Eric gefunden","Stadt-Icon öffnet Steinzeit-Stadt","Raumschiff und An Deck gehen","2D-Räume und Bildschirme gehen","Ton startet nach Tippen"];
+var items=["Start lädt ohne Hänger","Charakter als 3D sichtbar","Laufen und Kamera gehen","Erste Mission bei Eric gefunden","Stadt-Icon öffnet Steinzeit-Stadt","Cockpit fliegen, an Bord 2D-Räume gehen","2D-Räume und Bildschirme gehen","Ton startet nach Tippen"];
 var key="universal-handytest-"+VERSION.replace(/\s+/g,"-").toLowerCase();
 var checked={};try{checked=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
 var list=document.getElementById("uTestList");
