@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V20</title>
+<title>Universal V21</title>
 <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -417,7 +417,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V20</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
+ <div id="selHead"><h1>UNIVERSAL V21</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -905,7 +905,7 @@ const DEFAULT_SAVE=()=>({
  city:{era:0,buildings:[]},activeCity:'steinzeit',cities:{steinzeit:{era:0,buildings:[]},heidelberg:{era:3,buildings:[]},athen:{era:2,buildings:[]}},
  ship:{unlocked:false,name:'Wellenläufer',hull:'#7c4a21',sail:'#f5e9c8',emblem:'✦',harbor:'hd'},
  car:{paint:'#2563eb',rims:'silber',spoiler:false,neon:'#22d3ee',plate:'HD-U 17'},
- outfit:'alltag',outfitsOwned:['alltag'],
+ outfit:'alltag',outfitsOwned:['alltag'],wardrobe:{anzug:null,weste:null,hut:null,haar:null,owned:[]},
  settings:{minimap:true,weather:true,dayNight:true,ads:true,music:true,musicVol:0.35,radio:0},
  shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
@@ -1013,6 +1013,12 @@ function sanitizeSave(raw){
  }
  out.outfit=str(raw.outfit,'alltag');
  if(Array.isArray(raw.outfitsOwned))out.outfitsOwned=raw.outfitsOwned.filter(x=>typeof x==='string');
+ if(raw.wardrobe&&typeof raw.wardrobe==='object'){
+  const wid=v=>WARDROBE.some(w=>w.id===v)?v:null;
+  out.wardrobe={anzug:wid(raw.wardrobe.anzug),weste:wid(raw.wardrobe.weste),
+   hut:wid(raw.wardrobe.hut),haar:wid(raw.wardrobe.haar),
+   owned:Array.isArray(raw.wardrobe.owned)?raw.wardrobe.owned.filter(x=>WARDROBE.some(w=>w.id===x)):[]};
+ }
  if(raw.settings){for(const k of Object.keys(d.settings))if(k!=='musicVol'&&k!=='radio')out.settings[k]=raw.settings[k]!==false;
   out.settings.musicVol=num(raw.settings.musicVol,0.35,0,1);
   out.settings.radio=clamp(Math.round(num(raw.settings.radio,0,0,3)),0,3);}
@@ -1130,6 +1136,22 @@ const BUILDINGS=[
  {id:'turm',name:'Aussichtsturm',era:4,cost:{stein:24,eisen:8,gold:3},desc:'Blick über alle Inseln.'}
 ];
 const ERAS=['Steinzeit','Bronzezeit','Antike','Moderne','Sternenzeit'];
+const WARDROBE=[
+ {id:'anzug_navy',cat:'anzug',name:'Anzug Nachtblau',cost:120,color:0x1b2a4a,css:'#1b2a4a',desc:'Klassischer Anzug, weißes Hemd, dunkelrote Krawatte.'},
+ {id:'anzug_grau',cat:'anzug',name:'Anzug Anthrazit',cost:140,color:0x374151,css:'#374151',desc:'Ruhig und elegant für die Stadt.'},
+ {id:'anzug_bordeaux',cat:'anzug',name:'Anzug Bordeaux',cost:180,color:0x6d1f2c,css:'#6d1f2c',desc:'Tiefrot wie ein Abend in Heidelberg.'},
+ {id:'anzug_creme',cat:'anzug',name:'Anzug Creme',cost:160,color:0xe7dcc3,css:'#e7dcc3',desc:'Hell und sommerlich, Athen-tauglich.'},
+ {id:'anzug_petrol',cat:'anzug',name:'Anzug Petrol',cost:170,color:0x0f4c5c,css:'#0f4c5c',desc:'Petrol mit goldenen Details.'},
+ {id:'weste_gold',cat:'weste',name:'Weste Gold',cost:70,color:0xd9a83c,css:'#d9a83c',desc:'Goldene Weste über dem Anzug.'},
+ {id:'weste_silber',cat:'weste',name:'Weste Silber',cost:70,color:0x9aa3ad,css:'#9aa3ad',desc:'Silbergraue Weste.'},
+ {id:'weste_rot',cat:'weste',name:'Weste Dunkelrot',cost:80,color:0x7f1d2d,css:'#7f1d2d',desc:'Dunkelrote Weste mit Krawatte.'},
+ {id:'hut_filz',cat:'hut',name:'Filzhut',cost:60,color:0x4a3220,css:'#4a3220',desc:'Brauner Filzhut.'},
+ {id:'hut_schwarz',cat:'hut',name:'Hut Schwarz',cost:60,color:0x1f2937,css:'#1f2937',desc:'Schwarzer Hut, zeitlos.'},
+ {id:'hut_stroh',cat:'hut',name:'Strohhut',cost:45,color:0xe8c87a,css:'#e8c87a',desc:'Leichter Strohhut für Inseln.'},
+ {id:'haar_lang',cat:'haar',name:'Haar lang',cost:40,style:'lang',css:'#8a5a33',desc:'Langes Haar mit Locken.'},
+ {id:'haar_kurz',cat:'haar',name:'Haar kurz',cost:40,style:'kurz',css:'#4a3220',desc:'Kurzes, gepflegtes Haar.'},
+ {id:'haar_kapuze',cat:'haar',name:'Kapuze',cost:50,style:'kapuze',css:'#14532d',desc:'Kapuze statt Frisur.'},
+ {id:'haar_keine',cat:'haar',name:'Ohne Haar',cost:0,style:'keine',css:'#e9b98d',desc:'Glatze, Hut passt dazu.'}];
 const OUTFITS=[
  {id:'alltag',name:'Alltag',cost:0,tint:null,desc:'Deine vertraute Kleidung.'},
  {id:'segler',name:'Segler',cost:60,tint:0xbfdbfe,desc:'Blau-weiß, bereit für Wind.'},
@@ -5897,14 +5919,69 @@ function harvestTree(t){
  return true;
 }
 function house(parent,x,z,w,d,h,wall,roof,rotY=0){
+ /* Schoene Fassaden: Sockel, Gesimse, Fenster mit Rahmen/Laeden,
+    Balkon, Markise, Tuer mit Stufe, Dach mit Kamin und Gaube. */
  const y=groundH(x,z);const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;parent.add(g);
- addBox(g,0,-1.6,0,w+0.7,3.6,d+0.7,0x9a8a74,{collide:false}); /* Fundament bis ins Terrain */
- addBox(g,0,h/2,0,w,h,d,wall,{collide:false});
+ const seed=Math.abs(Math.round(x*13+z*7))%5;
+ const trim=[0xf3e5c8,0xe8dcc0,0xffffff,0xd8c8a8,0xf0e0d0][seed];
+ const shutter=[0x2f5d50,0x7f1d2d,0x1b3a5c,0x5b4632,0x375a3a][seed];
+ addBox(g,0,-1.6,0,w+0.7,3.6,d+0.7,0x8a7a62,{shadow:false});
+ addBox(g,0,0.35,0,w+0.24,0.7,d+0.24,0x9a8a74,{shadow:false});
+ addBox(g,0,h/2,0,w,h,d,wall,{shadow:false});
+ /* Eckpilaster + Gesims je Stockwerk */
+ for(const sx of[-1,1])for(const sz of[-1,1])
+  addBox(g,sx*(w/2-0.14),h/2,sz*(d/2-0.14),0.3,h,0.3,trim,{shadow:false});
+ const floors=Math.max(1,Math.round(h/2.6));
+ for(let f=1;f<=floors;f++)
+  addBox(g,0,f*h/floors-0.09,0,w+0.3,0.18,d+0.3,trim,{shadow:false});
+ /* Fenster vorne + hinten: Rahmen, Glas, Laeden, Blumenkasten */
+ const cols=Math.max(2,Math.round(w/2.6));
+ for(const side of[1,-1])for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){
+  if(side===1&&f===0&&c===Math.floor(cols/2))continue; /* Tuer */
+  const fx=(c-(cols-1)/2)*(w/Math.max(2,cols))*0.82;
+  const fy=1.55+f*(h/floors);
+  if(fy>h-0.7)continue;
+  const fz=side*(d/2+0.045);
+  addBox(g,fx,fy,fz,0.98,1.28,0.09,trim,{shadow:false});
+  addBox(g,fx,fy,fz+side*0.035,0.8,1.1,0.05,0xbfd9e8,{e:0.32,shadow:false});
+  addBox(g,fx,fy,fz+side*0.07,0.07,1.1,0.04,trim,{shadow:false});
+  addBox(g,fx,fy,fz+side*0.07,0.8,0.07,0.04,trim,{shadow:false});
+  if(!LITE)for(const sx of[-1,1])
+   addBox(g,fx+sx*0.72,fy,fz,0.34,1.24,0.06,shutter,{shadow:false});
+  if(side===1&&f===0&&!LITE){
+   addBox(g,fx,fy-0.78,fz+0.16,1.0,0.24,0.3,0x6b4a2f,{shadow:false});
+   for(let k=0;k<3;k++)addSphere(g,fx-0.3+k*0.3,fy-0.58,fz+0.18,0.15,
+    [0xe35d7a,0xf2c14e,0xe8e3f5][(k+seed)%3],{shadow:false,seg:8});
+  }
+ }
+ /* Balkon mit Gelaender + Markise ueber der Tuer */
+ if(floors>1&&!LITE){
+  const by=1.55+h/floors-0.85;
+  addBox(g,0,by,d/2+0.55,2.6,0.16,1.1,trim,{shadow:false});
+  for(let k=0;k<7;k++)addBox(g,-1.2+k*0.4,by+0.42,d/2+1.05,0.07,0.7,0.07,0x334155,{shadow:false});
+  addBox(g,0,by+0.8,d/2+1.05,2.6,0.09,0.09,0x334155,{shadow:false});
+ }
+ const awn=addBox(g,0,2.62,d/2+0.62,2.3,0.09,1.25,shutter,{shadow:false});
+ awn.rotation.x=0.42;
+ /* Tuer mit Rahmen, Stufe, Laterne */
+ addBox(g,0,1.18,d/2+0.05,1.34,2.36,0.1,trim,{shadow:false});
+ addBox(g,0,1.1,d/2+0.09,1.1,2.2,0.08,0x4a3220,{shadow:false});
+ addSphere(g,0.38,1.1,d/2+0.17,0.07,0xe8c15a,{e:0.6,shadow:false});
+ addBox(g,0,0.12,d/2+0.55,1.9,0.24,1.1,0xb8a888,{shadow:false});
+ addSphere(g,0.95,2.45,d/2+0.22,0.15,0xffe9a8,{e:0.95,shadow:false});
+ /* Dach: Ueberstand, Ziegelkanten, Kamin, Gaube */
  const rh=Math.min(w,d)*0.55;
- const roofMesh=addCone(g,0,h+rh/2,0,Math.hypot(w,d)/2*0.78,rh,roof,{seg:4});
- roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(w/Math.hypot(w,d)*1.42,1,d/Math.hypot(w,d)*1.42);
- addBox(g,0,1.05,d/2+0.03,1.1,2.1,0.08,0x4a3220,{shadow:false});
- for(const sx of[-1,1])addBox(g,sx*w*0.28,h*0.58,d/2+0.03,0.9,1.0,0.08,0xffe9a8,{e:0.35,shadow:false});
+ addBox(g,0,h+0.08,0,w+0.65,0.18,d+0.65,trim,{shadow:false});
+ const roofMesh=addCone(g,0,h+rh/2+0.1,0,Math.hypot(w,d)/2*0.8,rh,roof,{seg:4});
+ roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(w/Math.hypot(w,d)*1.46,1,d/Math.hypot(w,d)*1.46);
+ addBox(g,w*0.26,h+rh*0.72,0,0.62,1.15,0.62,0x9a5a48,{shadow:false});
+ addBox(g,w*0.26,h+rh*0.72+0.66,0,0.78,0.18,0.78,0x6b4a3a,{shadow:false});
+ if(!LITE){
+  addBox(g,-w*0.2,h+rh*0.34,d*0.22,1.0,1.0,0.8,wall,{shadow:false});
+  const dr=addCone(g,-w*0.2,h+rh*0.34+0.72,d*0.22,0.85,0.55,roof,{seg:4});
+  dr.rotation.y=Math.PI/4;
+  addBox(g,-w*0.2,h+rh*0.34,d*0.22+0.42,0.55,0.65,0.06,0xffe9a8,{e:0.4,shadow:false});
+ }
  if(rotY===0)colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,top:y+h});
  else colliders.push({x1:x-Math.max(w,d)/2,x2:x+Math.max(w,d)/2,z1:z-Math.max(w,d)/2,z2:z+Math.max(w,d)/2,top:y+h});
  return g;
@@ -7833,13 +7910,20 @@ const CHAKRA_COLORS=[0xef4444,0xf97316,0xfacc15,0x22c55e,0x38bdf8,0x6366f1,0xa85
 function profileOf(id){
  if(id==='custom'){
   const c=S.custom;
-  return{name:c.name,model:c.model,tex:null,color:new THREE.Color(c.color).getHex(),
+  const pr={name:c.name,model:c.model,tex:null,color:new THREE.Color(c.color).getHex(),
    css:c.color,tint:new THREE.Color(c.color).lerp(new THREE.Color(0xffffff),0.22).getHex(),
    accent:new THREE.Color(c.accent).getHex(),role:'Eigener Charakter · '+c.outfit,
    prop:c.propOn===false?'none':c.accessory,burst:new THREE.Color(c.accent).getHex(),
    abilityId:c.ability,size:c.size,skin:new THREE.Color(c.skin||'#e9b98d').getHex(),
    hair:new THREE.Color(c.hairColor||'#4a3220').getHex(),hairStyle:c.hairStyle||'kurz',
    build:c.build||'normal',variant:c.variant||'original'};
+  if(S.wardrobe){const get=cat=>WARDROBE.find(w=>w.id===S.wardrobe[cat]);
+   const suit=get('anzug'),vest=get('weste'),hat=get('hut'),hairW=get('haar');
+   if(suit){pr.style='suit';pr.color=suit.color;pr.css=suit.css;}
+   if(vest){pr.accent=vest.color;pr.burst=vest.color;pr.vest=vest.color;}
+   if(hat){pr.hairStyle='hut';pr.hatColor=hat.color;}
+   if(hairW&&!hat)pr.hairStyle=hairW.style;}
+  return pr;
  }
  const p=PROFILES[id];
  const outfit=OUTFITS.find(o=>o.id===S.outfit);
@@ -7848,14 +7932,27 @@ function profileOf(id){
  const base={...p,tint,accent:p.burst,abilityId:p.ability||id,size:p.size||1,
   skin:0xe9b98d,hairStyle:'original',build:'normal',variant:'original'};
  const L=S.looks&&S.looks[id];
- if(!L)return base;
+ const prof=L?null:base;
+ const applyWardrobe=pr=>{
+  if(id!==S.character||!S.wardrobe)return pr;
+  const W=S.wardrobe,get=cat=>WARDROBE.find(w=>w.id===W[cat]);
+  const suit=get('anzug'),vest=get('weste'),hat=get('hut'),hairW=get('haar');
+  const o={...pr};
+  if(suit){o.style='suit';o.color=suit.color;o.css=suit.css;
+   o.tint=new THREE.Color(suit.color).lerp(new THREE.Color(0xffffff),0.3).getHex();}
+  if(vest){o.accent=vest.color;o.burst=vest.color;o.vest=vest.color;}
+  if(hat){o.hairStyle='hut';o.hatColor=hat.color;}
+  if(hairW&&!hat)o.hairStyle=hairW.style;
+  return o;
+ };
+ if(!L)return applyWardrobe(base);
  /* Angepasster Look: Kleidung/Akzent/Haut/Haar/Statur/Prop/Outfit-Variante */
- return{...base,color:new THREE.Color(L.cloth).getHex(),css:L.cloth,
+ return applyWardrobe({...base,color:new THREE.Color(L.cloth).getHex(),css:L.cloth,
   tint:new THREE.Color(L.cloth).lerp(new THREE.Color(0xffffff),0.3).getHex(),
   accent:new THREE.Color(L.accent).getHex(),burst:new THREE.Color(L.accent).getHex(),
   skin:new THREE.Color(L.skin).getHex(),hair:new THREE.Color(L.hairColor).getHex(),
   hairStyle:L.hairStyle,build:L.build,variant:L.variant,
-  size:(p.size||1)*(L.size||1),prop:L.propOn===false?'none':p.prop};
+  size:(p.size||1)*(L.size||1),prop:L.propOn===false?'none':p.prop});
 }
 function defaultLook(id){
  const p=PROFILES[id];
@@ -7994,10 +8091,19 @@ function figurePalette(p){
   accent:p.variant==='festlich'?0xe8c15a:(p.accent||p.burst||0xfbbf24),skin:p.skin||0xe9b98d,hair:p.hair||0x4a3220,
   boots:0x38271a,legs:p.style==='dress'?0xf1e6d2:dark.getHex()};
 }
+let _celGrad=null;
+function celGradient(){
+ if(_celGrad)return _celGrad;
+ const data=new Uint8Array([90,150,205,255]);
+ _celGrad=new THREE.DataTexture(data,4,1,THREE.RedFormat);
+ _celGrad.minFilter=THREE.NearestFilter;_celGrad.magFilter=THREE.NearestFilter;
+ _celGrad.generateMipmaps=false;_celGrad.needsUpdate=true;
+ return _celGrad;
+}
 function paintFigure(model,p){
  const pal=figurePalette(p);const cache={};
- const mat=c=>cache[c]||(cache[c]=new THREE.MeshStandardMaterial(
-  {color:c,roughness:0.58,metalness:0.04}));
+ const mat=c=>cache[c]||(cache[c]=new THREE.MeshToonMaterial(
+  {color:c,gradientMap:celGradient()}));
  model.traverse(o=>{
   if(!(o.isMesh||o.isSkinnedMesh))return;
   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
@@ -8006,7 +8112,7 @@ function paintFigure(model,p){
   if(['lang','kurz','keine','hut'].includes(p.hairStyle)&&/hat|helmet|hood/.test(n))o.visible=false;
   let c=pal.main;
   if(/cape/.test(n))c=pal.dark;
-  else if(/hat|helmet|hood/.test(n))c=pal.main;
+  else if(/hat|helmet|hood/.test(n))c=p.hatColor||pal.main;
   else if(/head/.test(n))c=/hood/.test(n)?pal.main:pal.skin;
   else if(/leg/.test(n))c=pal.legs;
   else if(/arm/.test(n))c=(p.style==='dress'||p.style==='gown')?pal.skin:pal.main;
@@ -8236,11 +8342,57 @@ class Figure{
   }
  }
  async load(){
-  /* Comic-Sprite statt 3D-Figur: gleicher Look ueberall, sofort da,
-     Fuesse auf dem Boden, Schatten-Disc + Chakra-Ringe bleiben 3D. */
-  this.buildComic();
-  this.modelLoaded=true;this.fallback=false;this.footOffset=0;this.groundOffset=0;
-  this.play('idle',0);
+  /* Combo: echtes 3D-Modell mit Comic-Cel-Shading + Konturen.
+     Die Figur schaut in Laufrichtung, nicht in die Kamera. */
+  try{
+   const [gltf,clips]=await Promise.all([figParse(this.prof.model||'rogue'),figClips()]);
+   const model=gltf.scene;
+   paintFigure(model,this.prof);
+   /* Konturen: aufgeblasene Rueckseiten-Kopie je Mesh (Comic-Look) */
+   const outlineMat=new THREE.MeshBasicMaterial({color:0x14100c,side:THREE.BackSide});
+   const outlines=[];
+   model.traverse(o=>{
+    if(!(o.isMesh||o.isSkinnedMesh)||o.visible===false)return;
+    let ol;
+    if(o.isSkinnedMesh){ol=new THREE.SkinnedMesh(o.geometry,outlineMat);
+     ol.bind(o.skeleton,o.bindMatrix);}
+    else ol=new THREE.Mesh(o.geometry,outlineMat);
+    ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);
+    ol.scale.copy(o.scale).multiplyScalar(1.045);
+    ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;
+    outlines.push([o.parent,ol]);
+   });
+   for(const [parent,ol] of outlines)if(parent)parent.add(ol);
+   /* Groesse normalisieren: Fuesse auf y=0, menschliche Proportionen */
+   const box=new THREE.Box3().setFromObject(model);
+   const size=new THREE.Vector3();box.getSize(size);
+   const targetH=2.28*(this.prof.size||1)*(this.prof.adult?1.04:1);
+   const bw=this.prof.build==='schlank'?0.86:this.prof.build==='kraeftig'?1.18:0.94;
+   const sc=targetH/Math.max(0.001,size.y);
+   model.scale.set(sc*bw,sc,sc*bw);
+   model.position.y=-box.min.y*sc+0.02;
+   this.modelGroup.add(model);this.model=model;
+   /* Knochen + Kopf kleiner, Blick natuerlich */
+   this.bones={};
+   model.traverse(o=>{if(o.isBone)this.bones[o.name.toLowerCase()]=o;});
+   if(this.bones.head)this.bones.head.scale.multiplyScalar(0.82);
+   /* Animationen: Idle/Walk/Run/Jump/Interact/Cheer */
+   this.mixer=new THREE.AnimationMixer(model);
+   const pick=(...names)=>{for(const n of names)if(clips[n])return clips[n];return null;};
+   const defs={idle:pick('Idle','idle'),walk:pick('Walking_A','Walking','Walk'),
+    run:pick('Running_A','Running','Run'),jump:pick('Jump_Idle','Jump'),
+    cast:pick('Interact','Cheer'),wave:pick('Cheer','Interact')};
+   for(const [k,clip] of Object.entries(defs))if(clip){
+    const a=this.mixer.clipAction(clip);a.enabled=true;this.actions[k]=a;}
+   this.buildAdultOverlay();this.buildFaceOverlay();this.buildHairOverlay();
+   this.attachProp(model);
+   this.modelLoaded=true;this.fallback=false;this.footOffset=0;this.groundOffset=0;
+   this.play(this.state||'idle',0);
+  }catch(e){
+   this.buildComic();
+   this.modelLoaded=true;this.fallback=true;this.footOffset=0;this.groundOffset=0;
+   this.play('idle',0);
+  }
   if(this._readyDone)this._readyDone(this);
   return this;
  }
@@ -8446,12 +8598,13 @@ class Figure{
   if(this.actions.run)this.actions.run.timeScale=clamp(spd/6.1,0.75,1.6);
   this.bobPhase=(this.bobPhase||0)+dt*(2+spd*2.1);
   const moving=spd>0.4&&!info.airborne;
-  if(this.sprite){
-   const yaw=(typeof G!=='undefined'&&G)?G.camYaw:0;
-   const right=Math.cos(this.root.rotation.y-yaw);
-   const sz=(this.prof.size||1)*(this.prof.adult?1.08:1);
-   this.sprite.scale.x=(right<-0.25?-1:1)*1.95*sz;
-   this.redrawComic(info.swimming);
+  if(this.sprite)this.redrawComic(info.swimming);
+  /* Kopf schaut in Laufrichtung, idle leicht zur Seite – nie Kamera anstarren */
+  if(this.bones&&this.bones.head&&!info.swimming){
+   const lookY=moving?Math.sin(this.bobPhase*0.5)*0.08:Math.sin(this.phase*0.45)*0.32;
+   const lookX=moving?0.06:Math.sin(this.phase*0.3)*0.07;
+   this.bones.head.rotation.y=lerp(this.bones.head.rotation.y,lookY,Math.min(1,dt*4));
+   this.bones.head.rotation.x=lerp(this.bones.head.rotation.x,lookX,Math.min(1,dt*4));
   }
   const bobY=moving?Math.abs(Math.sin(this.bobPhase))*0.02:Math.sin(this.phase*2.1)*0.006;
   this.modelGroup.position.y=lerp(this.modelGroup.position.y,bobY,Math.min(1,dt*14));
@@ -9483,10 +9636,97 @@ function shopCardItem(it,owned,active,act,btnLabel){
   (!owned&&S.coins<it.coins?' disabled':'')+'>'+btnLabel+'</button></div></div>';
 }
 const DONATE_ADDR='6KYmhVP1htv1jW6aB7nDc338YtN8efTZqddDtTQwYiMK';
+function wardrobeProf(){
+ const pr={...profileOf(player.id)};
+ return pr;
+}
+async function equipWardrobe(id){
+ const item=WARDROBE.find(w=>w.id===id);if(!item)return false;
+ if(!S.wardrobe)S.wardrobe={anzug:null,weste:null,hut:null,haar:null,owned:[]};
+ if(!S.wardrobe.owned.includes(id)){
+  if(!spendCoins(item.cost))return false;
+  S.wardrobe.owned.push(id);
+ }
+ S.wardrobe[item.cat]=S.wardrobe[item.cat]===id?null:id;
+ save();toast(item.name+(S.wardrobe[item.cat]?' angezogen':' abgelegt'));
+ await setPlayerCharacter(player.id);
+ return true;
+}
+function openWardrobe(){
+ if(!S.wardrobe)S.wardrobe={anzug:null,weste:null,hut:null,haar:null,owned:[]};
+ const cats=[['anzug','👔 Anzüge'],['weste','✦ Westen'],['hut','🎩 Hüte'],['haar','💇 Haare']];
+ openSheet('👔 Ankleideraum',
+  '<canvas class="shipCv" id="wardCv" width="640" height="380"></canvas>'+
+  '<p class="muted">◉ '+fmt(S.coins)+' Coins · Vorschau links, antippen zum Anziehen. '+
+  'Dein Look bleibt überall gleich: Welt, Schiff, 2D-Räume.</p>'+
+  cats.map(([cat,label])=>'<h4>'+label+'</h4><div class="shopGrid">'+
+   WARDROBE.filter(w=>w.cat===cat).map(w=>{
+    const owned=S.wardrobe.owned.includes(w.id),active=S.wardrobe[cat]===w.id;
+    return '<div class="shopCard"><div class="shopTop"><div class="shopIcon" '+
+     'style="background:'+w.css+'"></div><div><div class="t">'+w.name+'</div>'+
+     '<div class="d">'+w.desc+'</div></div></div><div class="shopBtns">'+
+     '<button class="pillBtn'+(active?'':' plain')+'" data-act="wardrobe" data-id="'+w.id+'">'+
+     (active?'✓ Getragen · ablegen':owned?'Anziehen':'Freischalten · '+w.cost+' Coins')+
+     '</button></div></div>';
+   }).join('')+'</div>').join('')+
+  '<div class="chipRow"><button class="chip" data-act="shipWalk">▦ 2D-Räume</button>'+
+  '<button class="chip" data-act="shop">★ Shop</button></div>',
+  body=>{
+   const cv=body.querySelector('#wardCv');if(!cv)return;
+   const draw=()=>{
+    if(!cv.isConnected)return;
+    const g=cv.getContext('2d'),W=cv.width,H=cv.height,t=performance.now()/1000;
+    /* Gezeichneter Ankleideraum: Panel, Spiegel, Kleiderstaender, Sprechblase */
+    g.fillStyle='#f7e8d8';g.fillRect(0,0,W,H);
+    g.fillStyle='#e8c9a8';g.fillRect(0,H*0.72,W,H*0.28);
+    g.strokeStyle='rgba(90,52,33,.35)';g.lineWidth=3;
+    for(let i=0;i<8;i++){g.beginPath();g.moveTo(i*95-30,H);g.lineTo(180+i*42,H*0.72);g.stroke();}
+    g.lineWidth=12;g.strokeStyle='#fff';g.strokeRect(6,6,W-12,H-12);
+    g.lineWidth=5;g.strokeStyle='#14100c';g.strokeRect(12,12,W-24,H-24);
+    /* Spiegel */
+    g.fillStyle='#bfe9ff';g.beginPath();g.roundRect(70,52,210,272,90);g.fill();
+    g.lineWidth=7;g.strokeStyle='#8a5a33';g.stroke();
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=9;g.beginPath();
+    g.moveTo(120,300);g.lineTo(205,86);g.stroke();
+    /* Kleiderstaender mit Anzuegen */
+    g.strokeStyle='#5b4632';g.lineWidth=8;g.beginPath();
+    g.moveTo(392,92);g.lineTo(592,92);g.moveTo(402,92);g.lineTo(402,330);
+    g.moveTo(582,92);g.lineTo(582,330);g.stroke();
+    WARDROBE.filter(w=>w.cat==='anzug').slice(0,4).forEach((w,i)=>{
+     const x=424+i*46;
+     g.fillStyle=w.css;g.beginPath();g.roundRect(x-19,112,38,118,12);g.fill();
+     g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+     g.fillStyle='#fff';g.beginPath();g.moveTo(x-8,116);g.lineTo(x+8,116);
+     g.lineTo(x,158);g.closePath();g.fill();g.stroke();
+     g.fillStyle='#7f1d2d';g.fillRect(x-3,124,6,42);
+    });
+    /* Huete auf Regal */
+    g.fillStyle='#8a5a33';g.fillRect(392,268,200,12);
+    ['#4a3220','#1f2937','#e8c87a'].forEach((c,i)=>{
+     const x=430+i*66;
+     g.fillStyle=c;g.beginPath();g.ellipse(x,262,30,9,0,0,7);g.fill();
+     g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+     g.beginPath();g.roundRect(x-17,228,34,34,8);g.fill();g.stroke();
+    });
+    /* Figur vor dem Spiegel, schaut seitlich in den Spiegel */
+    drawComicChar(g,175,340,300,wardrobeProf(),
+     {state:'idle',t,dir:-1,walk:0});
+    g.fillStyle='#fff';g.beginPath();g.roundRect(300,34,220,58,26);g.fill();
+    g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+    g.beginPath();g.moveTo(330,90);g.lineTo(300,118);g.lineTo(366,92);
+    g.closePath();g.fillStyle='#fff';g.fill();g.stroke();
+    g.fillStyle='#14100c';g.font='900 21px system-ui';g.textAlign='center';
+    g.fillText('Steht mir das?',410,70);
+    requestAnimationFrame(draw);
+   };
+   draw();
+  });
+}
 function openShop(){
  openSheet('Shop & Werbung',
   '<div class="shopHead"><p class="muted" style="margin:0">Waffen, Runen, Outfits und Begleiter – alles in Coins.</p>'+
   '<span class="shopCoins">◉ '+fmt(S.coins)+' Coins</span></div>'+
+  '<p><button class="pillBtn" data-act="wardrobe">👔 Ankleideraum: Anzüge, Westen, Hüte, Haare</button></p>'+
   '<h4>★ Werbung · Bald verfügbar</h4><div class="shopGrid">'+PREMIUM_ADS.map(shopCardAd).join('')+'</div>'+
   '<div class="shopNote">Werbung · bald verfügbar, Bezahlung später geplant. Hier zahlst du nur mit '+
   'Spiel-Coins als Platzhalter – es gibt keine echten Zahlungen, keine Wallet und keine Transaktionen. '+
@@ -9685,6 +9925,7 @@ function openMenu(){
   ['✦','Raumschiff-Räume','Trading · Handeln · Gaming · Packs','shipRooms'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
   ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
+  ['👔','Ankleideraum','Anzüge · Westen · Hüte · Haare','wardrobe'],
   ['♟','Konto','Profil & Spielstand-Code','account'],
   ['📻','Radio','3 Sender + Welt-Sound','radio'],
   ['⚙','Einstellungen','Minimap, Wetter, Tag & Nacht','settings'],
@@ -10206,7 +10447,7 @@ function openRobinDialog(){
 }
 /* ---------- Intro-Animation (5 Karten, auto + manuell) ---------- */
 let introIdx=0,introTimer=null;
-const INTRO_SLIDES=5,INTRO_MS=4200;
+const INTRO_SLIDES=5,INTRO_MS=3000;
 function showIntroSlide(i){
  introIdx=clamp(i,0,INTRO_SLIDES-1);
  const slides=document.querySelectorAll('#introScreen .introSlide');
@@ -10698,6 +10939,8 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='ship')openShip();
  else if(act==='traders')openTraders();
  else if(act==='shop')openShop();
+ else if(act==='wardrobe'&&id){await equipWardrobe(id);openWardrobe();}
+ else if(act==='wardrobe')openWardrobe();
  else if(act==='copyDonate'){
   try{await navigator.clipboard.writeText(DONATE_ADDR);toast('Spenden-Adresse kopiert');}
   catch(e){const ta=document.createElement('textarea');ta.value=DONATE_ADDR;document.body.appendChild(ta);ta.select();document.execCommand&&document.execCommand('copy');ta.remove();toast('Spenden-Adresse kopiert');}
@@ -11632,7 +11875,7 @@ function getState(){
    npcQueued:figQueue.length},
   character:player.id,characterName:profileOf(player.id).name,
   elements:charElements(player.id).map(i=>ELEMENTS[i].name),elementLabel:charElementLabel(player.id),
-  modelLoaded:!!(player.fig&&player.fig.modelLoaded),comicFigure:true,
+  modelLoaded:!!(player.fig&&player.fig.modelLoaded),comicFigure:false,celShaded:true,wardrobe:S.wardrobe?{...S.wardrobe}:null,
   modelFallback:!!(player.fig&&player.fig.fallback),
   modelName:player.fig?player.fig.prof.model:null,footOffset:player.fig&&player.fig.footOffset!==undefined?+player.fig.footOffset.toFixed(3):null,
   activeBuffs:Object.fromEntries(Object.entries(G.buffs).map(([k,v])=>[k,+v.toFixed(2)])),
@@ -11687,6 +11930,7 @@ const SHIP_WALK_ROOMS=[
  {id:'trade',name:'Handelsraum',col:'#0f766e',npc:'Frachtmeisterin Ada',say:'Rohstoffe tauschen?'},
  {id:'gaming',name:'Gaming Room',col:'#dc2626',npc:'Spieler Finn',say:'Sternenfang gefällig?'},
  {id:'packs',name:'Pack-Raum',col:'#b45309',npc:'Sammlerin Zoe',say:'Neue Karten warten!'},
+ {id:'ankleide',name:'Ankleideraum',col:'#be185d',npc:'Stylistin Zoe',say:'Neuer Anzug gefällig?'},
  {id:'kantine',name:'Kantine',col:'#65a30d',npc:'Koch Bruno',say:'Sternensuppe macht fit!'}];
 /* Schwebendes neonblaues Raumschiff-Icon (Hologramm) am Raumhafen */
 const shipIcon={g:new THREE.Group(),baseY:0,ring:null};
@@ -11775,8 +12019,8 @@ function openShipAccess(){enterCockpit();return;
   '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Brücke · Trading · Gaming · Kantine</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="shipBoard">⌂ An Bord<small>3D-Innenraum &amp; Brücke</small></button></div>'+
   '<h4>Im Hintergrund verlinkt</h4>'+
-  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
-   esc(l.name)+' ↗</button>').join('')+
+  ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
+   esc(l.name)+' ↗</a>').join('')+
   '<p class="muted">R.Brandt Free Flight öffnet in einem neuen Tab, dein Spiel bleibt hier.</p>');
 }
 function openShipFly(){
@@ -11803,7 +12047,7 @@ function openShipWalk(roomIdx){
  openSheet('▦ '+r.name+' · 2D',
   '<canvas class="mapCv" id="shipWalkCv" width="640" height="380" style="touch-action:none"></canvas>'+
   '<p class="muted" id="shipWalkHint">◀ ▶ laufen · an den Türen geht es in den nächsten Raum · '+
-  'bei '+r.npc+' oder der Konsole: Benutzen.</p>'+
+  'Screen oder Konsole antippen = interaktiv · '+r.npc+' antippen = Chat.</p>'+
   '<div class="chipRow" style="justify-content:center">'+
   '<button class="pillBtn plain" id="shipWalkL" type="button">◀ Laufen</button>'+
   '<button class="pillBtn" data-act="shipWalkUse" type="button">Benutzen</button>'+
@@ -11820,7 +12064,16 @@ function openShipWalk(roomIdx){
    hold('#shipWalkL',-1);hold('#shipWalkR',1);
    if(cv)cv.addEventListener('pointerdown',e=>{
     const rect=cv.getBoundingClientRect();
-    shipWalk.dir=(e.clientX-rect.left)<rect.width/2?-1:1;
+    const px=(e.clientX-rect.left)/rect.width*640,py=(e.clientY-rect.top)/rect.height*380;
+    /* Interaktive Screens: Konsole/Wand-Screen antippen = benutzen,
+       NPC antippen = Crew-Chat, sonst laufen */
+    if(px>400&&px<548&&py>180&&py<330){shipWalk.x=470;shipWalkUse();return;}
+    if(px>105&&px<255&&py>180&&py<345){
+     const crewId={bridge:'nova',trading:'milo',trade:'ada',gaming:'finn',
+      packs:'zoe',ankleide:'zoe',kantine:'bruno'}[r.id];
+     if(crewId){openCrewChat(crewId);return;}
+    }
+    shipWalk.dir=px<shipWalk.x?-1:1;
     shipWalk.move=shipWalk.dir;
     setTimeout(()=>shipWalk.move=0,420);});
    drawShipWalk(cv);
@@ -11831,6 +12084,7 @@ function shipWalkUse(){
  if(Math.abs(shipWalk.x-470)>150&&Math.abs(shipWalk.x-180)>150){
   toast('Geh zu '+r.npc+' oder zur Konsole');return;}
  if(r.id==='bridge')openBridge();
+ else if(r.id==='ankleide')openWardrobe();
  else if(r.id==='kantine'){
   if(spendCoins(6)){G.energy=clamp(G.energy+45,0,100);updateStatusHud();
    toast('Sternensuppe von Bruno · Energie +45');}
@@ -11881,6 +12135,51 @@ function drawShipWalk(cv){
   g.fillStyle='#67e8f9';g.beginPath();g.roundRect(dx+7,206,26,122,10);g.fill();
   g.fillStyle='#123a6d';g.font='900 22px system-ui';
   g.fillText(dx<100?'◀':'▶',dx+20,272);}
+ /* Grosser Wand-Screen mit Raum-Inhalt, antippen oeffnet das System */
+ g.fillStyle='#0b1e33';g.beginPath();g.roundRect(392,58,190,112,18);g.fill();
+ g.lineWidth=5;g.strokeStyle='#14100c';g.stroke();
+ g.fillStyle=r.col;g.beginPath();g.roundRect(404,70,166,62,12);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=3.5;g.beginPath();
+ for(let j=0;j<=8;j++){const px=412+j*19,
+  py=118-Math.abs(Math.sin(t*1.9+j*0.9))*38;j?g.lineTo(px,py):g.moveTo(px,py);}
+ g.stroke();
+ g.fillStyle='#ffd94d';for(let j=0;j<4;j++){g.beginPath();
+  g.arc(420+j*44,150,9+Math.sin(t*3+j)*2,0,7);g.fill();
+  g.lineWidth=3;g.strokeStyle='#14100c';g.stroke();}
+ g.fillStyle='#fff';g.font='900 15px system-ui';g.textAlign='center';
+ g.fillText(r.id==='trading'?'SPIEL-KURSE · NUR COINS':
+  r.id==='ankleide'?'ANZÜGE · WESTEN · HÜTE':
+  r.id==='gaming'?'STERNENFANG':
+  r.id==='packs'?'PACKS · 50 COINS':
+  r.id==='trade'?'ROHSTOFF-TAUSCH':
+  r.id==='kantine'?'STERNENSUPPE':'FLUG · ZIELE',487,86);
+ /* Raum-Props */
+ if(r.id==='ankleide'){
+  g.strokeStyle='#5b4632';g.lineWidth=7;g.beginPath();
+  g.moveTo(66,206);g.lineTo(66,338);g.moveTo(46,214);g.lineTo(92,214);g.stroke();
+  ['#1b2a4a','#6d1f2c','#0f4c5c'].forEach((c,i)=>{
+   g.fillStyle=c;g.beginPath();g.roundRect(48+i*4,220+i*6,34,82,10);g.fill();
+   g.lineWidth=3.5;g.strokeStyle='#14100c';g.stroke();});
+ }else if(r.id==='packs'){
+  for(let i=0;i<3;i++){g.save();g.translate(78+i*34,292);g.rotate(-0.18+i*0.18);
+   g.fillStyle=['#f6dd8f','#c3a7f2','#8fd3ff'][i];
+   g.beginPath();g.roundRect(-20,-30,40,60,8);g.fill();
+   g.lineWidth=3.5;g.strokeStyle='#14100c';g.stroke();
+   g.fillStyle='#14100c';g.font='900 20px system-ui';g.fillText('★',0,7);g.restore();}
+ }else if(r.id==='kantine'){
+  g.fillStyle='#8a5a33';g.beginPath();g.roundRect(48,296,86,42,10);g.fill();
+  g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+  g.fillStyle='#e8eef7';g.beginPath();g.ellipse(91,296,34,13,0,0,7);g.fill();g.stroke();
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=4;g.beginPath();
+  g.moveTo(80,282);g.quadraticCurveTo(72,262,82,248);
+  g.moveTo(102,282);g.quadraticCurveTo(94,262,104,248);g.stroke();
+ }else if(r.id==='gaming'){
+  g.fillStyle='#ffd94d';g.beginPath();
+  const sx=92,sy=272+Math.sin(t*2.6)*8;
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?15:34;
+   const px=sx+Math.cos(a)*rr,py=sy+Math.sin(a)*rr;i?g.lineTo(px,py):g.moveTo(px,py);}
+  g.closePath();g.fill();g.lineWidth=4;g.strokeStyle='#14100c';g.stroke();
+ }
  /* Konsole + NPC */
  g.fillStyle='#fff';g.beginPath();g.roundRect(408,238,132,76,16);g.fill();g.stroke();
  g.fillStyle=r.col;g.beginPath();g.roundRect(422,252,104,34,9);g.fill();
@@ -12075,8 +12374,8 @@ function openPreviewPlanet(p){
   '<div class="shipRooms">'+
   '<button type="button" class="shipRoomBtn" data-act="shipAccess">🚀 Zurück ins Cockpit<small>Weiterfliegen</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Crew treffen</small></button></div>'+
-  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
-   esc(l.name)+' ↗</button>').join(''));
+  ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
+   esc(l.name)+' ↗</a>').join(''));
  if(!S.discoveries.includes('pv_'+p.id)){S.discoveries.push('pv_'+p.id);save();}
 }
 function drawCockpit(){
@@ -12265,7 +12564,7 @@ addInteract(STX,STZ-9,6,'Aussicht & Konsolen',()=>openSheet('Raumstation · Auss
 addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
  ()=>player.zone==='station');
 {const b=$('shipAccessBtn');if(b)b.onclick=()=>enterCockpit();}
-window.__U20={version:20,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21={version:21,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open}})};
