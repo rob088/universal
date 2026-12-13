@@ -7884,26 +7884,28 @@ function figBuffer(name){
 }
 /* NPC-Figuren laden gestaffelt im Hintergrund (naechste zuerst),
    Auswahl- und Spielfigur haben Vorrang und laden sofort. */
-const figQueue=[];let figActive=0,figGate=false;
+const figQueue=[];let figActive=0,figGate=true;const FIG_LOAD_STATS={started:0,loaded:0,failed:0,retried:0};
 function pumpFigQueue(){
  if(!figGate)return;
- while(figActive<1&&figQueue.length){
+ while(figActive<3&&figQueue.length){
   figQueue.sort((a,b)=>
    dist2d(a.root.position.x,a.root.position.z,S.pos.x,S.pos.z)-
    dist2d(b.root.position.x,b.root.position.z,S.pos.x,S.pos.z));
   const f=figQueue.shift();figActive++;
-  f.load().then(()=>{figActive--;setTimeout(pumpFigQueue,20);});
+  Promise.resolve().then(()=>f.load()).catch(()=>{}).finally(()=>{figActive--;setTimeout(pumpFigQueue,10);});
  }
 }
 function openFigQueue(){if(figGate)return;figGate=true;pumpFigQueue();}
-setTimeout(openFigQueue,9000);
+setTimeout(openFigQueue,0);
 function figParse(name){
  return new Promise((res,rej)=>figLoader.parse(figBuffer(name).slice(0),'',res,rej));
 }
 function figClips(){
  if(!clipsPromise)clipsPromise=figParse('anims').then(g=>{
-  const m={};for(const c of g.animations)m[c.name]=c;return m;
- }).catch(()=>({}));
+  const m={};for(const c of g.animations)m[c.name]=c;
+  if(!Object.keys(m).length)throw new Error('Animationen leer');
+  return m;
+ }).catch(e=>{clipsPromise=null;throw e;});
  return clipsPromise;
 }
 const CHAKRA_COLORS=[0xef4444,0xf97316,0xfacc15,0x22c55e,0x38bdf8,0x6366f1,0xa855f7];
@@ -8321,7 +8323,7 @@ class Figure{
   this.root=new THREE.Group();
   this.modelGroup=new THREE.Group();this.root.add(this.modelGroup);
   this.mixer=null;this.actions={};this.current=null;this.state='idle';
-  this.modelLoaded=false;this.fallback=false;this.prop=null;this.rings=[];
+  this.modelLoaded=false;this.fallback=false;this.loadError=null;this.loadAttempts=0;this._loading=null;this.prop=null;this.rings=[];
   this.castT=0;this.abilityT=0;this.waveT=0;this.phase=Math.random()*9;
   this.shadowDisc=new THREE.Mesh(new THREE.CircleGeometry(0.66,24),
    new THREE.MeshBasicMaterial({color:0x0c1f16,transparent:true,opacity:0.42,depthWrite:false}));
@@ -8342,11 +8344,37 @@ class Figure{
   }
  }
  async load(){
+  if(this.modelLoaded&&!this.fallback)return this;
+  if(this._loading)return this._loading;
+  this._loading=(async()=>{
+   let lastErr=null;
+   for(let attempt=1;attempt<=3;attempt++){
+    this.loadAttempts=attempt;FIG_LOAD_STATS.started++;
+    try{await this.loadOnce();FIG_LOAD_STATS.loaded++;this.loadError=null;break;}
+    catch(e){lastErr=e;FIG_LOAD_STATS.failed++;
+     if(attempt<3){FIG_LOAD_STATS.retried++;await new Promise(r=>setTimeout(r,120*attempt));}}
+   }
+   if(lastErr&&!this.modelLoaded){
+    this.loadError=String(lastErr&&lastErr.message||lastErr);
+    console.error('3D-Figur konnte nicht geladen werden:',this.id,this.loadError);
+    this.buildComic();this.fallback=true;this.modelLoaded=false;this.footOffset=0;this.groundOffset=0;
+    this.play('idle',0);
+   }
+   if(this._readyDone)this._readyDone(this);
+   return this;
+  })();
+  try{return await this._loading;}finally{this._loading=null;}
+ }
+ async loadOnce(){
   /* Combo: echtes 3D-Modell mit Comic-Cel-Shading + Konturen.
      Die Figur schaut in Laufrichtung, nicht in die Kamera. */
-  try{
+  {
    const [gltf,clips]=await Promise.all([figParse(this.prof.model||'rogue'),figClips()]);
    const model=gltf.scene;
+   let meshCount=0,skinnedCount=0;
+   model.traverse(o=>{if(o.isMesh)meshCount++;if(o.isSkinnedMesh)skinnedCount++;});
+   if(!meshCount||!skinnedCount)throw new Error('GLB ohne skinned Mesh: '+this.prof.model);
+   this.meshCount=meshCount;this.skinnedCount=skinnedCount;
    paintFigure(model,this.prof);
    /* Konturen: aufgeblasene Rueckseiten-Kopie je Mesh (Comic-Look) */
    const outlineMat=new THREE.MeshBasicMaterial({color:0x14100c,side:THREE.BackSide});
@@ -8386,14 +8414,10 @@ class Figure{
     const a=this.mixer.clipAction(clip);a.enabled=true;this.actions[k]=a;}
    this.buildAdultOverlay();this.buildFaceOverlay();this.buildHairOverlay();
    this.attachProp(model);
+   if(!this.actions.idle||!this.actions.walk)throw new Error('GLB-Animationen fehlen: '+this.prof.model);
    this.modelLoaded=true;this.fallback=false;this.footOffset=0;this.groundOffset=0;
    this.play(this.state||'idle',0);
-  }catch(e){
-   this.buildComic();
-   this.modelLoaded=true;this.fallback=true;this.footOffset=0;this.groundOffset=0;
-   this.play('idle',0);
   }
-  if(this._readyDone)this._readyDone(this);
   return this;
  }
  buildComic(){
@@ -8804,7 +8828,7 @@ let selFig=null,selId=S.character,selRot=0.4,selDrag=null;
 const selCache={};
 async function showSelectFigure(id){
  selId=id;window.__U17_SEL=id;
- const key=id==='custom'?'custom:'+JSON.stringify(S.custom):id+':'+JSON.stringify((S.looks||{})[id]||null);
+ const key=(id==='custom'?'custom:'+JSON.stringify(S.custom):id+':'+JSON.stringify((S.looks||{})[id]||null))+':'+JSON.stringify(S.wardrobe||null)+':'+(S.outfit||'');
  document.querySelectorAll('.selCard').forEach(c=>c.classList.toggle('on',c.dataset.id===id));
  const prof=profileOf(id);
  $('selNameText').textContent=prof.name;
@@ -8832,9 +8856,12 @@ async function showSelectFigure(id){
   if(timedOut){
    if(ld)ld.textContent='3D lädt noch – Auswahl geht schon';
    fig.ready.then(()=>{if(selId===id){if(fb)fb.style.display='none';if(ld)ld.style.display='none';}});
-  }else{
+  }else if(fig.modelLoaded&&!fig.fallback){
    if(fb)fb.style.display='none';
    if(ld)ld.style.display='none';
+  }else{
+   if(ld)ld.textContent='3D-Modell wird erneut geladen …';
+   fig.load().then(()=>{if(selId===id&&fig.modelLoaded){if(fb)fb.style.display='none';if(ld)ld.style.display='none';}});
   }
  }catch(e){
   if(selId!==id)return;
@@ -10890,6 +10917,11 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='shipWalk')openShipWalk();
  else if(act==='shipWalkRoom')openShipWalk(Number(id));
  else if(act==='shipWalkUse')shipWalkUse();
+ else if(act==='planetPerson'){const [pp,pe]=String(id).split(':');openPlanetPerson(pp,pe);}
+ else if(act==='planetAsk'){const [pp,pe,ti]=String(id).split(':');openPlanetPerson(pp,pe,Number(ti));}
+ else if(act==='planetTask'){const [pp,pe]=String(id).split(':');claimPlanetTask(pp,pe);}
+ else if(act==='planetBack'){const pp=PREVIEW_PLANETS.find(x=>x.id===id);if(pp)openPreviewPlanet(pp);}
+ else if(act==='planetYt'){window.open('https://www.youtube.com/results?search_query=Leon+Hendrix+How+to+fix+your+life','_blank','noopener');}
  else if(act==='crew')openCrewChat(id);
  else if(act==='crewList')openCrewList();
  else if(act==='radioOpen')openRadio();
@@ -11876,7 +11908,7 @@ function getState(){
   character:player.id,characterName:profileOf(player.id).name,
   elements:charElements(player.id).map(i=>ELEMENTS[i].name),elementLabel:charElementLabel(player.id),
   modelLoaded:!!(player.fig&&player.fig.modelLoaded),comicFigure:false,celShaded:true,wardrobe:S.wardrobe?{...S.wardrobe}:null,
-  modelFallback:!!(player.fig&&player.fig.fallback),
+  modelFallback:!!(player.fig&&player.fig.fallback),modelError:player.fig?player.fig.loadError:null,figureLoad:{...FIG_LOAD_STATS,queued:figQueue.length,active:figActive,npcsLoaded:NPCS.filter(n=>n.fig.modelLoaded&&!n.fig.fallback).length,npcsTotal:NPCS.length},
   modelName:player.fig?player.fig.prof.model:null,footOffset:player.fig&&player.fig.footOffset!==undefined?+player.fig.footOffset.toFixed(3):null,
   activeBuffs:Object.fromEntries(Object.entries(G.buffs).map(([k,v])=>[k,+v.toFixed(2)])),
   pendingCombo:G.pending?{name:G.pending,remaining:+Math.max(0,G.pendingT).toFixed(3)}:null,
@@ -12263,6 +12295,94 @@ const PREVIEW_PLANETS=[
   desc:'Beethoven und Mozart, live im Browser synthetisiert. Tippen zum Dirigieren.'},
  {id:'abundance',name:'Abundance Planet',side:'mitte',col:'#c3a7f2',x:0.45,y:0.66,r:22,
   desc:'Ein Ort für Fülle-Denken: Dankbarkeit, Wachstum und Großzügigkeit.'}];
+
+/* R.Brandt-Planeten gefuellt: sprechbare NPCs, Coaching-Stationen,
+   Tagesaufgaben, Fortschritt/Coins. Eigene Texte, keine Zitate,
+   keine Heil-/Finanzversprechen. */
+const PLANET_PEOPLE={
+ composer:[
+  {id:'leon',name:'Leon Hendrix',role:'Composer · How to fix your life',col:'#a7c8f2',
+   hi:'Willkommen auf dem Composer-Planeten. Erst zuhören, dann komponieren – auch das eigene Leben.',
+   task:'Schreibe heute drei Dinge auf, die du in deinem Leben neu ordnen willst, und beginne mit dem kleinsten.',
+   qa:[['How to fix your life?','Beginne mit Ordnung im Kleinen: Schlaf, Umgebung, ein klarer nächster Schritt. Musik hilft, den Rhythmus zu finden.'],
+       ['Wie komponiere ich meinen Tag?','Wie ein Stück: Anfang, Hauptteil, ruhiger Ausklang. Plane Pausen wie Noten ein.'],
+       ['Was ist deine Tagesaufgabe?','Drei Dinge aufschreiben, das kleinste heute erledigen. Fortschritt schlägt Perfektion.']]},
+  {id:'ludwig',name:'Ludwig',role:'Komponist · Kraft',col:'#8fd3ff',
+   hi:'Starke Themen brauchen Wiederholung. Übe jeden Tag ein wenig.',
+   task:'Übe heute 15 Minuten eine Fähigkeit ohne Handy.',
+   qa:[['Wie werde ich besser?','Täglich kurz und konzentriert üben, Fehler notieren, morgen verbessern.'],
+       ['Was bei Rückschlägen?','Pause, atmen, Thema kleiner machen und wieder anfangen.']]},
+  {id:'wolfgang',name:'Wolfgang',role:'Komponist · Leichtigkeit',col:'#bfe9ff',
+   hi:'Leichtigkeit ist auch eine Kunst. Spiele mit Ideen, bevor du sie bewertest.',
+   task:'Sammle heute fünf Ideen, ohne sie zu bewerten.',
+   qa:[['Woher kommen Ideen?','Aus Neugier, Spiel und vielen kleinen Versuchen.'],
+       ['Wie bleibe ich locker?','Lachen, bewegen, dann erst entscheiden.']]}],
+ coaching:[
+  {id:'jim',name:'Jim Rohn',role:'Coaching · Disziplin',col:'#D8C38A',
+   hi:'Willkommen auf dem goldenen Planeten. Kleine Disziplinen, jeden Tag, formen ein Leben.',
+   task:'Erledige heute eine kleine Aufgabe sofort, die du sonst aufschieben würdest.',
+   qa:[['Wie beginne ich?','Mit einer kleinen, klaren Handlung heute – nicht mit einem großen Vorsatz für morgen.'],
+       ['Was ist Disziplin?','Das zu tun, was nötig ist, auch wenn die Stimmung wechselt. Freundlich, aber konsequent.'],
+       ['Deine Tagesaufgabe?','Eine aufgeschobene Kleinigkeit sofort erledigen und abhaken.']]},
+  {id:'bob',name:'Bob Proctor',role:'Coaching · Denken',col:'#e8d9a8',
+   hi:'Achte auf deine Gedanken und Gewohnheiten. Sie zeigen, wohin du gehst.',
+   task:'Notiere heute einen hinderlichen Gedanken und formuliere ihn hilfreich um.',
+   qa:[['Wie ändere ich Gewohnheiten?','Auslöser erkennen, kleine neue Handlung wiederholen, Umgebung passend gestalten.'],
+       ['Was ist ein Paradigma?','Ein Bündel alter Annahmen. Prüfe sie, statt sie automatisch zu glauben.']]},
+  {id:'tony',name:'Tony Robbins',role:'Coaching · Energie',col:'#f2d492',
+   hi:'Bring Energie in den Körper, dann wird Entscheiden leichter.',
+   task:'Bewege dich heute zehn Minuten kräftig und triff danach eine klare Entscheidung.',
+   qa:[['Wie komme ich in Schwung?','Atmung, Bewegung, Haltung und ein klares Warum. Erst Zustand, dann Strategie.'],
+       ['Wie entscheide ich?','Optionen aufschreiben, Folgen prüfen, eine wählen und den ersten Schritt tun.']]},
+  {id:'chase',name:'Chase Hughes',role:'Coaching · Verhalten',col:'#c9a86a',
+   hi:'Beobachte Verhalten ruhig und genau – bei dir zuerst.',
+   task:'Beobachte heute in einem Gespräch mehr, als du sprichst, und notiere eine Erkenntnis.',
+   qa:[['Wie lese ich Menschen?','Aufmerksam zuhören, Muster sehen, keine vorschnellen Schlüsse ziehen.'],
+       ['Wie wirke ich sicherer?','Ruhig atmen, Blickkontakt, klare kurze Sätze.']]},
+  {id:'sokrates',name:'Sokrates',role:'Philosophie · Fragen',col:'#fff3c4',
+   hi:'Ich weiß, dass ich vieles nicht weiß. Darum fragen wir gemeinsam weiter.',
+   task:'Stelle dir heute eine ehrliche Frage und schreibe drei mögliche Antworten auf.',
+   qa:[['Was ist Weisheit?','Die eigenen Grenzen zu kennen und trotzdem weiter zu fragen.'],
+       ['Wie prüfe ich eine Meinung?','Frage nach Gründen, Gegenbeispielen und Folgen.']]},
+  {id:'hermetik',name:'Hermetik',role:'Station · Sieben Prinzipien',col:'#a78bfa',
+   hi:'Sieben Prinzipien als Denkwerkzeuge: Geist, Entsprechung, Schwingung, Polarität, Rhythmus, Ursache und Wirkung, Ausgleich.',
+   task:'Wähle heute ein Prinzip und beobachte, wo es in deinem Tag auftaucht.',
+   qa:[['Was ist Entsprechung?','Muster wiederholen sich auf verschiedenen Ebenen. Suche die Parallele, prüfe sie aber kritisch.'],
+       ['Was ist Rhythmus?','Alles hat Phasen. Plane Arbeit und Erholung im Wechsel.'],
+       ['Ursache und Wirkung?','Kleine Ursachen heute, sichtbare Wirkungen später. Wähle Ursachen bewusst.']]}],
+ programs:[
+  {id:'jim2',name:'Jim Rohn',role:'Programm · Wachstum',col:'#D8C38A',hi:'Ein Programm ist ein Versprechen an dich selbst – in kleinen Schritten.',
+   task:'Plane heute deine Woche in drei Prioritäten.',qa:[['Wie bleibe ich dran?','Feste Zeit, kleine Schritte, Fortschritt sichtbar machen.']]},
+  {id:'tony2',name:'Tony Robbins',role:'Programm · Durchbruch',col:'#f2d492',hi:'Ein Durchbruch beginnt mit einer Entscheidung und einer neuen Handlung.',
+   task:'Triff heute eine Entscheidung, die du lange vor dir herschiebst.',qa:[['Was blockiert mich?','Oft Angst oder Unklarheit. Schreibe beides auf und mache den ersten Schritt kleiner.']]}],
+ zoom:[
+  {id:'nova2',name:'Pilotin Nova',role:'Kennenlern-Call',col:'#8fd3ff',hi:'Schön, dass du da bist. Stelle dich kurz vor und höre anderen zu.',
+   task:'Schreibe heute einer Person eine freundliche Nachricht.',qa:[['Was bringe ich mit?','Neugier, eine Frage und gute Laune.']]}],
+ abundance:[
+  {id:'sokrates2',name:'Sokrates',role:'Fülle · Dankbarkeit',col:'#c3a7f2',hi:'Fülle beginnt mit dem Blick auf das, was schon da ist.',
+   task:'Notiere heute drei Dinge, für die du dankbar bist.',qa:[['Was ist Fülle?','Genug erkennen, teilen können und weiter wachsen.']]},
+  {id:'hermetik2',name:'Hermetik',role:'Fülle · Ausgleich',col:'#a78bfa',hi:'Geben und Nehmen stehen in Beziehung. Suche den Ausgleich.',
+   task:'Tue heute jemandem einen kleinen Gefallen ohne Gegenleistung.',qa:[['Warum teilen?','Weil Verbindung wächst, wenn man nicht alles festhält.']]}],
+ comic:[
+  {id:'blip',name:'Blip',role:'Comic-Crew',col:'#f2a7c3',hi:'Piep! Bereit für ein Abenteuer in Panels?',task:'Zeichne heute eine kleine Szene aus deinem Tag.',
+   qa:[['Was machen wir hier?','Geschichten erfinden, lachen und die Planeten erkunden.']]}],
+ tool:[
+  {id:'ada2',name:'Ada',role:'Tools · Dashboards',col:'#8fd3ff',hi:'Ein gutes Tool macht Arbeit leichter, nicht komplizierter.',
+   task:'Ordne heute eine Liste oder einen Ordner neu.',qa:[['Welches Tool zuerst?','Das, das dein größtes tägliches Problem löst.']]}],
+ services:[
+  {id:'milo2',name:'Milo',role:'Services · Ansprache',col:'#8fd3ff',hi:'Freundliche Ansprache öffnet Türen.',task:'Formuliere heute eine Nachricht klar und freundlich neu.',
+   qa:[['Wie spreche ich Kunden an?','Konkret helfen, ehrlich bleiben, nächsten Schritt einfach machen.']]}],
+ hosting:[
+  {id:'tom2',name:'Tom',role:'Hosting · Technik',col:'#8fd3ff',hi:'Stabil laufen, Backups haben, ruhig schlafen.',task:'Sichere heute eine wichtige Datei an einem zweiten Ort.',
+   qa:[['Was ist wichtig?','Updates, Backups und ein Plan für den Notfall.']]}],
+ questionnaire:[
+  {id:'lina2',name:'Lina',role:'Analyse · Fragen',col:'#bfe9ff',hi:'Gute Fragen führen zu guten Konzepten.',task:'Beantworte heute ehrlich: Was ist mein wichtigstes Ziel diese Woche?',
+   qa:[['Wie starte ich?','Ziel, Hindernis und erster Schritt – mehr braucht es am Anfang nicht.']]}]
+};
+function planetPeople(p){return PLANET_PEOPLE[p.id]||[];}
+function planetDayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function planetProgress(){return S.discoveries.filter(x=>x.startsWith('coach_')).length;}
+
 const CREW=[
  {id:'nova',name:'Pilotin Nova',role:'Brücke · Flug',col:'#0f766e',room:'Brücke',
   hi:'Bereit für den nächsten Flug? Ich halte Kurs, du entscheidest das Ziel.',
@@ -12367,16 +12487,48 @@ function flyPreview(id){
 }
 function openPreviewPlanet(p){
  closeCockpit();
+ const people=planetPeople(p);
+ const doneToday=person=>S.discoveries.includes('coach_'+p.id+'_'+person.id+'_'+planetDayKey());
  openSheet('● '+p.name+' · Free Flight',
   '<div class="crewPanel"><div class="crewBubble">'+esc(p.desc)+'</div></div>'+
-  '<p class="muted">Entdeckt wie in der R.Brandt Free-Flight-Vorschau: links blaue Tool-Planeten, '+
-  'rechts goldene Coaching-Planeten, in der Mitte Comic, Composer und Abundance.</p>'+
+  '<p class="muted">Betretbare 2D-Szene: Sprich mit den Personen, besuche Coaching-Stationen '+
+  'und erledige Tagesaufgaben. Fortschritt: <b>'+planetProgress()+' Aufgaben</b> · je 25 Spiel-Coins.</p>'+
+  (people.length?people.map(person=>
+   '<button type="button" class="crewAsk" data-act="planetPerson" data-id="'+p.id+':'+person.id+'">'+
+   '<b style="color:'+person.col+'">● '+esc(person.name)+'</b> · '+esc(person.role)+
+   '<br><small>'+esc(person.hi)+'</small><br><small>Tagesaufgabe: '+esc(person.task)+
+   (doneToday(person)?' · ✓ heute erledigt':' · offen')+'</small></button>').join('')
+   :'<p class="muted">Hier ist es noch ruhig. Die Crew bereitet Stationen vor.</p>')+
+  (p.id==='composer'?'<button type="button" class="crewAsk" data-act="planetYt" data-id="leon">▶ Leon Hendrix · How to fix your life<small> · YouTube-Suche öffnen</small></button>':'')+
   '<div class="shipRooms">'+
   '<button type="button" class="shipRoomBtn" data-act="shipAccess">🚀 Zurück ins Cockpit<small>Weiterfliegen</small></button>'+
   '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Crew treffen</small></button></div>'+
-  ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
-   esc(l.name)+' ↗</a>').join(''));
+  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
+   esc(l.name)+' ↗</button>').join(''));
  if(!S.discoveries.includes('pv_'+p.id)){S.discoveries.push('pv_'+p.id);save();}
+}
+function openPlanetPerson(planetId,personId,topic=-1){
+ const p=PREVIEW_PLANETS.find(x=>x.id===planetId);if(!p)return;
+ const person=planetPeople(p).find(x=>x.id===personId);if(!person)return;
+ const key='coach_'+p.id+'_'+person.id+'_'+planetDayKey();
+ const done=S.discoveries.includes(key);
+ const answer=topic>=0&&person.qa[topic]?person.qa[topic][1]:person.hi;
+ openSheet('💬 '+person.name+' · '+p.name,
+  '<div class="crewPanel"><div class="crewBubble"><b>'+esc(person.name)+'</b> · '+esc(person.role)+
+  '<br>'+esc(answer)+'</div></div>'+
+  '<p class="muted"><b>Coaching-Station · Tagesaufgabe:</b> '+esc(person.task)+'</p>'+
+  person.qa.map((q,i)=>'<button type="button" class="crewAsk" data-act="planetAsk" data-id="'+
+   p.id+':'+person.id+':'+i+'">'+esc(q[0])+'</button>').join('')+
+  '<button type="button" class="crewAsk" data-act="planetTask" data-id="'+p.id+':'+person.id+'"'+
+  (done?' disabled':'')+'>'+(done?'✓ Tagesaufgabe heute erledigt':'✓ Tagesaufgabe erledigt · 25 Coins')+'</button>'+
+  '<button type="button" class="crewAsk" data-act="planetBack" data-id="'+p.id+'">← Zurück auf den Planeten</button>');
+}
+function claimPlanetTask(planetId,personId){
+ const key='coach_'+planetId+'_'+personId+'_'+planetDayKey();
+ if(S.discoveries.includes(key)){toast('Tagesaufgabe heute schon erledigt');return;}
+ S.discoveries.push(key);save();addCoins(25,'Coaching-Tagesaufgabe');
+ toast('Tagesaufgabe erledigt · Fortschritt '+planetProgress(),4200);
+ openPlanetPerson(planetId,personId);
 }
 function drawCockpit(){
  const cv=$('cockpitCv');if(!cv||!cockpit.open)return;
@@ -12565,7 +12717,7 @@ addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
  ()=>player.zone==='station');
 {const b=$('shipAccessBtn');if(b)b.onclick=()=>enterCockpit();}
 window.__U20=window.__U21={version:21,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
- openShipWalk,shipWalkUse,shipWalk,station:{x:STX,z:STZ},
+ openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open}})};
 
