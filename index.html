@@ -5937,7 +5937,7 @@ const sandTex=canvasTex(256,(g,s)=>{
   for(let x=0;x<=s;x+=8){const y=r*38+14+Math.sin(x*0.055+r*1.7)*5;
    x===0?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();}
 },9);
-function pavingTexture(stone){
+function pflasterTexture(stone){
  return canvasTex(256,(g,s)=>{
   if(!g.roundRect)g.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
   g.fillStyle='#a08a68';g.fillRect(0,0,s,s);
@@ -5956,8 +5956,8 @@ function pavingTexture(stone){
    g.beginPath();g.arc(gRnd()*s,gRnd()*s,0.6+gRnd()*1.4,0,7);g.fill();}
  });
 }
-const pavingTex=pavingTexture(['#d8c8a8','#cdbb98','#e2d4b4','#c4ae86']);
-const plazaTex=pavingTexture(['#e4d6b8','#dccbaa','#eadfc6','#d2c09c']);
+const pflasterTex=pflasterTexture(['#d8c8a8','#cdbb98','#e2d4b4','#c4ae86']);
+const plazaTex=pflasterTexture(['#e4d6b8','#dccbaa','#eadfc6','#d2c09c']);
 const dirtTex=canvasTex(256,(g,s)=>{
  g.fillStyle='#c9a876';g.fillRect(0,0,s,s);
  for(let i=0;i<1800;i++){const x=gRnd()*s,y=gRnd()*s;
@@ -6044,21 +6044,21 @@ function groundDisc(x,z,r,tex,yOff=0.06){
 }
 const foamRings=[];
 function buildGroundDetail(){
- groundRibbon([[6,6],[8,20],[8,33]],4.6,pavingTex);
+ groundRibbon([[6,6],[8,20],[8,33]],4.6,pflasterTex);
  groundRibbon([[2,14],[-6,38],[-12,60],[-14,72]],4.2,dirtTex);
  groundRibbon([[-4,0],[-24,-16],[-42,-32],[-50,-40]],4.0,dirtTex);
- groundRibbon([[10,8],[24,14],[38,20]],4.2,pavingTex);
+ groundRibbon([[10,8],[24,14],[38,20]],4.2,pflasterTex);
  groundRibbon([[14,-2],[32,-18],[48,-32]],4.0,dirtTex);
  groundRibbon([[-2,16],[-18,28],[-26,36]],3.8,dirtTex);
  groundRibbon([[16,20],[27,30],[34,36]],3.8,dirtTex);
- groundRibbon([[6,6],[-16,14],[-28,20]],3.6,pavingTex);
+ groundRibbon([[6,6],[-16,14],[-28,20]],3.6,pflasterTex);
  groundDisc(6,6,11.4,plazaTex,0.09);
  groundDisc(-26,36,12.5,plazaTex,0.05);
- groundRibbon([[300,-16],[310,-30],[322,-41]],5.2,pavingTex);
+ groundRibbon([[300,-16],[310,-30],[322,-41]],5.2,pflasterTex);
  groundRibbon([[292,-24],[278,-38],[269,-45]],4.2,dirtTex);
  groundRibbon([[294,-6],[272,12],[252,26],[240,33]],4.4,dirtTex);
  groundRibbon([[306,-12],[316,0],[326,16]],3.8,dirtTex);
- groundRibbon([[300,-24],[290,-36],[283,-43]],3.6,pavingTex);
+ groundRibbon([[300,-24],[290,-36],[283,-43]],3.6,pflasterTex);
  groundRibbon([[312,-20],[330,-24],[344,-24]],3.6,dirtTex);
  groundDisc(300,-16,14.2,plazaTex,0.09);
  groundDisc(322,-49,9,plazaTex,0.05);
