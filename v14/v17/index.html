@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V21</title>
+<title>Universal V22</title>
 <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -417,7 +417,7 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V21</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
+ <div id="selHead"><h1>UNIVERSAL V22</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -9439,6 +9439,7 @@ function finishFlight(){
  if(kind==='preview'){cockpit.mode='orbit';cockpit.dest=dest;openCockpit('orbit');
   cockpitStatus('Orbit: <b>'+dest.name+'</b> · Landen zum Entdecken');
   toast(dest.name+' erreicht · Orbit',4200);return;}
+ if(kind&&kind.startsWith('board:')){closeCockpit();const bid=kind.slice(6);if(bid==='station')dockStation();else dockAlien(bid);openBoardPanel(bid);return;}
  if(kind==='station'){closeCockpit();dockStation();return;}
  if(kind){closeCockpit();player.mode='walk';teleportToPlace(kind);
   toast('Gelandet: '+dest.name+' · Inseln von oben gesehen',4200);return;}
@@ -9474,9 +9475,10 @@ function returnToShip(){
 }
 function dockAlien(id){
  const a=ALIEN_SHIPS.find(x=>x.id===id)||ALIEN_SHIPS[0];
- G.alien=a;player.mode='walk';
+ G.alien=a;G.board=a.id;player.mode='walk';
+ if(!S.discoveries.includes('board_'+a.id)){S.discoveries.push('board_'+a.id);save();}
  teleport(AX-13,AZ,'alien',0,Math.PI/2);
- toast('Angedockt: '+a.name);
+ toast('Bord an Bord angedockt: '+a.name+' · Crew, Handel und Mission warten',4600);
  return true;
 }
 
@@ -9518,6 +9520,8 @@ function registerInteractions(){
  addInteract(PX+30,PZ+26,7,'Zurück aufs Schiff',()=>returnToShip());
  addInteract(AX-14,AZ,4.5,'Ablegen',()=>{player.mode='walk';teleport(DX,DZ,'deck',DECK_Y+0.05);});
  addInteract(AX+6,AZ+4,4.5,'Händler Zor',()=>openTrader('zor','Händler Zor · Fremdes Schiff'));
+ addInteract(AX,AZ-6,6,'Crew treffen · Bord an Bord',()=>openBoardPanel(G.board&&G.board!=='station'?G.board:'alien1'),()=>player.zone==='alien');
+ addInteract(STX,STZ+6,6,'Stations-Crew · Bord an Bord',()=>openBoardPanel('station'),()=>player.zone==='station');
  for(const a of ALIEN_SHIPS)
   addInteract(DX+(a.x>DX?13:-13),DZ+(a.z>DZ?10:-10),8,'Andocken: '+a.name,()=>dockAlien(a.id));
  const accessSpots=[[64,-28],[IX,IZ-9],[DX+12,DZ+8],[PX-24,PZ-18]];
@@ -9949,6 +9953,7 @@ function openMenu(){
   ['⌂','Stadt bauen',ERAS[S.city.era]+' · '+S.city.buildings.length+' Gebäude','city'],
   ['⛵','Schiff',S.ship.name+' · Design & Trimm','ship'],
   ['🚀','Raumschiff','Fliegen · Raumstation · 2D-Räume','shipAccess'],
+  ['⚓','Bord an Bord','Andocken · Crew · Handel · Missionen','boardMenu'],
   ['✦','Raumschiff-Räume','Trading · Handeln · Gaming · Packs','shipRooms'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
   ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
@@ -10932,6 +10937,14 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='crewAsk'){const [cid,ti]=String(id).split(':');openCrewChat(cid,Number(ti));}
  else if(act==='stationShip'){closeSheet();leaveStation(true);}
  else if(act==='stationHome'){closeSheet();leaveStation(false);}
+ else if(act==='boardMenu')openBoardMenu();
+ else if(act==='boardGo')boardGo(id);
+ else if(act==='boardPanel')openBoardPanel(id);
+ else if(act==='boardCrew'){const [bt,bi]=String(id).split(':');openBoardCrew(bt,Number(bi));}
+ else if(act==='boardAsk'){const [bt,bi,bq]=String(id).split(':');openBoardCrew(bt,Number(bi),Number(bq));}
+ else if(act==='boardTrade'){const [bt,bi]=String(id).split(':');boardTrade(bt,Number(bi));}
+ else if(act==='boardMission')boardMission(id);
+ else if(act==='boardReturn')boardReturn();
  else if(act==='shipRooms')openShipRooms();
  else if(act==='shipRoom')openShipRooms(id);
  else if(act==='shipTick'){shipTickPrices();openShipRooms('trading');}
@@ -12013,7 +12026,7 @@ const stationRing={mesh:null};
 }
 function dockStation(){
  if(!tryUnlockShip())return false;
- player.mode='walk';G.orbit=null;
+ player.mode='walk';G.orbit=null;G.board='station';
  teleport(STX,STZ+16,'station',0,Math.PI);
  toast('Angedockt an der Raumstation · Konsolen antippen, ⌂ bringt dich zurück',4600);
  if(!S.discoveries.includes('raumstation')){S.discoveries.push('raumstation');save();}
@@ -12063,6 +12076,8 @@ function openShipFly(){
   [['station','◎ Raumstation'],['kristall','◆ Kristallinsel'],['urwald','❀ Urwaldinsel'],
    ['schmiede','▲ Schmiedeinsel']].map(d=>
    '<button class="chip" data-act="flyV20" data-id="'+d[0]+'">'+d[1]+'</button>').join('')+'</div>'+
+  '<h4>⚓ Bord an Bord andocken</h4><div class="chipRow">'+BOARD_TARGETS.map(t=>
+   '<button class="chip" data-act="boardGo" data-id="'+t.id+'">⚓ '+t.name+'</button>').join('')+'</div>'+
   '<h4>Planeten</h4><div class="chipRow">'+PLANETS.map(p=>
    '<button class="chip" data-act="flyV20" data-id="'+p.id+'"><span style="color:'+p.css+'">●</span> '+p.name+'</button>'
   ).join('')+'</div>'+
@@ -12426,6 +12441,7 @@ function renderCockpitBtns(){
   '<button type="button" class="cockpitBtn" data-ck="deck"'+(locked?' disabled':'')+'>◎ An Deck</button>'+
   '<button type="button" class="cockpitBtn" data-ck="rooms">▦ 2D-Räume</button>'+
   '<button type="button" class="cockpitBtn" data-ck="crew">💬 Crew</button>'+
+  '<button type="button" class="cockpitBtn" data-ck="board"'+(locked?' disabled':'')+'>⚓ Bord an Bord</button>'+
   '<button type="button" class="cockpitBtn dark" data-ck="land">'+landLabel+'</button>'+
   '<button type="button" class="cockpitBtn dark" data-ck="brandt">R.Brandt Free Flight ↗</button>';
  const tg=$('cockpitTargets');
@@ -12434,6 +12450,8 @@ function renderCockpitBtns(){
  const chip=(act,id,label,col)=>'<button type="button" class="cockpitChip" data-ck="'+act+
   '" data-id="'+id+'" style="background:'+col+'">'+label+'</button>';
  tg.innerHTML=
+  '<h4>⚓ Bord an Bord andocken</h4>'+
+  BOARD_TARGETS.map(t=>chip('board',t.id,'⚓ '+t.name,t.col)).join('')+
   '<h4>Station &amp; Inseln</h4>'+
   chip('go','station','◎ Raumstation','#8fd3ff')+chip('go','kristall','◆ Kristallinsel','#fff3c4')+
   chip('go','urwald','❀ Urwaldinsel','#a7f2c3')+chip('go','schmiede','▲ Schmiedeinsel','#f2c3a7')+
@@ -12645,6 +12663,7 @@ $('cockpitDash').addEventListener('click',e=>{
  else if(act==='deck'){closeCockpit();toDeck();}
  else if(act==='rooms'){closeCockpit();openShipWalk(0);}
  else if(act==='crew'){closeCockpit();openCrewList();}
+ else if(act==='board'){cockpit.targets=false;if(id)boardGo(id);else{closeCockpit();openBoardMenu();}}
  else if(act==='brandt'){window.open(ACCESS_LINKS[0].url,'_blank','noopener');}
  else if(act==='land'){
   if(G.orbit){const oid=G.orbit.id;closeCockpit();landOn(oid);}
@@ -12653,6 +12672,175 @@ $('cockpitDash').addEventListener('click',e=>{
   else{closeCockpit();exitShip();}
  }
 });
+
+/* ---------- V22 Bord an Bord: andocken, an Bord gehen, Crew, Handel, Missionen ---------- */
+const RES_LABEL={holz:'Holz',stein:'Stein',eisen:'Eisen',gold:'Gold',nahrung:'Nahrung'};
+const BOARD_TARGETS=[
+ {id:'alien1',name:'Händlerschiff „Silberwind“',kind:'ship',col:'#c0c8d8',
+  desc:'Silberner Rumpf, goldener Ring: Die Silberwind handelt zwischen den Inseln und den Sternen.',
+  crew:[
+   {name:'Kapitänin Sora',role:'Kurs & Handel',col:'#94a3b8',hi:'Willkommen an Bord der Silberwind. Bord an Bord, wie es sich gehört – Schleuse zu, Tee steht bereit.',
+    qa:[['Wohin fahrt ihr?','Von Heidelberg über Athen bis zu den drei Inseln. Wer ehrlich handelt, darf überall andocken.'],
+        ['Was braucht ihr gerade?','Nahrung für die Mannschaft und Holz für Reparaturen. Dafür zahlen wir faire Spiel-Coins.']]},
+   {name:'Händler Zor',role:'Fracht & Preise',col:'#f59e0b',hi:'Zor kennt jeden Preis zwischen Steinzeit und Sternenzeit. Schau dir meine Angebote an.',
+    qa:[['Gibt es Rabatt?','Für Freunde der Silberwind immer. Bring Rohstoffe, nimm Coins – oder umgekehrt.'],
+        ['Was ist deine beste Ware?','Eisen aus der Schmiedeinsel. Knapp, ehrlich, gut.']]},
+   {name:'Technikerin Pell',role:'Maschinen',col:'#38bdf8',hi:'Der Ring summt, die Schleuse hält. Wenn etwas klappert, bin ich schon unterwegs.',
+    qa:[['Ist das Schiff sicher?','Sicher wie ein Hafen bei Windstille. Unsere Andockklammern halten jedes Wetter aus.'],
+        ['Kann ich helfen?','Bring Nahrung für die Crew, dann läuft hier alles doppelt so rund.']]}],
+  trade:[{give:'holz',giveN:5,coins:28},{coins:30,get:'eisen',getN:2}],
+  mission:{text:'Bring 4 Nahrung für die Mannschaft der Silberwind',res:'nahrung',n:4,reward:60}},
+ {id:'alien2',name:'Forscherschiff „Neugier“',kind:'ship',col:'#9fd8c8',
+  desc:'Grünlich schimmernd und voller Messgeräte: Die Neugier kartiert Sterne, Inseln und alte Wege.',
+  crew:[
+   {name:'Forscherin Lian',role:'Sterne & Karten',col:'#34d399',hi:'An Bord der Neugier wird jede Frage ernst genommen. Was hast du draußen gesehen?',
+    qa:[['Was erforscht ihr?','Die Wege zwischen Heidelberg, Athen, Steinzeit und den Element-Planeten. Alles hängt zusammen.'],
+        ['Was fehlt euch?','Eisen für neue Messgeräte. Wer welches bringt, bekommt Coins und unseren Dank.']]},
+   {name:'Kartograf Tem',role:'Wege & Inseln',col:'#a78bfa',hi:'Ich zeichne, was andere nur ahnen: Kristallinsel, Urwaldinsel, Schmiedeinsel – ein Dreieck aus Licht.',
+    qa:[['Kennst du die drei Inseln?','Jede Bucht, jeden Lichtstrahl. Die Portale verbinden sie wie Perlen an einer Schnur.'],
+        ['Ein Tipp für mich?','Undiscovered Orte bleiben Fragezeichen, bis du sie selbst betrittst. So soll es sein.']]},
+   {name:'Botanikerin Ivo',role:'Pflanzen & Proben',col:'#84cc16',hi:'Vom Urwald bis zum Weihnachtsmarkt: Ich sammle Samen aus allen Epochen.',
+    qa:[['Was wächst an Bord?','Kräuter, junge Bäume, ein bisschen Hoffnung. Erde und Wasser, mehr braucht es nicht.'],
+        ['Handelst du auch?','Stein gegen Coins, Coins gegen Goldstaub für die Forschung. Fair und ohne Eile.']]}],
+  trade:[{give:'stein',giveN:5,coins:26},{coins:36,get:'gold',getN:1}],
+  mission:{text:'Bring 2 Eisen für die Messgeräte der Neugier',res:'eisen',n:2,reward:80}},
+ {id:'alien3',name:'Nomadenschiff „Weite“',kind:'ship',col:'#d8b48f',
+  desc:'Warm, hölzern, voller Lieder: Die Weite zieht langsam durchs All und nimmt jeden Gastfreundlichen mit.',
+  crew:[
+   {name:'Älteste Runa',role:'Geschichten & Rat',col:'#d97706',hi:'Setz dich, Reisender. An Bord der Weite zählt nicht, woher du kommst, sondern wohin dein Herz will.',
+    qa:[['Erzähl mir etwas','Sieben Ringe, ein Licht – so beginnt jede gute Geschichte. Eric und Christine kennen den Rest.'],
+        ['Was braucht die Weite?','Holz für neue Kabinen. Wer hilft zu bauen, gehört zur Familie.']]},
+   {name:'Sänger Jaro',role:'Lieder & Trommel',col:'#f472b6',hi:'♪ Bord an Bord, Hand in Hand, wir segeln durch das Sternenland ♪ – sing mit!',
+    qa:[['Noch ein Lied?','♪ Von Heidelberg bis Athen, der Wind wird uns schon tragen ♪'],
+        ['Singst du auch auf See?','Auf jedem Schiff, an jedem Hafen. Die Crew der Universal One kennt meine Strophen.']]},
+   {name:'Wächterin Nia',role:'Schleuse & Sicherheit',col:'#64748b',hi:'Ich prüfe jede Andockung zweimal. Freundlich, aber gründlich – so bleibt die Weite sicher.',
+    qa:[['Ist Andocken gefährlich?','Nicht bei uns. Langsam annähern, Klammern zu, Schleuse auf. Bord an Bord eben.'],
+        ['Darf ich wiederkommen?','Jederzeit. Die Schleuse kennt dein Schiff schon.']]}],
+  trade:[{give:'nahrung',giveN:6,coins:30},{coins:24,get:'holz',getN:5}],
+  mission:{text:'Bring 6 Holz für neue Kabinen auf der Weite',res:'holz',n:6,reward:55}},
+ {id:'station',name:'Raumstation · Universal',kind:'station',col:'#8fd3ff',
+  desc:'Die Station über der Welt: Andockschleuse, Aussicht, Konsolen – und eine Crew, die jeden Flug kennt.',
+  crew:[
+   {name:'Stationsleiterin Vey',role:'Station & Flüge',col:'#38bdf8',hi:'Willkommen auf der Station. Von hier siehst du Heidelberg, Athen, Steinzeit und die drei Inseln als Lichter.',
+    qa:[['Was macht die Station?','Wir steuern Andockschleusen, Flüge und die 2D-Räume. Und wir passen auf alle Schiffe auf.'],
+        ['Was wird gebraucht?','Stein für den Ausbau der Aussichtsplattform. Dafür gibt es Coins aus der Stationskasse.']]},
+   {name:'Dockmeister Orin',role:'Andockschleuse',col:'#fbbf24',hi:'Klammern, Schleuse, Druckausgleich – bei mir dockt jedes Schiff sanft an. Auch deins.',
+    qa:[['Wie docke ich richtig an?','Langsam annähern, Ziel wählen, Autopilot macht den Rest. Dann Bord an Bord rübergehen.'],
+        ['Und zurück?','Ablegen-Knopf drücken, Schleuse öffnet sich, du bist wieder an Deck der Universal One.']]},
+   {name:'Funkerin Sela',role:'Funk & Nachrichten',col:'#c084fc',hi:'Ich höre alle Schiffe: Silberwind, Neugier, Weite. Jeder Gruß kommt bei mir vorbei.',
+    qa:[['Gibt es Neuigkeiten?','Die Crew singt, die Planeten leuchten, und auf dem goldenen Planeten warten die Coachings.'],
+        ['Handel auf der Station?','Gold gegen Coins, Coins gegen Nahrung für lange Flüge. Alles Spiel-Coins, alles fair.']]}],
+  trade:[{give:'gold',giveN:1,coins:42},{coins:20,get:'nahrung',getN:6}],
+  mission:{text:'Bring 5 Stein für die Aussichtsplattform der Station',res:'stein',n:5,reward:70}}
+];
+function boardTarget(id){return BOARD_TARGETS.find(t=>t.id===id)||BOARD_TARGETS[0];}
+function boardMissionKey(id){return 'boardmission_'+id+'_'+planetDayKey();}
+function boardState(){
+ return {target:G.board||null,
+  visited:BOARD_TARGETS.filter(t=>S.discoveries.includes('board_'+t.id)).map(t=>t.id),
+  missionsDone:S.discoveries.filter(x=>x.startsWith('boardmission_')).length,
+  missionToday:BOARD_TARGETS.filter(t=>S.discoveries.includes(boardMissionKey(t.id))).map(t=>t.id)};
+}
+function openBoardMenu(){
+ const locked=!S.ship.unlocked;
+ openSheet('⚓ Bord an Bord · Andocken',
+  '<p class="muted">Nähere dich einem fremden Schiff oder der Raumstation, docke Bord an Bord an, '+
+  'geh an Bord, triff die Crew, handle und erledige Missionen. Danach legst du wieder ab und kehrst '+
+  'auf die Universal One zurück. Alles mit Spiel-Coins.</p>'+
+  (locked?'<div class="shipNote">Raumschiff noch gesperrt: '+completedQuests()+
+   '/3 Aufträge · '+fmt(S.coins)+'/120 Coins.</div>':'')+
+  BOARD_TARGETS.map(t=>{
+   const visited=S.discoveries.includes('board_'+t.id);
+   const done=S.discoveries.includes(boardMissionKey(t.id));
+   return '<button type="button" class="crewAsk" data-act="boardGo" data-id="'+t.id+'">'+
+    '<b style="color:'+t.col+'">● '+esc(t.name)+'</b>'+(visited?' · besucht':'')+
+    '<br><small>'+esc(t.desc)+'</small>'+
+    '<br><small>Crew: '+t.crew.map(c=>esc(c.name)).join(' · ')+
+    ' · Mission: '+(done?'✓ heute erledigt':'offen · '+t.mission.reward+' Coins')+'</small></button>';
+  }).join('')+
+  '<p><button class="pillBtn" data-act="shipAccess">🚀 Zurück ins Cockpit</button></p>');
+}
+function boardGo(id){
+ const t=boardTarget(id);
+ if(!tryUnlockShip())return false;
+ G.flight={dest:{id:'board_'+t.id,name:t.name},t:0,dur:5,kind:'board:'+t.id};
+ S.stats.flights++;questEvent('fly');save();closeSheet();
+ toast('Annäherung Bord an Bord: '+t.name+' …',3800);
+ if(player.zone==='world')teleport(IX+32,IZ,'interior',0,Math.PI/2);
+ cockpit.dest=G.flight.dest;cockpit.targets=false;openCockpit('fly');
+ cockpitStatus('Bord an Bord: <b>'+esc(t.name)+'</b> · Andockklammern bereit');
+ return true;
+}
+function openBoardPanel(id){
+ const t=boardTarget(id);G.board=t.id;
+ if(!S.discoveries.includes('board_'+t.id)){S.discoveries.push('board_'+t.id);save();}
+ const done=S.discoveries.includes(boardMissionKey(t.id));
+ const have=t.mission.res?(S.resources[t.mission.res]||0):0;
+ openSheet('⚓ An Bord · '+t.name,
+  '<div class="crewPanel"><div class="crewBubble">Andockschleuse geschlossen, Druckausgleich fertig – '+
+  'du bist an Bord. '+esc(t.desc)+'</div></div>'+
+  '<h4>Crew treffen</h4>'+
+  t.crew.map((c,i)=>'<button type="button" class="crewAsk" data-act="boardCrew" data-id="'+t.id+':'+i+'">'+
+   '<span style="color:'+c.col+'">●</span> <b>'+esc(c.name)+'</b> · '+esc(c.role)+
+   '<br><small>'+esc(c.hi)+'</small></button>').join('')+
+  '<h4>Handel · nur Spiel-Coins</h4>'+
+  t.trade.map((o,i)=>{
+   const label=o.give?('Gib '+o.giveN+' '+RES_LABEL[o.give]+' → +'+o.coins+' Coins'+
+     ' <small>(du hast '+(S.resources[o.give]||0)+')</small>')
+    :('Zahle '+o.coins+' Coins → +'+o.getN+' '+RES_LABEL[o.get]);
+   return '<button type="button" class="crewAsk" data-act="boardTrade" data-id="'+t.id+':'+i+'">'+label+'</button>';
+  }).join('')+
+  '<h4>Mission</h4>'+
+  '<button type="button" class="crewAsk" data-act="boardMission" data-id="'+t.id+'"'+(done?' disabled':'')+'>'+
+  (done?'✓ Mission heute erledigt':esc(t.mission.text)+' · Belohnung '+t.mission.reward+' Coins'+
+   ' <small>(du hast '+have+' '+RES_LABEL[t.mission.res]+')</small>')+'</button>'+
+  '<div class="shipRooms">'+
+  '<button type="button" class="shipRoomBtn" data-act="boardReturn">◎ Ablegen<small>Zurück zur Universal One</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="boardMenu">⚓ Weiter andocken<small>Andere Schiffe &amp; Station</small></button></div>');
+}
+function openBoardCrew(tid,idx,topic){
+ const t=boardTarget(tid),c=t.crew[Number(idx)]||t.crew[0];
+ const answer=(typeof topic==='number'&&topic>=0&&c.qa[topic])?c.qa[topic][1]:c.hi;
+ openSheet('💬 '+c.name+' · '+t.name,
+  '<div class="crewPanel"><div class="crewBubble"><b>'+esc(c.name)+'</b> · '+esc(c.role)+
+  '<br>'+esc(answer)+'</div></div>'+
+  c.qa.map((q,i)=>'<button type="button" class="crewAsk" data-act="boardAsk" data-id="'+
+   t.id+':'+t.crew.indexOf(c)+':'+i+'">'+esc(q[0])+'</button>').join('')+
+  '<button type="button" class="crewAsk" data-act="boardPanel" data-id="'+t.id+'">← Zurück an Bord</button>');
+}
+function boardTrade(tid,idx){
+ const t=boardTarget(tid),o=t.trade[Number(idx)];if(!o)return;
+ if(o.give){
+  if((S.resources[o.give]||0)<o.giveN){toast('Nicht genug '+RES_LABEL[o.give]+' ('+(S.resources[o.give]||0)+' / '+o.giveN+')');return;}
+  S.resources[o.give]-=o.giveN;save();addCoins(o.coins,'Handel '+t.name);
+ }else{
+  if(!spendCoins(o.coins))return;
+  S.resources[o.get]=(S.resources[o.get]||0)+o.getN;save();
+  toast('+'+o.getN+' '+RES_LABEL[o.get]+' · Handel '+t.name);
+ }
+ questEvent('trade');save();openBoardPanel(t.id);
+}
+function boardMission(tid){
+ const t=boardTarget(tid),key=boardMissionKey(t.id);
+ if(S.discoveries.includes(key)){toast('Mission heute schon erledigt');return;}
+ if((S.resources[t.mission.res]||0)<t.mission.n){
+  toast('Mission braucht '+t.mission.n+' '+RES_LABEL[t.mission.res]+
+   ' – du hast '+(S.resources[t.mission.res]||0),4200);return;}
+ S.resources[t.mission.res]-=t.mission.n;
+ S.discoveries.push(key);
+ G.energy=clamp(G.energy+20,0,100);updateStatusHud();save();
+ addCoins(t.mission.reward,'Bord-Mission '+t.name);
+ toast('Mission erledigt an Bord · Energie +20',4200);
+ openBoardPanel(t.id);
+}
+function boardReturn(){
+ const wasStation=G.board==='station';G.board=null;closeSheet();
+ if(wasStation||player.zone==='station'){leaveStation(true);return true;}
+ player.mode='walk';teleport(DX,DZ,'deck',DECK_Y+0.05);
+ toast('Abgelegt · zurück an Deck der Universal One');
+ return true;
+}
+
 /* Crew-Chatfenster: alle an Bord, Dialog mit Antworten/Auswahl */
 function openCrewList(){
  openSheet('💬 Crew an Bord · reden',
@@ -12716,10 +12904,10 @@ addInteract(STX,STZ-9,6,'Aussicht & Konsolen',()=>openSheet('Raumstation · Auss
 addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
  ()=>player.zone==='station');
 {const b=$('shipAccessBtn');if(b)b.onclick=()=>enterCockpit();}
-window.__U20=window.__U21={version:21,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21=window.__U22={version:22,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
-  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open}})};
+  shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState()})};
 
 window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
 window.__U17={
