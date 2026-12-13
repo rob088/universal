@@ -348,6 +348,62 @@ button{font:inherit;color:inherit;cursor:pointer}
 .packCard{border:3px solid #123a6d;border-radius:16px;padding:14px 8px;text-align:center;background:linear-gradient(180deg,#fff,#dff3ff);color:#123a6d;box-shadow:3px 3px 0 rgba(18,58,109,.4)}
 .packCard .ic{font-size:30px;display:block}.packCard .rar{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 
+
+/* Cockpit wie Free-Flight-Preview, Comic-Panels, eigene Crew */
+#cockpitScreen{position:fixed;inset:0;z-index:45;display:none;background:#04050b;overflow:hidden}
+#cockpitScreen.on{display:block}
+#cockpitCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cockpitTop{position:absolute;top:calc(10px + var(--sat));left:0;right:0;text-align:center;pointer-events:none;padding:0 54px}
+#cockpitTop h2{font-family:"Philosopher",serif;margin:0;color:#D8C38A;font-size:clamp(19px,5.4vw,30px);
+ letter-spacing:.14em;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+#cockpitTop p{margin:2px 0 0;color:#8fd3ff;font-size:12.5px;font-weight:750;letter-spacing:.18em;text-transform:uppercase}
+#cockpitClose{position:absolute;top:calc(10px + var(--sat));right:calc(12px + var(--sar));width:44px;height:44px;
+ border:3px solid #000;border-radius:14px;background:#D8C38A;color:#04050b;font-size:19px;font-weight:900;
+ box-shadow:3px 3px 0 #000;z-index:3}
+#cockpitDash{position:absolute;left:calc(10px + var(--sal));right:calc(10px + var(--sar));
+ bottom:calc(10px + var(--sab));background:rgba(4,5,11,.88);border:3.5px solid #000;outline:2px solid #D8C38A;
+ border-radius:20px;padding:10px 12px 12px;box-shadow:5px 5px 0 rgba(0,0,0,.55)}
+#cockpitStatus{color:#8fd3ff;font-weight:800;font-size:14px;text-align:center;margin-bottom:8px}
+#cockpitStatus b{color:#D8C38A;font-family:"Philosopher",serif;letter-spacing:.06em}
+.cockpitRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cockpitBtn{border:3px solid #000;border-radius:14px;padding:11px 14px;font-weight:900;cursor:pointer;
+ background:#8fd3ff;color:#04050b;box-shadow:3px 3px 0 #000}
+.cockpitBtn.gold{background:#D8C38A}.cockpitBtn.dark{background:#16283f;color:#eaf2ff;outline:1.5px solid #8fd3ff}
+.cockpitBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.cockpitBtn:disabled{opacity:.45}
+#cockpitTargets{display:none;margin-top:9px;max-height:30dvh;overflow-y:auto;touch-action:pan-y}
+#cockpitTargets.on{display:block}
+#cockpitTargets h4{margin:8px 2px 5px;color:#D8C38A;font-family:"Philosopher",serif;letter-spacing:.1em;font-size:13px}
+.cockpitChip{border:2.5px solid #000;border-radius:999px;padding:8px 12px;margin:0 5px 7px 0;font-weight:850;cursor:pointer;box-shadow:2px 2px 0 #000}
+.crewPanel{border:4px solid #000;border-radius:18px;background:linear-gradient(180deg,#7fb6d9,#cfeaf7 62%,#e8d9b8);
+ padding:14px;color:#10233f;box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+.crewHead{display:flex;gap:11px;align-items:center;margin-bottom:10px}
+.crewFace{width:54px;height:54px;border-radius:50%;border:3.5px solid #000;display:flex;align-items:center;
+ justify-content:center;font-size:24px;font-weight:900;color:#fff;text-shadow:1.5px 1.5px 0 #000;flex:none}
+.crewBubble{position:relative;background:#fff;border:3.5px solid #000;border-radius:22px;padding:12px 15px;
+ font-weight:700;line-height:1.45;margin:8px 0 8px 18px}
+.crewBubble::before{content:"";position:absolute;left:-17px;top:20px;border:9px solid transparent;border-right-color:#000}
+.crewBubble::after{content:"";position:absolute;left:-11px;top:21px;border:8px solid transparent;border-right-color:#fff}
+.crewBubble.me{background:#fff3c4;margin-left:44px}
+.crewAsk{display:block;width:100%;text-align:left;border:3px solid #000;border-radius:14px;background:#fff;
+ color:#10233f;font-weight:850;padding:11px 13px;margin:8px 0;box-shadow:3px 3px 0 #000;cursor:pointer}
+.crewAsk:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+
+/* Comicfiguren ueberall + Tutorial/Intro-Panels */
+.selCard canvas{width:52px;height:62px;display:block;margin:0 auto 2px}
+#tutorialCard{border:4px solid #000;border-radius:22px;background:#fff;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+#tutorialCard::before{content:"";position:absolute;left:44px;bottom:-17px;border:9px solid transparent;border-top-color:#000}
+#tutorialCard::after{content:"";position:absolute;left:45px;bottom:-11px;border:8px solid transparent;border-top-color:#fff}
+#tutorialCheck{border:3.5px solid #000;background:#ffd94d;color:#10233f}
+.introSlide{border:6px solid #000;box-shadow:inset 0 0 0 4px #fff}
+.introAct{margin-top:18px;border:4px solid #000;border-radius:999px;background:#fff;color:#10233f;
+ font-size:17px;font-weight:950;padding:13px 22px;box-shadow:4px 4px 0 #000;cursor:pointer}
+.introAct:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.introAct.done{background:#bbf7d0}
+.introEls{display:flex;gap:10px;margin-top:16px}
+.introEls button{width:56px;height:56px;border-radius:50%;border:3.5px solid #000;font-size:24px;
+ color:#fff;box-shadow:3px 3px 0 #000;cursor:pointer}
+.introEls button.done{outline:4px solid #fff;transform:scale(1.12)}
 .cityRes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .cityRes span{background:#1e3a5f;color:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}
 .cityCanvas{width:100%;height:auto;display:block;border-radius:16px;border:3px solid #173a2a;box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:manipulation;background:#79b657}
@@ -492,8 +548,21 @@ button{font:inherit;color:inherit;cursor:pointer}
   var b=document.createElement('button');
   b.type='button';b.className='selCard';b.dataset.id=c[0];
   b.setAttribute('aria-label',c[1]+' auswählen');
-  b.innerHTML='<div class="dot" style="background:'+c[4]+'"></div><div class="nm">'+c[1]+
+  b.innerHTML='<canvas width="104" height="124"></canvas><div class="nm">'+c[1]+
    '</div><div class="rl">'+c[2]+'</div>';
+  (function(cv,col){var g=cv.getContext('2d');
+   g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(52,116,26,6,0,0,7);g.fill();
+   g.strokeStyle='#000';g.lineWidth=5;g.lineCap='round';
+   g.beginPath();g.moveTo(44,84);g.lineTo(38,112);g.moveTo(60,84);g.lineTo(66,112);g.stroke();
+   g.fillStyle=col.indexOf('gradient')>=0?'#7c3aed':col;
+   g.beginPath();g.roundRect(30,48,44,42,13);g.fill();g.lineWidth=4;g.stroke();
+   g.fillStyle='#16283f';g.fillRect(30,48,44,12);
+   g.fillStyle='#D8C38A';g.fillRect(30,60,44,4);
+   g.fillStyle='#e9b98d';g.beginPath();g.arc(52,32,19,0,7);g.fill();g.stroke();
+   g.fillStyle='#4a3220';g.beginPath();g.arc(52,26,19,Math.PI,0);g.fill();
+   g.fillStyle='#10233f';g.beginPath();g.arc(45,33,2.6,0,7);g.arc(59,33,2.6,0,7);g.fill();
+   g.strokeStyle='#9d4a4a';g.lineWidth=3;g.beginPath();g.arc(52,39,7,0.3,2.8);g.stroke();
+  })(b.querySelector('canvas'),c[4]);
   b.onclick=function(){pick(c[0],c[0]==='custom')};
   wrap.appendChild(b);
  });
@@ -523,7 +592,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="introKicker">Willkommen</div>
   <h2>Universal V17</h2>
   <p>Heidelberg, Athen, Steinzeit und die Sterne – eine Welt, viele Epochen. Deine Figur bleibt überall dieselbe.</p>
-  <div class="introChips"><span>Heidelberg</span><span>Athen</span><span>Steinzeit</span><span>Sterne</span></div>
+  <div class="introChips"><span>Heidelberg</span><span>Athen</span><span>Steinzeit</span><span>Sterne</span></div><button type="button" class="introAct" data-intro="next">Tippen: Los geht es →</button>
  </div>
  <div class="introSlide s2">
   <div class="introArt"><div class="introRing r3"></div><div class="introRing r2"></div><div class="introRing r1"></div><div class="introIcon">✦</div></div>
@@ -557,6 +626,19 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button id="introPrev" class="introBtn" type="button">Zurück</button>
   <div id="introDots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
   <button id="introNext" class="introBtn" type="button">Weiter</button>
+ </div>
+</section>
+
+
+<!-- Cockpit: direkt im Raumschiff, Free-Flight-Farben, Comic-Rahmen -->
+<section id="cockpitScreen" aria-label="Raumschiff-Cockpit">
+ <canvas id="cockpitCv"></canvas>
+ <div id="cockpitTop"><h2>Universal One</h2><p>Cockpit · Free Flight</p></div>
+ <button id="cockpitClose" type="button" aria-label="Cockpit schließen">✕</button>
+ <div id="cockpitDash">
+  <div id="cockpitStatus">Bereit</div>
+  <div class="cockpitRow" id="cockpitBtns"></div>
+  <div id="cockpitTargets"></div>
  </div>
 </section>
 
@@ -823,11 +905,11 @@ const DEFAULT_SAVE=()=>({
  missionIdx:0,missionCount:0,missionsDone:0,
  quests:{},discoveries:[],crystals:[],
  resources:{nahrung:12,holz:10,stein:6,eisen:0,gold:0},
- city:{era:0,buildings:[]},
+ city:{era:0,buildings:[]},activeCity:'steinzeit',cities:{steinzeit:{era:0,buildings:[]},heidelberg:{era:3,buildings:[]},athen:{era:2,buildings:[]}},
  ship:{unlocked:false,name:'Wellenläufer',hull:'#7c4a21',sail:'#f5e9c8',emblem:'✦',harbor:'hd'},
  car:{paint:'#2563eb',rims:'silber',spoiler:false,neon:'#22d3ee',plate:'HD-U 17'},
  outfit:'alltag',outfitsOwned:['alltag'],
- settings:{minimap:true,weather:true,dayNight:true,ads:true,music:true,musicVol:0.35},
+ settings:{minimap:true,weather:true,dayNight:true,ads:true,music:true,musicVol:0.35,radio:0},
  shop:{weapons:[],runes:[],companions:[],companion:null,weapon:null,premium:{}},
  pos:{x:0,z:18,place:'heidelberg'},waypoint:null,
  stats:{casts:0,combos:0,sails:0,flights:0,gathered:0},storySeen:false,introSeen:false,missionV:2,
@@ -899,12 +981,25 @@ function sanitizeSave(raw){
  if(Array.isArray(raw.crystals))out.crystals=raw.crystals.filter(x=>typeof x==='string').slice(0,500);
  if(raw.resources)for(const k of Object.keys(d.resources))out.resources[k]=num(raw.resources[k],d.resources[k],0,99999);
  if(raw.city&&typeof raw.city==='object'){
-  out.city.era=Math.round(num(raw.city.era,0,0,2));
+  out.city.era=Math.round(num(raw.city.era,0,0,4));
   if(Array.isArray(raw.city.buildings)){const seen=new Set();
    out.city.buildings=raw.city.buildings
     .filter(b=>b&&BUILDINGS.some(d=>d.id===b.type)&&Number.isFinite(b.plot)&&b.plot>=0&&b.plot<12&&!seen.has(b.plot)&&seen.add(b.plot))
     .map(b=>({type:b.type,plot:Math.round(b.plot),level:Math.round(num(b.level,1,1,3))})).slice(0,12);}
  }
+ if(raw.cities&&typeof raw.cities==='object'){
+  for(const cid of ['steinzeit','heidelberg','athen']){
+   const c=raw.cities[cid];if(!c||typeof c!=='object')continue;
+   const seen2=new Set();
+   out.cities[cid]={era:Math.round(num(c.era,out.cities[cid].era,0,4)),
+    buildings:Array.isArray(c.buildings)?c.buildings
+     .filter(b=>b&&BUILDINGS.some(d=>d.id===b.type)&&Number.isFinite(b.plot)&&b.plot>=0&&b.plot<12&&!seen2.has(b.plot)&&seen2.add(b.plot))
+     .map(b=>({type:b.type,plot:Math.round(b.plot),level:Math.round(num(b.level,1,1,3))})).slice(0,12):[]};
+  }
+ }
+ out.activeCity=['steinzeit','heidelberg','athen'].includes(raw.activeCity)?raw.activeCity:'steinzeit';
+ if(!raw.cities&&raw.city)out.cities.steinzeit={era:out.city.era,buildings:out.city.buildings};
+ out.city=out.cities[out.activeCity];
  if(raw.ship&&typeof raw.ship==='object'){
   out.ship.unlocked=!!raw.ship.unlocked;
   out.ship.name=str(raw.ship.name,d.ship.name).slice(0,24);
@@ -921,8 +1016,9 @@ function sanitizeSave(raw){
  }
  out.outfit=str(raw.outfit,'alltag');
  if(Array.isArray(raw.outfitsOwned))out.outfitsOwned=raw.outfitsOwned.filter(x=>typeof x==='string');
- if(raw.settings){for(const k of Object.keys(d.settings))if(k!=='musicVol')out.settings[k]=raw.settings[k]!==false;
-  out.settings.musicVol=num(raw.settings.musicVol,0.35,0,1);}
+ if(raw.settings){for(const k of Object.keys(d.settings))if(k!=='musicVol'&&k!=='radio')out.settings[k]=raw.settings[k]!==false;
+  out.settings.musicVol=num(raw.settings.musicVol,0.35,0,1);
+  out.settings.radio=clamp(Math.round(num(raw.settings.radio,0,0,3)),0,3);}
  if(raw.shop&&typeof raw.shop==='object'){
   const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,40):[];
   out.shop.weapons=arr(raw.shop.weapons);out.shop.runes=arr(raw.shop.runes);
@@ -1029,14 +1125,14 @@ const BUILDINGS=[
  {id:'lager',name:'Lager',era:0,cost:{holz:10},desc:'Vorräte sicher verstaut.'},
  {id:'feld',name:'Feld',era:0,cost:{holz:4},desc:'Nahrung aus eigener Ernte.'},
  {id:'schmiede',name:'Schmiede',era:1,cost:{holz:8,stein:12,eisen:4},desc:'Eisen wird zu Werkzeug.'},
- {id:'tempel',name:'Tempel',era:1,cost:{stein:20,gold:2},desc:'Ruhe und Chakra für alle.'},
- {id:'markt',name:'Markt',era:1,cost:{holz:14,stein:8},desc:'Handel blüht auf.'},
- {id:'mauer',name:'Stadtmauer',era:1,cost:{stein:18,holz:6},desc:'Mauer mit zwei Türmen.'},
- {id:'haus',name:'Stadthaus',era:2,cost:{stein:16,eisen:6},desc:'Modernes Wohnen am Platz.'},
- {id:'werkstatt',name:'Werkstatt',era:2,cost:{stein:12,eisen:10},desc:'Garage und Technik.'},
- {id:'turm',name:'Aussichtsturm',era:2,cost:{stein:24,eisen:8,gold:3},desc:'Blick über alle Inseln.'}
+ {id:'tempel',name:'Tempel',era:2,cost:{stein:20,gold:2},desc:'Ruhe und Chakra für alle.'},
+ {id:'markt',name:'Markt',era:2,cost:{holz:14,stein:8},desc:'Handel blüht auf.'},
+ {id:'mauer',name:'Stadtmauer',era:2,cost:{stein:18,holz:6},desc:'Mauer mit zwei Türmen.'},
+ {id:'haus',name:'Stadthaus',era:3,cost:{stein:16,eisen:6},desc:'Modernes Wohnen am Platz.'},
+ {id:'werkstatt',name:'Werkstatt',era:3,cost:{stein:12,eisen:10},desc:'Garage und Technik.'},
+ {id:'turm',name:'Aussichtsturm',era:4,cost:{stein:24,eisen:8,gold:3},desc:'Blick über alle Inseln.'}
 ];
-const ERAS=['Steinzeit','Antike','Moderne'];
+const ERAS=['Steinzeit','Bronzezeit','Antike','Moderne','Sternenzeit'];
 const OUTFITS=[
  {id:'alltag',name:'Alltag',cost:0,tint:null,desc:'Deine vertraute Kleidung.'},
  {id:'segler',name:'Segler',cost:60,tint:0xbfdbfe,desc:'Blau-weiß, bereit für Wind.'},
@@ -1055,7 +1151,9 @@ const PREMIUM_ADS=[
  {id:'own_server',icon:'⌂',name:'Eigener Server · bis 10 Leute',coins:699,
   desc:'Deine eigene Welt für dich und bis zu 9 Freunde – nur mit Einladung.'},
  {id:'online_mode',icon:'◎',name:'Online-Modus',coins:499,
-  desc:'Gemeinsam segeln, bauen und zu den Planeten fliegen.'}
+  desc:'Gemeinsam segeln, bauen und zu den Planeten fliegen.'},
+ {id:'friends',icon:'💬',name:'Mit Freunden spielen · 899 Coins/Monat',coins:899,
+  desc:'Bald verfügbar: eigene Welt mit Freunden, nur Spiel-Coins, kein echtes Geld, kein echtes Abo.'}
 ];
 const WEAPONS=[
  {id:'elementklinge',icon:'⚔',name:'Elementklinge',coins:180,speed:1.15,
@@ -7476,8 +7574,8 @@ function cityAfford(c){return Object.entries(c).every(([k,v])=>(S.resources[k]||
 function cityPay(c){for(const [k,v] of Object.entries(c))S.resources[k]-=v;}
 function drawCityBuilding(g,b){
  const def=BUILDINGS.find(x=>x.id===b.type);if(!def)return;
- const lvl=b.level||1,eraCol=[0xc9a878,0xf2e8d2,0xdbe4ee][def.era];
- const roofCol=[0x8a6a3d,0xb0603c,0x475569][def.era];
+ const lvl=b.level||1,eraCol=[0xc9a878,0xd9b98a,0xf2e8d2,0xdbe4ee,0xa5f3fc][def.era]||0xdbe4ee;
+ const roofCol=[0x8a6a3d,0x9a6a3d,0xb0603c,0x475569,0x2563eb][def.era]||0x475569;
  addBox(g,0,-0.55,0,7.6,1.4,6.6,0x9a8a74);
  if(b.type==='feld'){
   addBox(g,0,0.25,0,7,0.5,7,0x7a5c33);
@@ -7921,6 +8019,199 @@ function paintFigure(model,p){
  });
  return pal;
 }
+
+/* ================= Comicfiguren: ein Look ueberall =================
+   Auswahl, Welt, Schiff, 2D-Raeume, Stadtbau-Stamm: dieselbe gezeichnete
+   Figur mit Shiva-Farben/Props, dicken Konturen, Laufanimation. */
+const hexCss=h=>'#'+new THREE.Color(h).getHexString();
+function drawComicChar(g,x,footY,h,prof,pose={}){
+ const pal=figurePalette(prof);
+ const main=hexCss(pal.main),dark=hexCss(pal.dark),light=hexCss(pal.light),
+  accent=hexCss(pal.accent),skin=hexCss(pal.skin),hair=hexCss(pal.hair);
+ const walk=pose.walk||0,state=pose.state||'idle',dir=pose.dir||1;
+ const moving=state==='walk'||state==='run';
+ const swing=moving?Math.sin(walk)*h*0.11:0;
+ const bob=moving?Math.abs(Math.sin(walk))*h*0.025:Math.sin((pose.t||0)*2.2)*h*0.008;
+ const bw=prof.build==='schlank'?0.82:prof.build==='kraeftig'?1.22:1;
+ const hipY=footY-h*0.42-bob,shY=footY-h*0.72-bob,headY=footY-h*0.87-bob,headR=h*0.125;
+ g.save();g.translate(x,0);g.scale(dir,1);g.translate(-x,0);
+ g.lineCap='round';g.lineJoin='round';
+ const out=(w)=>{g.lineWidth=w;g.strokeStyle='#000';};
+ /* Schatten */
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();
+ g.ellipse(x,footY+h*0.012,h*0.2,h*0.035,0,0,7);g.fill();
+ /* Prop hinter der Figur: Umhang, Fluegel, Rahmen */
+ if(prof.prop==='cape'){
+  const lift=moving||state==='jump'?h*0.1:0;
+  g.fillStyle=dark;g.beginPath();
+  g.moveTo(x-h*0.13*bw,shY);g.quadraticCurveTo(x-h*0.3*bw,hipY,x-h*0.26*bw-lift,footY-h*0.06);
+  g.quadraticCurveTo(x,footY-h*0.13,x+h*0.26*bw+lift,footY-h*0.06);
+  g.quadraticCurveTo(x+h*0.3*bw,hipY,x+h*0.13*bw,shY);g.closePath();g.fill();out(h*0.018);g.stroke();
+ }
+ if(prof.prop==='wings'){
+  const spread=state==='jump'||pose.ability?1:moving?0.55:0.25;
+  for(const s of[-1,1]){
+   g.fillStyle='#14532d';g.beginPath();
+   g.moveTo(x+s*h*0.08,shY+h*0.04);
+   g.quadraticCurveTo(x+s*h*(0.3+spread*0.22),shY-h*0.2,x+s*h*(0.34+spread*0.3),shY+h*0.02);
+   g.quadraticCurveTo(x+s*h*0.3,shY+h*0.08,x+s*h*(0.3+spread*0.2),shY+h*0.24);
+   g.quadraticCurveTo(x+s*h*0.16,shY+h*0.18,x+s*h*0.08,shY+h*0.3);
+   g.closePath();g.fill();out(h*0.018);g.stroke();
+   g.strokeStyle='#84cc16';g.lineWidth=h*0.014;g.beginPath();
+   g.moveTo(x+s*h*0.1,shY+h*0.08);
+   g.quadraticCurveTo(x+s*h*0.3,shY-h*0.05,x+s*h*(0.32+spread*0.26),shY+h*0.03);g.stroke();
+  }
+ }
+ if(prof.prop==='frame'){
+  g.strokeStyle=accent;g.lineWidth=h*0.028;
+  g.strokeRect(x-h*0.3,footY-h*0.98-bob,h*0.6,h*0.92);
+  g.fillStyle=accent;g.beginPath();
+  g.moveTo(x,footY-h*1.06-bob);g.lineTo(x+h*0.06,footY-h*0.98-bob);
+  g.lineTo(x,footY-h*0.9-bob);g.lineTo(x-h*0.06,footY-h*0.98-bob);g.closePath();g.fill();
+ }
+ /* Beine / Kleid */
+ if(prof.style==='dress'||prof.style==='gown'){
+  g.fillStyle=main;g.beginPath();
+  g.moveTo(x-h*0.13*bw,hipY-h*0.08);
+  g.quadraticCurveTo(x-h*0.3*bw,footY-h*0.1,x-h*0.24*bw+swing*0.4,footY-h*0.02);
+  g.quadraticCurveTo(x,footY+h*0.01,x+h*0.24*bw-swing*0.4,footY-h*0.02);
+  g.quadraticCurveTo(x+h*0.3*bw,footY-h*0.1,x+h*0.13*bw,hipY-h*0.08);
+  g.closePath();g.fill();out(h*0.02);g.stroke();
+  g.fillStyle=accent;g.fillRect(x-h*0.14*bw,hipY-h*0.1,h*0.28*bw,h*0.035);
+ }else{
+  g.strokeStyle=dark;g.lineWidth=h*0.085*bw;
+  const jump=state==='jump';
+  g.beginPath();
+  g.moveTo(x-h*0.08*bw,hipY);g.lineTo(x-h*0.09*bw+swing,jump?footY-h*0.16:footY-h*0.03);
+  g.moveTo(x+h*0.08*bw,hipY);g.lineTo(x+h*0.09*bw-swing,jump?footY-h*0.1:footY-h*0.03);
+  g.stroke();
+  g.fillStyle='#38271a';
+  for(const s of[-1,1]){g.beginPath();
+   g.ellipse(x+s*h*0.09*bw+(s<0?swing:-swing)+h*0.03,
+    (jump?footY-h*(s<0?0.16:0.1):footY-h*0.02),h*0.075,h*0.032,0,0,7);g.fill();
+   out(h*0.014);g.stroke();}
+ }
+ /* Koerper / Uniform */
+ g.fillStyle=main;g.beginPath();
+ g.roundRect(x-h*0.17*bw,shY,h*0.34*bw,hipY-shY+h*0.06,h*0.09);g.fill();
+ out(h*0.022);g.stroke();
+ g.fillStyle=dark;g.beginPath();
+ g.roundRect(x-h*0.17*bw,shY,h*0.34*bw,h*0.1,h*0.05);g.fill();
+ g.fillStyle='#D8C38A';g.fillRect(x-h*0.17*bw,shY+h*0.1,h*0.34*bw,h*0.028);
+ g.beginPath();g.arc(x+h*0.09*bw,shY+h*0.19,h*0.032,0,7);g.fill();
+ out(h*0.012);g.stroke();
+ if(prof.style==='suit'){
+  g.fillStyle='#fff';g.beginPath();
+  g.moveTo(x-h*0.07,shY+h*0.03);g.lineTo(x+h*0.07,shY+h*0.03);
+  g.lineTo(x,hipY);g.closePath();g.fill();
+  g.fillStyle='#7f1d2d';g.fillRect(x-h*0.022,shY+h*0.05,h*0.044,h*0.2);
+ }
+ /* Arme */
+ const armSwing=moving?Math.sin(walk)*h*0.1:0;
+ const cast=state==='cast'||pose.ability,wave=state==='wave';
+ g.strokeStyle=main;g.lineWidth=h*0.075*bw;
+ g.beginPath();
+ g.moveTo(x-h*0.16*bw,shY+h*0.07);
+ g.lineTo(x-h*0.27*bw-armSwing,wave?shY-h*0.16:hipY-h*0.02);
+ g.moveTo(x+h*0.16*bw,shY+h*0.07);
+ g.lineTo(x+h*0.28*bw+armSwing,cast?shY-h*0.14:hipY-h*0.02);
+ g.stroke();
+ g.fillStyle=skin;
+ for(const [hx,hy] of [[x-h*0.27*bw-armSwing,wave?shY-h*0.16:hipY-h*0.02],
+  [x+h*0.28*bw+armSwing,cast?shY-h*0.14:hipY-h*0.02]]){
+  g.beginPath();g.arc(hx,hy,h*0.045,0,7);g.fill();out(h*0.014);g.stroke();}
+ /* Prop in der Hand */
+ const handX=x+h*0.28*bw+armSwing,handY=cast?shY-h*0.14:hipY-h*0.02;
+ if(prof.prop==='staff'||prof.prop==='sensor'){
+  g.strokeStyle='#4a3220';g.lineWidth=h*0.032;g.beginPath();
+  g.moveTo(handX,footY-h*0.04);g.lineTo(handX+h*0.03,shY-h*0.24);g.stroke();
+  if(prof.prop==='staff'){
+   g.fillStyle='#fbbf24';g.beginPath();
+   g.moveTo(handX+h*0.03,shY-h*0.38);g.lineTo(handX+h*0.1,shY-h*0.26);
+   g.lineTo(handX+h*0.03,shY-h*0.15);g.lineTo(handX-h*0.04,shY-h*0.26);
+   g.closePath();g.fill();out(h*0.014);g.stroke();
+  }else{
+   g.fillStyle='#3f3a36';g.beginPath();
+   g.roundRect(handX-h*0.05,shY-h*0.36,h*0.14,h*0.18,h*0.03);g.fill();out(h*0.014);g.stroke();
+   g.fillStyle='#f59e0b';g.beginPath();g.arc(handX+h*0.02,shY-h*0.27,h*0.04,0,7);g.fill();
+  }
+ }
+ if(prof.prop==='bow'){
+  g.strokeStyle='#6e4a2a';g.lineWidth=h*0.03;g.beginPath();
+  g.moveTo(handX+h*0.05,shY-h*0.3);
+  g.quadraticCurveTo(handX+h*0.24,shY+h*0.05,handX+h*0.05,hipY+h*0.12);g.stroke();
+  g.strokeStyle='#e8e0d0';g.lineWidth=h*0.012;g.beginPath();
+  g.moveTo(handX+h*0.05,shY-h*0.3);g.lineTo(handX+h*0.05,hipY+h*0.12);g.stroke();
+ }
+ if(prof.prop==='maya'){
+  const cols=['#38bdf8','#a8a29e','#f97316','#a5f3fc'];
+  cols.forEach((c,i)=>{const a=(pose.t||0)*1.8+i*Math.PI/2;
+   g.fillStyle=c;g.beginPath();
+   g.arc(x+Math.cos(a)*h*0.3,shY+h*0.08+Math.sin(a)*h*0.09,h*0.045,0,7);
+   g.fill();out(h*0.012);g.stroke();});
+  CHAKRA_COLORS.forEach((c,i)=>{
+   g.fillStyle=hexCss(c);g.beginPath();
+   g.arc(x-h*0.24,footY-h*0.18-i*h*0.1,h*0.026,0,7);g.fill();});
+ }
+ /* Kopf + Haar + Gesicht */
+ const hs=prof.hairStyle||'original';
+ if(hs==='lang'||prof.style==='dress'||prof.style==='gown'){
+  g.fillStyle=hair;g.beginPath();
+  g.ellipse(x,headY+h*0.1,headR*1.18,headR*1.75,0,0,7);g.fill();
+  out(h*0.016);g.stroke();
+ }
+ g.fillStyle=skin;g.beginPath();g.arc(x,headY,headR,0,7);g.fill();
+ out(h*0.022);g.stroke();
+ if(hs==='kapuze'||prof.prop==='wings'){
+  g.fillStyle=main;g.beginPath();
+  g.arc(x,headY-headR*0.12,headR*1.22,Math.PI*0.95,Math.PI*2.05);
+  g.quadraticCurveTo(x+headR*1.1,headY+headR*0.75,x+headR*0.72,headY+headR*0.4);
+  g.quadraticCurveTo(x,headY-headR*0.55,x-headR*0.72,headY+headR*0.4);
+  g.quadraticCurveTo(x-headR*1.1,headY+headR*0.75,x-headR*1.22,headY-headR*0.12);
+  g.closePath();g.fill();out(h*0.018);g.stroke();
+ }else if(hs==='hut'||prof.model==='mage'){
+  g.fillStyle=main;g.beginPath();
+  g.ellipse(x,headY-headR*0.72,headR*1.55,headR*0.34,0,0,7);g.fill();
+  out(h*0.018);g.stroke();
+  g.beginPath();g.moveTo(x-headR*0.78,headY-headR*0.72);
+  g.quadraticCurveTo(x-headR*0.2,headY-headR*2.15,x+headR*0.55,headY-headR*1.9);
+  g.quadraticCurveTo(x+headR*0.72,headY-headR*1.15,x+headR*0.78,headY-headR*0.72);
+  g.closePath();g.fill();g.stroke();
+  g.fillStyle=accent;g.fillRect(x-headR*0.8,headY-headR*0.92,headR*1.6,headR*0.26);
+ }else if(hs!=='keine'){
+  g.fillStyle=hair;g.beginPath();
+  g.arc(x,headY-headR*0.22,headR*1.02,Math.PI*1.02,Math.PI*1.98);
+  g.quadraticCurveTo(x,headY-headR*0.62,x-headR*1.02,headY-headR*0.22);
+  g.closePath();g.fill();out(h*0.014);g.stroke();
+  if(prof.style==='dress'||prof.style==='gown'){
+   g.strokeStyle='#D8C38A';g.lineWidth=h*0.02;g.beginPath();
+   g.arc(x,headY-headR*0.42,headR*0.92,Math.PI*1.15,Math.PI*1.85);g.stroke();
+  }
+ }
+ if(prof.prop==='crown'){
+  g.fillStyle='#fbbf24';g.beginPath();
+  g.moveTo(x-headR*0.8,headY-headR*0.95);
+  for(let i=0;i<4;i++){g.lineTo(x-headR*0.8+i*headR*0.53,headY-headR*1.5);
+   g.lineTo(x-headR*0.53+i*headR*0.53,headY-headR*0.95);}
+  g.closePath();g.fill();out(h*0.014);g.stroke();
+ }
+ g.fillStyle='#10233f';
+ g.beginPath();g.arc(x-headR*0.36,headY+headR*0.02,headR*0.11,0,7);
+ g.arc(x+headR*0.36,headY+headR*0.02,headR*0.11,0,7);g.fill();
+ g.fillStyle='#fff';
+ g.beginPath();g.arc(x-headR*0.32,headY-headR*0.03,headR*0.04,0,7);
+ g.arc(x+headR*0.4,headY-headR*0.03,headR*0.04,0,7);g.fill();
+ g.strokeStyle=hair;g.lineWidth=h*0.016;g.beginPath();
+ g.moveTo(x-headR*0.55,headY-headR*0.28);g.lineTo(x-headR*0.18,headY-headR*0.34);
+ g.moveTo(x+headR*0.18,headY-headR*0.34);g.lineTo(x+headR*0.55,headY-headR*0.28);g.stroke();
+ g.fillStyle='rgba(242,164,155,.75)';
+ g.beginPath();g.ellipse(x-headR*0.62,headY+headR*0.36,headR*0.22,headR*0.13,0,0,7);
+ g.ellipse(x+headR*0.62,headY+headR*0.36,headR*0.22,headR*0.13,0,0,7);g.fill();
+ g.strokeStyle='#9d4a4a';g.lineWidth=h*0.018;g.beginPath();
+ g.arc(x,headY+headR*0.34,headR*0.34,Math.PI*0.15,Math.PI*0.85);g.stroke();
+ g.restore();
+}
+
 class Figure{
  constructor(id,opts={}){
   this.id=id;this.prof=profileOf(id);
@@ -7948,47 +8239,43 @@ class Figure{
   }
  }
  async load(){
-  try{
-   const [g,clips]=await Promise.all([figParse(this.prof.model),figClips()]);
-   const model=g.scene;
-   paintFigure(model,this.prof);
-   const sz=this.prof.size||1;
-   const bw=this.prof.build==='schlank'?0.82:this.prof.build==='kraeftig'?1.24:1;
-   model.traverse(o=>{if(o.isBone&&/head/i.test(o.name||''))o.scale.set(0.8,0.88,0.8);});this.bones={};model.traverse(o=>{if(o.isBone)this.bones[o.name]=o;});
-   if(this.prof.adult)model.scale.set(sz*0.78*bw,sz*1.4,sz*0.78*bw);
-   else model.scale.set(sz*0.82*bw,sz*1.36,sz*0.82*bw);
-   /* Fuesse exakt auf Boden: Bounding-Box-Unterkante auf y=0 */
-   model.updateMatrixWorld(true);
-   /* Boden-Kontakt: NUR Beine messen - Umhang-Geometrie haengt unter den Fuessen
-      und wuerde die Figur sonst ~0,9 Einheiten schweben lassen. */
-   const bbox=new THREE.Box3();let legMeshes=0;
-   model.traverse(o=>{if((o.isMesh||o.isSkinnedMesh)&&o.visible&&/leg/i.test(o.name||'')){bbox.expandByObject(o);legMeshes++;}});
-   if(!legMeshes)model.traverse(o=>{if((o.isMesh||o.isSkinnedMesh)&&o.visible&&!/cape|hat/i.test(o.name||''))bbox.expandByObject(o);});
-   if(isFinite(bbox.min.y))model.position.y=-bbox.min.y; /* Pivot an Fusssohlen: Box3 min.y = 0 */
-   this.footOffset=model.position.y;
-   this.groundOffset=model.position.y;
-   this.modelGroup.add(model);
-   this.mixer=new THREE.AnimationMixer(model);
-   const map={idle:'Idle',walk:'Walking_A',run:'Running_A',jump:'Jump_Idle',
-    cast:'Interact',wave:'Cheer',land:'Jump_Land'};
-   for(const [k,clipName] of Object.entries(map)){
-    if(clips[clipName]){
-     const a=this.mixer.clipAction(clips[clipName]);
-     if(k==='cast'||k==='wave'||k==='land'){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true;}
-     this.actions[k]=a;
-    }
-   }
-   this.attachProp(model);
-   this.buildAdultOverlay();
-   this.buildHairOverlay();
-   this.buildFaceOverlay();
-   this.modelLoaded=true;
-   this.play('idle',0);
-  }catch(e){
-   this.buildFallback();
-  }
+  /* Comic-Sprite statt 3D-Figur: gleicher Look ueberall, sofort da,
+     Fuesse auf dem Boden, Schatten-Disc + Chakra-Ringe bleiben 3D. */
+  this.buildComic();
+  this.modelLoaded=true;this.fallback=false;this.footOffset=0;this.groundOffset=0;
+  this.play('idle',0);
   if(this._readyDone)this._readyDone(this);
   return this;
+ }
+ buildComic(){
+  const cv=document.createElement('canvas');cv.width=300;cv.height=360;
+  this.comicCv=cv;this.comicCtx=cv.getContext('2d');
+  const tex=new THREE.CanvasTexture(cv);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  this.comicTex=tex;
+  const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
+  const sp=new THREE.Sprite(mat);
+  const sz=(this.prof.size||1)*(this.prof.adult?1.08:1);
+  sp.center.set(0.5,0);
+  sp.scale.set(1.95*sz,2.34*sz,1);
+  sp.position.y=0.02;sp.renderOrder=5;
+  this.sprite=sp;this.modelGroup.add(sp);
+  this.comicKey='';
+  this.redrawComic(true);
+ }
+ redrawComic(force=false){
+  if(!this.comicCtx)return;
+  const frame=Math.floor((this.bobPhase||0)*1.6)%4;
+  const key=[this.state,frame,this.castT>0,this.abilityT>0,this.waveT>0,
+   Math.floor(this.phase*2)%2].join('|');
+  if(!force&&key===this.comicKey)return;
+  this.comicKey=key;
+  const g=this.comicCtx;g.clearRect(0,0,300,360);
+  drawComicChar(g,150,348,322,this.prof,{
+   walk:this.bobPhase||0,t:this.phase,
+   state:this.waveT>0?'wave':this.castT>0?'cast':this.state,
+   ability:this.abilityT>0,dir:1});
+  this.comicTex.needsUpdate=true;
  }
  attachProp(model){
   const type=this.prof.prop;
@@ -8162,6 +8449,13 @@ class Figure{
   if(this.actions.run)this.actions.run.timeScale=clamp(spd/6.1,0.75,1.6);
   this.bobPhase=(this.bobPhase||0)+dt*(2+spd*2.1);
   const moving=spd>0.4&&!info.airborne;
+  if(this.sprite){
+   const yaw=(typeof G!=='undefined'&&G)?G.camYaw:0;
+   const right=Math.cos(this.root.rotation.y-yaw);
+   const sz=(this.prof.size||1)*(this.prof.adult?1.08:1);
+   this.sprite.scale.x=(right<-0.25?-1:1)*1.95*sz;
+   this.redrawComic(info.swimming);
+  }
   const bobY=moving?Math.abs(Math.sin(this.bobPhase))*0.02:Math.sin(this.phase*2.1)*0.006;
   this.modelGroup.position.y=lerp(this.modelGroup.position.y,bobY,Math.min(1,dt*14));
   this.modelGroup.rotation.z=moving?Math.sin(this.bobPhase)*0.035:Math.sin(this.phase*1.4)*0.008;
@@ -8403,16 +8697,18 @@ function buildSelectCards(){
   const p=PROFILES[id];
   const b=document.createElement('button');
   b.type='button';b.className='selCard';b.dataset.id=id;
-  b.innerHTML='<div class="dot" style="background:'+p.css+'"></div><div class="nm">'+p.name+
+  b.innerHTML='<canvas width="104" height="124"></canvas><div class="nm">'+p.name+
    '</div><div class="rl">'+p.role.split('·')[0].trim()+'</div>';
+  drawComicChar(b.querySelector('canvas').getContext('2d'),52,118,108,profileOf(id),{state:'idle',t:1});
   b.title=p.role+' · Q: '+ABILITIES[p.ability||id].name;
   b.onclick=()=>{showSelectFigure(id);syncEditorForm(id);};
   wrap.appendChild(b);
  }
  const b=document.createElement('button');
  b.type='button';b.className='selCard';b.dataset.id='custom';
- b.innerHTML='<div class="dot" style="background:linear-gradient(135deg,#7c3aed,#e8c15a)"></div>'+
+ b.innerHTML='<canvas width="104" height="124"></canvas>'+
   '<div class="nm">Eigener</div><div class="rl">Erstellen</div>';
+  drawComicChar(b.querySelector('canvas').getContext('2d'),52,118,108,profileOf('custom'),{state:'wave',t:1});
  b.onclick=()=>{showSelectFigure('custom');syncEditorForm('custom');$('customPanel').classList.add('open');};
  wrap.appendChild(b);
  const abSel=$('ccAbility');abSel.innerHTML='';
@@ -8631,7 +8927,8 @@ function updateTutorialCard(check=false){
  card.classList.add('on');
  card.classList.toggle('doneStep',!!check);
  $('tutorialCheck').textContent=check?'✓':'›';
- $('tutorialStep').textContent='Tutorial '+(t.step+1)+' / '+TUTORIAL_STEPS.length+' · '+step.title;
+ $('tutorialStep').textContent='💬 Tutorial '+(t.step+1)+' / '+TUTORIAL_STEPS.length+' · '+step.title;
+ $('tutorialCheck').textContent=check?'✓':({walk:'👣',camera:'🎥',jump:'⬆',elements:'✦',ability:'★',interact:'💬',map:'🗺'}[step.id]||'›');
  let extra='';
  if(step.id==='elements'){
   const names=ELEMENTS.map((e,i)=>(t.elements.includes(i)?'✓ ':'')+e.name);
@@ -8957,16 +9254,20 @@ function startFlight(destId){
  closeSheet();
  toast('Flug zu '+dest.name+' …',3600);
  if(player.zone==='world')teleport(IX+32,IZ,'interior',0,Math.PI/2);
+ cockpit.dest=G.flight.dest;openCockpit('fly');
  return true;
 }
 function finishFlight(){
  const dest=G.flight.dest,kind=G.flight.kind;G.flight=null;
- if(kind==='station'){dockStation();return;}
- if(kind){player.mode='walk';teleportToPlace(kind);
+ if(kind==='preview'){cockpit.mode='orbit';cockpit.dest=dest;openCockpit('orbit');
+  cockpitStatus('Orbit: <b>'+dest.name+'</b> · Landen zum Entdecken');
+  toast(dest.name+' erreicht · Orbit',4200);return;}
+ if(kind==='station'){closeCockpit();dockStation();return;}
+ if(kind){closeCockpit();player.mode='walk';teleportToPlace(kind);
   toast('Gelandet: '+dest.name+' · Inseln von oben gesehen',4200);return;}
- G.orbit=dest;
+ G.orbit=dest;cockpit.mode='orbit';cockpit.dest=dest;openCockpit('orbit');
+ cockpitStatus('Orbit: <b>'+dest.name+'</b> · Landen, an Deck oder weiterfliegen');
  toast(dest.name+' erreicht · Orbit',4200);
- openPortalPanel(dest,false);
 }
 function landOn(destId){
  const dest=typeof destId==='string'?PLANETS.find(p=>p.id===destId):destId;
@@ -9059,6 +9360,7 @@ function boardShip(h){
  sailState.mode='sailing';player.mode='sail';
  player.x=sailState.x;player.z=sailState.z;player.y=1.6;
  toast('An Bord der '+S.ship.name+' · Stick steuert, Trimm im Menü oder Taste T');
+ setTimeout(()=>{if(player.mode==='sail')toast('🎵 Crew singt: „Sieben Ringe, ein Licht …“',5200);},2600);
  tutorialHint('sail','Segeln: Stick lenkt · Trimm etwa zwei Drittel · goldener Knopf legt im Hafen an');
  updatePlaceHud();
 }
@@ -9183,6 +9485,7 @@ function shopCardItem(it,owned,active,act,btnLabel){
   '<div class="shopBtns"><button class="pillBtn" data-act="'+act+'" data-id="'+it.id+'"'+
   (!owned&&S.coins<it.coins?' disabled':'')+'>'+btnLabel+'</button></div></div>';
 }
+const DONATE_ADDR='6KYmhVP1htv1jW6aB7nDc338YtN8efTZqddDtTQwYiMK';
 function openShop(){
  openSheet('Shop & Werbung',
   '<div class="shopHead"><p class="muted" style="margin:0">Waffen, Runen, Outfits und Begleiter – alles in Coins.</p>'+
@@ -9191,6 +9494,11 @@ function openShop(){
   '<div class="shopNote">Werbung · bald verfügbar, Bezahlung später geplant. Hier zahlst du nur mit '+
   'Spiel-Coins als Platzhalter – es gibt keine echten Zahlungen, keine Wallet und keine Transaktionen. '+
   'Alles bleibt Spiel.</div>'+
+  '<h4>♥ Freiwillig unterstützen</h4><div class="shopGrid"><div class="shopCard"><div class="shopTop">'+
+  '<div class="shopIcon">♥</div><div><div class="t">Spenden-Adresse kopieren</div>'+
+  '<div class="d">Freiwillige Spende – kein Kauf und kein Vorteil im Spiel.</div></div></div>'+
+  '<div class="d" style="word-break:break-all">'+DONATE_ADDR+'</div>'+
+  '<div class="shopBtns"><button class="pillBtn" data-act="copyDonate">Adresse kopieren</button></div></div></div>'+
   '<h4>⚔ Waffen</h4><div class="shopGrid">'+WEAPONS.map(w=>{
    const owned=S.shop.weapons.includes(w.id),active=S.shop.weapon===w.id;
    return shopCardItem(w,owned,active,'weapon',active?'✓ Ausgerüstet':owned?'Ausrüsten':'Freischalten · '+w.coins+' Coins');
@@ -9381,6 +9689,7 @@ function openMenu(){
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
   ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
   ['♟','Konto','Profil & Spielstand-Code','account'],
+  ['📻','Radio','3 Sender + Welt-Sound','radio'],
   ['⚙','Einstellungen','Minimap, Wetter, Tag & Nacht','settings'],
   ['☯','Meditation',player.meditating?'Beenden':'Energie sammeln (C)','meditate'],
   ['›','Tutorial','Steuerung Schritt für Schritt lernen','tutorial'],
@@ -9481,10 +9790,18 @@ function openTraders(){
 const city2d={sel:null,centers:[],residents:[],t:0};
 for(let i=0;i<10;i++)city2d.residents.push({x:Math.random(),y:Math.random(),tx:Math.random(),ty:Math.random(),sp:0.025+Math.random()*0.035,col:['#dc2626','#2563eb','#65a30d','#b45309','#7c3aed','#0f766e'][i%6],ph:i*1.7});
 function cityPlotXY(i){const col=i%4,row=Math.floor(i/4);return{x:360+(col-row)*76,y:118+(col+row)*38};}
+const CITY_NAMES={steinzeit:'🏕️ Steinzeit-Stadt',heidelberg:'🏙️ Heidelberg-Stadt',athen:'🏛️ Athen-Stadt'};
+function switchCity(cid){
+ if(!CITY_NAMES[cid])return;
+ S.cities[S.activeCity]=S.city;
+ S.activeCity=cid;S.city=S.cities[cid];
+ city2d.sel=null;renderCity();save();
+ toast(CITY_NAMES[cid]+' · '+ERAS[S.city.era]+' · gespeichert, jederzeit weiterbauen',3600);
+}
 function openCity(sel){
  if(typeof sel==='number')city2d.sel=sel;
  if(city2d.sel!=null&&(city2d.sel<0||city2d.sel>=CITY_PLOTS.length))city2d.sel=null;
- const res=S.resources,eraCost=[null,{holz:20,stein:20,nahrung:15},{stein:30,eisen:12,gold:4}][S.city.era+1];
+ const res=S.resources,eraCost=[null,{holz:20,stein:20,nahrung:15},{stein:24,holz:16,nahrung:12},{stein:30,eisen:12,gold:4},{eisen:18,gold:10,stein:20}][S.city.era+1];
  const cur=city2d.sel!=null?S.city.buildings.find(b=>b.plot===city2d.sel):null;
  const curDef=cur?BUILDINGS.find(b=>b.id===cur.type):null;
  const upCost=curDef?Object.fromEntries(Object.entries(curDef.cost).map(([k,v])=>[k,Math.ceil(v*0.8*(cur.level||1))])):null;
@@ -9501,6 +9818,9 @@ function openCity(sel){
     '<div class="t">'+({huette:'🏠',lager:'📦',feld:'🌾',schmiede:'⚒️',tempel:'🏛️',markt:'🧺',haus:'🏘️',werkstatt:'🛠️',turm:'🗼',mauer:'🧱'}[b.id]||'🏠')+' '+b.name+'</div>'+
     '<div class="d">'+(locked?'ab '+ERAS[b.era]:esc(b.desc))+'<br>'+cityCostText(b.cost)+'</div></button>';}).join('')+'</div>';
  openSheet('Stadt bauen · '+ERAS[S.city.era],
+  '<div class="chipRow">'+Object.keys(CITY_NAMES).map(cid=>
+   '<button class="chip'+(S.activeCity===cid?' on':'')+'" data-act="citySwitch" data-id="'+cid+'">'+CITY_NAMES[cid]+'</button>').join('')+'</div>'+
+  '<p class="muted">Von der Steinzeit durch Bronzezeit, Antike und Moderne bis zur Sternenzeit. Jede Stadt wird gespeichert – einfach weitermachen.</p>'+
   resHtml+'<canvas id="cityCanvas" class="cityCanvas" width="720" height="470"></canvas>'+selHtml+pal+
   (eraCost?'<div class="rowItem"><div class="grow"><div class="t">Epoche aufsteigen: '+ERAS[S.city.era+1]+'</div><div class="d">Kosten: '+cityCostText(eraCost)+'</div></div><button class="pillBtn" data-city="era" '+(cityAfford(eraCost)?'':'disabled')+'>Aufsteigen 🎉</button></div>'
    :'<p class="muted">Höchste Epoche erreicht.</p>'),
@@ -9604,17 +9924,20 @@ function drawCity2D(cv){
   const dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy);
   if(d<0.02){r.tx=0.18+Math.random()*0.64;r.ty=0.3+Math.random()*0.55;}
   else{r.x+=dx/d*r.sp*0.016;r.y+=dy/d*r.sp*0.016;}
-  const x=90+r.x*540,y=150+r.y*235,bob=Math.abs(Math.sin(t*9+r.ph))*3;
-  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+16,9,3.5,0,0,7);c.fill();
-  c.strokeStyle='#334155';c.lineWidth=4;c.beginPath();
-  c.moveTo(x,y+4-bob);c.lineTo(x+Math.sin(t*9+r.ph)*7,y+15);
-  c.moveTo(x,y+4-bob);c.lineTo(x-Math.sin(t*9+r.ph)*7,y+15);c.stroke();
-  c.fillStyle=r.col;c.beginPath();c.roundRect(x-7,y-12-bob,14,19,5);c.fill();
-  c.fillStyle='#e9b98d';c.beginPath();c.arc(x,y-19-bob,7,0,7);c.fill();
+  const x=90+r.x*540,y=150+r.y*235;
+  /* Stamm: gleiche Comicfiguren/Farben wie deine Figur, veraenderbar im Editor */
+  drawComicChar(c,x,y+17,44,profileOf(player.id),
+   {walk:t*9+r.ph,t:t+r.ph,state:'walk',dir:dx>=0?1:-1});
  }
  c.fillStyle='rgba(23,58,42,.88)';c.beginPath();c.roundRect(14,12,252,34,17);c.fill();
  c.fillStyle='#fff';c.font='bold 16px system-ui';c.textAlign='left';
  c.fillText('🏙️ Deine Stadt · '+ERAS[S.city.era],28,34);
+ /* Spieler nur als Icon, Stamm in deinen Farben */
+ c.fillStyle='#fff';c.beginPath();c.arc(676,42,30,0,7);c.fill();
+ c.lineWidth=3.5;c.strokeStyle='#000';c.stroke();
+ drawComicChar(c,676,68,52,profileOf(player.id),{state:'wave',t:t});
+ c.fillStyle='#10233f';c.font='bold 11px system-ui';c.textAlign='center';
+ c.fillText(profileOf(player.id).name,676,86);
  requestAnimationFrame(()=>drawCity2D(cv));
 }
 function drawWorker2D(c,x,y,ph){
@@ -9777,6 +10100,9 @@ function openSettings(){
   t('dayNight','Tag & Nacht','Sonnenlauf und Sterne.')+
   t('ads','Werbung','Werbetafeln in Heidelberg, Athen und am Raumhafen.')+
   t('music','Hintergrundmusik','Ruhige nordische Klänge, je nach Ort und Epoche.')+
+  '<div class="rowItem"><div class="grow"><div class="t">📻 Radio</div>'+
+  '<div class="d">Welt-Sound oder 3 Sender: Nordlicht · Sternenfunk · Inseltanz</div></div>'+
+  '<button class="pillBtn" data-act="radioOpen">Sender wählen</button></div>'+
   '<div class="toggleRow"><div class="grow"><div class="t">Musik-Lautstärke</div>'+
   '<div class="muted" id="musicVolVal">'+Math.round((S.settings.musicVol==null?0.35:S.settings.musicVol)*100)+' %</div></div>'+
   '<input type="range" id="musicVolRange" min="0" max="100" value="'+Math.round((S.settings.musicVol==null?0.35:S.settings.musicVol)*100)+'" aria-label="Musik-Lautstärke" style="width:130px"></div>'+
@@ -9883,7 +10209,7 @@ function openRobinDialog(){
 }
 /* ---------- Intro-Animation (5 Karten, auto + manuell) ---------- */
 let introIdx=0,introTimer=null;
-const INTRO_SLIDES=5,INTRO_MS=5200;
+const INTRO_SLIDES=5,INTRO_MS=4200;
 function showIntroSlide(i){
  introIdx=clamp(i,0,INTRO_SLIDES-1);
  const slides=document.querySelectorAll('#introScreen .introSlide');
@@ -9917,6 +10243,57 @@ function introNext(){
 }
 $('introNext').onclick=introNext;
 $('introPrev').onclick=()=>showIntroSlide(introIdx-1);
+
+/* Intro interaktiv: Tippen/Wischen + kleine Aktionen statt langer Karten */
+const introDone=new Set();
+function introActionDone(key,label){
+ if(introDone.has(key))return;introDone.add(key);
+ toast('✓ '+label,1800);
+ setTimeout(()=>{if(G.introOpen)introNext();},650);
+}
+{
+ const slides=document.querySelectorAll('#introScreen .introSlide');
+ const acts=[
+  null,
+  '<button type="button" class="introAct" data-intro="ring">✦ Ring antippen</button>',
+  '<div class="introEls">'+
+   '<button type="button" data-intro="el" style="background:#0284c7" aria-label="Wasser">💧</button>'+
+   '<button type="button" data-intro="el" style="background:#a16207" aria-label="Erde">◆</button>'+
+   '<button type="button" data-intro="el" style="background:#dc2626" aria-label="Feuer">🔥</button>'+
+   '<button type="button" data-intro="el" style="background:#38bdf8" aria-label="Luft">≋</button></div>'+
+   '<p style="font-size:14px;margin-top:8px">Tippe alle vier Elemente an</p>',
+  '<button type="button" class="introAct" data-intro="ship">🚀 Raumschiff antippen</button>',
+  '<button type="button" class="introAct" data-intro="walk">👣 Tippen: loslaufen zu Eric</button>'];
+ slides.forEach((s,i)=>{if(acts[i])s.insertAdjacentHTML('beforeend',acts[i]);});
+ let elsTapped=0;
+ $('introScreen').addEventListener('click',e=>{
+  const b=e.target.closest('[data-intro]');
+  if(b){
+   const k=b.dataset.intro;
+   if(k==='next')introNext();
+   else if(k==='ring'){b.classList.add('done');introActionDone('ring','Sieben Ringe, ein Licht');}
+   else if(k==='ship'){b.classList.add('done');b.textContent='🚀 Cockpit bereit!';introActionDone('ship','Raumschiff gefunden');}
+   else if(k==='walk'){b.classList.add('done');b.textContent='👣 Läuft!';introActionDone('walk','Los geht es');}
+   else if(k==='el'&&!b.classList.contains('done')){
+    b.classList.add('done');elsTapped++;
+    if(elsTapped>=4)introActionDone('elements','Vier Elemente gebändigt');
+    else toast('Element '+elsTapped+' / 4',1200);
+   }
+   return;
+  }
+  if(e.target.closest('#introFoot'))return;
+  /* Tippen rechts = weiter, links = zurück */
+  if(e.clientX>window.innerWidth*0.35)introNext();else showIntroSlide(introIdx-1);
+ });
+ let swipeX=null;
+ $('introScreen').addEventListener('pointerdown',e=>{swipeX=e.clientX;});
+ $('introScreen').addEventListener('pointerup',e=>{
+  if(swipeX===null)return;
+  const dx=e.clientX-swipeX;swipeX=null;
+  if(dx<-55)introNext();else if(dx>55)showIntroSlide(introIdx-1);
+ });
+}
+
 $('introSkip').onclick=closeIntro;
 function openStoryIntro(){if(!S.introSeen)openIntro();}
 function openAccessPanel(){
@@ -9938,7 +10315,7 @@ function openPortalPanel(planet,landed){
   ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
    esc(l.name)+' ↗</button>').join(''));
 }
-function openBridge(){
+function openBridge(){enterCockpit();return;
  openSheet('Brücke · Universal One',
   '<canvas class="mapCv" id="bridgeCv" width="640" height="380"></canvas>'+
   '<p class="muted">Ziel wählen. Der Flug dauert wenige Sekunden – vom Außendeck siehst du die Planeten.</p>'+
@@ -10276,6 +10653,14 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='shipWalk')openShipWalk();
  else if(act==='shipWalkRoom')openShipWalk(Number(id));
  else if(act==='shipWalkUse')shipWalkUse();
+ else if(act==='crew')openCrewChat(id);
+ else if(act==='crewList')openCrewList();
+ else if(act==='radioOpen')openRadio();
+ else if(act==='radio')setRadio(id);
+ else if(act==='crewSong')openCrewSong('song');
+ else if(act==='crewStory')openCrewSong('story');
+ else if(act==='citySwitch'){switchCity(id);openCity();}
+ else if(act==='crewAsk'){const [cid,ti]=String(id).split(':');openCrewChat(cid,Number(ti));}
  else if(act==='stationShip'){closeSheet();leaveStation(true);}
  else if(act==='stationHome'){closeSheet();leaveStation(false);}
  else if(act==='shipRooms')openShipRooms();
@@ -10317,6 +10702,10 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='ship')openShip();
  else if(act==='traders')openTraders();
  else if(act==='shop')openShop();
+ else if(act==='copyDonate'){
+  try{await navigator.clipboard.writeText(DONATE_ADDR);toast('Spenden-Adresse kopiert');}
+  catch(e){const ta=document.createElement('textarea');ta.value=DONATE_ADDR;document.body.appendChild(ta);ta.select();document.execCommand&&document.execCommand('copy');ta.remove();toast('Spenden-Adresse kopiert');}
+ }
  else if(act==='buyPremium'){
   const a=PREMIUM_ADS.find(x=>x.id===id);
   if(a&&!S.shop.premium[id]&&spendCoins(a.coins)){
@@ -10381,7 +10770,7 @@ $('sheetBody').addEventListener('click',async e=>{
   openTrader(btn.dataset.trader,$('sheetTitle').textContent);
  }
  else if(act==='eraUp'){
-  const cost=[null,{holz:20,stein:20,nahrung:15},{stein:30,eisen:12,gold:4}][S.city.era+1];
+  const cost=[null,{holz:20,stein:20,nahrung:15},{stein:24,holz:16,nahrung:12},{stein:30,eisen:12,gold:4},{eisen:18,gold:10,stein:20}][S.city.era+1];
   if(cost&&Object.entries(cost).every(([k,v])=>(S.resources[k]||0)>=v)){
    for(const [k,v] of Object.entries(cost))S.resources[k]-=v;
    S.city.era++;S.city.buildings.forEach(b=>cityAnim[b.plot]={t:0,dur:3.2,kind:'upgrade',dust:0});renderCity();save();toast('🎉 Neue Epoche: '+ERAS[S.city.era],4200);
@@ -11247,7 +11636,7 @@ function getState(){
    npcQueued:figQueue.length},
   character:player.id,characterName:profileOf(player.id).name,
   elements:charElements(player.id).map(i=>ELEMENTS[i].name),elementLabel:charElementLabel(player.id),
-  modelLoaded:!!(player.fig&&player.fig.modelLoaded),
+  modelLoaded:!!(player.fig&&player.fig.modelLoaded),comicFigure:true,
   modelFallback:!!(player.fig&&player.fig.fallback),
   modelName:player.fig?player.fig.prof.model:null,footOffset:player.fig&&player.fig.footOffset!==undefined?+player.fig.footOffset.toFixed(3):null,
   activeBuffs:Object.fromEntries(Object.entries(G.buffs).map(([k,v])=>[k,+v.toFixed(2)])),
@@ -11372,11 +11761,12 @@ function flyV20(destId){
   S.stats.flights++;questEvent('fly');save();closeSheet();
   toast('Flug: '+names[destId]+' … Inseln und Sterne ziehen vorbei',3800);
   if(player.zone==='world')teleport(IX+32,IZ,'interior',0,Math.PI/2);
+  cockpit.dest=G.flight.dest;openCockpit('fly');
   return true;
  }
  return startFlight(destId);
 }
-function openShipAccess(){
+function openShipAccess(){enterCockpit();return;
  const locked=!S.ship.unlocked;
  openSheet('🚀 Raumschiff · Universal One',
   '<p>Dein schwebendes Raumschiff-Symbol: Von hier fliegst du los, dockst an der '+
@@ -11465,9 +11855,19 @@ function drawShipWalk(cv){
  }
  /* Wand + Boden im eigenen Cartoon-Stil */
  const wall=g.createLinearGradient(0,0,0,H);
- wall.addColorStop(0,'#aee3ff');wall.addColorStop(0.62,'#dff4ff');
- wall.addColorStop(0.63,'#f2d8a7');wall.addColorStop(1,'#d9a86c');
+ wall.addColorStop(0,'#5b84a8');wall.addColorStop(0.62,'#9fc3dd');
+ wall.addColorStop(0.63,'#7d94a8');wall.addColorStop(1,'#54687c');
  g.fillStyle=wall;g.fillRect(0,0,W,H);
+ /* Comic-Panel: weisser Rand, dicke schwarze Kontur, Wandpaneele */
+ g.lineWidth=12;g.strokeStyle='#fff';g.strokeRect(6,6,W-12,H-12);
+ g.lineWidth=5;g.strokeStyle='#000';g.strokeRect(12,12,W-24,H-24);
+ g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=3;
+ for(let i=1;i<6;i++){g.beginPath();g.moveTo(i*W/6,44);g.lineTo(i*W/6,H*0.63);g.stroke();}
+ for(let i=0;i<5;i++){g.fillStyle='#dff6ff';
+  g.beginPath();g.roundRect(28+i*128,52,12,150,6);g.fill();
+  g.lineWidth=3;g.strokeStyle='#000';g.stroke();}
+ g.fillStyle='rgba(0,0,0,.18)';
+ for(let i=0;i<8;i++)g.fillRect(0,H*0.66+i*16,W,3);
  g.fillStyle=r.col;g.fillRect(0,0,W,44);
  g.fillStyle='#fff';g.font='900 25px system-ui';g.textAlign='center';
  g.fillText(r.name,W/2,31);
@@ -11493,18 +11893,30 @@ function drawShipWalk(cv){
   j?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();
  const npcX=180,npcBob=Math.abs(Math.sin(t*2.4))*3;
  drawCartoonFigure(g,npcX,338-npcBob,r.col,1,0);
- g.fillStyle='#123a6d';g.font='800 17px system-ui';g.textAlign='center';
- g.fillText(r.npc,npcX,196);
- g.font='600 15px system-ui';g.fillText('„'+r.say+'“',npcX,216);
+ g.fillStyle='#fff';g.font='800 16px system-ui';g.textAlign='center';
+ g.shadowColor='#000';g.shadowBlur=4;g.fillText(r.npc,npcX,196);g.shadowBlur=0;
+ /* Sprechblase mit Spitze, Comic-Stil */
+ g.font='800 15px system-ui';
+ const sayW=Math.min(250,g.measureText(r.say).width+36);
+ g.fillStyle='#fff';g.beginPath();g.roundRect(npcX-sayW/2,204,sayW,38,19);g.fill();
+ g.lineWidth=3.5;g.strokeStyle='#000';g.stroke();
+ g.beginPath();g.moveTo(npcX-7,240);g.lineTo(npcX+3,258);g.lineTo(npcX+13,240);
+ g.closePath();g.fillStyle='#fff';g.fill();g.stroke();
+ g.fillStyle='#10233f';g.fillText(r.say,npcX,228,sayW-20);
+ g.font='900 19px system-ui';g.fillStyle='#D8C38A';
+ g.shadowColor='#000';g.shadowBlur=3;g.fillText('PIEP!',512,214);g.shadowBlur=0;
  /* Spielfigur */
  const prof=profileOf(player.id);
  const col=prof.css&&prof.css[0]==='#'?prof.css:'#7c3aed';
- drawCartoonFigure(g,shipWalk.x,342,col,shipWalk.dir,shipWalk.walk);
+ drawCartoonFigure(g,shipWalk.x,342,col,shipWalk.dir,shipWalk.walk,profileOf(player.id));
  g.fillStyle='#123a6d';g.font='800 16px system-ui';
  g.fillText(prof.name,shipWalk.x,206);
  requestAnimationFrame(()=>drawShipWalk(cv));
 }
-function drawCartoonFigure(g,x,footY,col,dir,walkPhase){
+function drawCartoonFigure(g,x,footY,col,dir,walkPhase,prof){
+ if(prof||col){drawComicChar(g,x,footY,152,prof||{css:col,color:new THREE.Color(col).getHex(),
+  tint:new THREE.Color(col).getHex(),accent:0xd8c38a,skin:0xe9b98d,hair:0x4a3220,prop:'none'},
+  {walk:walkPhase||0,t:performance.now()/1000,state:walkPhase?'walk':'idle',dir:dir||1});return;}
  const legSwing=walkPhase?Math.sin(walkPhase)*13:0;
  g.fillStyle='rgba(18,58,109,.25)';
  g.beginPath();g.ellipse(x,footY+8,40,8,0,0,7);g.fill();
@@ -11513,7 +11925,12 @@ function drawCartoonFigure(g,x,footY,col,dir,walkPhase){
  g.moveTo(x-11,footY-42);g.lineTo(x-11+legSwing,footY);
  g.moveTo(x+11,footY-42);g.lineTo(x+11-legSwing,footY);g.stroke();
  g.fillStyle=col;g.beginPath();g.roundRect(x-27,footY-104,54,66,20);g.fill();
- g.lineWidth=4.5;g.stroke();
+ g.lineWidth=5;g.strokeStyle='#000';g.stroke();
+ /* Eigene Uniform: dunkler Kragen, Goldstreifen, rundes Abzeichen */
+ g.fillStyle='#16283f';g.beginPath();g.roundRect(x-27,footY-104,54,20,10);g.fill();
+ g.fillStyle='#D8C38A';g.fillRect(x-27,footY-86,54,5);
+ g.beginPath();g.arc(x+15,footY-70,6,0,7);g.fill();
+ g.lineWidth=2.5;g.strokeStyle='#000';g.stroke();
  g.beginPath();
  g.moveTo(x-25,footY-88);g.quadraticCurveTo(x-48,footY-70,x-42-legSwing*0.6,footY-46);
  g.moveTo(x+25,footY-88);g.quadraticCurveTo(x+48,footY-74,x+42+legSwing*0.6,footY-48);
@@ -11525,8 +11942,321 @@ function drawCartoonFigure(g,x,footY,col,dir,walkPhase){
  g.strokeStyle='#123a6d';g.lineWidth=3;g.beginPath();
  g.arc(x+dir*5,footY-116,8,0.15*Math.PI,0.85*Math.PI);g.stroke();
 }
+
+/* ================= Cockpit wie R.Brandt Free Flight + Crew-Chat =================
+   Farben/Daten der Preview: Gold #D8C38A, Blau #8fd3ff, Dunkel #04050b,
+   Philosopher. Links blaue Tool-Planeten, rechts goldene Coaching-Planeten,
+   Mitte Comic/Composer/Abundance. Eigene Crew, eigene Comic-Figuren. */
+const PREVIEW_PLANETS=[
+ {id:'tool',name:'Tool Planet',side:'links',col:'#8fd3ff',x:0.15,y:0.30,r:34,
+  desc:'Kleine, passende Business-Tools statt Software von der Stange: Businessplan, CRM, Dashboards.'},
+ {id:'services',name:'Services Planet',side:'links',col:'#8fd3ff',x:0.27,y:0.48,r:27,
+  desc:'Drei Bausteine: Bot-gestützte Ansprache, eigene Business-Tools und Marketing-Support.'},
+ {id:'hosting',name:'Hosting Planet',side:'links',col:'#8fd3ff',x:0.13,y:0.62,r:24,
+  desc:'Das Tool selbst ist frei. Hosting mit App und Bot-Support gibt es als Service dazu.'},
+ {id:'questionnaire',name:'Questionnaire Planet',side:'links',col:'#bfe9ff',x:0.30,y:0.68,r:22,
+  desc:'Kurze Analyse beantworten und ein Tool-Konzept bekommen. Alles bleibt im Browser.'},
+ {id:'coaching',name:'Coaching Planet',side:'rechts',col:'#D8C38A',x:0.85,y:0.30,r:34,
+  desc:'Planet Wissen und Persönlichkeitsentwicklung: wachsen, Business aufbauen, verbinden.'},
+ {id:'zoom',name:'Zoom Intro Planet',side:'rechts',col:'#D8C38A',x:0.73,y:0.48,r:27,
+  desc:'Wöchentlicher freier Kennenlern-Call mit der Community.'},
+ {id:'programs',name:'Programs Planet',side:'rechts',col:'#e8d9a8',x:0.87,y:0.62,r:24,
+  desc:'Monatsprogramme: Coaching und Intensiv-Coaching mit laufender Begleitung.'},
+ {id:'comic',name:'Comic Planet',side:'mitte',col:'#f2a7c3',x:0.44,y:0.34,r:26,
+  desc:'Blip, Noodle, Captain Sprocket und Dusty Joe begrüßen dich. Links Tools, rechts Coachings.'},
+ {id:'composer',name:'Composer Planet',side:'mitte',col:'#a7c8f2',x:0.57,y:0.52,r:24,
+  desc:'Beethoven und Mozart, live im Browser synthetisiert. Tippen zum Dirigieren.'},
+ {id:'abundance',name:'Abundance Planet',side:'mitte',col:'#c3a7f2',x:0.45,y:0.66,r:22,
+  desc:'Ein Ort für Fülle-Denken: Dankbarkeit, Wachstum und Großzügigkeit.'}];
+const CREW=[
+ {id:'nova',name:'Pilotin Nova',role:'Brücke · Flug',col:'#0f766e',room:'Brücke',
+  hi:'Bereit für den nächsten Flug? Ich halte Kurs, du entscheidest das Ziel.',
+  qa:[['Wohin fliegen wir?','Links die blauen Tool-Planeten, rechts die goldenen Coaching-Planeten, in der Mitte Comic, Composer und Abundance. Einfach im Cockpit auf Fliegen tippen.'],
+      ['Was ist die Raumstation?','Unser Andockpunkt im Orbit. Dort kannst du herumlaufen, Konsolen benutzen und weiterfliegen.'],
+      ['Geht es an Deck?','Klar: Im Cockpit auf An Deck, dann stehst du draußen und siehst Planeten und fremde Schiffe.']]},
+ {id:'milo',name:'Händler Milo',role:'Trading Room',col:'#7c3aed',room:'Trading Room',
+  hi:'Spiel-Kurse, nur Coins! Sternenstaub steht heute gut.',
+  qa:[['Ist das echtes Geld?','Nein, alles nur Spiel-Coins. Die Kurse sind erfunden und ändern sich zufällig.'],
+      ['Was lohnt sich?','Günstig kaufen, später verkaufen. Aber nie alles auf eine Karte, Kapitän.'],
+      ['Wo sind die Packs?','Im Pack-Raum bei Zoe. Drei Karten pro Pack, Doppelte werden Coins.']]},
+ {id:'ada',name:'Frachtmeisterin Ada',role:'Handelsraum',col:'#0369a1',room:'Handelsraum',
+  hi:'Rohstoffe tauschen? Holz, Stein, Nahrung, Eisen, Gold – ich habe alles sortiert.',
+  qa:[['Was brauchst du?','Holz geht immer. Fäll Bäume auf den Inseln, dann tauschen wir.'],
+      ['Wie baue ich die Stadt?','In der Steinzeit am Bauplatz. Die 2D-Stadtkarte zeigt Bauplätze und Epochen.'],
+      ['Alles sicher verstaut?','Jede Kiste beschriftet, jeder Gurt fest. So fliegt es sich ruhig.']]},
+ {id:'finn',name:'Spieler Finn',role:'Gaming Room',col:'#b45309',room:'Gaming Room',
+  hi:'Sternenfang gefällig? Zwanzig Sekunden, goldener Stern, los geht es!',
+  qa:[['Wie spielt man?','Tippe den goldenen Stern, so oft du kannst. Jeder Treffer gibt Coins.'],
+      ['Dein Rekord?','Ich sage nur: Die Crew schuldet mir noch drei Sternensuppen.'],
+      ['Noch ein Spiel?','Bald. Erst Sternenfang meistern, dann reden wir weiter.']]},
+ {id:'zoe',name:'Sammlerin Zoe',role:'Pack-Raum',col:'#be185d',room:'Pack-Raum',
+  hi:'Neue Karten warten! Waffen, Runen, Mäntel und Begleiter-Karten.',
+  qa:[['Was ist selten?','Legendär glänzt gold. Episch ist lila, selten blau.'],
+      ['Doppelte Karten?','Werden automatisch zu Coins. Kein Platz verschwendet.'],
+      ['Deine Lieblingskarte?','Der Sternendrache. Klein, mutig, immer an deiner Seite.']]},
+ {id:'bruno',name:'Koch Bruno',role:'Kantine',col:'#4d7c0f',room:'Kantine',
+  hi:'Sternensuppe macht fit! Sechs Spiel-Coins, Energie satt.',
+  qa:[['Was gibt es heute?','Sternensuppe, Mondbrot und Kometentee. Alles frisch aus der Bordküche.'],
+      ['Rezept verraten?','Geheimnis der Crew. Nur so viel: eine Prise Sternenstaub.'],
+      ['Crew hungrig?','Nach jedem Flug. Darum steht der Topf immer bereit.']]}];
+const cockpit={open:false,mode:'idle',dest:null,targets:false,raf:0,crewLine:0};
+let crewChat={id:'nova',topic:-1};
+function cockpitStatus(html){const el=$('cockpitStatus');if(el)el.innerHTML=html;}
+function renderCockpitBtns(){
+ const locked=!S.ship.unlocked;
+ const landLabel=G.orbit?'⬇ Landen: '+G.orbit.name
+  :(cockpit.mode==='orbit'&&cockpit.dest?'⬇ Landen: '+cockpit.dest.name:'⬇ Landen · Raumhafen');
+ $('cockpitBtns').innerHTML=
+  '<button type="button" class="cockpitBtn gold" data-ck="fly"'+(locked?' disabled':'')+'>✦ Fliegen</button>'+
+  '<button type="button" class="cockpitBtn" data-ck="deck"'+(locked?' disabled':'')+'>◎ An Deck</button>'+
+  '<button type="button" class="cockpitBtn" data-ck="rooms">▦ 2D-Räume</button>'+
+  '<button type="button" class="cockpitBtn" data-ck="crew">💬 Crew</button>'+
+  '<button type="button" class="cockpitBtn dark" data-ck="land">'+landLabel+'</button>'+
+  '<button type="button" class="cockpitBtn dark" data-ck="brandt">R.Brandt Free Flight ↗</button>';
+ const tg=$('cockpitTargets');
+ tg.classList.toggle('on',cockpit.targets&&!locked);
+ if(!cockpit.targets||locked){tg.innerHTML='';return;}
+ const chip=(act,id,label,col)=>'<button type="button" class="cockpitChip" data-ck="'+act+
+  '" data-id="'+id+'" style="background:'+col+'">'+label+'</button>';
+ tg.innerHTML=
+  '<h4>Station &amp; Inseln</h4>'+
+  chip('go','station','◎ Raumstation','#8fd3ff')+chip('go','kristall','◆ Kristallinsel','#fff3c4')+
+  chip('go','urwald','❀ Urwaldinsel','#a7f2c3')+chip('go','schmiede','▲ Schmiedeinsel','#f2c3a7')+
+  '<h4>Element-Planeten</h4>'+PLANETS.map(p=>chip('go',p.id,'● '+p.name,p.css)).join('')+
+  '<h4>Free Flight · links Tools (blau)</h4>'+
+  PREVIEW_PLANETS.filter(p=>p.side==='links').map(p=>chip('preview',p.id,'● '+p.name,'#8fd3ff')).join('')+
+  '<h4>Free Flight · rechts Coachings (gold)</h4>'+
+  PREVIEW_PLANETS.filter(p=>p.side==='rechts').map(p=>chip('preview',p.id,'● '+p.name,'#D8C38A')).join('')+
+  '<h4>Free Flight · Mitte</h4>'+
+  PREVIEW_PLANETS.filter(p=>p.side==='mitte').map(p=>chip('preview',p.id,'● '+p.name,p.col)).join('');
+}
+function openCockpit(mode){
+ cockpit.open=true;cockpit.mode=mode||cockpit.mode||'idle';
+ closeSheet();
+ $('cockpitScreen').classList.add('on');
+ if(cockpit.mode==='fly'&&G.flight)cockpit.dest=G.flight.dest;
+ renderCockpitBtns();drawCockpit();
+}
+function closeCockpit(){
+ cockpit.open=false;cockpit.targets=false;
+ $('cockpitScreen').classList.remove('on');
+ if(cockpit.raf)cancelAnimationFrame(cockpit.raf);cockpit.raf=0;
+}
+function enterCockpit(){
+ /* Icon antippen = direkt im Raumschiff sitzen (Cockpit) */
+ if(!S.ship.unlocked&&!tryUnlockShip()){
+  cockpit.mode='idle';cockpit.dest=null;openCockpit('idle');
+  cockpitStatus('Raumschiff noch gesperrt: <b>'+completedQuests()+'/3 Aufträge · '+
+   fmt(S.coins)+'/120 Coins</b> · 2D-Räume und Crew gehen schon');
+  return false;
+ }
+ player.mode='walk';teleport(IX+32,IZ,'interior',0,Math.PI/2);
+ cockpit.mode=G.flight?'fly':(G.orbit?'orbit':'idle');
+ cockpit.dest=G.flight?G.flight.dest:G.orbit;
+ openCockpit(cockpit.mode);
+ if(cockpit.mode==='idle')
+  cockpitStatus('Du sitzt im Cockpit · <b>Fliegen</b>, an Deck oder in die 2D-Räume');
+ if(cockpit.mode==='orbit'&&cockpit.dest)
+  cockpitStatus('Orbit: <b>'+cockpit.dest.name+'</b> · Landen oder weiterfliegen');
+ return true;
+}
+function flyPreview(id){
+ const p=PREVIEW_PLANETS.find(x=>x.id===id);if(!p)return false;
+ if(!tryUnlockShip())return false;
+ G.flight={dest:{id:'pv_'+p.id,name:p.name,preview:p},t:0,dur:7,kind:'preview'};
+ S.stats.flights++;questEvent('fly');save();closeSheet();
+ if(player.zone==='world')teleport(IX+32,IZ,'interior',0,Math.PI/2);
+ cockpit.dest=G.flight.dest;cockpit.targets=false;openCockpit('fly');
+ toast('Flug: '+p.name+' …',3600);
+ return true;
+}
+function openPreviewPlanet(p){
+ closeCockpit();
+ openSheet('● '+p.name+' · Free Flight',
+  '<div class="crewPanel"><div class="crewBubble">'+esc(p.desc)+'</div></div>'+
+  '<p class="muted">Entdeckt wie in der R.Brandt Free-Flight-Vorschau: links blaue Tool-Planeten, '+
+  'rechts goldene Coaching-Planeten, in der Mitte Comic, Composer und Abundance.</p>'+
+  '<div class="shipRooms">'+
+  '<button type="button" class="shipRoomBtn" data-act="shipAccess">🚀 Zurück ins Cockpit<small>Weiterfliegen</small></button>'+
+  '<button type="button" class="shipRoomBtn" data-act="shipWalk">▦ 2D-Räume<small>Crew treffen</small></button></div>'+
+  ACCESS_LINKS.map((l,i)=>'<button type="button" class="extLink" data-act="accessLink" data-id="'+i+'">'+
+   esc(l.name)+' ↗</button>').join(''));
+ if(!S.discoveries.includes('pv_'+p.id)){S.discoveries.push('pv_'+p.id);save();}
+}
+function drawCockpit(){
+ const cv=$('cockpitCv');if(!cv||!cockpit.open)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ const W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ const t=performance.now()/1000;
+ const flying=cockpit.mode==='fly'&&G.flight;
+ const p=flying?clamp(G.flight.t/G.flight.dur,0,1):0;
+ /* Dunkles All #04050b + Nebel Gold/Blau */
+ g.fillStyle='#04050b';g.fillRect(0,0,W,H);
+ let neb=g.createRadialGradient(W*0.18,H*0.42,10,W*0.18,H*0.42,W*0.55);
+ neb.addColorStop(0,'rgba(143,211,255,.34)');neb.addColorStop(1,'rgba(143,211,255,0)');
+ g.fillStyle=neb;g.fillRect(0,0,W,H);
+ neb=g.createRadialGradient(W*0.84,H*0.4,10,W*0.84,H*0.4,W*0.55);
+ neb.addColorStop(0,'rgba(216,195,138,.32)');neb.addColorStop(1,'rgba(216,195,138,0)');
+ g.fillStyle=neb;g.fillRect(0,0,W,H);
+ /* Sterne, im Flug als Streifen */
+ for(let i=0;i<170;i++){
+  const sx=((i*137.5)%100)/100,sy=((i*89.3)%100)/100;
+  let x=sx*W,y=sy*H;
+  if(flying){const sp=0.25+p*1.6;x=((sx+ (t*sp*(0.3+(i%5)/6)))%1)*W;}
+  g.fillStyle='rgba(234,242,255,'+(0.35+((i*13)%10)/15)+')';
+  if(flying)g.fillRect(x,y,10+p*46,2);else g.fillRect(x,y,2.2,2.2);
+ }
+ const planet=(x,y,r,col,name,ring)=>{
+  const gr=g.createRadialGradient(x-r*0.4,y-r*0.4,r*0.15,x,y,r);
+  gr.addColorStop(0,'#ffffff');gr.addColorStop(0.35,col);gr.addColorStop(1,'#04050b');
+  g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=gr;g.fill();
+  g.lineWidth=3.5;g.strokeStyle='#000';g.stroke();
+  if(ring){g.beginPath();g.ellipse(x,y+r*0.16,r*1.55,r*0.34,-0.22,0,7);
+   g.lineWidth=4;g.strokeStyle=col;g.stroke();}
+  g.fillStyle='#eaf2ff';g.font='700 '+Math.max(11,r*0.42)+'px Philosopher,serif';
+  g.textAlign='center';g.shadowColor='#000';g.shadowBlur=5;
+  g.fillText(name,x,y+r+18);g.shadowBlur=0;
+ };
+ if(flying||cockpit.mode==='orbit'){
+  const dest=cockpit.dest||(G.flight&&G.flight.dest)||G.orbit;
+  const col=dest&&dest.preview?dest.preview.col:(dest&&dest.css)||'#8fd3ff';
+  const r=cockpit.mode==='orbit'?Math.min(W,H)*0.21:26+p*Math.min(W,H)*0.19;
+  planet(W/2,H*0.42,r,col,dest?dest.name:'Ziel',true);
+  if(flying){
+   const phase=p<0.22?'Start':p<0.72?'Anflug':'Landung vorbereiten';
+   cockpitStatus('<b>'+phase+'</b> · '+(dest?dest.name:'')+' · '+
+    Math.round(p*100)+' % · Tempo '+Math.round(120+p*880));
+  }
+ }else{
+  for(const pl of PREVIEW_PLANETS)
+   planet(pl.x*W,pl.y*H,pl.r*(W<520?0.72:1),pl.col,pl.name,pl.id==='comic');
+  planet(W/2,H*0.42,20,'#8fd3ff','Universal One',true);
+ }
+ /* Comic-Cockpit-Rahmen: Panel, Säulen, Dashboard */
+ g.lineWidth=10;g.strokeStyle='#000';g.strokeRect(5,5,W-10,H-10);
+ g.lineWidth=2.5;g.strokeStyle='#fff';g.strokeRect(13,13,W-26,H-26);
+ const pillar=(left)=>{
+  const x0=left?0:W,y0=H*0.1,y1=H*0.86,wd=W*0.075;
+  g.beginPath();
+  g.moveTo(x0,y0);g.lineTo(x0+(left?wd:-wd),y0+H*0.1);
+  g.lineTo(x0+(left?wd*0.8:-wd*0.8),y1);g.lineTo(x0,y1);g.closePath();
+  g.fillStyle='#22344c';g.fill();g.lineWidth=4;g.strokeStyle='#000';g.stroke();
+  g.beginPath();g.moveTo(x0+(left?wd*0.55:-wd*0.55),y0+H*0.08);
+  g.lineTo(x0+(left?wd*0.45:-wd*0.45),y1-H*0.04);
+  g.lineWidth=5;g.strokeStyle='#8fd3ff';g.stroke();
+ };
+ pillar(true);pillar(false);
+ /* Dashboard-Silhouette mit Konsolen (orange/teal/gold) */
+ const dy=H*0.8;
+ g.beginPath();g.moveTo(W*0.06,H);g.lineTo(W*0.14,dy);g.lineTo(W*0.86,dy);g.lineTo(W*0.94,H);
+ g.closePath();g.fillStyle='#16283f';g.fill();g.lineWidth=4;g.strokeStyle='#000';g.stroke();
+ g.beginPath();g.moveTo(W*0.14,dy);g.lineTo(W*0.86,dy);
+ g.lineWidth=4;g.strokeStyle='#D8C38A';g.stroke();
+ const screenCols=['#f59e0b','#2dd4bf','#D8C38A','#8fd3ff','#f59e0b'];
+ for(let i=0;i<5;i++){
+  const sx=W*(0.2+i*0.13),sy=dy+H*0.035,sw=W*0.1,sh=H*0.055;
+  g.fillStyle='#04050b';g.beginPath();g.roundRect(sx,sy,sw,sh,7);g.fill();
+  g.lineWidth=3;g.strokeStyle='#000';g.stroke();
+  g.strokeStyle=screenCols[i];g.lineWidth=2.5;g.beginPath();
+  for(let j=0;j<=6;j++){const px=sx+5+j*(sw-10)/6;
+   const py=sy+sh-6-Math.abs(Math.sin(t*1.8+i+j))*(sh-13);
+   j?g.lineTo(px,py):g.moveTo(px,py);}
+  g.stroke();
+ }
+ for(let i=0;i<3;i++){
+  const gx=W*(0.38+i*0.12),gy=dy+H*0.135,gr=Math.min(20,W*0.032);
+  g.beginPath();g.arc(gx,gy,gr,0,7);g.fillStyle='#04050b';g.fill();
+  g.lineWidth=3;g.strokeStyle=i===1?'#D8C38A':'#8fd3ff';g.stroke();
+  const a=-2.2+((Math.sin(t*(0.7+i*0.3))+1)/2)*3.6+(flying?p*0.8:0);
+  g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(a)*gr*0.8,gy+Math.sin(a)*gr*0.8);
+  g.lineWidth=3;g.strokeStyle='#fff';g.stroke();
+ }
+ /* Sprechblase der Crew, Comic-Stil */
+ const lines=['Nova: Kurs steht. Ziel wählen, Kapitän!',
+  'Nova: Links Tools in Blau, rechts Coachings in Gold.',
+  'Bruno: Nach der Landung gibt es Sternensuppe!',
+  'Nova: An Deck ist die Aussicht am besten.'];
+ const line=lines[Math.floor(t/6)%lines.length];
+ g.font='800 14px system-ui';const tw=Math.min(W*0.62,g.measureText(line).width+34);
+ const bx=W/2-tw/2,by=H*0.115;
+ g.fillStyle='#fff';g.beginPath();g.roundRect(bx,by,tw,42,21);g.fill();
+ g.lineWidth=3.5;g.strokeStyle='#000';g.stroke();
+ g.beginPath();g.moveTo(W/2-8,by+40);g.lineTo(W/2+4,by+58);g.lineTo(W/2+14,by+40);
+ g.closePath();g.fillStyle='#fff';g.fill();g.stroke();
+ g.fillStyle='#10233f';g.textAlign='center';g.fillText(line,W/2,by+27,tw-22);
+ cockpit.raf=requestAnimationFrame(drawCockpit);
+}
+$('cockpitClose').onclick=()=>{closeCockpit();toast('Du bist an Bord · Korridor und Brücke um dich herum');};
+$('cockpitDash').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-ck]');if(!btn||btn.disabled)return;
+ const act=btn.dataset.ck,id=btn.dataset.id;
+ if(act==='fly'){cockpit.targets=!cockpit.targets;renderCockpitBtns();}
+ else if(act==='go'){cockpit.targets=false;flyV20(id);}
+ else if(act==='preview'){cockpit.targets=false;flyPreview(id);}
+ else if(act==='deck'){closeCockpit();toDeck();}
+ else if(act==='rooms'){closeCockpit();openShipWalk(0);}
+ else if(act==='crew'){closeCockpit();openCrewList();}
+ else if(act==='brandt'){window.open(ACCESS_LINKS[0].url,'_blank','noopener');}
+ else if(act==='land'){
+  if(G.orbit){const oid=G.orbit.id;closeCockpit();landOn(oid);}
+  else if(cockpit.mode==='orbit'&&cockpit.dest&&cockpit.dest.preview)openPreviewPlanet(cockpit.dest.preview);
+  else if(player.zone==='station'){closeCockpit();leaveStation(false);}
+  else{closeCockpit();exitShip();}
+ }
+});
+/* Crew-Chatfenster: alle an Bord, Dialog mit Antworten/Auswahl */
+function openCrewList(){
+ openSheet('💬 Crew an Bord · reden',
+  '<p class="muted">Tippe eine Person an und rede mit ihr. Alle sind immer an Bord – '+
+  'auf der Brücke, in den 2D-Räumen und an Deck.</p>'+
+  CREW.map(c=>'<button type="button" class="crewAsk" data-act="crew" data-id="'+c.id+'">'+
+   '<span style="color:'+c.col+'">●</span> '+c.name+' <small>· '+c.role+'</small></button>').join('')+
+  '<div class="chipRow"><button class="chip" data-act="crewSong">🎵 Crew-Song</button>'+
+  '<button class="chip" data-act="crewStory">📖 Geschichte</button></div>'+
+  '<p><button class="pillBtn" data-act="shipAccess">🚀 Zurück ins Cockpit</button></p>');
+}
+function openCrewChat(id,topic){
+ const c=CREW.find(x=>x.id===id)||CREW[0];
+ crewChat={id:c.id,topic:typeof topic==='number'?topic:-1};
+ const answered=crewChat.topic>=0?c.qa[crewChat.topic]:null;
+ openSheet('💬 '+c.name,
+  '<div class="crewPanel"><div class="crewHead">'+
+  '<div class="crewFace" style="background:'+c.col+'">'+esc(c.name.split(' ').pop()[0])+'</div>'+
+  '<div><b>'+c.name+'</b><br><small>'+c.role+' · '+c.room+'</small></div></div>'+
+  '<div class="crewBubble">'+esc(c.hi)+'</div>'+
+  (answered?'<div class="crewBubble me">'+esc(answered[0])+'</div>'+
+   '<div class="crewBubble">'+esc(answered[1])+'</div>':'')+
+  '</div>'+
+  c.qa.map((q,i)=>'<button type="button" class="crewAsk" data-act="crewAsk" data-id="'+
+   c.id+':'+i+'">'+esc(q[0])+'</button>').join('')+
+  '<div class="chipRow"><button class="chip" data-act="crewList">Alle Crew</button>'+
+  '<button class="chip" data-act="shipWalk">▦ Zu den 2D-Räumen</button>'+
+  '<button class="chip" data-act="shipAccess">🚀 Cockpit</button></div>');
+}
+/* Deck-Konsolen: Aussicht, 2D-Räume, Crew, Landen */
+{
+ const consCols=[0x8fd3ff,0xd8c38a,0x2dd4bf];
+ [[-10,8],[10,8],[0,13]].forEach(([dx,dz],i)=>{
+  addBox(scene,DX+dx,DECK_Y+0.9,DZ+dz,4.6,1.8,1.6,0x16283f,{collide:true,shadow:false});
+  addBox(scene,DX+dx,DECK_Y+1.95,DZ+dz,4.1,0.35,1.25,consCols[i],{e:0.9,shadow:false});
+ });
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+  addCyl(scene,DX+Math.cos(a)*16,DECK_Y+1.1,DZ+Math.sin(a)*16,0.14,0.14,2.2,0xd8c38a,{shadow:false});}
+ groundText(scene,'Deck · Universal One',DX,DECK_Y+10.5,DZ,1.0,'#D8C38A');
+ groundText(scene,'2D-Räume',DX-10,DECK_Y+4.2,DZ+8,0.65,'#8fd3ff');
+ groundText(scene,'Crew',DX+10,DECK_Y+4.2,DZ+8,0.65,'#D8C38A');
+ groundText(scene,'Cockpit',DX,DECK_Y+4.2,DZ+13,0.65,'#2dd4bf');
+}
+addInteract(DX-10,DZ+8,6,'2D-Räume öffnen',()=>openShipWalk(0),()=>player.zone==='deck');
+addInteract(DX+10,DZ+8,6,'Mit der Crew reden',()=>openCrewList(),()=>player.zone==='deck');
+addInteract(DX,DZ+13,6,'Ins Cockpit',()=>enterCockpit(),()=>player.zone==='deck');
+addInteract(DX,DZ-13,6,'Landen · Raumhafen',()=>exitShip(),()=>player.zone==='deck');
+addInteract(IX+32,IZ,6,'Mit der Crew reden',()=>openCrewList(),()=>player.zone==='interior');
+
 /* Interaktionen: Icon + Station */
-addInteract(44,-30,7,'Raumschiff-Menü öffnen',()=>openShipAccess(),()=>player.zone==='world');
+addInteract(44,-30,7,'Ins Raumschiff · Cockpit',()=>enterCockpit(),()=>player.zone==='world');
 addInteract(STX,STZ-9,6,'Aussicht & Konsolen',()=>openSheet('Raumstation · Aussicht',
  '<p>Von hier siehst du Heidelberg, Athen, Steinzeit und die drei Inseln als kleine Lichter. '+
  'Die Konsolen steuern Andockschleuse, Flug und 2D-Räume.</p>'+
@@ -11538,10 +12268,10 @@ addInteract(STX,STZ-9,6,'Aussicht & Konsolen',()=>openSheet('Raumstation · Auss
  ()=>player.zone==='station');
 addInteract(STX,STZ+18,6,'Andockschleuse: zurück',()=>leaveStation(true),
  ()=>player.zone==='station');
-{const b=$('shipAccessBtn');if(b)b.onclick=()=>openShipAccess();}
-window.__U20={version:20,openCity,city2d,openShipAccess,openShipFly,flyV20,dockStation,leaveStation,
+{const b=$('shipAccessBtn');if(b)b.onclick=()=>enterCockpit();}
+window.__U20={version:20,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,station:{x:STX,z:STZ},
- getState:()=>({...getState(),station:player.zone==='station',
+ getState:()=>({...getState(),station:player.zone==='station',cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open}})};
 
 window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:20};
@@ -11635,6 +12365,62 @@ window.__U17={
 window.__U14=window.__U17;window.__U15=window.__U17;window.__U16=window.__U17;
 
 
+
+/* Radio: 3 eigene Sender, prozedural. 0 = Welt-Sound automatisch. */
+const RADIO=[
+ {id:0,name:'Welt-Sound',desc:'Jede Welt klingt anders: Heidelberg, Athen, Steinzeit, Inseln, All.'},
+ {id:1,name:'Sender Nordlicht',desc:'Tiefer Drone, Rahmentrommel, Harfe – nordisch und ruhig.',mood:'nordlicht'},
+ {id:2,name:'Sender Sternenfunk',desc:'Sphärische Pads und Glöckchen für Flug und Station.',mood:'sternenfunk'},
+ {id:3,name:'Sender Inseltanz',desc:'Hell und beschwingt wie Markt und Meer.',mood:'inseltanz'}];
+function openRadio(){
+ const cur=S.settings.radio||0;
+ openSheet('📻 Radio · eigene Musik',
+  '<p class="muted">Drei Sender zum Umschalten, alles prozedural im Browser komponiert. '+
+  'Oder Welt-Sound: jede Welt hat ihren eigenen Klang.</p>'+
+  RADIO.map(r=>'<button type="button" class="crewAsk" data-act="radio" data-id="'+r.id+'">'+
+   (cur===r.id?'▶ ':'')+r.name+' <small>· '+r.desc+'</small></button>').join('')+
+  '<p><button class="pillBtn" data-act="settings">Einstellungen</button></p>');
+}
+function setRadio(id){
+ S.settings.radio=clamp(Number(id)||0,0,3);save();
+ applyMusicSettings();
+ toast('📻 '+RADIO[S.settings.radio].name,3200);
+ openRadio();
+}
+/* Crew singt / erzählt: Sprechblasen + eigene Melodie */
+const CREW_SONG=[
+ ['Nova','♪ Sieben Ringe, ein Licht, wir fliegen durch die Nacht ♪'],
+ ['Bruno','♪ Sternensuppe warm, die Crew hält fest zusammen ♪'],
+ ['Finn','♪ Von Heidelberg bis Athen, der Wind trägt uns hin ♪'],
+ ['Alle','♪ Universal, wir kommen – Maya, wir sind da! ♪']];
+const CREW_STORY=[
+ ['Ada','Einst trug ein Schiff sieben Ringe über das Meer …'],
+ ['Milo','Jeder Ring ein Ort: Heidelberg, Athen, die Steinzeit …'],
+ ['Zoe','Und Maya, Herrin der 4 Elemente, leuchtete allen den Weg.'],
+ ['Nova','Robin suchte sie durch alle Epochen – und fand sie im Licht.']];
+function crewMelody(){
+ if(!musicInit())return;
+ if(MUSIC.ctx.state==='suspended')MUSIC.ctx.resume();
+ applyMusicSettings();
+ const t0=MUSIC.ctx.currentTime+0.08,root=146.83;
+ [0,4,7,12,7,4,2,0].forEach((semi,i)=>{
+  musicNote(root*Math.pow(2,semi/12),t0+i*0.42,1.1,0.09,'triangle',MUSIC.master);
+  musicNote(root*2*Math.pow(2,semi/12),t0+i*0.42,0.7,0.03,'sine',MUSIC.master);
+ });
+}
+function openCrewSong(kind){
+ const lines=kind==='story'?CREW_STORY:CREW_SONG;
+ openSheet(kind==='story'?'📖 Crew-Geschichte':'🎵 Crew-Song an Bord',
+  '<div class="crewPanel">'+lines.map(l=>{
+   const c=CREW.find(x=>x.name.includes(l[0]))||CREW[0];
+   return '<div class="crewBubble"><b style="color:'+c.col+'">'+l[0]+':</b> '+esc(l[1])+'</div>';
+  }).join('')+'</div>'+
+  '<div class="chipRow"><button class="chip" data-act="crewSong">🎵 Song singen</button>'+
+  '<button class="chip" data-act="crewStory">📖 Geschichte</button>'+
+  '<button class="chip" data-act="crewList">💬 Mit Crew reden</button></div>');
+ crewMelody();
+}
+
 /* ---------- Hintergrundmusik (prozedural, WebAudio, eigene Komposition) ---------- */
 const MUSIC_MOODS={
  heidelberg:{root:73.42,scale:[0,3,5,7,10,12,15],step:0.46,drum:0.5,harp:0.55,pad:0.5,bell:0,filter:900},
@@ -11645,12 +12431,17 @@ const MUSIC_MOODS={
  meer:{root:82.41,scale:[0,3,5,7,10,12,15],step:0.54,drum:0.25,harp:0.5,pad:0.6,bell:0,filter:800},
  kristall:{root:130.81,scale:[0,2,4,7,9,12,14],step:0.48,drum:0.12,harp:0.85,pad:0.55,bell:0.5,filter:1600},
  urwald:{root:61.74,scale:[0,3,5,7,10,12],step:0.52,drum:0.7,harp:0.35,pad:0.6,bell:0.08,filter:600},
- schmiede:{root:55,scale:[0,1,5,7,8,12],step:0.5,drum:1,harp:0.22,pad:0.4,bell:0,filter:520}
+ schmiede:{root:55,scale:[0,1,5,7,8,12],step:0.5,drum:1,harp:0.22,pad:0.4,bell:0,filter:520},
+ nordlicht:{root:65.41,scale:[0,3,5,7,10,12,15],step:0.5,drum:0.8,harp:0.6,pad:0.6,bell:0.1,filter:750},
+ sternenfunk:{root:110,scale:[0,3,7,10,12,15,19,22],step:0.56,drum:0.15,harp:0.7,pad:0.9,bell:0.55,filter:1500},
+ inseltanz:{root:98,scale:[0,2,4,7,9,12,14,16],step:0.38,drum:0.65,harp:0.65,pad:0.35,bell:0.4,filter:1600}
 };
 const MUSIC={ctx:null,master:null,bus:null,delay:null,noise:null,timer:null,step:0,nextT:0,
  mood:'heidelberg',playing:false,drone:[],droneGain:null,seed:7};
 function musicMoodNow(){
- if(player.zone==='deck'||player.zone==='interior'||player.zone==='alien'||player.zone==='planet')return 'weltraum';
+ const radio=S.settings.radio||0;
+ if(radio>0)return RADIO[radio].mood;
+ if(player.zone==='deck'||player.zone==='interior'||player.zone==='alien'||player.zone==='planet'||player.zone==='station')return 'weltraum';
  const p=placeAt(player.x,player.z).name;
  if(p==='Heidelberg')return dist2d(player.x,player.z,0,8)<48?'markt':'heidelberg';
  if(p==='Athen')return 'athen';
