@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V17</title>
+<title>Universal V19</title>
 <script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js"}}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -333,15 +333,26 @@ a.extLink{display:block;text-align:center;border:1px solid rgba(125,211,252,.6);
 .shopNote{border:1px dashed rgba(246,221,143,.5);border-radius:14px;padding:11px 13px;color:#f6e7bd;
  background:rgba(84,64,16,.28);font-size:13px;line-height:1.45;margin:10px 0}
 
+
+/* V19 Raumschiff-Raeume (2D-Cartoon, eigenes Design) */
+.shipCv{width:100%;height:auto;border:3px solid #123a6d;border-radius:18px;background:#bfe6f7;box-shadow:4px 4px 0 rgba(18,58,109,.35)}
+.shipRooms{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.shipRoomBtn{border:3px solid #123a6d;border-radius:16px;padding:12px 10px;background:#fff;color:#123a6d;font-weight:850;box-shadow:3px 3px 0 #123a6d;cursor:pointer;text-align:left}
+.shipRoomBtn small{display:block;font-weight:650;color:#38618c;margin-top:3px}
+.shipRoomBtn.on{background:#ffd94d}
+.shipNote{border:2.5px solid #123a6d;border-radius:14px;background:#e8fbff;color:#123a6d;padding:10px 12px;font-weight:700;margin:10px 0}
+.packCards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.packCard{border:3px solid #123a6d;border-radius:16px;padding:14px 8px;text-align:center;background:linear-gradient(180deg,#fff,#dff3ff);color:#123a6d;box-shadow:3px 3px 0 rgba(18,58,109,.4)}
+.packCard .ic{font-size:30px;display:block}.packCard .rar{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="err"><div><b>Universal V17 konnte nicht starten</b>Etwas hat beim Laden gehakt.<span id="errDetail"></span><button id="errRestart" type="button">Neu laden</button></div></div>
+<div id="err"><div><b>Universal V19 konnte nicht starten</b>Etwas hat beim Laden gehakt.<span id="errDetail"></span><button id="errRestart" type="button">Neu laden</button></div></div>
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V17</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
+ <div id="selHead"><h1>UNIVERSAL V19</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -759,7 +770,7 @@ const PLANETS=[
  {id:'erdeHeimat',name:'Erde',element:-1,color:0x22c55e,css:'#22c55e'}
 ];
 const ACCESS_LINKS=[
- {name:'Free-Flight-Vorschau öffnen',url:'https://rob088.github.io/rbrand-vorschau/'},
+ {name:'R.Brandt · Free-Flight-Vorschau öffnen',url:'https://rob088.github.io/rbrand-vorschau/'},
  {name:'Universal Abenteuer öffnen',url:'https://rob088.github.io/univ/'}
 ];
 
@@ -5725,13 +5736,13 @@ function tree(parent,x,z,s=1,pine=false){
  const y=groundH(x,z);
  const g=new THREE.Group();g.position.set(x,y-0.25,z);parent.add(g); /* Stamm 0,25 ins Terrain */
  addCyl(g,0,1.1*s,0,0.22*s,0.3*s,2.2*s,0x6b4a2a);
- colliders.push({x1:x-0.32*s,x2:x+0.32*s,z1:z-0.32*s,z2:z+0.32*s,top:y+2.2*s});
+ const treeCol={x1:x-0.38*s,x2:x+0.38*s,z1:z-0.38*s,z2:z+0.38*s,top:y+2.2*s};colliders.push(treeCol);
  if(pine){addCone(g,0,3.4*s,0,1.7*s,4.4*s,0x1e5c38);addCone(g,0,5*s,0,1.2*s,3*s,0x27734a);}
  else{addSphere(g,0,3.4*s,0,1.9*s,0x2e7d46);addSphere(g,1*s,2.7*s,0.4*s,1.25*s,0x3a9957);}
  if(parent===scene){
-  const t={g,x,z,y,s,state:'ready',t:0,dir:Math.random()*Math.PI*2};
+  const t={g,x,z,y,s,state:'ready',t:0,dir:Math.random()*Math.PI*2,col:treeCol,colTop:y+2.2*s};
   harvestTrees.push(t);
-  addInteract(x,z,3.8,'Baum ernten · Holz',()=>harvestTree(t),()=>t.state==='ready');
+  addInteract(x,z,3.8,'Baum fällen · Holz',()=>harvestTree(t),()=>t.state==='ready');
  }
  return g;
 }
@@ -6481,7 +6492,10 @@ function snowPine(x,z,s=1){
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
   addSphere(g,Math.cos(a)*1.15*s,(2.4+(i%3)*0.8)*s,Math.sin(a)*1.15*s,0.1,
    [0xffd98a,0xff9d7a,0xa5f3fc][i%3],{e:1.1,shadow:false});}
- colliders.push({x1:x-0.35*s,x2:x+0.35*s,z1:z-0.35*s,z2:z+0.35*s,top:y+2*s});
+ const pineCol={x1:x-0.4*s,x2:x+0.4*s,z1:z-0.4*s,z2:z+0.4*s,top:y+2*s};colliders.push(pineCol);
+ const pt={g,x,z,y,s,state:'ready',t:0,dir:Math.random()*Math.PI*2,col:pineCol,colTop:y+2*s};
+ harvestTrees.push(pt);
+ addInteract(x,z,3.8,'Tanne fällen · Holz',()=>harvestTree(pt),()=>pt.state==='ready');
  return g;
 }
 {
@@ -6817,6 +6831,11 @@ const IX=ZONES.interior.x,IZ=ZONES.interior.z;
  roomLabel('Maschinenraum',IX-34,IZ-9);roomLabel('Quartiere',IX-17,IZ+9);
  roomLabel('Lounge',IX,IZ-9);roomLabel('Aussichtsdeck',IX+17,IZ+9);
  roomLabel('Brücke',IX+34,IZ-2,'#f6dd8f');roomLabel('Korridor',IX,IZ+0.1);
+ roomLabel('Trading Room',IX-17,IZ-9,'#c4b5fd');roomLabel('Handelsraum',IX,IZ+9,'#6ee7b7');
+ roomLabel('Gaming Room',IX+17,IZ-9,'#fca5a5');roomLabel('Pack-Raum',IX-34,IZ+9,'#fcd34d');
+ for(const [cx2,cz2,cc] of [[IX-17,IZ-12,0x7c3aed],[IX,IZ+12,0x0f766e],[IX+17,IZ-12,0xdc2626],[IX-34,IZ+12,0xb45309]]){
+  addBox(scene,cx2,1.05,cz2,4.6,2.1,1.4,0x22344c,{collide:true});
+  addBox(scene,cx2,2.35,cz2,4.2,0.9,0.25,cc,{e:0.8,shadow:false});}
  /* Maschinenraum: Kern */
  addCyl(scene,IX-34,2.6,IZ-9,2.2,2.6,5.2,0x38bdf8,{e:0.7,op:0.85,collide:true});
  addCyl(scene,IX-34,0.5,IZ-9,3.2,3.6,1,0x64748b);
@@ -7304,9 +7323,9 @@ class Figure{
    paintFigure(model,this.prof);
    const sz=this.prof.size||1;
    const bw=this.prof.build==='schlank'?0.82:this.prof.build==='kraeftig'?1.24:1;
-   model.traverse(o=>{if(o.isBone&&/head/i.test(o.name||''))o.scale.setScalar(0.66);});
-   if(this.prof.adult)model.scale.set(sz*0.72*bw,sz*1.34,sz*0.72*bw);
-   else model.scale.set(sz*0.78*bw,sz*1.3,sz*0.78*bw);
+   model.traverse(o=>{if(o.isBone&&/head/i.test(o.name||''))o.scale.set(0.8,0.88,0.8);});this.bones={};model.traverse(o=>{if(o.isBone)this.bones[o.name]=o;});
+   if(this.prof.adult)model.scale.set(sz*0.78*bw,sz*1.4,sz*0.78*bw);
+   else model.scale.set(sz*0.82*bw,sz*1.36,sz*0.82*bw);
    /* Fuesse exakt auf Boden: Bounding-Box-Unterkante auf y=0 */
    model.updateMatrixWorld(true);
    /* Boden-Kontakt: NUR Beine messen - Umhang-Geometrie haengt unter den Fuessen
@@ -7331,6 +7350,7 @@ class Figure{
    this.attachProp(model);
    this.buildAdultOverlay();
    this.buildHairOverlay();
+   this.buildFaceOverlay();
    this.modelLoaded=true;
    this.play('idle',0);
   }catch(e){
@@ -7360,7 +7380,7 @@ class Figure{
  }
  buildAdultOverlay(){
   const p=this.prof;if(!p.adult||this.overlay)return;
-  const g=new THREE.Group();this.overlay=g;const osz=p.size||1;g.scale.set(osz*0.84,osz*1.18,osz*0.84);this.root.add(g);
+  const g=new THREE.Group();this.overlay=g;const osz=p.size||1;g.scale.set(osz*0.9,osz*1.24,osz*0.9);this.root.add(g);
   const M=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
   const add=(geo,c,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,M(c));
    m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=!LITE;g.add(m);return m;};
@@ -7412,6 +7432,28 @@ class Figure{
    add(new THREE.CylinderGeometry(0.44,0.5,0.85,16),0x475569,0,1.45,0);
    add(new THREE.TorusGeometry(0.4,0.06,8,20),0xe8c15a,0,1.88,0,Math.PI/2);
   }
+ }
+
+ buildFaceOverlay(){
+  if(this.faceOverlay)return;
+  const p=this.prof,osz=p.size||1,g=new THREE.Group();
+  g.scale.set(osz,osz,osz);this.root.add(g);this.faceOverlay=g;
+  const M=c=>new THREE.MeshLambertMaterial({color:c});
+  const add=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,M(c));
+   m.position.set(x,y,z);m.frustumCulled=false;g.add(m);return m;};
+  const hy=p.adult?2.62:2.42,hz=p.adult?0.3:0.32;
+  for(const sx of[-1,1]){
+   add(new THREE.SphereGeometry(0.042,10,8),0x1f2937,sx*0.12,hy,hz);
+   add(new THREE.SphereGeometry(0.014,8,6),0xffffff,sx*0.105,hy+0.018,hz+0.032);
+   const brow=add(new THREE.BoxGeometry(0.13,0.025,0.02),p.hair||0x4a3220,sx*0.12,hy+0.1,hz+0.01);
+   brow.rotation.z=sx*-0.12;
+   const cheek=add(new THREE.SphereGeometry(0.055,10,8),0xf2a49b,sx*0.2,hy-0.13,hz-0.03);
+   cheek.scale.set(1,0.65,0.45);
+  }
+  const nose=add(new THREE.ConeGeometry(0.035,0.11,8),p.skin||0xe9b98d,0,hy-0.07,hz+0.03);
+  nose.rotation.x=Math.PI/2.3;
+  const mouth=add(new THREE.TorusGeometry(0.075,0.016,8,18,Math.PI),0x9d4a4a,0,hy-0.16,hz+0.015);
+  mouth.rotation.z=Math.PI;
  }
  buildHairOverlay(){
   const p=this.prof,hs=p.hairStyle||'original';
@@ -7485,8 +7527,8 @@ class Figure{
   this.play(want);
   /* Lauf-Tempo an Bewegung koppeln + prozedurales Federn/Atmen */
   const spd=info.speed||0;
-  if(this.actions.walk)this.actions.walk.timeScale=clamp(spd/4.2,0.55,1.7);
-  if(this.actions.run)this.actions.run.timeScale=clamp(spd/7.5,0.6,1.5);
+  if(this.actions.walk)this.actions.walk.timeScale=clamp(spd/3.3,0.7,1.9);
+  if(this.actions.run)this.actions.run.timeScale=clamp(spd/6.1,0.75,1.6);
   this.bobPhase=(this.bobPhase||0)+dt*(2+spd*2.1);
   const moving=spd>0.4&&!info.airborne;
   const bobY=moving?Math.abs(Math.sin(this.bobPhase))*0.02:Math.sin(this.phase*2.1)*0.006;
@@ -7504,6 +7546,46 @@ class Figure{
    this.shadowDisc.material.opacity=0.42*air;
    const ss=info.airborne?0.75:1+spd*0.012;
    this.shadowDisc.scale.set(ss,ss,1);
+  }
+
+  /* V19 Schwimmen: Kraulen, Beinschlag, Tauch-Pose (Knochen nach Mixer) */
+  if(info.swimming&&this.bones){
+   const b=this.bones,fast=clamp(spd/3,0.45,1.5);
+   this.swimPhase=(this.swimPhase||0)+dt*(info.diving?5.2:6.4)*fast;
+   const t=this.swimPhase;
+   const setB=(n,x,y,z)=>{const o=b[n];if(o)o.rotation.set(x,y,z);};
+   if(info.diving){
+    /* Stromlinie: Arme gestreckt nach vorn, Delfin-Beinschlag */
+    setB('upperarm.l',-2.85+Math.sin(t)*0.14,0,0.24);
+    setB('upperarm.r',-2.85+Math.sin(t)*0.14,0,-0.24);
+    setB('lowerarm.l',-0.12,0,0);setB('lowerarm.r',-0.12,0,0);
+    setB('upperleg.l',Math.sin(t)*0.62,0,0.05);
+    setB('upperleg.r',Math.sin(t)*0.62,0,-0.05);
+    setB('lowerleg.l',0.35+Math.sin(t+0.7)*0.4,0,0);
+    setB('lowerleg.r',0.35+Math.sin(t+0.7)*0.4,0,0);
+    setB('chest',Math.sin(t)*0.16,0,0);setB('head',-0.35,0,0);
+   }else{
+    /* Kraulen: Arme abwechselnd ueber Wasser und Zug unter Wasser */
+    setB('upperarm.l',Math.sin(t)*2.35-0.5,0,0.42+Math.cos(t)*0.22);
+    setB('upperarm.r',Math.sin(t+Math.PI)*2.35-0.5,0,-0.42-Math.cos(t+Math.PI)*0.22);
+    setB('lowerarm.l',-0.55+Math.sin(t+1.1)*0.5,0,0);
+    setB('lowerarm.r',-0.55+Math.sin(t+Math.PI+1.1)*0.5,0,0);
+    /* Beinschlag: schnell, klein, abwechselnd */
+    setB('upperleg.l',Math.sin(t*2.1)*0.58,0,0.04);
+    setB('upperleg.r',Math.sin(t*2.1+Math.PI)*0.58,0,-0.04);
+    setB('lowerleg.l',0.3+Math.sin(t*2.1+0.8)*0.42,0,0);
+    setB('lowerleg.r',0.3+Math.sin(t*2.1+Math.PI+0.8)*0.42,0,0);
+    /* Koerper rollt leicht, Kopf zur Seite zum Atmen */
+    setB('chest',0.12,0,Math.sin(t)*0.2);
+    setB('head',-0.5,Math.sin(t)*0.55,0);
+   }
+   this.modelGroup.rotation.z=Math.sin(t)*(info.diving?0.05:0.13);
+   this.shadowDisc.material.opacity=0.14;
+  }else if(moving&&this.bones&&this.castT<=0){
+   /* Arm-Schwung passend zum Schritt, gegenlaeufig zu den Beinen */
+   const sw=Math.sin(this.bobPhase)*0.32;
+   if(this.bones['upperarm.l'])this.bones['upperarm.l'].rotation.x+=sw;
+   if(this.bones['upperarm.r'])this.bones['upperarm.r'].rotation.x-=sw;
   }
   /* Chakra-Ringe: Fokus je Level */
   const lvl=info.chakra||S.chakra;
@@ -8310,6 +8392,10 @@ function registerInteractions(){
  const accessSpots=[[64,-28],[IX,IZ-9],[DX+12,DZ+8],[PX-24,PZ-18]];
  for(const [ax,az] of accessSpots)
   addInteract(ax,az,5,'Access Point öffnen',()=>openAccessPanel());
+ addInteract(IX-17,IZ-9,6,'Trading Room öffnen',()=>openShipRooms('trading'),()=>player.zone==='interior');
+ addInteract(IX,IZ+9,6,'Handelsraum öffnen',()=>openShipRooms('trade'),()=>player.zone==='interior');
+ addInteract(IX+17,IZ-9,6,'Gaming Room öffnen',()=>openShipRooms('gaming'),()=>player.zone==='interior');
+ addInteract(IX-34,IZ+9,6,'Pack-Raum öffnen',()=>openShipRooms('packs'),()=>player.zone==='interior');
  for(const horse of horses)
   addInteract(horse.x,horse.z,4.2,'Reiten: '+horse.name,()=>rideHorse(horse),
    ()=>player.mode==='walk');
@@ -8446,7 +8532,7 @@ function openShop(){
   '<h4>★ Werbung · Bald verfügbar</h4><div class="shopGrid">'+PREMIUM_ADS.map(shopCardAd).join('')+'</div>'+
   '<div class="shopNote">Werbung · bald verfügbar, Bezahlung später geplant. Hier zahlst du nur mit '+
   'Spiel-Coins als Platzhalter – es gibt keine echten Zahlungen, keine Wallet und keine Transaktionen. '+
-  'Eine Solana-Anbindung ist nur eine Zukunfts-Idee (siehe Konto).</div>'+
+  'Alles bleibt Spiel.</div>'+
   '<h4>⚔ Waffen</h4><div class="shopGrid">'+WEAPONS.map(w=>{
    const owned=S.shop.weapons.includes(w.id),active=S.shop.weapon===w.id;
    return shopCardItem(w,owned,active,'weapon',active?'✓ Ausgerüstet':owned?'Ausrüsten':'Freischalten · '+w.coins+' Coins');
@@ -8632,6 +8718,7 @@ function openMenu(){
   ['☰','Aufträge',completedQuests()+' abgeschlossen','quests'],
   ['⌂','Stadt bauen',ERAS[S.city.era]+' · '+S.city.buildings.length+' Gebäude','city'],
   ['⛵','Schiff',S.ship.name+' · Design & Trimm','ship'],
+  ['✦','Raumschiff-Räume','Trading · Handeln · Gaming · Packs','shipRooms'],
   ['◉','Händler','Kaufen & verkaufen (Coins)','traders'],
   ['★','Shop & Werbung','Waffen, Runen, Outfits, Begleiter','shop'],
   ['♟','Konto','Profil & Spielstand-Code','account'],
@@ -8850,7 +8937,7 @@ function openAccount(){
   '<p><button class="pillBtn blue" data-act="importSave">Spielstand laden</button></p>'+
   '<h4>Zahlungen</h4><p>Im Spiel gibt es nur <b>Coins</b> als Spielwährung – verdient durch '+
   'Missionen, Aufträge, Handel und Entdeckungen. Es gibt keine echten Zahlungen, keine Wallet '+
-  'und keine Transaktionen. Eine Solana-Anbindung ist nur eine Zukunfts-Idee und hier nicht aktiv.</p>');
+  'und keine Transaktionen. Alles bleibt Spiel.</p>');
 }
 function openSettings(){
  const t=(key,label,desc)=>'<div class="toggleRow"><div class="grow"><div class="t">'+label+
@@ -9008,6 +9095,7 @@ function openAccessPanel(){
  openSheet('Access Point',
   '<p>Ein schwebender Ring aus blauem Neon. Von hier geht es weiter in die anderen '+
   'Universal-Welten – sie öffnen in einem neuen Tab, dein Spiel bleibt hier.</p>'+
+  '<p><button class="pillBtn" data-act="shipRooms">Raumschiff-Räume öffnen</button></p>'+
   ACCESS_LINKS.map(l=>'<a class="extLink" href="'+l.url+'" target="_blank" rel="noopener">'+
    esc(l.name)+' ↗</a>').join('')+
   '<p class="muted">Interner Zugang, bitte nicht öffentlich teilen.</p>');
@@ -9034,7 +9122,10 @@ function openBridge(){
    G.orbit.id+'">Landen</button></div>':'')+
   '<div class="rowItem"><div class="grow"><div class="t">Fremde Schiffe</div>'+
   '<div class="d">Vom Außendeck aus andocken.</div></div>'+
-  '<button class="pillBtn blue" data-act="deck">Außendeck</button></div>',
+  '<button class="pillBtn blue" data-act="deck">Außendeck</button></div>'+
+  '<div class="rowItem"><div class="grow"><div class="t">Raumschiff-Räume</div>'+
+  '<div class="d">Trading, Handeln, Gaming und Packs in 2D.</div></div>'+
+  '<button class="pillBtn" data-act="shipRooms">Öffnen</button></div>',
   body=>{G.bridgeAnim=body.querySelector('#bridgeCv');drawBridge();});
 }
 function drawBridge(){
@@ -9159,6 +9250,177 @@ function setWaypoint(x,z){
  S.waypoint={x:Math.round(x),z:Math.round(z)};save();tutorialEvent('map');
  return S.waypoint;
 }
+
+/* ================= V19: Raumschiff-Raeume (2D-Cartoon) =================
+   Eigenes gezeichnetes Design, nur Spiel-Coins. Simulierter Handel ist
+   ein Spiel: kein echtes Geld, keine echten Werte, keine Gewinnzusage. */
+const SHIP_GOODS=[
+ {id:'sternenstaub',name:'Sternenstaub',icon:'✦',base:14,color:'#7c3aed'},
+ {id:'mondkristall',name:'Mondkristall',icon:'◆',base:32,color:'#0284c7'},
+ {id:'kometeneis',name:'Kometeneis',icon:'❄',base:9,color:'#0f766e'}];
+const SHIP_PACK_ITEMS=[
+ {name:'Elementklinge',icon:'⚔',rar:'Selten',color:'#7c3aed'},
+ {name:'Bogen des Windes',icon:'➶',rar:'Selten',color:'#0284c7'},
+ {name:'Ordenshammer',icon:'⚒',rar:'Episch',color:'#b45309'},
+ {name:'Wasserrune',icon:'💧',rar:'Häufig',color:'#0284c7'},
+ {name:'Feuerrune',icon:'🔥',rar:'Häufig',color:'#dc2626'},
+ {name:'Luftrune',icon:'≋',rar:'Häufig',color:'#0f766e'},
+ {name:'Sternenmantel',icon:'✦',rar:'Episch',color:'#4338ca'},
+ {name:'Lichtfuchs-Karte',icon:'🦊',rar:'Legendär',color:'#ea580c'},
+ {name:'Coin-Beutel',icon:'◉',rar:'Häufig',color:'#b45309'}];
+let shipRoom='trading',shipGame={hits:0,until:0,x:320,y:170,timer:null,lastPack:[]};
+function shipRoomState(){
+ if(!S.shipRooms||typeof S.shipRooms!=='object')S.shipRooms={};
+ const r=S.shipRooms;
+ if(!r.prices)r.prices={};if(!r.hold)r.hold={};if(!Array.isArray(r.collection))r.collection=[];
+ for(const g of SHIP_GOODS){
+  if(!(r.prices[g.id]>0))r.prices[g.id]=g.base;
+  if(!(r.hold[g.id]>=0))r.hold[g.id]=0;
+ }
+ return r;
+}
+function shipTickPrices(){
+ const r=shipRoomState();
+ for(const g of SHIP_GOODS){
+  const drift=(Math.random()-0.48)*0.22;
+  r.prices[g.id]=Math.max(3,Math.min(g.base*2.4,Math.round(r.prices[g.id]*(1+drift))));
+ }
+ save();return r;
+}
+function drawShipRoom(cv,room){
+ if(!cv||!cv.isConnected)return;
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,t=performance.now()/1000;
+ g.clearRect(0,0,W,H);
+ const wall=g.createLinearGradient(0,0,0,H);
+ wall.addColorStop(0,'#8fd3f7');wall.addColorStop(0.62,'#cdeffd');wall.addColorStop(0.63,'#f2d8a7');wall.addColorStop(1,'#d9a86c');
+ g.fillStyle=wall;g.fillRect(0,0,W,H);
+ g.strokeStyle='#123a6d';g.lineWidth=5;
+ /* Fenster mit Sternen */
+ for(let i=0;i<3;i++){const x=52+i*205;
+  g.fillStyle='#0b2a4a';g.beginPath();g.roundRect(x,34,150,118,42);g.fill();g.stroke();
+  g.fillStyle='#fff';
+  for(let j=0;j<14;j++){const sx=x+18+((j*47+i*31)%116),sy=52+((j*29+i*17)%84);
+   g.beginPath();g.arc(sx,sy,2.2,0,7);g.fill();}
+  g.fillStyle=i===1?'#f6dd8f':'#7dd3fc';g.beginPath();g.arc(x+108,72+i*12,17,0,7);g.fill();g.stroke();}
+ /* Bodenlinien */
+ g.strokeStyle='rgba(18,58,109,.35)';g.lineWidth=3;
+ for(let i=0;i<7;i++){g.beginPath();g.moveTo(i*110-40,H);g.lineTo(230+i*38,238);g.stroke();}
+ /* Konsolen je Raum */
+ const cols={trading:'#7c3aed',trade:'#0f766e',gaming:'#dc2626',packs:'#b45309'};
+ for(let i=0;i<3;i++){const x=58+i*205;
+  g.fillStyle='#fff';g.beginPath();g.roundRect(x,196,150,74,16);g.fill();
+  g.strokeStyle='#123a6d';g.lineWidth=4;g.stroke();
+  g.fillStyle=cols[room]||'#123a6d';g.beginPath();g.roundRect(x+14,210,122,34,9);g.fill();
+  g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();
+  for(let j=0;j<=6;j++){const px=x+20+j*18,py=232-Math.abs(Math.sin(t*1.6+i+j))*18;
+   j?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();
+  g.fillStyle='#ffd94d';g.beginPath();g.arc(x+34,258,8,0,7);g.fill();
+  g.fillStyle='#38bdf8';g.beginPath();g.arc(x+62,258,8,0,7);g.fill();}
+ /* Eigene 2D-Figur: runder Kopf, Haar, Anzug in Charakterfarbe */
+ const prof=profileOf(player.id),cx=320+Math.sin(t*1.4)*5,cy=292+Math.abs(Math.sin(t*3.2))*4;
+ g.fillStyle='rgba(18,58,109,.25)';g.beginPath();g.ellipse(cx,352,52,10,0,0,7);g.fill();
+ g.strokeStyle='#123a6d';g.lineWidth=5;g.lineCap='round';
+ g.beginPath();g.moveTo(cx-14,318);g.lineTo(cx-24,348);g.moveTo(cx+14,318);g.lineTo(cx+26,348);g.stroke();
+ g.fillStyle=prof.css&&prof.css[0]==='#'?prof.css:'#7c3aed';
+ g.beginPath();g.roundRect(cx-30,262,60,62,22);g.fill();g.stroke();
+ g.beginPath();g.moveTo(cx-28,278);g.quadraticCurveTo(cx-58,292,cx-50,318);
+ g.moveTo(cx+28,278);g.quadraticCurveTo(cx+58,282+Math.sin(t*4)*6,cx+52,306);g.stroke();
+ g.fillStyle='#f2c79b';g.beginPath();g.arc(cx,232,31,0,7);g.fill();g.stroke();
+ g.fillStyle='#'+new THREE.Color(prof.hair||0x4a3220).getHexString();
+ g.beginPath();g.arc(cx,222,32,Math.PI,0);g.quadraticCurveTo(cx+30,206,cx,198);
+ g.quadraticCurveTo(cx-30,206,cx-32,222);g.fill();
+ g.fillStyle='#123a6d';
+ g.beginPath();g.arc(cx-11,234,3.4,0,7);g.arc(cx+11,234,3.4,0,7);g.fill();
+ g.strokeStyle='#123a6d';g.lineWidth=3;g.beginPath();g.arc(cx,242,10,0.15*Math.PI,0.85*Math.PI);g.stroke();
+ /* Raum-Symbol gross */
+ g.font='900 44px system-ui';g.textAlign='center';
+ g.fillStyle='#fff';g.strokeStyle='#123a6d';g.lineWidth=7;
+ const sym={trading:'✦ ◆ ❄',trade:'⇄',gaming:'★',packs:'🎁'}[room]||'✦';
+ g.strokeText(sym,320,190);g.fillText(sym,320,190);
+ if(room==='gaming'&&Date.now()<shipGame.until){
+  g.fillStyle='#ffd94d';g.strokeStyle='#123a6d';g.lineWidth=4;
+  g.beginPath();g.arc(shipGame.x,shipGame.y,24,0,7);g.fill();g.stroke();
+  g.fillStyle='#123a6d';g.font='900 26px system-ui';g.fillText('★',shipGame.x,shipGame.y+9);
+ }
+}
+function shipRoomTabs(){
+ const rooms=[['trading','Trading Room','Spiel-Kurse · nur Coins'],
+  ['trade','Handelsraum','Rohstoffe tauschen'],
+  ['gaming','Gaming Room','Sternenfang spielen'],
+  ['packs','Pack-Raum','Waffen-Packs öffnen']];
+ return '<div class="shipRooms">'+rooms.map(r=>
+  '<button type="button" class="shipRoomBtn'+(shipRoom===r[0]?' on':'')+
+  '" data-act="shipRoom" data-id="'+r[0]+'">'+r[1]+'<small>'+r[2]+'</small></button>').join('')+'</div>';
+}
+function openShipRooms(room){
+ if(room)shipRoom=room;
+ const r=shipRoomState();let body='';
+ if(shipRoom==='trading'){
+  body='<div class="shipNote">Nur Spiel: Die Kurse sind erfunden und ändern sich zufällig. '+
+   'Du handelst nur mit Spiel-Coins – kein echtes Geld, keine echten Werte, keine Gewinnzusage.</div>'+
+   SHIP_GOODS.map(g=>'<div class="rowItem"><div class="grow"><div class="t">'+g.icon+' '+g.name+'</div>'+
+   '<div class="d">Spiel-Kurs '+r.prices[g.id]+' Coins · Bestand '+r.hold[g.id]+'</div></div>'+
+   '<button class="pillBtn" data-act="shipBuy" data-id="'+g.id+'">Kaufen 1</button>'+
+   '<button class="pillBtn plain" data-act="shipSell" data-id="'+g.id+'">Verkaufen 1</button></div>').join('')+
+   '<p><button class="pillBtn blue" data-act="shipTick">Neuer Spiel-Kurs</button></p>';
+ }else if(shipRoom==='trade'){
+  const swaps=[['holz',5,'stein',2],['stein',4,'eisen',1],['nahrung',6,'holz',3],
+   ['eisen',2,'gold',1],['gold',1,'nahrung',10]];
+  body='<div class="shipNote">Tausche Rohstoffe aus deinem Rucksack. Alles bleibt im Spiel.</div>'+
+   swaps.map((s,i)=>'<div class="rowItem"><div class="grow"><div class="t">'+s[1]+' '+s[0]+
+   ' → '+s[3]+' '+s[2]+'</div><div class="d">Du hast '+(S.resources[s[0]]||0)+' '+s[0]+'</div></div>'+
+   '<button class="pillBtn" data-act="shipSwap" data-id="'+i+'">Tauschen</button></div>').join('');
+ }else if(shipRoom==='gaming'){
+  const left=Math.max(0,Math.ceil((shipGame.until-Date.now())/1000));
+  body='<div class="shipNote">Sternenfang: Tippe 20 Sekunden lang auf den goldenen Stern. '+
+   'Treffer geben Spiel-Coins, höchstens 40 pro Runde.</div>'+
+   '<p class="muted">Treffer: '+shipGame.hits+(left?' · noch '+left+' s':'')+'</p>'+
+   '<p><button class="pillBtn" data-act="shipGameStart">Runde starten</button></p>';
+ }else{
+  body='<div class="shipNote">Ein Pack kostet 50 Spiel-Coins und enthält 3 Karten. '+
+   'Doppelte Karten werden automatisch in Spiel-Coins umgewandelt.</div>'+
+   '<p><button class="pillBtn" data-act="shipPack">Pack öffnen · 50 Coins</button></p>'+
+   (shipGame.lastPack.length?'<div class="packCards">'+shipGame.lastPack.map(c=>
+    '<div class="packCard"><span class="ic">'+c.icon+'</span><b>'+esc(c.name)+'</b>'+
+    '<div class="rar" style="color:'+c.color+'">'+c.rar+'</div></div>').join('')+'</div>':'')+
+   '<p class="muted">Sammlung: '+(r.collection.length?esc(r.collection.join(', ')):'noch leer')+'</p>';
+ }
+ openSheet('Raumschiff-Räume · Universal One',
+  '<canvas class="shipCv" id="shipCv" width="640" height="380"></canvas>'+shipRoomTabs()+
+  '<p class="muted">◉ '+fmt(S.coins)+' Coins · 2D-Spielplay an Bord, eigenes Cartoon-Design.</p>'+body,
+  el=>{
+   const cv=el.querySelector('#shipCv');drawShipRoom(cv,shipRoom);
+   const iv=setInterval(()=>{if(!cv.isConnected){clearInterval(iv);return;}drawShipRoom(cv,shipRoom);},120);
+   cv.addEventListener('pointerdown',e=>{
+    if(shipRoom!=='gaming'||Date.now()>=shipGame.until)return;
+    const b=cv.getBoundingClientRect();
+    const px=(e.clientX-b.left)/b.width*cv.width,py=(e.clientY-b.top)/b.height*cv.height;
+    if(Math.hypot(px-shipGame.x,py-shipGame.y)<42){
+     shipGame.hits++;shipGame.x=70+Math.random()*500;shipGame.y=70+Math.random()*210;
+     drawShipRoom(cv,shipRoom);
+    }
+   });
+  });
+}
+function shipPackOpen(){
+ const r=shipRoomState();
+ if(!spendCoins(50))return;
+ shipGame.lastPack=[];
+ for(let i=0;i<3;i++){
+  const roll=Math.random();
+  const pool=SHIP_PACK_ITEMS.filter(c=>roll>0.92?c.rar==='Legendär':
+   roll>0.72?c.rar==='Episch'||c.rar==='Selten':c.rar==='Häufig'||c.rar==='Selten');
+  const card=pool[Math.floor(Math.random()*pool.length)]||SHIP_PACK_ITEMS[8];
+  shipGame.lastPack.push(card);
+  if(card.name==='Coin-Beutel')S.coins+=25;
+  else if(r.collection.includes(card.name))S.coins+=15;
+  else r.collection.push(card.name);
+ }
+ $('coinsVal').textContent=fmt(S.coins);save();
+ toast('Pack geöffnet: '+shipGame.lastPack.map(c=>c.name).join(', '),4200);
+ openShipRooms('packs');
+}
+
 /* Panel-Aktionen */
 $('sheetBody').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-act]');if(!btn)return;
@@ -9172,6 +9434,42 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='quests')openQuests();
  else if(act==='starchart')openStarChart();
  else if(act==='marketBuy'){if(spendCoins(8)){G.energy=clamp(G.energy+35,0,100);toast(id+' genossen · Energie +35');}closeSheet();}
+
+ else if(act==='shipRooms')openShipRooms();
+ else if(act==='shipRoom')openShipRooms(id);
+ else if(act==='shipTick'){shipTickPrices();openShipRooms('trading');}
+ else if(act==='shipBuy'||act==='shipSell'){
+  const r=shipRoomState(),g=SHIP_GOODS.find(x=>x.id===id);
+  if(g){
+   if(act==='shipBuy'){if(spendCoins(r.prices[id])){r.hold[id]++;toast(g.name+' gekauft · Bestand '+r.hold[id]);}}
+   else if(r.hold[id]>0){r.hold[id]--;addCoins(r.prices[id],'Spiel-Verkauf '+g.name);}
+   else toast('Kein Bestand von '+g.name);
+   shipTickPrices();save();
+  }
+  openShipRooms('trading');
+ }
+ else if(act==='shipSwap'){
+  const swaps=[['holz',5,'stein',2],['stein',4,'eisen',1],['nahrung',6,'holz',3],
+   ['eisen',2,'gold',1],['gold',1,'nahrung',10]];
+  const s2=swaps[+id];
+  if(s2&&(S.resources[s2[0]]||0)>=s2[1]){
+   S.resources[s2[0]]-=s2[1];S.resources[s2[2]]=(S.resources[s2[2]]||0)+s2[3];
+   toast('Getauscht: '+s2[3]+' '+s2[2]);questEvent('trade');save();
+  }else toast('Nicht genug Rohstoffe');
+  openShipRooms('trade');
+ }
+ else if(act==='shipGameStart'){
+  shipGame.hits=0;shipGame.until=Date.now()+20000;
+  shipGame.x=70+Math.random()*500;shipGame.y=70+Math.random()*210;
+  openShipRooms('gaming');
+  setTimeout(()=>{if(shipGame.until&&Date.now()>=shipGame.until){
+   const reward=Math.min(40,shipGame.hits*2);shipGame.until=0;
+   if(reward>0)addCoins(reward,'Sternenfang');
+   toast('Sternenfang fertig: '+shipGame.hits+' Treffer',4200);
+   if(G.sheetOpen)openShipRooms('gaming');
+  }},20500);
+ }
+ else if(act==='shipPack')shipPackOpen();
  else if(act==='city')openCity();
  else if(act==='ship')openShip();
  else if(act==='traders')openTraders();
@@ -9615,10 +9913,17 @@ function updatePlayer(dt){
     player.air-=dt*4;
     if(player.air<=0){player.air=0;player.diving=false;toast('Luft alle – auftauchen!');}
    }else player.air=Math.min(100,player.air+dt*30);
-   const targetY=player.diving?Math.max(groundY+0.55,-3.4):-1.18+Math.sin(performance.now()/650)*0.07;
+   const targetY=player.diving?Math.max(groundY+0.55,-3.6):-1.52+Math.sin(performance.now()/620)*0.06;
    player.y=lerp(player.y,targetY,Math.min(1,dt*3.2));
    player.vy=0;player.grounded=false;
-   if(player.fig)player.fig.root.rotation.x=lerp(player.fig.root.rotation.x,player.diving?0.85:0.5,Math.min(1,dt*4));
+   if(player.fig)player.fig.root.rotation.x=lerp(player.fig.root.rotation.x,player.diving?1.32:1.12,Math.min(1,dt*4));
+   /* Spritzer an Haenden und Fuessen, Luftblasen beim Tauchen */
+   player._splashT=(player._splashT||0)-dt;
+   if(player.speed>0.7&&player._splashT<=0){player._splashT=player.diving?0.34:0.17;
+    const hx2=Math.sin(player.heading),hz2=Math.cos(player.heading);
+    if(player.diving)burst(player.x+hx2*1.2,player.y+1.1,player.z+hz2*1.2,0xbfe9ff,7,1.1);
+    else{burst(player.x+hx2*1.5,-0.62,player.z+hz2*1.5,0xffffff,10,1.9);
+     burst(player.x-hx2*1.4,-0.62,player.z-hz2*1.4,0xbfe9ff,8,1.6);}}
   }else{
    if(player.fig)player.fig.root.rotation.x=lerp(player.fig.root.rotation.x,0,Math.min(1,dt*6));
   const waterY=player.zone==='world'&&groundY<-0.7?-0.75:null;
@@ -9728,7 +10033,8 @@ function updatePlayer(dt){
   }
   player.fig.update(dt,{speed:player.mode==='walk'?player.speed:0,
    airborne:!player.grounded&&player.mode==='walk',
-   chakra:S.chakra,meditating:player.meditating,baseY:player.y});
+   chakra:S.chakra,meditating:player.meditating,baseY:player.y,
+    swimming:player.swimming,diving:player.diving});
  }
 }
 function updateSystems(dt){
@@ -9862,13 +10168,13 @@ function updateSystems(dt){
   if(t.state==='falling'){
    t.t+=dt;const k=Math.min(1,t.t/1.15);
    t.g.rotation.set(Math.cos(t.dir)*k*k*1.35,0,Math.sin(t.dir)*k*k*1.35);
-   if(k>=1){t.state='stump';t.t=0;t.g.rotation.set(0,0,0);t.g.scale.set(1,0.16,1);}
+   if(k>=1){t.state='stump';t.t=0;t.g.rotation.set(0,0,0);t.g.scale.set(1,0.16,1);if(t.col)t.col.top=t.y+0.35;}
   }else if(t.state==='stump'){
    t.t+=dt;if(t.t>90){t.state='growing';t.t=0;}
   }else if(t.state==='growing'){
    t.t+=dt;const k=Math.min(1,t.t/3);
    t.g.scale.set(0.4+0.6*k,0.16+0.84*k,0.4+0.6*k);
-   if(k>=1){t.state='ready';t.g.scale.set(1,1,1);}
+   if(k>=1){t.state='ready';t.g.scale.set(1,1,1);if(t.col)t.col.top=t.colTop;}
   }
  }
  /* Türen, Ringe, Access Points */
@@ -10046,7 +10352,7 @@ function updateCamera(dt){
 function getState(){
  const m=currentMission();
  return{
-  version:17,comic:COMIC,
+  version:19,comic:COMIC,
   boot:{ready:!!window.__U17_READY,step:window.__U17_BOOT_STEP||'',
    ms:window.__U17_BOOT_T0?Date.now()-window.__U17_BOOT_T0:null,
    npcQueued:figQueue.length},
@@ -10088,6 +10394,7 @@ function getState(){
    companion:S.shop.companion,weapon:S.shop.weapon,premium:{...S.shop.premium},ads:S.settings.ads!==false}
  };
 }
+window.__U19={openShipRooms,openShipRoom:openShipRooms,shipRoomState,version:19};
 window.__U17={
  getState,
  selectCharacter:async id=>{await setPlayerCharacter(id);return getState();},
@@ -10115,6 +10422,8 @@ window.__U17={
  startFlight:id=>{if(!startFlight(id))throw new Error('Flight not possible');return getState();},
  landOn:id=>{if(!landOn(id))throw new Error('Landing not possible');return getState();},
  enterAccessPoint:()=>{openAccessPanel();return getState();},
+  openShipRooms:(room)=>{openShipRooms(room);return getState();},
+  shipRooms:()=>shipRoomState(),
  dockShip:()=>{if(player.mode==='sail')dockShip();else dockAlien('alien1');return getState();},
  setOutfit:async id=>{
   const o=OUTFITS.find(x=>x.id===id);if(!o)throw new Error('Unknown outfit');
