@@ -51,7 +51,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
  <div><h1>🪖 Universal Game</h1><div class="sub">Grabenwacht · Teamspiel · kostenlos</div></div>
  <div class="pill">◉ <span id="coins">0</span></div>
  <button class="hbtn" id="shopBtn" type="button">Skins</button>
- <button class="hbtn" id="serverBtn" type="button">Server</button>
+ <button class="hbtn" id="modeBtn" type="button">Modus</button><button class="hbtn" id="serverBtn" type="button">Server</button>
  <a href="../" style="text-decoration:none"><button class="hbtn" type="button">⌂ Universal</button></a>
 </header>
 <main id="stage">
@@ -79,11 +79,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
    <b>Versorgungs-Koffer · 120 Coins</b>
    <p>Enthält zufällig einen Skin oder Coins. Nur Spielinhalte, nichts mit Geldwert.</p>
    <div id="caseResult"></div>
-   <button class="big" id="caseBtn" type="button">Koffer öffnen · 120 ◉</button>
+   <button class="big" id="caseBtn" type="button">Koffer öffnen · 120 ◉</button><button class="big" id="caseBtn2" type="button" style="margin-top:8px">Gold-Koffer · 300 ◉ (bessere Chance)</button>
   </div>
  </div>
 </section>
 
+<section class="panel" id="modePanel" aria-label="Maps und Modi"><div class="sheet"><button class="close" data-close="modePanel" type="button">✕</button><h2>Maps &amp; Modi</h2><p>Wähle Map und Spielmodus. Alles kostenlos, Belohnungen nur Spiel-Coins.</p><h3>Map</h3><div class="grid" id="mapGrid"></div><h3>Modus</h3><div class="grid" id="modeGrid"></div></div></section>
 <section class="panel" id="serverPanel" aria-label="Server">
  <div class="sheet">
   <button class="close" data-close="serverPanel" type="button">✕</button>
@@ -109,7 +110,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const W=1280,H=760;
 let scale=1,ox=0,oy=0;
-function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);cv.width=r.width*d;cv.height=r.height*d;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2}
+function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.25);cv.width=r.width*d;cv.height=r.height*d;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2}
 addEventListener('resize',resize);resize();
 
 const SKINS=[
@@ -118,15 +119,19 @@ const SKINS=[
  {id:'sand',name:'Sandwacht',price:199,c1:'#c9a45c',c2:'#6e5326',icon:'🏜️'},
  {id:'nacht',name:'Nachtschicht',price:299,c1:'#343a5e',c2:'#14172b',icon:'🌙'},
  {id:'gold',name:'Goldene Wacht',price:499,c1:'#e8c15a',c2:'#8a6420',icon:'⭐'},
- {id:'regen',name:'Regenbogen',price:699,c1:'#d96c9f',c2:'#5b4dbd',icon:'🌈'}
+ {id:'regen',name:'Regenbogen',price:699,c1:'#d96c9f',c2:'#5b4dbd',icon:'🌈'},
+ {id:'frost',name:'Frostwacht',price:349,c1:'#bfe9ff',c2:'#3a6ea5',icon:'❄️'},
+ {id:'lava',name:'Glutwacht',price:549,c1:'#ff7a45',c2:'#7a2410',icon:'🔥'},
+ {id:'tarn',name:'Tarnprofi',price:449,c1:'#6b7c4f',c2:'#2e3a22',icon:'🍃'},
+ {id:'royal',name:'Königswacht',price:899,c1:'#7b4dbd',c2:'#2d1b4e',icon:'👑'}
 ];
 let save;
 try{save=JSON.parse(localStorage.getItem('u_game_save')||'null')}catch(e){}
-if(!save||typeof save!=='object')save={coins:250,owned:['standard'],skin:'standard',wins:0};
+if(!save||typeof save!=='object')save={coins:250,owned:['standard'],skin:'standard',wins:0,map:'graben',mode:'flaggen'};
 function persist(){try{localStorage.setItem('u_game_save',JSON.stringify(save))}catch(e){}$('coins').textContent=save.coins}
 const skin=()=>SKINS.find(s=>s.id===save.skin)||SKINS[0];
 
-const trenches=[
+let trenches=[
  {x:70,y:120,w:360,h:54},{x:70,y:120,w:54,h:520},{x:70,y:586,w:360,h:54},
  {x:850,y:120,w:360,h:54},{x:1156,y:120,w:54,h:520},{x:850,y:586,w:360,h:54},
  {x:470,y:330,w:340,h:54},{x:613,y:180,w:54,h:400},
@@ -135,6 +140,18 @@ const trenches=[
 const sandbags=[];
 for(let i=0;i<70;i++){const t=trenches[i%trenches.length];sandbags.push({x:t.x+Math.random()*t.w,y:t.y+(Math.random()<.5?-8:t.h+2),r:10+Math.random()*8})}
 const trees=Array.from({length:42},()=>({x:40+Math.random()*1200,y:40+Math.random()*680,r:16+Math.random()*22}));
+const MAPS=[
+ {id:'graben',name:'Grabenfeld',icon:'🪖',bg:'#77854e',dark:'#55663a',flags:[[250,380],[640,380],[1030,380]]},
+ {id:'hafen',name:'Alter Hafen',icon:'⚓',bg:'#6f8f7a',dark:'#3f5a52',flags:[[220,200],[640,560],[1060,200]],trenches:[{x:80,y:300,w:1120,h:54},{x:300,y:80,w:54,h:440},{x:926,y:240,w:54,h:440},{x:470,y:560,w:340,h:54}]},
+ {id:'wald',name:'Wurzelwald',icon:'🌲',bg:'#4f7a45',dark:'#2e4a2a',flags:[[640,150],[250,600],[1030,600]],trenches:[{x:120,y:120,w:1040,h:54},{x:613,y:120,w:54,h:520},{x:120,y:586,w:1040,h:54},{x:300,y:300,w:260,h:54},{x:720,y:300,w:260,h:54}]},
+ {id:'fabrik',name:'Fabrikhof',icon:'🏭',bg:'#8a7a5f',dark:'#5a4a35',flags:[[180,380],[640,180],[1100,380]],trenches:[{x:420,y:80,w:54,h:600},{x:806,y:80,w:54,h:600},{x:80,y:353,w:1120,h:54}]}
+];
+const MODES=[
+ {id:'flaggen',name:'Flaggen halten',icon:'🚩',desc:'3 Flaggen erobern und halten'},
+ {id:'team',name:'Team-Markieren',icon:'🎯',desc:'Mehr Markierungen als Rot'},
+ {id:'versorgung',name:'Versorgung',icon:'📦',desc:'Kisten sammeln und Flaggen halten'}
+];
+let curMap=MAPS[0],crates=[];
 const flags=[
  {x:250,y:380,team:0,prog:0,name:'Westflagge'},
  {x:640,y:380,team:0,prog:0,name:'Mittelflagge'},
@@ -148,18 +165,23 @@ function makeUnit(team,x,y,isPlayer,name){
  return{team,x,y,vx:0,vy:0,r:17,hp:100,isPlayer:!!isPlayer,name,cool:Math.random()*.5,respawn:0,tx:x,ty:y,think:Math.random(),phase:Math.random()*6.28};
 }
 function start(){
+ curMap=MAPS.find(m=>m.id===save.map)||MAPS[0];
+ if(curMap.trenches)trenches=curMap.trenches;else trenches=[{x:70,y:120,w:360,h:54},{x:70,y:120,w:54,h:520},{x:70,y:586,w:360,h:54},{x:850,y:120,w:360,h:54},{x:1156,y:120,w:54,h:520},{x:850,y:586,w:360,h:54},{x:470,y:330,w:340,h:54},{x:613,y:180,w:54,h:400},{x:300,y:250,w:54,h:260},{x:926,y:250,w:54,h:260}];
+ flags.forEach((f,i)=>{f.x=curMap.flags[i][0];f.y=curMap.flags[i][1]});
+ crates=save.mode==='versorgung'?Array.from({length:8},()=>({x:120+Math.random()*1040,y:90+Math.random()*580,taken:false})):[];
  units=[makeUnit(0,150,380,true,'Du')];
  const blueNames=['Milo','Ada','Finn','Zoe'],redNames=['Runa','Jaro','Nia','Pell','Sora'];
  blueNames.forEach((n,i)=>units.push(makeUnit(0,130,220+i*105,false,n)));
  redNames.forEach((n,i)=>units.push(makeUnit(1,1150,180+i*100,false,n)));
  flags[0].team=0;flags[1].team=0;flags[2].team=1;flags.forEach(f=>f.prog=0);
  shots=[];parts=[];score=[0,0];timeLeft=120;running=true;$('endPanel').classList.remove('on');
- showMsg('Halte die drei Flaggen für dein Team!');
+ showMsg(curMap.name+' · '+(MODES.find(m=>m.id===save.mode)||MODES[0]).name);
 }
 function showMsg(t){$('msg').textContent=t;msgTimer=3.5}
 function inTrench(x,y){return trenches.some(t=>x>t.x&&x<t.x+t.w&&y>t.y&&y<t.y+t.h)}
 function nearestFlag(u){
  let best=null,bd=1e9;
+ for(const c of crates){if(!c.taken&&(p.x-c.x)**2+(p.y-c.y)**2<42**2){c.taken=true;score[0]+=8;save.coins+=15;persist();showMsg('📦 Versorgung +15 Coins');crates.push({x:120+Math.random()*1040,y:90+Math.random()*580,taken:false})}}
  for(const f of flags){const d=(f.x-u.x)**2+(f.y-u.y)**2+(f.team===u.team?90000:0);if(d<bd){bd=d;best=f}}
  return best;
 }
@@ -202,6 +224,7 @@ function update(dt){
   if(d>18){const sp=(inTrench(u.x,u.y)?150:118);u.x+=dx/d*sp*dt;u.y+=dy/d*sp*dt;u.face=Math.atan2(dy,dx)}
   shoot(u);
  }
+ for(const c of crates){if(c.taken)continue;ctx.fillStyle='#8a6420';rr(c.x-18,c.y-18,36,36,8);ctx.fill();ctx.strokeStyle='#241a10';ctx.lineWidth=3;ctx.stroke();ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('📦',c.x,c.y+7)}
  for(const s of shots){
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
   for(const u of units){
@@ -220,6 +243,7 @@ function update(dt){
  shots=shots.filter(s=>s.life>0&&s.x>0&&s.x<W&&s.y>0&&s.y<H);
  parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt});parts=parts.filter(q=>q.life>0);
 
+ for(const c of crates){if(!c.taken&&(p.x-c.x)**2+(p.y-c.y)**2<42**2){c.taken=true;score[0]+=8;save.coins+=15;persist();showMsg('📦 Versorgung +15 Coins');crates.push({x:120+Math.random()*1040,y:90+Math.random()*580,taken:false})}}
  for(const f of flags){
   let near=[0,0];
   for(const u of units)if(u.respawn<=0&&(u.x-f.x)**2+(u.y-f.y)**2<105**2)near[u.team]++;
@@ -231,7 +255,7 @@ function update(dt){
     if(holder===0){save.coins+=25;persist();showMsg(f.name+' erobert · +25 Coins')}else showMsg(f.name+' an Rot verloren!');
    }
   }else f.prog*=Math.max(0,1-dt*1.5);
-  if(f.team>=0)score[f.team]+=dt*.12;
+  if(f.team>=0&&save.mode!=='team')score[f.team]+=dt*.12;
  }
  $('hp').textContent=Math.max(0,Math.ceil(p.hp));
  $('score').firstChild.textContent='Blau '+Math.floor(score[0])+' · Rot '+Math.floor(score[1]);
@@ -248,9 +272,9 @@ function endRound(){
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function draw(){
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#55663a';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=curMap.dark;ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(scale,0,0,scale,ox,oy);
- ctx.fillStyle='#77854e';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=curMap.bg;ctx.fillRect(0,0,W,H);
  for(let i=0;i<90;i++){ctx.fillStyle=i%2?'rgba(255,255,210,.06)':'rgba(35,55,25,.10)';ctx.beginPath();ctx.ellipse((i*173)%W,(i*271)%H,55+(i%5)*18,24+(i%3)*12,i,0,6.29);ctx.fill()}
  for(const t of trees){ctx.fillStyle='#5b4328';ctx.fillRect(t.x-4,t.y,8,20);ctx.fillStyle='#405c2e';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,6.29);ctx.fill();ctx.fillStyle='#55763c';ctx.beginPath();ctx.arc(t.x-6,t.y-6,t.r*.65,0,6.29);ctx.fill()}
  for(const t of trenches){
@@ -261,6 +285,7 @@ function draw(){
   for(let x=t.x+24;x<t.x+t.w-10;x+=42){ctx.beginPath();ctx.moveTo(x,t.y+8);ctx.lineTo(x,t.y+t.h-8);ctx.stroke()}
  }
  for(const b of sandbags){ctx.fillStyle='#b49a68';ctx.beginPath();ctx.ellipse(b.x,b.y,b.r,b.r*.55,0,0,6.29);ctx.fill();ctx.strokeStyle='#77603c';ctx.lineWidth=2;ctx.stroke()}
+ for(const c of crates){if(!c.taken&&(p.x-c.x)**2+(p.y-c.y)**2<42**2){c.taken=true;score[0]+=8;save.coins+=15;persist();showMsg('📦 Versorgung +15 Coins');crates.push({x:120+Math.random()*1040,y:90+Math.random()*580,taken:false})}}
  for(const f of flags){
   ctx.fillStyle='rgba(255,248,231,.14)';ctx.beginPath();ctx.arc(f.x,f.y,105,0,6.29);ctx.fill();
   ctx.strokeStyle=f.team===0?'#8fd3ff':'#ff9b8a';ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.beginPath();ctx.arc(f.x,f.y,105,0,6.29);ctx.stroke();ctx.setLineDash([]);
@@ -268,6 +293,7 @@ function draw(){
   ctx.fillStyle=f.team===0?'#2f6fbd':'#c44b3a';ctx.beginPath();ctx.moveTo(f.x+3,f.y-72);ctx.lineTo(f.x+58,f.y-56);ctx.lineTo(f.x+3,f.y-38);ctx.closePath();ctx.fill();
   if(Math.abs(f.prog)>.05){ctx.fillStyle='rgba(0,0,0,.55)';rr(f.x-48,f.y+18,96,12,6);ctx.fill();ctx.fillStyle='#e8c15a';rr(f.x-45,f.y+21,90*Math.min(1,Math.abs(f.prog)/3),6,3);ctx.fill()}
  }
+ for(const c of crates){if(c.taken)continue;ctx.fillStyle='#8a6420';rr(c.x-18,c.y-18,36,36,8);ctx.fill();ctx.strokeStyle='#241a10';ctx.lineWidth=3;ctx.stroke();ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('📦',c.x,c.y+7)}
  for(const s of shots){ctx.fillStyle=s.team?'#ffb09f':'#bfe9ff';ctx.beginPath();ctx.arc(s.x,s.y,5,0,6.29);ctx.fill()}
  const sorted=[...units].sort((a,b)=>a.y-b.y);
  for(const u of sorted){
@@ -327,23 +353,31 @@ function renderShop(){
  });
 }
 $('shopBtn').onclick=()=>{renderShop();$('shopPanel').classList.add('on')};
-$('caseBtn').onclick=()=>{
- if(save.coins<120){$('caseResult').textContent='Nicht genug Coins – spiele eine Runde!';return}
+function openCase(cost,chance){{$('caseResult').textContent='Nicht genug Coins – spiele eine Runde!';return}
  save.coins-=120;
  const locked=SKINS.filter(s=>!save.owned.includes(s.id));
- if(locked.length&&Math.random()<.55){
+ if(locked.length&&Math.random()<chance){
   const s=locked[Math.floor(Math.random()*locked.length)];
   save.owned.push(s.id);save.skin=s.id;$('caseResult').textContent='🎁 Neuer Skin: '+s.name+'!';
  }else{
   const gain=60+Math.floor(Math.random()*141);save.coins+=gain;$('caseResult').textContent='🎁 +'+gain+' Spiel-Coins!';
  }
  persist();renderShop();
-};
+}
+$('caseBtn').onclick=()=>openCase(120,.55);
+$('caseBtn2').onclick=()=>openCase(300,.85);
 const SERVERS=[
  {name:'Grabenwacht · Übung',players:'5 / 10',mode:'Simulation'},
  {name:'Grabenwacht · Flaggen',players:'7 / 10',mode:'Simulation'},
  {name:'Freunde-Server',players:'0 / 10',mode:'Platzhalter'}
 ];
+function renderModes(){
+ $('mapGrid').innerHTML=MAPS.map(m=>'<div class="item"><div class="swatch" style="background:'+m.bg+'">'+m.icon+'</div><b>'+m.name+'</b><p>'+(save.map===m.id?'Aktiv':'Kostenlos')+'</p><button data-map="'+m.id+'">Spielen</button></div>').join('');
+ $('modeGrid').innerHTML=MODES.map(m=>'<div class="item"><div class="swatch" style="background:#f3e2b8">'+m.icon+'</div><b>'+m.name+'</b><p>'+m.desc+'</p><button data-mode="'+m.id+'">'+(save.mode===m.id?'Aktiv':'Wählen')+'</button></div>').join('');
+ document.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{save.map=b.dataset.map;persist();$('modePanel').classList.remove('on');start()});
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{save.mode=b.dataset.mode;persist();renderModes();start()});
+}
+$('modeBtn').onclick=()=>{renderModes();$('modePanel').classList.add('on')};
 function renderServers(){
  $('serverList').innerHTML=SERVERS.map((s,i)=>'<div class="server"><div><b>'+s.name+'</b><br><small>'+s.players+' · '+s.mode+'</small></div><button data-server="'+i+'">Spielen</button></div>').join('');
  document.querySelectorAll('[data-server]').forEach(b=>b.onclick=()=>{
@@ -354,7 +388,7 @@ $('serverBtn').onclick=()=>{renderServers();$('serverPanel').classList.add('on')
 $('ownServerBtn').onclick=()=>showMsg('Freunde-Server vorgemerkt – noch kein echtes Online.');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('on'));
 $('againBtn').onclick=start;
-window.__U_GAME={start,state:()=>({score:[...score],coins:save.coins,skin:save.skin,units:units.length,running,timeLeft})};
+window.__U_GAME={start,state:()=>({score:[...score],coins:save.coins,skin:save.skin,units:units.length,running,timeLeft,map:save.map,mode:save.mode,maps:MAPS.length,modes:MODES.length,skins:SKINS.length,targetFps:30})};
 </script>
 </body>
 </html>
