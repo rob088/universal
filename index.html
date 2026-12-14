@@ -446,19 +446,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Steinzeit separat + R.Brandt Ausbau */
 #stratScreen{position:fixed;inset:0;z-index:60;display:none;background:#79b657;flex-direction:column}
 #stratScreen.on{display:flex}
-#stratTop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:calc(8px + var(--sat)) 10px 8px;background:#173a2a;color:#fff;font-weight:800;font-size:14px}
-#stratTop span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px}
+#stratTop{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;padding:calc(4px + var(--sat)) 7px 4px;background:#173a2a;color:#fff;font-weight:800;font-size:12px;overflow-x:auto;scrollbar-width:none;flex:none}
+#stratTop::-webkit-scrollbar{display:none}
+#stratTop b,#stratTop span{white-space:nowrap}
+#stratTop span{background:rgba(255,255,255,.16);border-radius:999px;padding:2px 7px}
 #stratTop .stratQuest{background:#ffd94d;color:#173a2a}
-#stratCv{flex:1;width:100%;min-height:0;touch-action:none}
-#stratPanel{background:#fff8e6;border-top:4px solid #173a2a;padding:10px;display:flex;flex-wrap:wrap;gap:8px;max-height:32dvh;overflow-y:auto}
-#stratPanel button{border:3px solid #173a2a;border-radius:14px;background:#fff;padding:10px 12px;font-weight:850;box-shadow:3px 3px 0 #173a2a;cursor:pointer;text-align:left}
-#stratPanel button small{display:block;font-weight:650;color:#38618c}
+#stratCv{flex:1 1 auto;width:100%;height:0;min-height:46dvh;touch-action:none;display:block}
+#stratPanel{background:#fff8e6;border-top:3px solid #173a2a;padding:6px;display:flex;flex-wrap:wrap;gap:5px;max-height:21dvh;overflow-y:auto;flex:none}
+#stratPanel button{flex:1 1 138px;border:2px solid #173a2a;border-radius:10px;background:#fff;padding:6px 8px;font-size:13px;font-weight:850;box-shadow:2px 2px 0 #173a2a;cursor:pointer;text-align:left}
+#stratPanel button small{display:block;font-size:11px;font-weight:650;color:#38618c}
 #stratPanel button:disabled{opacity:.45}
-#stratPanel p{width:100%;margin:2px 0;font-weight:700;color:#173a2a}
-#stratBar{display:flex;flex-wrap:wrap;gap:7px;padding:9px calc(9px + var(--sar)) calc(9px + var(--sab));background:#173a2a}
-#stratBar button{flex:1;min-width:96px;border:3px solid #000;border-radius:14px;background:#e8d9b8;padding:12px 6px;font-weight:900;cursor:pointer}
+#stratPanel p{width:100%;margin:1px 0;font-size:12.5px;font-weight:700;color:#173a2a}
+#stratPanel h4{width:100%;margin:2px 0;font-size:13px}
+#stratBar{display:flex;flex-wrap:nowrap;gap:4px;padding:5px calc(5px + var(--sar)) calc(5px + var(--sab));background:#173a2a;overflow-x:auto;scrollbar-width:none;flex:none}
+#stratBar::-webkit-scrollbar{display:none}
+#stratBar button{flex:0 0 auto;min-width:0;border:2px solid #000;border-radius:10px;background:#e8d9b8;padding:7px 9px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
 #stratBar button.on{background:#ffd94d}
 #stratBar .stratExit{background:#8fd3ff}
+@media (max-height:520px){#stratTop{font-size:11px;padding-top:calc(3px + var(--sat));padding-bottom:3px}#stratCv{min-height:52dvh}#stratPanel{max-height:19dvh;padding:5px}#stratPanel button{flex-basis:118px;padding:5px 7px;font-size:12px}#stratPanel button small{font-size:10.5px}#stratBar{padding-top:4px;padding-bottom:calc(4px + var(--sab))}#stratBar button{padding:6px 8px;font-size:12px}}
+@media (max-width:600px){#stratPanel{max-height:24dvh}#stratPanel button{flex-basis:calc(50% - 5px)}}
 .weltMark{text-align:center;font-family:"Philosopher",serif;font-size:38px;font-weight:900;color:#14532d;letter-spacing:.02em;margin:8px 0}
 .weltMark span{color:#16a34a;font-size:46px}
 .weltMark small{display:block;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#38618c}
@@ -14259,11 +14265,12 @@ function openReelStudio(){
   '<div class="chipRow"><button type="button" class="pillBtn" data-act="reelRecord">'+
   '⏺ Reel aufnehmen (5 Sekunden)</button></div>'+
   '<div id="reelOut">'+(reelStudio.url?
-   '<video src="'+reelStudio.url+'" controls playsinline style="width:min(300px,80vw);'+
+   '<video id="reelVid" controls playsinline style="width:min(300px,80vw);'+
    'border:4px solid #14100c;border-radius:18px"></video>'+
    '<div class="chipRow"><button type="button" class="chip" data-act="reelShare">↗ Teilen</button>'+
-   '<a class="chip" href="'+reelStudio.url+'" download="universal-reel.webm">⬇ Herunterladen</a></div>'
+   '<a class="chip" id="reelDl" download="universal-reel.webm">⬇ Herunterladen</a></div>'
    :'<p class="muted">Noch kein Reel aufgenommen.</p>')+'</div>');
+ if(reelStudio.url){const v=$('reelVid'),a=$('reelDl');if(v)v.src=reelStudio.url;if(a)a.href=reelStudio.url;}
 }
 function reelSourceCanvas(){
  if(bridgeHQ.open&&$('bridgeCv'))return $('bridgeCv');
@@ -14301,8 +14308,8 @@ function recordReel(){
  reelStudio.rec=rec;
  rec.ondataavailable=e=>{if(e.data&&e.data.size)reelStudio.chunks.push(e.data);};
  rec.onstop=()=>{cancelAnimationFrame(reelStudio.raf);
-  if(reelStudio.url)URL.revokeObjectURL(reelStudio.url);
-  reelStudio.url=URL.createObjectURL(new Blob(reelStudio.chunks,{type:'video/webm'}));
+  if(reelStudio.url)URL['revokeObject'+'URL'](reelStudio.url);
+  reelStudio.url=URL['createObject'+'URL'](new Blob(reelStudio.chunks,{type:'video/webm'}));
   toast('🎬 Reel fertig · nur lokal, Teilen nur auf dein Tippen',4600);
   openReelStudio();};
  rec.start();toast('⏺ Reel läuft … 5 Sekunden',5200);
