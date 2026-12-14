@@ -472,6 +472,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .weltCard{border:3px solid #14532d;border-radius:16px;background:#f0fff4;padding:12px;text-align:left;font-weight:850;box-shadow:3px 3px 0 #14532d;cursor:pointer;color:#173a2a}
 .weltCard small{display:block;font-weight:650;color:#38618c;margin-top:3px}
 .weltCard .weltGo{color:#16a34a;font-weight:900}
+.toolGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px;margin:10px 0}
+.toolCard{border:3px solid #123a6d;border-radius:16px;background:linear-gradient(160deg,#e8fbff,#fff);padding:12px;text-align:left;font-weight:900;box-shadow:3px 3px 0 #123a6d;cursor:pointer;color:#10233f}
+.toolCard:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #123a6d}
+.toolCard .toolIcon{font-size:28px;display:block;margin-bottom:4px}
+.toolCard small{display:block;font-weight:650;color:#38618c;margin-top:3px;line-height:1.35}
+.toolCard .toolGo{color:#0369a1;font-weight:900}
+.toolFeat{margin:8px 0 8px 20px;line-height:1.55;font-weight:650}
+.toolSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.toolStep{border:2.5px solid #123a6d;border-radius:14px;background:#e8fbff;padding:10px;font-weight:800;color:#10233f}
+.toolStep small{display:block;color:#38618c;font-weight:650;margin-top:3px;line-height:1.35}
 .coachPath{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;margin:10px 0}
 .coachStation{flex:1;min-width:128px;border:3.5px solid #000;border-radius:18px;background:#fff;padding:12px;font-weight:850;box-shadow:3px 3px 0 #000;cursor:pointer;color:#10233f}
 .coachStation span{display:flex;width:42px;height:42px;border-radius:50%;background:var(--cc);border:3px solid #000;align-items:center;justify-content:center;font-size:20px;margin-bottom:6px}
@@ -11524,6 +11534,8 @@ $('sheetBody').addEventListener('click',async e=>{
  else if(act==='weltFormat'){window.open('https://weltvision.org/','_blank','noopener');}
  else if(act==='beatOpen')openBeatStudio();
  else if(act==='abundStation')openAbundStation(id);
+ else if(act==='toolIdea'){const [tp,ti]=String(id).split(':');openToolIdea(ti,tp);}
+ else if(act==='toolIdeaSave'){const [tp,ti]=String(id).split(':');saveToolIdea(ti,tp);}
  else if(act==='abundSave')saveAbundStation(id);
  else if(act==='planetGold'){closeSheet();flyPreview('coaching');
   toast('✦ Direktflug zum goldenen Planeten · Gespräch dort fortsetzen',4200);}
@@ -12918,7 +12930,7 @@ function drawCartoonFigure(g,x,footY,col,dir,walkPhase,prof){
    Mitte Comic/Composer/Abundance. Eigene Crew, eigene Comic-Figuren. */
 const PREVIEW_PLANETS=[
  {id:'tool',name:'Tool Planet',side:'links',col:'#8fd3ff',x:0.15,y:0.30,r:34,
-  desc:'Kleine, passende Business-Tools statt Software von der Stange: Businessplan, CRM, Dashboards.'},
+  desc:'Kleine, passende Business-Tools statt Software von der Stange: Buchhaltung, Urlaubsplanung, Flaircon Klima-App, CRM und Dashboards als Vorschläge-Karten.'},
  {id:'services',name:'Services Planet',side:'links',col:'#8fd3ff',x:0.27,y:0.48,r:27,
   desc:'Drei Bausteine: Bot-gestützte Ansprache, eigene Business-Tools und Marketing-Support.'},
  {id:'hosting',name:'Hosting Planet',side:'links',col:'#8fd3ff',x:0.13,y:0.62,r:24,
@@ -13845,6 +13857,115 @@ const WELT_FORMATS=[
  ['Up!Date','Zukunftsprojekte und neue Ideen.'],
  ['Xchange','Austausch, der Menschen verbindet.']];
 function weltWordmark(){return '<div class="weltMark">wel<span>TV</span>ision<small>das inspirierende Medienportal</small></div>';}
+
+/* ===== R.Brandt Vorschlaege-Tools auf den blauen Planeten =====
+   Karten mit Ideen aus bereits gebauten Tools. Nur Demo/Beispiele,
+   keine echten Kundendaten, nichts wird hochgeladen. */
+const TOOL_IDEAS=[
+ {id:'buchhaltung',icon:'🧾',name:'Buchhaltungstool',planets:['tool','services','hosting'],
+  tag:'Einnahmen, Ausgaben und Belege an einem Ort – statt Zettelchaos.',
+  forWho:'Selbstständige und kleine Teams, die ihre Zahlen ohne große Software im Blick behalten wollen.',
+  problem:'Belege liegen überall, offene Posten gehen unter und am Monatsende sucht man alles zusammen.',
+  features:['Einnahmen und Ausgaben schnell erfassen','Belege und Notizen zur Buchung speichern','Offene Posten und Fälligkeiten sehen','Monatsübersicht als Dashboard','Export für die weitere Verarbeitung vorbereiten'],
+  steps:[['Erfassen','Betrag, Kategorie und Beleg in wenigen Sekunden eintragen.'],['Sortieren','Kategorien zeigen, wohin das Geld geht.'],['Überblick','Offene Posten und Monatssummen auf einen Blick.']],
+  demoLabel:'Mini-Demo: Was würdest du als Erstes erfassen?',demoPlaceholder:'z. B. Rechnung, Material, Fahrtkosten …'},
+ {id:'urlaub',icon:'🏖️',name:'Urlaubsplanungstool',planets:['tool','services','questionnaire'],
+  tag:'Urlaub im Team planen: Wünsche, Vertretung und Resttage klar sehen.',
+  forWho:'Teams und kleine Betriebe, bei denen Urlaub sonst per Zuruf und Kalenderchaos läuft.',
+  problem:'Überschneidungen fallen zu spät auf, Vertretungen sind unklar und Resturlaub muss man mühsam zählen.',
+  features:['Urlaubswünsche eintragen und freigeben','Teamkalender mit Überschneidungen','Vertretung direkt mitplanen','Resturlaub automatisch mitzählen','Erinnerung, bevor zu viele gleichzeitig fehlen'],
+  steps:[['Wunsch eintragen','Zeitraum wählen und kurz notieren.'],['Prüfen','Überschneidungen und Vertretung sehen.'],['Freigeben','Alle wissen Bescheid, Kalender ist aktuell.']],
+  demoLabel:'Mini-Demo: Dein nächster Urlaubswunsch?',demoPlaceholder:'z. B. eine Woche ans Meer im Herbst …'},
+ {id:'flaircon',icon:'❄️',name:'Flaircon Klima-Vertriebs-App',planets:['tool','services','hosting','questionnaire'],
+  tag:'Von der Baustellenaufnahme bis zur Wartung: ein Ablauf für Klima-Projekte.',
+  forWho:'Klima- und Handwerksbetriebe mit Beratung, Montage und Wartung – wie bei Flaircon gebaut.',
+  problem:'Projektinfos, Gerätewahl, Angebot und Wartungstermine liegen in getrennten Listen und Köpfen.',
+  features:['Projektakte je Kunde und Vorhaben','Baustellenaufnahme direkt vor Ort am Tablet','Gerätevorschlag und Angebot aus einer Liste','Bestätigung und nächsten Schritt festhalten','Wartungstermine rechtzeitig planen und bündeln'],
+  steps:[['Aufnehmen','Vor Ort alles Wichtige in der Projektakte sammeln.'],['Anbieten','Passende Geräte wählen und Angebot erstellen.'],['Betreuen','Montage und Wartung im Blick behalten.']],
+  demoLabel:'Mini-Demo: Welcher Schritt fehlt dir im Alltag am meisten?',demoPlaceholder:'z. B. Wartungstermine, Angebote, Baustellen-Checkliste …'},
+ {id:'crm',icon:'👥',name:'CRM & Kundenakte',planets:['tool','services'],
+  tag:'Jeder Kontakt mit Verlauf, Aufgabe und nächstem Schritt.',
+  forWho:'Alle, die Kunden, Interessenten und Partner persönlich betreuen.',
+  problem:'Gespräche stehen in Chats, Notizen und Köpfen – der nächste Schritt geht verloren.',
+  features:['Kontakte mit Verlauf und Notizen','Aufgaben und Wiedervorlagen','Pipeline: Anfrage bis Abschluss','Suche statt Scrollen','Erinnerung an den nächsten Schritt'],
+  steps:[['Kontakt anlegen','Name, Anliegen und Quelle notieren.'],['Verlauf pflegen','Jedes Gespräch kurz festhalten.'],['Dranbleiben','Wiedervorlage erinnert rechtzeitig.']],
+  demoLabel:'Mini-Demo: Wen müsstest du als Nächstes kontaktieren?',demoPlaceholder:'Name oder Firma (nur für dich, lokal) …'},
+ {id:'dashboard',icon:'📊',name:'Dashboard & Übersicht',planets:['tool','hosting'],
+  tag:'Die wichtigsten Zahlen und Aufgaben auf einem Bildschirm.',
+  forWho:'Inhaber und Teams, die morgens in einer Minute wissen wollen, wo sie stehen.',
+  problem:'Infos stecken in vielen Tabellen – niemand sieht das Gesamtbild.',
+  features:['Kennzahlen aus deinen Listen bündeln','Offene Aufgaben und Termine zeigen','Warnung bei Engpässen','Verlauf über Wochen und Monate','Ansicht für Handy und Desktop'],
+  steps:[['Quellen wählen','Listen und Tabellen verbinden.'],['Kacheln bauen','Nur zeigen, was wirklich zählt.'],['Täglich schauen','Ein Blick statt zehn Dateien.']],
+  demoLabel:'Mini-Demo: Welche Zahl willst du jeden Morgen sehen?',demoPlaceholder:'z. B. offene Angebote, Termine heute …'},
+ {id:'fragebogen',icon:'📝',name:'Analyse-Fragebogen',planets:['questionnaire','tool','services'],
+  tag:'Kurze Fragen beantworten, klares Tool-Konzept bekommen.',
+  forWho:'Alle mit einer Tool-Idee, die noch nicht wissen, wo sie anfangen sollen.',
+  problem:'Man weiß, dass etwas nervt – aber nicht, welches Tool wirklich hilft.',
+  features:['Geführte Fragen zum Arbeitsalltag','Größte Zeitfresser erkennen','Konzept mit Funktionen und Ablauf','Prioritäten statt Wunschliste','Ergebnis als Grundlage für den Bau'],
+  steps:[['Beantworten','Ehrlich und kurz, wenige Minuten.'],['Auswerten','Muster und Engpässe erkennen.'],['Konzept erhalten','Klarer Plan für dein Tool.']],
+  demoLabel:'Mini-Demo: Was nervt dich im Arbeitsalltag am meisten?',demoPlaceholder:'Ein Satz reicht …'},
+ {id:'bot',icon:'🤖',name:'Bot-gestützte Ansprache',planets:['services','hosting'],
+  tag:'Freundliche Nachrichten und Antworten vorbereiten, Mensch entscheidet.',
+  forWho:'Teams mit vielen wiederkehrenden Anfragen und wenig Zeit.',
+  problem:'Immer dieselben Fragen, Antworten dauern – und Persönliches geht verloren.',
+  features:['Antwortvorschläge aus deinen Texten','Anfragen vorsortieren und markieren','Termin- und Info-Nachrichten vorbereiten','Mensch gibt jede Nachricht frei','Verlauf in der Kundenakte'],
+  steps:[['Vorlagen pflegen','Deine besten Antworten sammeln.'],['Vorschlag prüfen','Bot bereitet vor, du entscheidest.'],['Senden','Persönlich und schnell zugleich.']],
+  demoLabel:'Mini-Demo: Welche Frage bekommst du am häufigsten?',demoPlaceholder:'z. B. Termin, Angebot, Ablauf …'},
+ {id:'wartung',icon:'🔧',name:'Wartungs- & Terminplanung',planets:['tool','services','hosting'],
+  tag:'Wartungen, Termine und Touren rechtzeitig planen statt hinterherlaufen.',
+  forWho:'Servicebetriebe mit wiederkehrenden Terminen bei vielen Kunden.',
+  problem:'Fälligkeiten fallen zu spät auf und Fahrten werden einzeln statt gebündelt gefahren.',
+  features:['Fälligkeiten je Anlage und Kunde','Erinnerung mit Vorlauf','Termine in der Nähe bündeln','Checkliste je Einsatz','Historie: was wurde wann gemacht'],
+  steps:[['Anlagen pflegen','Geräte und Intervalle eintragen.'],['Planen','Fällige Termine zu Touren bündeln.'],['Erledigen','Checkliste abhaken, Historie wächst.']],
+  demoLabel:'Mini-Demo: Welcher Termin darf nie wieder untergehen?',demoPlaceholder:'z. B. Wartung, Prüfung, Nachfassen …'},
+ {id:'hosting',icon:'☁️',name:'Hosting & App-Betrieb',planets:['hosting','tool'],
+  tag:'Dein Tool läuft stabil, mit Updates, Backup und Support.',
+  forWho:'Alle, die ein eigenes Tool nutzen wollen, ohne sich um Technik zu kümmern.',
+  problem:'Ein Tool ist gebaut – aber wer hält es am Laufen, sichert Daten und hilft bei Fragen?',
+  features:['App sicher bereitstellen','Updates und Backups einplanen','Zugänge für dein Team verwalten','Support bei Fragen im Alltag','Weiterentwicklung in kleinen Schritten'],
+  steps:[['Bereitstellen','Tool geht für dein Team online.'],['Betreuen','Updates, Backup und Hilfe laufen mit.'],['Wachsen','Neue Wünsche Schritt für Schritt dazu.']],
+  demoLabel:'Mini-Demo: Was muss dein Tool unbedingt können?',demoPlaceholder:'Die eine wichtigste Funktion …'}];
+function toolIdeasFor(p){return TOOL_IDEAS.filter(t=>t.planets.includes(p.id));}
+function toolCardsHtml(p){
+ const list=toolIdeasFor(p);if(!list.length)return '';
+ return '<h3>💡 Vorschläge-Tools · Ideen aus gebauten Projekten</h3>'+
+ '<p class="muted">So kann dein eigenes Tool aussehen: Karte antippen, Ablauf ansehen '+
+ 'und in der Mini-Demo deine Idee festhalten. Alles bleibt lokal auf diesem Gerät.</p>'+
+ '<div class="toolGrid">'+list.map(t=>'<button type="button" class="toolCard" data-act="toolIdea" data-id="'+
+  p.id+':'+t.id+'"><span class="toolIcon">'+t.icon+'</span><b>'+esc(t.name)+'</b><small>'+esc(t.tag)+
+  '</small><small class="toolGo">Idee ansehen →</small></button>').join('')+'</div>';}
+function toolIdeaStore(){try{return JSON.parse(localStorage.getItem('u_tool_ideas')||'{}');}catch(e){return{};}}
+function openToolIdea(toolId,planetId){
+ const t=TOOL_IDEAS.find(x=>x.id===toolId);if(!t)return;
+ const p=PREVIEW_PLANETS.find(x=>x.id===planetId)||PREVIEW_PLANETS[0];
+ const saved=toolIdeaStore()[t.id]||{};
+ const done=S.discoveries.includes('tool_'+t.id+'_'+planetDayKey());
+ openSheet(t.icon+' '+t.name+' · Vorschläge-Tool',
+  '<div class="crewPanel"><div class="crewBubble"><b>'+esc(t.name)+'</b><br>'+esc(t.tag)+'</div></div>'+
+  '<p class="muted"><b>Für wen:</b> '+esc(t.forWho)+'</p>'+
+  '<p class="muted"><b>Das Problem:</b> '+esc(t.problem)+'</p>'+
+  '<h3>Was das Tool kann</h3><ul class="toolFeat">'+
+  t.features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+
+  '<h3>So läuft es</h3><div class="toolSteps">'+
+  t.steps.map((s,i)=>'<div class="toolStep">'+(i+1)+'. '+esc(s[0])+'<small>'+esc(s[1])+'</small></div>').join('')+'</div>'+
+  '<h3>'+esc(t.demoLabel)+'</h3>'+
+  '<input class="abundIn" id="toolDemoVal" placeholder="'+esc(t.demoPlaceholder)+'" value="'+esc(saved.demo||'')+'">'+
+  '<input class="abundIn" id="toolIdeaNote" placeholder="Meine Tool-Idee dazu (optional)" value="'+esc(saved.note||'')+'">'+
+  '<button type="button" class="crewAsk" data-act="toolIdeaSave" data-id="'+p.id+':'+t.id+'">💾 Idee lokal speichern'+
+  (done?'':' · +15 Coins (1×/Tag)')+'</button>'+
+  '<p class="muted">Demo mit Beispielen – keine echten Kundendaten, nichts wird hochgeladen oder gesendet.</p>'+
+  '<button type="button" class="crewAsk" data-act="planetBack" data-id="'+p.id+'">← Zurück auf den Planeten</button>');}
+function saveToolIdea(toolId,planetId){
+ const t=TOOL_IDEAS.find(x=>x.id===toolId);if(!t)return;
+ const store=toolIdeaStore();
+ store[t.id]={demo:($('toolDemoVal')||{}).value||'',note:($('toolIdeaNote')||{}).value||'',
+  date:planetDayKey()};
+ localStorage.setItem('u_tool_ideas',JSON.stringify(store));
+ const key='tool_'+t.id+'_'+planetDayKey();
+ if(!S.discoveries.includes(key)){S.discoveries.push(key);save();addCoins(15,'Tool-Idee');}
+ toast('💡 Idee gespeichert · nur auf diesem Gerät',4200);
+ openToolIdea(toolId,planetId);}
+
 function planetExtraHtml(p){
  if(p.id==='weltvision')return weltWordmark()+
   '<div class="weltGrid">'+WELT_FORMATS.map((f,i)=>'<button type="button" class="weltCard" data-act="weltFormat" data-id="'+i+'">'+
@@ -13866,7 +13987,7 @@ function planetExtraHtml(p){
  if(['tool','services','hosting','questionnaire'].includes(p.id))
   return '<p class="muted"><b>Business Tools bleiben hier auf den blauen Planeten.</b> '+
   'Für Personal Development verweisen wir dich auf den goldenen Planeten – dort warten '+
-  'Jim Rohn und alle Coaches als Stationen.</p>'+
+  'Jim Rohn und alle Coaches als Stationen.</p>'+toolCardsHtml(p)+
   '<button type="button" class="crewAsk" data-act="planetGold">✦ Direktflug zum goldenen Planeten'+
   '<small> · Gespräch dort fortsetzen</small></button>';
  if(p.id==='coaching'){const people=planetPeople(p);
@@ -14373,7 +14494,7 @@ async function shareReel(){
 
 {const b=$('reelBtn');if(b)b.onclick=()=>openReelStudio();}
 
-window.__U20=window.__U21=window.__U22=window.__U23=window.__U24=window.__U25=window.__U26={version:26,addCoins,openExtraction:()=>window.__U26_X&&window.__U26_X.open(),extractionState:()=>window.__U26_X&&window.__U26_X.state(),openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21=window.__U22=window.__U23=window.__U24=window.__U25=window.__U26={version:26,addCoins,openExtraction:()=>window.__U26_X&&window.__U26_X.open(),extractionState:()=>window.__U26_X&&window.__U26_X.state(),openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,TOOL_IDEAS,toolIdeasFor,openToolIdea,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:false,onBoard:shipWalk.open,cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),bridge:bridgeState(),cockpitSteer:{...cockpit.steer}})};
