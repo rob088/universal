@@ -640,11 +640,15 @@ body{background:#0d2f42}
 #stratMini{border:3px solid #6b4a26;outline:1.5px solid #c9973f;border-radius:5px;box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 2px rgba(240,212,138,.35)}
 #toast{top:calc(86px + var(--sat))}
 @media(max-width:600px){#compassStrip{width:56vw;top:calc(48px + var(--sat))}#placeName{font-size:16px}}
-/* Fix Screenshot 2026-12-14: Pause/Zurueck und Hinweis verdecken Ressourcenleiste und Minimap nicht */
-body:has(#stratScreen.on) #uPauseBar{top:calc(52px + var(--sat,0px));left:calc(8px + var(--sal,0px));transform:none}
-body:has(#stratScreen.on) #uPauseBar button{padding:5px 10px;font-size:12px}
-body:has(#stratScreen.on) #toast{top:calc(96px + var(--sat,0px));left:calc(8px + var(--sal,0px));transform:none;max-width:calc(100vw - 164px);white-space:normal;text-align:left}
-@media(max-width:600px){#stratMini{width:112px;height:82px}body:has(#stratScreen.on) #toast{max-width:calc(100vw - 144px)}}
+/* Fix Screenshot 2026-12-14 18:23: Pause/Zurueck unter Ressourcenleiste links klein, Hinweis frei vor Minimap, Baupanel scrollbar ueber Bottom-Leiste */
+body.stratOn #uPauseBar,body:has(#stratScreen.on) #uPauseBar{top:calc(50px + var(--sat,0px));left:calc(8px + var(--sal,0px));right:auto;transform:none;z-index:96}
+body.stratOn #uPauseBar button,body:has(#stratScreen.on) #uPauseBar button{padding:4px 9px;font-size:11.5px;line-height:1.2}
+body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,0px));left:calc(8px + var(--sal,0px));right:auto;transform:none;max-width:calc(100vw - 148px);white-space:normal;text-align:left;z-index:94}
+#stratCv{flex:1 1 auto;min-height:0}
+#stratPanel{flex:0 1 auto;max-height:26dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+#stratBar{flex:none;position:relative;z-index:6}
+#stratMini{top:calc(50px + var(--sat,0px));right:calc(8px + var(--sar,0px));width:112px;height:82px;z-index:5}
+@media(max-width:600px){#stratMini{width:104px;height:76px}#stratPanel{max-height:24dvh}body.stratOn #toast,body:has(#stratScreen.on) #toast{max-width:calc(100vw - 136px)}}
 </style>
 </head>
 <body>
@@ -13917,13 +13921,13 @@ function stratEl(){let el=$('stratScreen');if(el)return el;
   const p=stratTileXY(tx,ty),sc=stratFitScale(cv.clientWidth,cv.clientHeight);
   stratView.ox=(748-p.x)*sc;stratView.oy=(310-p.y)*sc;drawStrategy();});
  return el;}
-function openStrategy(){stratLoad();stratView={z:1,ox:0,oy:0};closeSheet();const el=stratEl();el.classList.add('on');stratOpen=true;
+function openStrategy(){stratLoad();stratView={z:1,ox:0,oy:0};closeSheet();const el=stratEl();el.classList.add('on');document.body.classList.add('stratOn');stratOpen=true;
  if(!S.discoveries.includes('strat_full')){S.discoveries.push('strat_full');save();}
  clearInterval(stratTimer);stratTimer=setInterval(stratTick,1000);renderStrategy();
  (function anim(){if(stratOpen){drawStrategy();raf30(anim);}})();
  /* Simple Mode: kein Auto-Vollbild. */
  toast('🏕️ Steinzeit: Du bist komplett eingestiegen – baue deine Siedlung!',4200);}
-function closeStrategy(){stratSave();stratOpen=false;clearInterval(stratTimer);
+function closeStrategy(){stratSave();stratOpen=false;document.body.classList.remove('stratOn');clearInterval(stratTimer);
  const el=$('stratScreen');if(el)el.classList.remove('on');
  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}openCity();}
 function stratTick(){if(!stratOpen||window.__U_PAUSED)return;strat.tick++;
@@ -13995,7 +13999,12 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;
   c.beginPath();c.moveTo(p.x,p.y-18);c.lineTo(p.x+36,p.y);c.lineTo(p.x,p.y+18);c.lineTo(p.x-36,p.y);c.closePath();
   const v=hash(x*31+y*57);
   c.fillStyle=v>.82?'#9ccb62':(x+y)%2?'#84c05d':'#72ab4e';c.fill();
-  c.strokeStyle='rgba(43,74,28,.45)';c.lineWidth=1.4;c.stroke();}
+  c.strokeStyle='rgba(43,74,28,.45)';c.lineWidth=1.4;c.stroke();
+  /* Gelaende-Textur: Grasbueschel und Erdstellen, deterministisch je Feld */
+  c.strokeStyle='rgba(46,92,42,.55)';c.lineWidth=1.5;
+  for(let g=0;g<3;g++){const gx=p.x-18+hash(x*13+y*29+g*7)*36,gy=p.y-6+hash(x*7+y*17+g*11)*12;
+   c.beginPath();c.moveTo(gx,gy);c.lineTo(gx-2,gy-6);c.moveTo(gx+2,gy);c.lineTo(gx+4,gy-7);c.stroke();}
+  if(v>.68){c.fillStyle='rgba(160,128,80,.35)';c.beginPath();c.ellipse(p.x+8,p.y+5,10,3.6,0,0,7);c.fill();}}
  /* Erdwege vom Rathaus zu den Rohstoffen */
  const rp=stratTileXY(8,5);c.strokeStyle='rgba(201,165,101,.75)';c.lineWidth=9;
  for(const[tx,ty]of[[1,1],[16,6],[5,10],[16,3],[12,10]]){const p=stratTileXY(tx,ty);
@@ -14033,6 +14042,10 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;
   c.strokeStyle='#6b4a26';c.lineWidth=2;c.stroke();
   c.fillStyle=b.type==='rathaus'?'#8a3324':strat.era>=3?'#38618c':'#a85b2a';
   c.beginPath();c.moveTo(-29,-25);c.lineTo(0,-52);c.lineTo(29,-25);c.lineTo(0,-36);c.closePath();c.fill();c.stroke();
+  c.fillStyle='rgba(90,80,66,.9)';c.beginPath();c.moveTo(-27,2);c.lineTo(0,-9);c.lineTo(27,2);c.lineTo(27,6);c.lineTo(0,15);c.lineTo(-27,6);c.closePath();c.fill();
+  c.fillStyle='rgba(107,74,38,.28)';c.beginPath();c.moveTo(0,-38);c.lineTo(24,-26);c.lineTo(24,0);c.lineTo(0,-12);c.closePath();c.fill();
+  c.strokeStyle='rgba(61,44,20,.55)';c.lineWidth=1.3;
+  for(let rl=0;rl<3;rl++){c.beginPath();c.moveTo(-24+rl*5,-28-rl*6);c.lineTo(0,-40-rl*4);c.lineTo(24-rl*5,-28-rl*6);c.stroke();}
   c.fillStyle='#5a3d20';c.fillRect(-5,-20,10,20);
   c.fillStyle='#ffe9a8';c.fillRect(-18,-24,8,8);c.fillRect(10,-24,8,8);
   c.strokeStyle='rgba(90,61,32,.8)';c.lineWidth=1.6;
@@ -14063,9 +14076,13 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;
   else if(b.type==='feld'){c.strokeStyle='#c9a84c';c.lineWidth=2.4;
    for(let r2=0;r2<6;r2++){c.beginPath();c.moveTo(-22+r2*9,2);c.lineTo(-19+r2*9,-13);c.stroke();}}
   c.restore();
-  c.font='18px system-ui';c.fillText('🚩',p.x+28+Math.sin(bt*5+b.y)*2,p.y-30);
+  const fw=Math.sin(bt*5+b.y)*2;c.strokeStyle='#5a3d20';c.lineWidth=2.4;
+  c.beginPath();c.moveTo(p.x+27,p.y-12);c.lineTo(p.x+27,p.y-42);c.stroke();
+  c.fillStyle='#b03a2e';c.beginPath();c.moveTo(p.x+27,p.y-42);c.lineTo(p.x+42+fw,p.y-37);c.lineTo(p.x+27,p.y-31);c.closePath();c.fill();
+  c.strokeStyle='#f0d48a';c.lineWidth=1.4;c.stroke();
   if(b.type==='feuer'||b.type==='rathaus'||b.type==='schmiede')
-   c.fillText('💨',p.x+10,p.y-38-((bt*14+b.x*7)%24));
+   for(let sm=0;sm<3;sm++){const sy=p.y-42-((bt*13+b.x*7+sm*9)%27);
+    c.fillStyle='rgba(240,240,235,'+(.55-sm*.14)+')';c.beginPath();c.arc(p.x+11+sm*3,sy,4+sm*1.6,0,7);c.fill();}
   const lab=(d?d.name:b.type)+' ★'+(b.level||1);
   c.font='800 13px system-ui';const lw=c.measureText(lab).width+14;
   c.fillStyle='rgba(23,58,42,.88)';c.beginPath();c.roundRect(p.x-lw/2,p.y+20,lw,20,9);c.fill();
@@ -14178,11 +14195,14 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;
   m.fillStyle='#ffe9a8';m.font='800 11px system-ui';m.textAlign='left';
   m.fillText('KARTE · '+stratLevel(),7,12.5);})();
  /* Hinweis als dunkle Pille, lesbar auf Gruen */
- const hint='🧭 '+ERAS[strat.era]+' · Ziehen = schwenken · Tippen = wählen/bauen';
- c.font='800 '+(15*pr)+'px system-ui';c.textAlign='left';
- const hw=Math.min(W-16,c.measureText(hint).width+22*pr);
- c.fillStyle='rgba(23,58,42,.9)';c.beginPath();c.roundRect(8*pr,8*pr,hw,30*pr,14*pr);c.fill();
- c.fillStyle='#fff8e6';c.fillText(hint,19*pr,29*pr,hw-18*pr);}
+ let hint='🧭 '+ERAS[strat.era]+' · Ziehen = schwenken · Tippen = wählen/bauen';
+ c.font='800 '+(14*pr)+'px system-ui';c.textAlign='left';
+ const hintMax=Math.max(120*pr,W-(112+28)*pr);
+ if(c.measureText(hint).width+22*pr>hintMax)hint='🧭 '+ERAS[strat.era]+' · Ziehen · Tippen';
+ const hw=Math.min(hintMax,c.measureText(hint).width+22*pr);
+ c.fillStyle='rgba(23,58,42,.92)';c.strokeStyle='rgba(240,212,138,.8)';c.lineWidth=1.4*pr;
+ c.beginPath();c.roundRect(8*pr,46*pr,hw,28*pr,13*pr);c.fill();c.stroke();
+ c.fillStyle='#fff8e6';c.fillText(hint,19*pr,65*pr,hw-18*pr);}
 function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawStrategy();
  const r=strat.res,q=STRAT_QUESTS[strat.quest];
  $('stratTop').innerHTML='<b>🏕️ '+stratLevel()+' · '+STRAT_ERAS[strat.era]+'</b><span>😊 '+stratHappy()+'%</span>'+
