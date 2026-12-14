@@ -413,6 +413,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cityPal .t{font-weight:800}.cityPal .d{font-size:12px;color:#5b4a2f}
 .citySel{background:#173a2a;color:#fff;border-radius:12px;padding:9px 12px;margin-top:8px}
 
+#gameAccessBtn{width:46px;height:46px;border-radius:50%;font-size:21px;color:#fff;background:rgba(84,52,16,.72);border:2px solid rgba(246,221,143,.9);box-shadow:0 0 14px rgba(232,193,90,.65)}
 #cityAccessBtn{width:46px;height:46px;border-radius:50%;font-size:21px;color:#ffe9a8;background:rgba(84,52,16,.62);border:2px solid rgba(246,221,143,.9);box-shadow:0 0 14px rgba(232,193,90,.65)}
 .cityWrap{position:relative;border-radius:18px;overflow:hidden;border:3px solid #4a3418;box-shadow:0 10px 28px rgba(0,0,0,.4);background:#79b657}
 .cityWrap .cityCanvas{border:0;border-radius:0;box-shadow:none}
@@ -767,6 +768,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <canvas id="minimap" width="148" height="148" title="Karte öffnen"></canvas>
  <div id="topRight">
   <div id="coinsBox" class="glass">◉ <span id="coinsVal">0</span></div>
+  <button id="gameAccessBtn" class="glass" type="button" aria-label="Universal Game öffnen" title="Universal Game · Grabenwacht" onclick="location.href='game/'">🪖</button>
   <button id="cityAccessBtn" class="glass" type="button" aria-label="Stadtbau öffnen" title="Stadtbau · deine Stadt">🏕️</button>
   <button id="shipAccessBtn" class="glass" type="button" aria-label="Raumschiff öffnen: Cockpit fliegen, an Bord in die 2D-Räume" title="Raumschiff · Cockpit · An Bord">🚀</button>
   <button id="camResetBtn" class="glass" type="button" aria-label="Kamera und Spawn zurücksetzen" title="Kamera/Spawn Reset">⌂</button>
