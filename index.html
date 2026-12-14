@@ -6046,10 +6046,26 @@ const harvestTrees=[];
 function tree(parent,x,z,s=1,pine=false){
  const y=groundH(x,z);
  const g=new THREE.Group();g.position.set(x,y-0.25,z);parent.add(g); /* Stamm 0,25 ins Terrain */
- addCyl(g,0,1.1*s,0,0.22*s,0.3*s,2.2*s,0x6b4a2a);
+ /* V11-V13 Look: Wurzelansatz, Astgabel, geschichtete Krone (wenige Meshes, 30 FPS) */
+ const seed=Math.abs(Math.round(x*17+z*11))%4;
+ addCyl(g,0,0.18*s,0,0.48*s,0.62*s,0.55*s,0x5a3d24,{seg:9});
+ addCyl(g,0,1.25*s,0,0.2*s,0.34*s,2.5*s,0x6b4a2a,{seg:9});
+ if(!LITE)for(const a of[-0.65,0.55]){const br=addCyl(g,a*0.55*s,2.35*s,0,0.07*s,0.13*s,1.35*s,0x5f4026,{seg:7});br.rotation.z=a;}
  const treeCol={x1:x-0.38*s,x2:x+0.38*s,z1:z-0.38*s,z2:z+0.38*s,top:y+2.2*s};colliders.push(treeCol);
- if(pine){addCone(g,0,3.4*s,0,1.7*s,4.4*s,0x1e5c38);addCone(g,0,5*s,0,1.2*s,3*s,0x27734a);}
- else{addSphere(g,0,3.4*s,0,1.9*s,0x2e7d46);addSphere(g,1*s,2.7*s,0.4*s,1.25*s,0x3a9957);}
+ if(pine){
+  addCone(g,0,2.9*s,0,1.85*s,3.4*s,0x174d2f,{seg:11});
+  addCone(g,0,4.35*s,0,1.42*s,3.1*s,0x1e5c38,{seg:11});
+  addCone(g,0,5.65*s,0,0.95*s,2.5*s,0x2b7a4b,{seg:11});
+ }else{
+  const greens=[0x256b3a,0x2e7d46,0x3a9957,0x57a773];
+  addSphere(g,0,3.55*s,0,1.85*s,greens[seed],{seg:11,scale:[1,0.88,1]});
+  addSphere(g,-1.05*s,2.95*s,0.25*s,1.18*s,greens[(seed+1)%4],{seg:10});
+  addSphere(g,1.05*s,3.05*s,-0.2*s,1.22*s,greens[(seed+2)%4],{seg:10});
+  addSphere(g,0.15*s,4.55*s,0.35*s,1.15*s,greens[(seed+3)%4],{seg:10});
+  if(!LITE)for(let k=0;k<5;k++){const a=(k/5+seed*0.13)*Math.PI*2;
+   addSphere(g,Math.cos(a)*1.45*s,(3.25+((k+seed)%3)*0.45)*s,Math.sin(a)*1.45*s,0.13*s,
+    seed===3?0xf2a7c3:0xe8c15a,{shadow:false,seg:7});}
+ }
  if(parent===scene){
   const t={g,x,z,y,s,state:'ready',t:0,dir:Math.random()*Math.PI*2,col:treeCol,colTop:y+2.2*s};
   harvestTrees.push(t);
@@ -6081,6 +6097,10 @@ function house(parent,x,z,w,d,h,wall,roof,rotY=0){
  const shutter=[0x2f5d50,0x7f1d2d,0x1b3a5c,0x5b4632,0x375a3a][seed];
  addBox(g,0,-1.6,0,w+0.7,3.6,d+0.7,0x8a7a62,{shadow:false});
  addBox(g,0,0.35,0,w+0.24,0.7,d+0.24,0x9a8a74,{shadow:false});
+ /* V11-V13 Look: Naturstein-Sockel mit Fugen + Ecksteine */
+ if(!LITE){for(let k=0;k<5;k++)addBox(g,-w/2+0.6+k*(w-1.2)/4,0.35,d/2+0.14,0.09,0.62,0.05,0x6f6250,{shadow:false});
+  for(const sx of[-1,1])for(let k=0;k<3;k++)
+   addBox(g,sx*(w/2+0.03),0.75+k*0.85,d/2+0.03,0.34,0.42,0.34,k%2?trim:0xb8a888,{shadow:false});}
  addBox(g,0,h/2,0,w,h,d,wall,{shadow:false});
  /* Eckpilaster + Gesims je Stockwerk */
  for(const sx of[-1,1])for(const sz of[-1,1])
@@ -8383,8 +8403,10 @@ function celGradient(){
 }
 function paintFigure(model,p){
  const pal=figurePalette(p);const cache={};
+ /* V11-V13 Look: sattere Cel-Farben, leichtes Eigenleuchten der Akzente */
  const mat=c=>cache[c]||(cache[c]=new THREE.MeshToonMaterial(
-  {color:c,gradientMap:celGradient()}));
+  {color:c,gradientMap:celGradient(),
+   emissive:new THREE.Color(c).multiplyScalar(c===pal.accent?0.22:0.045)}));
  model.traverse(o=>{
   if(!(o.isMesh||o.isSkinnedMesh))return;
   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
