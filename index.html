@@ -640,6 +640,11 @@ body{background:#0d2f42}
 #stratMini{border:3px solid #6b4a26;outline:1.5px solid #c9973f;border-radius:5px;box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 2px rgba(240,212,138,.35)}
 #toast{top:calc(86px + var(--sat))}
 @media(max-width:600px){#compassStrip{width:56vw;top:calc(48px + var(--sat))}#placeName{font-size:16px}}
+/* Fix Screenshot 2026-12-14: Pause/Zurueck und Hinweis verdecken Ressourcenleiste und Minimap nicht */
+body:has(#stratScreen.on) #uPauseBar{top:calc(52px + var(--sat,0px));left:calc(8px + var(--sal,0px));transform:none}
+body:has(#stratScreen.on) #uPauseBar button{padding:5px 10px;font-size:12px}
+body:has(#stratScreen.on) #toast{top:calc(96px + var(--sat,0px));left:calc(8px + var(--sal,0px));transform:none;max-width:calc(100vw - 164px);white-space:normal;text-align:left}
+@media(max-width:600px){#stratMini{width:112px;height:82px}body:has(#stratScreen.on) #toast{max-width:calc(100vw - 144px)}}
 </style>
 </head>
 <body>
