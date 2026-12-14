@@ -534,7 +534,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bridgeSlots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .bridgeSlot{border:2.5px dashed #8fd3ff;border-radius:999px;padding:5px 10px;font-weight:800}
 .bridgeSlot.full{border-style:solid;background:#14532d;color:#dcfce7}
-#reelBtn{position:fixed;right:calc(12px + var(--sar));bottom:calc(150px + var(--sab));z-index:26;
+#reelBtn{display:none!important;position:fixed;right:calc(12px + var(--sar));bottom:calc(150px + var(--sab));z-index:26;
  width:56px;height:56px;border-radius:50%;border:3px solid #000;background:#f6dd8f;
  box-shadow:3px 3px 0 #000;cursor:pointer;display:flex;align-items:center;justify-content:center;
  animation:reelFloat 2.6s ease-in-out infinite}
@@ -641,10 +641,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   var e=el('err');if(e)e.style.display='flex';
  };
  window.addEventListener('error',function(ev){
-  if(ev&&ev.message)window.__U17_BOOT_FAIL(ev.message);
+  if(window.__U17_READY)return;
+  var ld=el('selLoading');if(ld)ld.textContent='Start läuft weiter …';
  });
  window.addEventListener('unhandledrejection',function(ev){
-  var r=ev&&ev.reason;window.__U17_BOOT_FAIL(''+((r&&r.message)||r||'Fehler beim Laden'));
+  if(window.__U17_READY)return;
+  var ld=el('selLoading');if(ld)ld.textContent='Start läuft weiter …';
  });
  el('errRestart').onclick=function(){location.reload()};
  el('selRestart').onclick=function(){location.reload()};
@@ -857,8 +859,9 @@ const fmt=n=>Math.round(n).toLocaleString('de-DE');
 const _params=new URLSearchParams(location.search);
 /* Comic-Style ist Standard: flache kraeftige Farben, keine Schatten,
    weniger Partikel. ?comic=0 = detailiert, ?lite=1 = noch leichter. */
-const COMIC=_params.get('comic')!=='0';
-const LITE=_params.get('lite')==='1'||COMIC;
+/* Simple Mode V26: immer leicht starten (30 FPS, weniger Bug-Quellen). */
+const COMIC=true;
+const LITE=true;
 /* Weltaufbau in Schritten mit Fortschritt: Browser darf zwischendurch
    zeichnen und auf Tippen reagieren statt einzufrieren. */
 async function bootStep(pct,label){
@@ -5967,13 +5970,13 @@ anims:(
 
 await bootStep(14,'Welt wird gebaut');
 /* ---------- 3D-Grundlage ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,LITE?1.5:1.75));
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.14;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=false;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('app').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -8183,10 +8186,10 @@ function figBuffer(name){
 }
 /* NPC-Figuren laden gestaffelt im Hintergrund (naechste zuerst),
    Auswahl- und Spielfigur haben Vorrang und laden sofort. */
-const figQueue=[];let figActive=0,figGate=true;const FIG_LOAD_STATS={started:0,loaded:0,failed:0,retried:0};
+const figQueue=[];let figActive=0,figGate=false;const FIG_LOAD_STATS={started:0,loaded:0,failed:0,retried:0};
 function pumpFigQueue(){
  if(!figGate)return;
- while(figActive<3&&figQueue.length){
+ while(figActive<1&&figQueue.length){
   figQueue.sort((a,b)=>
    dist2d(a.root.position.x,a.root.position.z,S.pos.x,S.pos.z)-
    dist2d(b.root.position.x,b.root.position.z,S.pos.x,S.pos.z));
@@ -8195,7 +8198,7 @@ function pumpFigQueue(){
  }
 }
 function openFigQueue(){if(figGate)return;figGate=true;pumpFigQueue();}
-setTimeout(openFigQueue,0);
+setTimeout(openFigQueue,4000);
 function figParse(name){
  return new Promise((res,rej)=>figLoader.parse(figBuffer(name).slice(0),'',res,rej));
 }
@@ -11497,7 +11500,7 @@ function openShipRooms(room){
   '<p class="muted">◉ '+fmt(S.coins)+' Coins · 2D-Spielplay an Bord, eigenes Cartoon-Design.</p>'+body,
   el=>{
    const cv=el.querySelector('#shipCv');drawShipRoom(cv,shipRoom);
-   const iv=setInterval(()=>{if(!cv.isConnected){clearInterval(iv);return;}drawShipRoom(cv,shipRoom);},120);
+   const iv=setInterval(()=>{if(!cv.isConnected){clearInterval(iv);return;}drawShipRoom(cv,shipRoom);},250);
    cv.addEventListener('pointerdown',e=>{
     if(shipRoom!=='gaming'||Date.now()>=shipGame.until)return;
     const b=cv.getBoundingClientRect();
@@ -11928,7 +11931,7 @@ async function startGame(){
  openFigQueue();
  /* Nie endlos warten: nach 6 s startet das Spiel, Figur kommt nach */
  await Promise.race([setPlayerCharacter(id),
-  new Promise(r=>setTimeout(r,6000))]);
+  new Promise(r=>setTimeout(r,2500))]);
  ensureLand();
  G.selectOpen=false;G.started=true;
  $('app').appendChild(renderer.domElement);
@@ -11942,7 +11945,8 @@ async function startGame(){
   /* Erster Start (oder alter Stand ohne Intro): sicher am Marktplatz,
      Eric in Sichtweite, dann die kurze Intro-Animation. */
   if(S.missionIdx<=4){teleport(0,18,'world',null,2.2);guideMission();}
-  openIntro();
+  S.introSeen=true;S.storySeen=true;save(true);
+  toast('Willkommen, '+profileOf(id).name+' · Mission: '+m.title,4600);
  }else if(tutorialActive()){
   toast('Willkommen, '+profileOf(id).name+' · erst kurz die Steuerung lernen',4600);
   updateTutorialCard(false);
@@ -13724,7 +13728,7 @@ function openStrategy(){stratLoad();closeSheet();const el=stratEl();el.classList
  if(!S.discoveries.includes('strat_full')){S.discoveries.push('strat_full');save();}
  clearInterval(stratTimer);stratTimer=setInterval(stratTick,1000);renderStrategy();
  (function anim(){if(stratOpen){drawStrategy();raf30(anim);}})();
- try{if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}catch(e){}
+ /* Simple Mode: kein Auto-Vollbild. */
  toast('🏕️ Steinzeit: Du bist komplett eingestiegen – baue deine Siedlung!',4200);}
 function closeStrategy(){stratSave();stratOpen=false;clearInterval(stratTimer);
  const el=$('stratScreen');if(el)el.classList.remove('on');
@@ -14068,13 +14072,13 @@ function beatLoadPreset(name){const p=BEAT_PRESETS[name];if(!p)return;beat.bpm=p
  for(const[id]of BEAT_ROWS){beat.pat[id]=new Array(16).fill(false);
   (p.pat[id]||[]).forEach(i=>beat.pat[id][i]=true);}}
 beatLoadPreset('Leon Groove');
-function beatAudio(){if(!beat.ac)beat.ac=new (window.AudioContext||window.webkitAudioContext)();
- if(beat.ac.state==='suspended')beat.ac.resume();return beat.ac;}
-function beatTone(freq,dur,type,vol){const ac=beatAudio(),o=ac.createOscillator(),g=ac.createGain();
+function beatAudio(){try{if(!beat.ac)beat.ac=new (window.AudioContext||window.webkitAudioContext)();
+ if(beat.ac.state==='suspended')beat.ac.resume();}catch(e){}return beat.ac;}
+function beatTone(freq,dur,type,vol){const ac=beatAudio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol*beat.vol,ac.currentTime);
  g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}
-function beatNoise(dur,vol,hp){const ac=beatAudio(),len=ac.sampleRate*dur,
+function beatNoise(dur,vol,hp){const ac=beatAudio();if(!ac)return;const len=ac.sampleRate*dur,
  buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
  const src=ac.createBufferSource();src.buffer=buf;
@@ -14481,7 +14485,7 @@ function reelSourceCanvas(){
  const sw=document.querySelector('#shipWalkCv');if(sw)return sw;
  if(cockpit.open&&$('cockpitCv'))return $('cockpitCv');
  return renderer.domElement;}
-function recordReel(){
+function recordReel(){toast('Reel-Aufnahme ist im Simple Mode aus');return;
  const src=reelSourceCanvas();
  if(!src||!src.captureStream||typeof MediaRecorder==='undefined'){
   toast('Aufnahme wird auf diesem Gerät nicht unterstützt');return;}
@@ -14716,7 +14720,7 @@ function musicInit(){
  if(MUSIC.ctx)return true;
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)return false;
- const ctx=MUSIC.ctx=new AC();
+ let ctx;try{ctx=MUSIC.ctx=new AC();}catch(e){return false;}
  const comp=ctx.createDynamicsCompressor();
  comp.threshold.value=-20;comp.ratio.value=6;comp.connect(ctx.destination);
  MUSIC.master=ctx.createGain();MUSIC.master.gain.value=0;MUSIC.master.connect(comp);
@@ -14897,7 +14901,7 @@ let lastT=performance.now();
 /* 30-FPS-Ziel: Takt deckeln, Aufloesung ans 33-ms-Budget anpassen.
    Gemessen wird die Arbeitszeit je Frame (nicht der rAF-Abstand,
    der durch den Takt ohnehin ~33 ms betraegt). */
-const _prMax=Math.min(devicePixelRatio||1,LITE?1.5:1.75);
+const _prMax=Math.min(devicePixelRatio||1,1.25);
 let _pr=_prMax,_ema=16,_prFrames=0,_nextFrame=0,_fpsCount=0,_fpsT=performance.now();
 function _adaptPr(workMs){_ema=_ema*0.92+workMs*0.08;if(++_prFrames<60)return;_prFrames=0;
  if(_ema>30&&_pr>1){_pr=Math.max(1,_pr-0.25);renderer.setPixelRatio(_pr);resize();}
@@ -14980,8 +14984,8 @@ var errors=[],fps=0,fpsAvg=0,frames=0,last=performance.now(),samples=[];
 function noteError(m){m=String(m||"Unbekannter Fehler").slice(0,240);if(errors[errors.length-1]!==m)errors.push(m);if(errors.length>20)errors.shift();renderStatus();}
 window.addEventListener("error",function(e){noteError(e.message||"Fehler");});
 window.addEventListener("unhandledrejection",function(e){noteError((e.reason&&e.reason.message)||e.reason||"Fehler");});
-function loop(){fps=window.__U_FPS||0;if(fps){samples.push(fps);if(samples.length>20)samples.shift();fpsAvg=Math.round(samples.reduce(function(a,b){return a+b},0)/samples.length);}renderStatus();setTimeout(loop,500);}
-setTimeout(loop,500);
+function loop(){fps=window.__U_FPS||0;if(fps){samples.push(fps);if(samples.length>20)samples.shift();fpsAvg=Math.round(samples.reduce(function(a,b){return a+b},0)/samples.length);}renderStatus();setTimeout(loop,1000);}
+setTimeout(loop,1000);
 var items=["Start lädt ohne Hänger","Charakter als 3D sichtbar","Laufen und Kamera gehen","Erste Mission bei Eric gefunden","Stadt-Icon öffnet Steinzeit-Stadt","Cockpit fliegen, an Bord 2D-Räume gehen","2D-Räume und Bildschirme gehen","Ton startet nach Tippen"];
 var key="universal-handytest-"+VERSION.replace(/\s+/g,"-").toLowerCase();
 var checked={};try{checked=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
