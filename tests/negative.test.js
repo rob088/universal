@@ -61,10 +61,10 @@ let bad = 0;
 // Listen-Prüfung: genau diese sieben Namen (V6: mit Maya, final laut Robin) sind freigegeben; die gesperrten Namen bleiben gesperrt.
 {
   const L = require('./blocked-lists'); const j = (...p) => p.join('');
-  const want = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva', 'Maya'];
+  const want = ['Magic Eric', j('Chris', 'tine Fee'), 'Robin Hood', 'Doris', 'Simon', 'Siva', 'Maya', 'Stella']; // Stella als Figur freigegeben (14.12.2026)
   const okR = JSON.stringify([...L.releasedNames].sort()) === JSON.stringify([...want].sort());
   const blocked = [...L.blockedRealNames, ...L.blockedGames, ...L.blockedBrands].map((x) => x.toLowerCase());
-  const mustBlock = [j('Lev', 'ent'), j('La', 'ra'), j('Ste', 'lla'), j('Ava', 'tar'), j('Seven ', 'Havens'), j('Mor', 'ty'), j('Rick ', 'and ', 'Mor', 'ty'), j('Rick ', 'und ', 'Mor', 'ty'), j('Summer ', 'Smith'), j('Star ', 'Trek'), j('Empire ', 'Earth'), j('ubi', 'soft'),
+  const mustBlock = [j('Lev', 'ent'), j('La', 'ra'), j('Ava', 'tar'), j('Seven ', 'Havens'), j('Mor', 'ty'), j('Rick ', 'and ', 'Mor', 'ty'), j('Rick ', 'und ', 'Mor', 'ty'), j('Summer ', 'Smith'), j('Star ', 'Trek'), j('Empire ', 'Earth'), j('ubi', 'soft'),
     j('Rag', 'nar'), j('Barba', 'rossa'), j('Air', 'bender'), j('Jo', 'rin'), j('Fa', 'ye')];
   const missing = mustBlock.filter((m) => !blocked.includes(m.toLowerCase()));
   const overlap = want.filter((w) => blocked.includes(w.toLowerCase()));
@@ -75,7 +75,7 @@ let bad = 0;
   const falschSatz = erlaubtSatz.filter((t) => phr.some((r) => new RegExp(r.source, r.flags).test(t)));
   if (fehltSatz.length || falschSatz.length) missing.push({ fehltSatz, falschSatz });
   const ok = okR && !missing.length && !overlap.length; if (!ok) bad++;
-  console.log(`  ${ok ? '✔' : '✘'} Namenslisten: genau 7 freigegeben, Pflicht-Sperren vorhanden, keine Überschneidung${ok ? '' : ' ' + JSON.stringify({ okR, missing, overlap })}`);
+  console.log(`  ${ok ? '✔' : '✘'} Namenslisten: genau 8 freigegeben, Pflicht-Sperren vorhanden, keine Überschneidung${ok ? '' : ' ' + JSON.stringify({ okR, missing, overlap })}`);
 }
 for (const c of cases) {
   const r = spawnSync(process.execPath, c.cmd, { encoding: 'utf8' });

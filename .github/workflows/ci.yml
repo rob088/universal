@@ -31,17 +31,19 @@ jobs:
       # Prüft: index.html vorhanden, noindex auf jeder .html, robots.txt sperrt alles, Preis-/Zahlungs-Sperre,
       # Manifest, Service Worker (versionierter Cache), keine absoluten Pfade.
       - name: Prüfungen (scripts/check.sh)
-        run: ./scripts/check.sh
+        run: bash scripts/check.sh
       - name: Statische Seite nach _site kopieren
         run: |
           mkdir -p _site
           for f in index.html main.js og.png robots.txt ages.json .nojekyll manifest.webmanifest sw.js THIRD-PARTY.txt CREDITS.md; do [ -e "$f" ] && cp "$f" _site/; done
-          for d in vendor icons models js assets v12 v13 v14; do [ -d "$d" ] && cp -r "$d" _site/; done
+          for d in vendor icons models js assets v12 v13 v14 v15 v16 v17 v19 v20 v21 v22 v23 v24 v25 v26 klassik game; do [ -d "$d" ] && cp -r "$d" _site/; done
           test -f _site/index.html
       # Toolbot-Prüfpaket: Site-Checks (nur das öffentliche Paket _site), Negativtests.
       # vendor/ ist nur vom Linkcheck ausgenommen (Literaturlink im Three.js-Kopf).
+      # bash statt ./ : umgeht ein verlorenes Ausführungsrecht (100644 statt 100755),
+      # sonst Permission denied / Exit 126 wie zuvor bei scripts/check.sh.
       - name: Toolbot-Prüfungen (run-tests.sh)
-        run: ./run-tests.sh _site --skip-links vendor
+        run: bash run-tests.sh _site --skip-links vendor
       - name: Artefakt-Name
         id: names
         run: echo "artifact=github-pages-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"

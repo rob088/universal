@@ -109,7 +109,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const W=1280,H=760;
 let scale=1,ox=0,oy=0;
-function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2}
+function resize(){const r=cv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.75);cv.width=r.width*d;cv.height=r.height*d;scale=Math.min(cv.width/W,cv.height/H);ox=(cv.width-W*scale)/2;oy=(cv.height-H*scale)/2}
 addEventListener('resize',resize);resize();
 
 const SKINS=[
@@ -288,7 +288,7 @@ function draw(){
  }
  for(const q of parts){ctx.globalAlpha=Math.max(0,q.life*2);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,4,0,6.29);ctx.fill()}ctx.globalAlpha=1;
 }
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+let nextFrame=0;function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;nextFrame=0;return;}if(now+1<nextFrame)return;nextFrame=now>=nextFrame+1000/30?now+1000/30:nextFrame+1000/30;const dt=Math.min(.05,(now-last)/1000||.033);last=now;update(dt);draw()}
 start();persist();requestAnimationFrame(loop);
 
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault()});
