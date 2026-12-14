@@ -13684,10 +13684,45 @@ const STRAT_BUILD=[
  {id:'haus',name:'Stadthaus',icon:'🏘️',era:3,cost:{stein:16,eisen:4},desc:'+8 Bevölkerung'},
  {id:'werkstatt',name:'Werkstatt',icon:'🛠️',era:3,cost:{stein:12,eisen:8},desc:'Produktion'},
  {id:'turm',name:'Sternenturm',icon:'🗼',era:4,cost:{stein:20,eisen:8,gold:3},desc:'Sternenzeit'}];
+const STRAT_ERAS=['Vorzeit','Bronzezeit','Antike','Moderne','Sternenzeit'];
+/* Schere-Stein-Papier: Nahkampf schlaegt Reiter, Reiter schlaegt Fernkampf, Fernkampf schlaegt Nahkampf */
+const STRAT_COUNTER={nah:'reiter',reiter:'fern',fern:'nah'};
+const STRAT_CLS={nah:'⚔️ Nahkampf',fern:'🏹 Fernkampf',reiter:'🐎 Reiter'};
 const STRAT_UNITS=[
- {id:'speer',name:'Speerträger',icon:'🗡️',era:0,cost:{nahrung:8,holz:4},hp:30,atk:6},
- {id:'bogen',name:'Bogenschütze',icon:'🏹',era:1,cost:{nahrung:8,holz:8},hp:22,atk:9},
- {id:'reiter',name:'Reiter',icon:'🐎',era:2,cost:{nahrung:14,gold:2},hp:45,atk:12}];
+ {id:'speer',name:'Speerträger',icon:'🗡️',era:0,cls:'nah',cost:{nahrung:8,holz:4},hp:34,atk:6},
+ {id:'schleuder',name:'Schleuderer',icon:'🪨',era:0,cls:'fern',cost:{nahrung:7,stein:4},hp:22,atk:7},
+ {id:'wolfreiter',name:'Wolfsreiter',icon:'🐺',era:0,cls:'reiter',cost:{nahrung:12,holz:4},hp:32,atk:8},
+ {id:'schwert',name:'Schwertkämpfer',icon:'⚔️',era:1,cls:'nah',cost:{nahrung:10,eisen:3},hp:48,atk:10},
+ {id:'bogen',name:'Bogenschütze',icon:'🏹',era:1,cls:'fern',cost:{nahrung:8,holz:8},hp:26,atk:11},
+ {id:'reiter',name:'Reiter',icon:'🐎',era:2,cls:'reiter',cost:{nahrung:14,gold:2},hp:52,atk:13},
+ {id:'garde',name:'Stadtgarde',icon:'🛡️',era:2,cls:'nah',cost:{nahrung:12,eisen:5,gold:1},hp:70,atk:13},
+ {id:'armbrust',name:'Armbrustschütze',icon:'🎯',era:2,cls:'fern',cost:{holz:10,eisen:4},hp:34,atk:15},
+ {id:'mech',name:'Werkstatt-Mech',icon:'🤖',era:3,cls:'reiter',cost:{eisen:12,gold:3},hp:90,atk:18},
+ {id:'drohne',name:'Lichtdrohne',icon:'🛸',era:4,cls:'fern',cost:{eisen:8,gold:5},hp:50,atk:22},
+ {id:'sternengarde',name:'Sternengarde',icon:'🌟',era:4,cls:'nah',cost:{nahrung:16,eisen:8,gold:4},hp:110,atk:22}];
+const STRAT_TECH=[
+ {id:'feuerkunst',name:'Feuerkunst',icon:'🔥',era:0,cost:15,desc:'+25% Nahrung'},
+ {id:'werkzeuge',name:'Steinwerkzeuge',icon:'🪓',era:0,cost:20,desc:'+25% Holz & Stein'},
+ {id:'bronze',name:'Bronzeguss',icon:'🔨',era:1,cost:35,desc:'Einheiten +20% Angriff'},
+ {id:'ackerbau',name:'Ackerbau',icon:'🌾',era:1,cost:35,desc:'Felder doppelt so gut'},
+ {id:'schrift',name:'Schrift',icon:'📜',era:2,cost:55,desc:'+50% Forschung'},
+ {id:'handel',name:'Handelswege',icon:'🧺',era:2,cost:55,desc:'+30% Gold'},
+ {id:'maschinen',name:'Maschinen',icon:'⚙️',era:3,cost:80,desc:'+40% Eisen, Bauen billiger'},
+ {id:'sternenkunde',name:'Sternenkunde',icon:'🔭',era:4,cost:110,desc:'Helden heilen, +25% alles'}];
+const STRAT_HEROES=[
+ {id:'aila',name:'Aila die Speerträgerin',icon:'🦸‍♀️',era:0,cost:{nahrung:30,gold:2},hp:90,atk:14,desc:'Aura: Einheiten in der Nähe +30% Angriff'},
+ {id:'bren',name:'Bren der Baumeister',icon:'🧙',era:1,cost:{holz:30,stein:20,gold:3},hp:80,atk:10,desc:'Aura: +30% Sammeln in der Siedlung'},
+ {id:'nova',name:'Nova die Sternenwächterin',icon:'👩‍🚀',era:3,cost:{eisen:15,gold:8},hp:130,atk:20,desc:'Aura: heilt Einheiten in der Nähe'}];
+function stratHasTech(id){return !!(strat&&strat.techs&&strat.techs.includes(id));}
+function stratLevel(){const n=strat.buildings.length+strat.workers;
+ return n>=34?'Sternenstadt':n>=24?'Metropole':n>=16?'Stadt':n>=9?'Siedlung':'Dorf';}
+function stratHappy(){let h=55;
+ if(strat.res.nahrung>20)h+=15; if(strat.buildings.some(b=>b.type==='feuer'))h+=10;
+ if(strat.buildings.some(b=>b.type==='tempel'))h+=10;
+ if(strat.workers>=stratPopCap())h-=20; if(strat.res.nahrung<=0)h-=30;
+ return Math.max(0,Math.min(100,h));}
+function stratCounterMult(a,b){if(!a||!b)return 1;
+ if(STRAT_COUNTER[a]===b)return 1.6; if(STRAT_COUNTER[b]===a)return 0.6; return 1;}
 const STRAT_QUESTS=[
  {text:'Baue 2 Gebäude',check:s=>s.buildings.length>=2,reward:40},
  {text:'Sammle 40 Holz',check:s=>s.res.holz>=40,reward:50},
@@ -13695,16 +13730,19 @@ const STRAT_QUESTS=[
  {text:'Erforsche die Bronzezeit',check:s=>s.era>=1,reward:100},
  {text:'Stelle 3 Einheiten auf',check:s=>s.units.length>=3,reward:80},
  {text:'Besiege alle Wölfe auf der Karte',check:s=>s.wolves.length===0,reward:120},
- {text:'Erreiche die Antike',check:s=>s.era>=2,reward:150}];
+ {text:'Erreiche die Antike',check:s=>s.era>=2,reward:150},
+ {text:'Erforsche 2 Technologien',check:s=>(s.techs||[]).length>=2,reward:120},
+ {text:'Rufe einen Helden',check:s=>(s.heroes||[]).length>=1,reward:150},
+ {text:'Wachse zur Stadt (16 Gebäude+Bürger)',check:s=>s.buildings.length+s.workers>=16,reward:200}];
 function stratDefault(){return{era:0,res:{nahrung:60,holz:50,stein:30,eisen:5,gold:2},
  workers:3,jobs:{holz:1,stein:1,nahrung:1,eisen:0,gold:0},
- buildings:[{type:'rathaus',x:8,y:5,level:1}],units:[],research:0,quest:0,tick:0,
+ buildings:[{type:'rathaus',x:8,y:5,level:1}],units:[],heroes:[],techs:[],research:0,quest:0,tick:0,
  wolves:[{x:15,y:2,hp:24},{x:2,y:10,hp:24},{x:16,y:10,hp:30},{x:5,y:1,hp:26}]};}
 let strat=null,stratOpen=false,stratTimer=null,stratMode='info',stratSel=null,stratBuildId=null,stratPanel='build';
 function stratLoad(){if(strat)return strat;
  try{const r=JSON.parse(localStorage.getItem(STRAT_KEY)||'null');
   if(r&&r.res&&Array.isArray(r.buildings)){strat=Object.assign(stratDefault(),r);
-   strat.res=Object.assign(stratDefault().res,r.res);strat.jobs=Object.assign(stratDefault().jobs,r.jobs||{});
+   strat.res=Object.assign(stratDefault().res,r.res);strat.jobs=Object.assign(stratDefault().jobs,r.jobs||{});strat.techs=r.techs||[];strat.heroes=r.heroes||[];strat.units=(r.units||[]).map(u=>Object.assign({cls:(STRAT_UNITS.find(z=>z.id===u.type)||{}).cls||'nah'},u));
    return strat;}}catch(e){}
  strat=stratDefault();return strat;}
 function stratSave(){try{localStorage.setItem(STRAT_KEY,JSON.stringify(strat));}catch(e){} save();}
@@ -13736,21 +13774,34 @@ function closeStrategy(){stratSave();stratOpen=false;clearInterval(stratTimer);
  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}openCity();}
 function stratTick(){if(!stratOpen)return;strat.tick++;
  const gain={holz:1.2,stein:0.9,nahrung:1.4,eisen:0.35,gold:0.18};
- for(const k of Object.keys(gain))strat.res[k]+= (strat.jobs[k]||0)*gain[k];
+ const tm={nahrung:stratHasTech('feuerkunst')?1.25:1,holz:stratHasTech('werkzeuge')?1.25:1,stein:stratHasTech('werkzeuge')?1.25:1,eisen:stratHasTech('maschinen')?1.4:1,gold:stratHasTech('handel')?1.3:1};
+ const heroBren=strat.heroes&&strat.heroes.some(h=>h.hp>0&&h.id==='bren')?1.3:1;
+ const allM=(stratHasTech('sternenkunde')?1.25:1)*heroBren;
+ for(const k of Object.keys(gain))strat.res[k]+= (strat.jobs[k]||0)*gain[k]*(tm[k]||1)*allM;
  for(const b of strat.buildings){
-  if(b.type==='feld')strat.res.nahrung+=0.8*(b.level||1);
+  if(b.type==='feld')strat.res.nahrung+=0.8*(b.level||1)*(stratHasTech('ackerbau')?2:1);
   if(b.type==='feuer')strat.research+=0.25;
   if(b.type==='tempel')strat.research+=0.7;
   if(b.type==='markt')S.coins+=0.2;
   if(b.type==='lager')strat.res.holz+=0.3;}
- strat.research+=0.12+strat.workers*0.02;
+ strat.research+=(0.12+strat.workers*0.02)*(stratHasTech('schrift')?1.5:1);
  strat.res.nahrung-= (strat.workers+strat.units.length)*0.08;
  if(strat.res.nahrung<0)strat.res.nahrung=0;
- /* Einheiten kaempfen gegen Woelfe in Reichweite */
- for(const u of strat.units){const w=strat.wolves.find(w=>Math.abs(w.x-u.x)+Math.abs(w.y-u.y)<=2);
-  if(w){w.hp-=u.atk;u.hp-=2;}}
+ /* Siedlung waechst: zufriedene Buerger, Nahrung und Wohnraum -> neuer Buerger */
+ if(strat.tick%20===0&&strat.res.nahrung>25&&strat.workers<stratPopCap()&&stratHappy()>=60){strat.workers++;strat.res.nahrung-=10;toast('👥 Ein neuer Bürger ist in deine '+stratLevel()+' gezogen!');}
+ /* Raeuber mit Konter-Klassen tauchen auf */
+ if(strat.tick%45===0&&strat.wolves.length<6){const cls=['nah','fern','reiter'][strat.tick/45%3];
+  strat.wolves.push({x:1+Math.floor(Math.random()*16),y:Math.random()<.5?1:10,hp:26+strat.era*10,cls,icon:cls==='fern'?'🏹':cls==='reiter'?'🐎':'⚔️',name:'Räuber'});toast('⚠️ Räuber ('+STRAT_CLS[cls]+') nähern sich! Konter-Einheit schicken.');}
+ /* Helden-Auren */
+ for(const h of (strat.heroes||[])){if(h.id==='nova')for(const u of strat.units)if(Math.abs(u.x-h.x)+Math.abs(u.y-h.y)<=3)u.hp=Math.min(u.maxhp||u.hp,u.hp+1);}
+ /* Einheiten kaempfen gegen Woelfe/Raeuber in Reichweite, mit Konter */
+ const fighters=[...strat.units,...(strat.heroes||[])];
+ for(const u of fighters){const w=strat.wolves.find(w=>Math.abs(w.x-u.x)+Math.abs(w.y-u.y)<=(u.cls==='fern'?3:2));
+  if(w){const aura=(strat.heroes||[]).some(h=>h.id==='aila'&&Math.abs(h.x-u.x)+Math.abs(h.y-u.y)<=3)?1.3:1;
+   w.hp-=u.atk*stratCounterMult(u.cls,w.cls)*(stratHasTech('bronze')?1.2:1)*aura;
+   u.hp-=3*stratCounterMult(w.cls,u.cls);}}
  strat.wolves=strat.wolves.filter(w=>w.hp>0);
- strat.units=strat.units.filter(u=>u.hp>0);
+ strat.units=strat.units.filter(u=>u.hp>0);if(strat.heroes)strat.heroes=strat.heroes.filter(h=>h.hp>0);
  const q=STRAT_QUESTS[strat.quest];
  if(q&&q.check(strat)){strat.quest++;addCoins(q.reward,'Steinzeit-Quest');
   toast('🎉 Quest geschafft: '+q.text+' · +'+q.reward+' Coins',4600);}
@@ -13820,8 +13871,12 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;
   c.fillText(u.icon,p.x,p.y+10-Math.abs(Math.sin(Date.now()/280+u.x))*5);
   c.fillStyle='#173a2a';c.fillRect(p.x-18,p.y+15,36,6);
   c.fillStyle='#7ee787';c.fillRect(p.x-18,p.y+15,36*Math.max(0,u.hp)/50,6);}
+ for(const h of (strat.heroes||[])){const p=stratTileXY(h.x,h.y);c.font='42px system-ui';
+  c.fillText(h.icon,p.x,p.y+12-Math.abs(Math.sin(Date.now()/300+h.x))*6);
+  c.font='800 12px system-ui';c.fillStyle='rgba(90,40,120,.92)';const hl='★ '+h.name.split(' ')[0];const hw2=c.measureText(hl).width+12;
+  c.beginPath();c.roundRect(p.x-hw2/2,p.y+16,hw2,18,8);c.fill();c.fillStyle='#ffe9a8';c.fillText(hl,p.x,p.y+29);}
  for(const w of strat.wolves){const p=stratTileXY(w.x,w.y);c.font='36px system-ui';
-  c.fillText('🐺',p.x+Math.sin(Date.now()/500+w.x)*8,p.y+10);
+  c.fillText(w.icon||'🐺',p.x+Math.sin(Date.now()/500+w.x)*8,p.y+10);
   c.font='800 13px system-ui';const lab=w.hp+' HP';const lw=c.measureText(lab).width+12;
   c.fillStyle='rgba(127,29,29,.9)';c.beginPath();c.roundRect(p.x-lw/2,p.y+16,lw,19,8);c.fill();
   c.fillStyle='#fff';c.fillText(lab,p.x,p.y+30);}
@@ -13837,7 +13892,7 @@ function drawStrategy(){const cv=$('stratCv');if(!cv)return;
  c.fillStyle='#fff8e6';c.fillText(hint,19*pr,29*pr,hw-18*pr);}
 function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawStrategy();
  const r=strat.res,q=STRAT_QUESTS[strat.quest];
- $('stratTop').innerHTML='<b>🏕️ Steinzeit · '+ERAS[strat.era]+'</b>'+
+ $('stratTop').innerHTML='<b>🏕️ '+stratLevel()+' · '+STRAT_ERAS[strat.era]+'</b><span>😊 '+stratHappy()+'%</span>'+
   '<span>🌾 '+Math.floor(r.nahrung)+'</span><span>🪵 '+Math.floor(r.holz)+'</span>'+
   '<span>🪨 '+Math.floor(r.stein)+'</span><span>⚙️ '+Math.floor(r.eisen)+'</span>'+
   '<span>🪙 '+Math.floor(r.gold)+'</span><span>👥 '+strat.workers+'/'+stratPopCap()+'</span>'+
@@ -13848,7 +13903,7 @@ function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawS
    return '<button data-st="build" data-id="'+b.id+'" '+(locked||!stratAfford(b.cost)?'disabled':'')+
    '>'+b.icon+' '+b.name+'<small>'+(locked?'ab '+ERAS[b.era]:b.desc+' · '+stratCost(b.cost))+'</small></button>';}).join('')+
    '<p>Gebäude wählen, dann freies Feld auf der Karte antippen.</p>',
-  workers:'<p>Arbeiter: <b>'+strat.workers+'</b> · Nahrung je Arbeiter. Job antippen = +1, lang = alle zurück.</p>'+
+  workers:'<p>👥 Bürger: <b>'+strat.workers+'/'+stratPopCap()+'</b> · 😊 Zufriedenheit '+stratHappy()+'% · '+stratLevel()+' wächst bei Nahrung, Wohnraum & Zufriedenheit. Jobs: Nahrung 🌾 Holz 🪵 Stein 🪨 Gold 🪙 Eisen ⚙️ sammeln.</p>'+
    Object.keys(strat.jobs).map(k=>'<button data-st="job" data-id="'+k+'">'+({holz:'🪵 Holz',stein:'🪨 Stein',nahrung:'🌾 Nahrung',eisen:'⚙️ Eisen',gold:'🪙 Gold'}[k])+
    ': '+strat.jobs[k]+'<small>tippen +1 Arbeiter</small></button>').join('')+
    '<button data-st="trainWorker" '+(strat.res.nahrung>=15&&strat.workers<stratPopCap()?'':'disabled')+
@@ -13856,8 +13911,8 @@ function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawS
    '<button data-st="jobReset">↩ Jobs zurücksetzen</button>',
   units:STRAT_UNITS.map(u=>{const locked=u.era>strat.era;
    return '<button data-st="unit" data-id="'+u.id+'" '+(locked||!stratAfford(u.cost)?'disabled':'')+
-   '>'+u.icon+' '+u.name+'<small>'+(locked?'ab '+ERAS[u.era]:u.hp+' HP · Angriff '+u.atk+' · '+stratCost(u.cost))+'</small></button>';}).join('')+
-   '<p>Einheit auf der Karte antippen, dann Zielfeld antippen. In Reichweite von Wölfen kämpfen sie automatisch.</p>',
+   '>'+u.icon+' '+u.name+'<small>'+(locked?'ab '+STRAT_ERAS[u.era]:STRAT_CLS[u.cls]+' · schlägt '+STRAT_CLS[STRAT_COUNTER[u.cls]]+' · '+u.hp+' HP · Angriff '+u.atk+' · '+stratCost(u.cost))+'</small></button>';}).join('')+
+   '<p>⚔️ Nahkampf schlägt 🐎 Reiter, Reiter schlägt 🏹 Fernkampf, Fernkampf schlägt Nahkampf (×1,6 Schaden). Einheit antippen, dann Zielfeld.</p>',
   research:'<p>Epoche: <b>'+ERAS[strat.era]+'</b> · Forschungspunkte: '+Math.floor(strat.research)+'</p>'+
    (strat.era<4?'<button data-st="era" '+(strat.research>=(strat.era+1)*40?'':'disabled')+
    '>🧪 '+ERAS[strat.era+1]+' erforschen<small>'+((strat.era+1)*40)+' Forschung · neue Gebäude & Einheiten</small></button>'
@@ -13866,12 +13921,18 @@ function renderStrategy(){if(!stratOpen||!$('stratTop'))return;stratLoad();drawS
    '<h4>Startzeit wählen · frisch starten</h4><p>'+
    ERAS.map((e,i)=>'<button data-st="startEra" data-id="'+i+'">'+
     ['🏕️','🔨','🏺','🏙️','🚀'][i]+' '+e+'</button>').join('')+'</p>',
+  tech:'<p>🧪 Technologien (Forschungspunkte: '+Math.floor(strat.research)+') – dauerhafte Boni für deine Siedlung.</p>'+
+   STRAT_TECH.map(t=>{const have=stratHasTech(t.id),locked=t.era>strat.era;
+    return '<button data-st="tech" data-id="'+t.id+'" '+(have||locked||strat.research<t.cost?'disabled':'')+'>'+t.icon+' '+t.name+'<small>'+(have?'✅ erforscht':locked?'ab '+STRAT_ERAS[t.era]:t.desc+' · '+t.cost+' Forschung')+'</small></button>';}).join(''),
+  heroes:'<p>★ Helden sind starke Einheiten mit Aura. Antippen auf der Karte, dann Zielfeld.</p>'+
+   STRAT_HEROES.map(h=>{const have=(strat.heroes||[]).some(z=>z.id===h.id),locked=h.era>strat.era;
+    return '<button data-st="hero" data-id="'+h.id+'" '+(have||locked||!stratAfford(h.cost)?'disabled':'')+'>'+h.icon+' '+h.name+'<small>'+(have?'✅ in deiner Siedlung':locked?'ab '+STRAT_ERAS[h.era]:h.desc+' · '+h.hp+' HP · '+stratCost(h.cost))+'</small></button>';}).join(''),
   quest:'<p>'+STRAT_QUESTS.map((qq,i)=>(i<strat.quest?'✅ ':i===strat.quest?'🎯 ':'⬜ ')+qq.text+' (+'+qq.reward+' Coins)').join('<br>')+'</p>',
   map:'<p>🗺️ Deine Siedlung: Rathaus in der Mitte, Wald im Norden, Stein im Osten, Felder im Süden, Fluss unten. Wölfe: '+strat.wolves.length+' · Gebäude: '+strat.buildings.length+' · Einheiten: '+strat.units.length+'</p>'+
    '<button data-st="save">💾 Jetzt speichern</button><button data-st="reset">↺ Siedlung neu starten</button>'};
  $('stratPanel').innerHTML=panels[stratPanel]||panels.build;
  $('stratBar').innerHTML=[['build','🔨 Bauen'],['workers','🧑 Arbeiter'],['units','🗡️ Einheiten'],
-  ['research','🧪 Forschung'],['quest','🎯 Quests'],['map','🗺️ Karte']]
+  ['research','🧪 Epoche'],['tech','🔬 Technik'],['heroes','★ Helden'],['quest','🎯 Quests'],['map','🗺️ Karte']]
   .map(([id,lab])=>'<button data-st="panel" data-id="'+id+'" class="'+(stratPanel===id?'on':'')+'">'+lab+'</button>').join('')+
   '<button data-st="zin">＋ Zoom</button><button data-st="zout">－ Zoom</button>'+
   '<button data-st="full">⛶ Vollbild</button>'+
@@ -13891,8 +13952,13 @@ function stratAction(act,id){
    strat.res.nahrung-=15;strat.workers++;toast('🧑 Neuer Arbeiter bereit');}}
  else if(act==='unit'){const u=STRAT_UNITS.find(z=>z.id===id);
   if(u&&stratAfford(u.cost)){stratPay(u.cost);
-   strat.units.push({type:u.id,icon:u.icon,x:8,y:7+strat.units.length%3,hp:u.hp,atk:u.atk});
+   strat.units.push({type:u.id,icon:u.icon,cls:u.cls,x:8,y:7+strat.units.length%3,hp:u.hp,maxhp:u.hp,atk:u.atk});
    toast(u.icon+' '+u.name+' bereit');}}
+ else if(act==='tech'){const t=STRAT_TECH.find(z=>z.id===id);
+  if(t&&!stratHasTech(t.id)&&strat.research>=t.cost){strat.research-=t.cost;strat.techs.push(t.id);toast(t.icon+' Technologie erforscht: '+t.name+' – '+t.desc,4600);}}
+ else if(act==='hero'){const h=STRAT_HEROES.find(z=>z.id===id);
+  if(h&&stratAfford(h.cost)&&!(strat.heroes||[]).some(z=>z.id===h.id)){stratPay(h.cost);
+   strat.heroes.push({id:h.id,name:h.name,icon:h.icon,cls:'nah',x:9,y:7,hp:h.hp,maxhp:h.hp,atk:h.atk});toast('★ Held '+h.name+' ist da!',4600);}}
  else if(act==='era'){const need=(strat.era+1)*40;
   if(strat.research>=need&&strat.era<4){strat.research-=need;strat.era++;
    toast('🎉 Neue Epoche: '+ERAS[strat.era],4600);}}
@@ -13907,7 +13973,7 @@ function stratTap(e){const cv=$('stratCv'),r=cv.getBoundingClientRect();
  for(let y=0;y<STRAT_H;y++)for(let x=0;x<STRAT_W;x++){const p=stratTileXY(x,y);
   const d=Math.abs(mx-p.x)/36+Math.abs(my-p.y)/18;if(d<bd){bd=d;best={x,y};}}
  if(!best||bd>1.4)return;
- const unitHere=strat.units.find(u=>u.x===best.x&&u.y===best.y);
+ const unitHere=strat.units.find(u=>u.x===best.x&&u.y===best.y)||(strat.heroes||[]).find(u=>u.x===best.x&&u.y===best.y);
  if(stratBuildId){const d=STRAT_BUILD.find(z=>z.id===stratBuildId);
   if(d&&stratAfford(d.cost)&&!strat.buildings.some(b=>b.x===best.x&&b.y===best.y)){
    stratPay(d.cost);strat.buildings.push({type:d.id,x:best.x,y:best.y,level:1});
@@ -13922,7 +13988,7 @@ function stratTap(e){const cv=$('stratCv'),r=cv.getBoundingClientRect();
  stratSave();renderStrategy();}
 function stratState(){stratLoad();return{open:stratOpen,era:ERAS[strat.era],workers:strat.workers,
  buildings:strat.buildings.length,units:strat.units.length,wolves:strat.wolves.length,
- quest:strat.quest,res:Object.fromEntries(Object.entries(strat.res).map(([k,v])=>[k,Math.floor(v)]))};}
+ quest:strat.quest,level:stratLevel(),happy:stratHappy(),techs:strat.techs,heroes:(strat.heroes||[]).length,res:Object.fromEntries(Object.entries(strat.res).map(([k,v])=>[k,Math.floor(v)]))};}
 
 /* ===== R.Brandt: welTVision, Beat-Studio, Abundance, Coaching, Cockpit ===== */
 const WELT_FORMATS=[
