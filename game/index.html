@@ -314,7 +314,7 @@ function draw(){
  }
  for(const q of parts){ctx.globalAlpha=Math.max(0,q.life*2);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,4,0,6.29);ctx.fill()}ctx.globalAlpha=1;
 }
-let nextFrame=0;function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;nextFrame=0;return;}if(now+1<nextFrame)return;nextFrame=now>=nextFrame+1000/30?now+1000/30:nextFrame+1000/30;const dt=Math.min(.05,(now-last)/1000||.033);last=now;update(dt);draw()}
+let nextFrame=0;function loop(now){requestAnimationFrame(loop);if(document.hidden||window.__U_PAUSED){last=now;nextFrame=0;return;}if(now+1<nextFrame)return;nextFrame=now>=nextFrame+1000/30?now+1000/30:nextFrame+1000/30;const dt=Math.min(.05,(now-last)/1000||.033);last=now;update(dt);draw()}
 start();persist();requestAnimationFrame(loop);
 
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault()});
@@ -390,5 +390,37 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.c
 $('againBtn').onclick=start;
 window.__U_GAME={start,state:()=>({score:[...score],coins:save.coins,skin:save.skin,units:units.length,running,timeLeft,map:save.map,mode:save.mode,maps:MAPS.length,modes:MODES.length,skins:SKINS.length,targetFps:30})};
 </script>
-</body>
+<style>#uPauseBar{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:95;display:flex;gap:6px}#uPauseBar button{border:2.5px solid #14100c;border-radius:999px;background:rgba(255,248,230,.94);color:#173a2a;padding:6px 13px;font:900 13px system-ui;box-shadow:2px 2px 0 #14100c;cursor:pointer}#uPauseOverlay{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(10,20,14,.62)}#uPauseOverlay.on{display:flex}#uPauseCard{background:linear-gradient(#fff8e6,#e8dcc0);border:4px solid #6b4a26;border-radius:20px;padding:26px 30px;text-align:center;color:#173a2a;min-width:min(320px,86vw)}#uPauseCard button{display:block;width:100%;margin:8px 0;border:3px solid #14100c;border-radius:13px;padding:13px;font:900 17px system-ui;cursor:pointer}#uResumeBtn{background:#7ee787}#uBackBtn2{background:#8fd3ff}</style><script>
+/* Pause + Zurueck ueberall */
+window.__U_PAUSED=false;
+(function(){
+ var bar=document.createElement('div');bar.id='uPauseBar';
+ bar.innerHTML='<button type="button" id="uPauseBtn" aria-label="Pause">⏸ Pause</button><button type="button" id="uBackBtn" aria-label="Zurück">← Zurück</button>';
+ var ov=document.createElement('div');ov.id='uPauseOverlay';
+ ov.innerHTML='<div id="uPauseCard"><h2>⏸ Pause</h2><p>Das Spiel ist angehalten.</p><button type="button" id="uResumeBtn">▶ Weiter spielen</button><button type="button" id="uBackBtn2">← Zurück</button></div>';
+ document.body.appendChild(bar);document.body.appendChild(ov);
+ function setPause(on){window.__U_PAUSED=!!on;ov.classList.toggle('on',!!on);
+  document.getElementById('uPauseBtn').textContent=on?'▶ Weiter':'⏸ Pause';}
+ window.__U_SET_PAUSE=setPause;
+ function back(){
+  if(window.__U_PAUSED){setPause(false);return;}
+  var q=function(id){return document.getElementById(id)};
+  if(q('sheetWrap')&&q('sheetWrap').classList.contains('on')){if(typeof closeSheet==='function')closeSheet();return;}
+  if(q('x26Screen')&&q('x26Screen').classList.contains('on')){q('x26Close')&&q('x26Close').click();return;}
+  if(q('stratScreen')&&q('stratScreen').classList.contains('on')){
+   if(typeof closeStrategy==='function'){closeStrategy();if(typeof closeSheet==='function')closeSheet();}return;}
+  if(q('bridgeScreen')&&q('bridgeScreen').classList.contains('on')){if(typeof closeBridgeHQ==='function')closeBridgeHQ();return;}
+  if(q('cockpitScreen')&&q('cockpitScreen').classList.contains('on')){if(typeof closeCockpit==='function')closeCockpit();return;}
+  if(q('introScreen')&&q('introScreen').classList.contains('on')){q('introPrev')&&q('introPrev').click();return;}
+  location.href='../';
+ }
+ window.__U_BACK=back;
+ document.getElementById('uPauseBtn').onclick=function(){setPause(!window.__U_PAUSED)};
+ document.getElementById('uResumeBtn').onclick=function(){setPause(false)};
+ document.getElementById('uBackBtn').onclick=back;
+ document.getElementById('uBackBtn2').onclick=function(){setPause(false);back();};
+ document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'||e.key.toLowerCase()==='p'){if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName))setPause(!window.__U_PAUSED);}});
+})();
+</script></body>
 </html>
