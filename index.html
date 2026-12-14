@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V25</title>
+<title>Universal V26</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <style>
 @font-face { font-family: "Philosopher"; src: url("./assets/fonts/philosopher-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -540,7 +540,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V25</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
+ <div id="selHead"><h1>UNIVERSAL V26</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -12518,7 +12518,7 @@ function updateCamera(dt){
 function getState(){
  const m=currentMission();
  return{
-  version:25,comic:COMIC,
+  version:26,comic:COMIC,
   boot:{ready:!!window.__U17_READY,step:window.__U17_BOOT_STEP||'',
    ms:window.__U17_BOOT_T0?Date.now()-window.__U17_BOOT_T0:null,
    npcQueued:figQueue.length},
@@ -12938,7 +12938,7 @@ const PREVIEW_PLANETS=[
  {id:'abundance',name:'Abundance Planet',side:'mitte',col:'#c3a7f2',x:0.45,y:0.66,r:22,
   desc:'Ein Ort für Fülle-Denken: Dankbarkeit, Wachstum und Großzügigkeit.'},
  {id:'weltvision',name:'welTVision Planet',side:'mitte',col:'#57c785',x:0.50,y:0.16,r:28,
-  desc:'welTVision – das inspirierende Medienportal. Stella die Fee, Simon Cordier und Doris Meyer begrüßen dich.'},
+  desc:'welTVision – das inspirierende Medienportal. Die Lichtfee, Simon Cordier und Doris Meyer begrüßen dich.'},
  {id:'aiplanet',name:'AI Planet · kommt später',side:'mitte',col:'#cbd5e1',x:0.64,y:0.18,r:15,locked:true,
   desc:'Reservierter Orbit-Platz. Der AI Planet kommt später.'}];
 
@@ -13074,7 +13074,7 @@ const PLANET_PEOPLE={
    qa:[['Warum teilen?','Weil Verbindung wächst, wenn man nicht alles festhält.'],
        ['Was ist Ausgleich?','Nicht alles geben, nicht alles behalten – die Mitte finden.']]}],
  weltvision:[
-  {id:'stella',name:'Stella die Fee',role:'welTVision · Licht & Wünsche',col:'#57c785',
+  {id:'lichtfee',name:'Die Lichtfee',role:'welTVision · Licht & Wünsche',col:'#57c785',
    hi:'Willkommen auf dem welTVision Planeten! Ich zeige dir unsere Formate: AUF!tauen, AUF!leuchten, RealTalk und mehr.',
    task:'Wünsche dir heute etwas Gutes für einen anderen Menschen und tue einen kleinen Schritt dafür.',
    qa:[['Was ist welTVision?','Das inspirierende Medienportal: Gespräche, Musik und Menschen mit eigenem Weg.'],
@@ -13150,7 +13150,7 @@ const CREW=[
  {id:'doris',name:'Doris Meyer',role:'welTVision · Begegnung',col:'#16a34a',room:'Brücke',
   hi:'Hallo, ich bin Doris Meyer. Ich laufe gern über die Brücke und schaue, wem ich begegne.',
   qa:[['Was machst du auf der Brücke?','Menschen verbinden. Ein gutes Gespräch ist der Anfang von fast allem.'],
-      ['Was ist welTVision für dich?','Der grüne Planet mit Simon Cordier, Stella und den Content-Stationen. Schau vorbei!'],
+      ['Was ist welTVision für dich?','Der grüne Planet mit Simon Cordier, die Lichtfee und den Content-Stationen. Schau vorbei!'],
       ['Dein Rat für heute?','Höre einem Menschen wirklich zu. Ohne Handy, ohne Eile.']]}];
 const cockpit={open:false,mode:'idle',dest:null,targets:false,raf:0,crewLine:0};
 let crewChat={id:'nova',topic:-1};
@@ -14373,7 +14373,7 @@ async function shareReel(){
 
 {const b=$('reelBtn');if(b)b.onclick=()=>openReelStudio();}
 
-window.__U20=window.__U21=window.__U22=window.__U23=window.__U24=window.__U25={version:25,openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21=window.__U22=window.__U23=window.__U24=window.__U25=window.__U26={version:26,addCoins,openExtraction:()=>window.__U26_X&&window.__U26_X.open(),extractionState:()=>window.__U26_X&&window.__U26_X.state(),openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:false,onBoard:shipWalk.open,cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),bridge:bridgeState(),cockpitSteer:{...cockpit.steer}})};
@@ -14834,10 +14834,221 @@ document.getElementById("uTestBtn").addEventListener("click",function(){panel.cl
 document.getElementById("uTestClose").addEventListener("click",function(){panel.classList.remove("on");});
 document.getElementById("uTestCopy").addEventListener("click",function(){var text=report(),msg=document.getElementById("uTestMsg");function done(){msg.textContent="Bericht kopiert – einfach hier im Chat einfügen.";}function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){msg.textContent=text;}ta.remove();}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fallback);else fallback();});
-window.__U23_TEST=window.__U24_TEST=window.__U25_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
+window.__U23_TEST=window.__U24_TEST=window.__U25_TEST=window.__U26_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
 renderStatus();
 })();
 </script>
 <!-- /Handy-Test-Modus V24 -->
+
+<!-- Extraction V26 -->
+<style>
+#x26Btn{font-size:20px}
+#x26Screen{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:#0a1420;color:#eaf2ff;touch-action:none}
+#x26Screen.on{display:flex}
+#x26Top{flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:calc(6px + var(--sat)) calc(8px + var(--sar)) 6px calc(8px + var(--sal));background:rgba(8,18,34,.92);font:700 12px system-ui;overflow-x:auto;white-space:nowrap}
+#x26Top .pill{background:rgba(255,255,255,.08);border:1px solid rgba(160,195,255,.25);border-radius:999px;padding:4px 9px}
+#x26Top .gold{color:#f6dd8f}#x26Msg{color:#8fd3ff;overflow:hidden;text-overflow:ellipsis}
+#x26Stage{position:relative;flex:1 1 auto;min-height:0}
+#x26Cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#x26Bar{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:6px calc(10px + var(--sar)) calc(8px + var(--sab)) calc(10px + var(--sal));background:rgba(8,18,34,.92)}
+#x26Joy{position:relative;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(160,195,255,.35);flex:0 0 auto}
+#x26Knob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(232,193,90,.85);transform:translate(-50%,-50%)}
+#x26Btns{display:grid;grid-template-columns:repeat(2,72px);gap:8px}
+#x26Btns button{min-height:58px;border-radius:16px;border:1px solid rgba(160,195,255,.35);background:rgba(20,40,70,.9);color:#eaf2ff;font:800 13px system-ui;touch-action:manipulation}
+#x26Btns button:active,#x26Btns button.act{background:#e8c15a;color:#14213d}
+#x26Btns button:disabled{opacity:.4}
+#x26LootWrap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(320px,80vw);display:none;text-align:center;font:800 13px system-ui;text-shadow:0 1px 4px #000}
+#x26LootTrack{height:10px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:4px}
+#x26LootFill{height:100%;width:0;background:#e8c15a}
+#x26End{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,10,20,.72);padding:18px}
+#x26End.on{display:flex}
+#x26EndCard{background:#10233f;border:1px solid rgba(232,193,90,.5);border-radius:20px;padding:20px;max-width:360px;width:100%;text-align:center;font-family:system-ui}
+#x26EndCard button{width:100%;min-height:52px;margin-top:10px;border:0;border-radius:14px;background:#e8c15a;color:#14213d;font:800 16px system-ui}
+#x26EndCard button.ghost{background:rgba(255,255,255,.12);color:#eaf2ff}
+@media (max-height:500px){#x26Joy{width:92px;height:92px}#x26Btns button{min-height:46px}}
+</style>
+<button id="x26Btn" class="glass" type="button" aria-label="Extraction öffnen" title="Extraction · Looten und raus" style="display:none">🎒</button>
+<section id="x26Screen" aria-label="Extraction">
+ <div id="x26Top">
+  <span class="pill" id="x26Hp">❤ 100</span><span class="pill gold" id="x26Bag">🎒 0/8 · 0</span>
+  <span class="pill" id="x26Time">4:00</span><span class="pill" id="x26Zone">Zone sicher</span>
+  <span class="pill" id="x26Fps">– FPS</span><span id="x26Msg">Looten, dann zur Extraktion!</span>
+ </div>
+ <div id="x26Stage">
+  <canvas id="x26Cv"></canvas>
+  <div id="x26LootWrap"><span id="x26LootTxt">Looten …</span><div id="x26LootTrack"><div id="x26LootFill"></div></div></div>
+  <div id="x26End"><div id="x26EndCard"><h2 id="x26EndTitle">Extraktion!</h2><p id="x26EndTxt"></p>
+   <button id="x26Again" type="button">Nochmal rein</button>
+   <button id="x26Out" type="button" class="ghost">Zurück nach Heidelberg</button></div></div>
+ </div>
+ <div id="x26Bar">
+  <div id="x26Joy" aria-label="Joystick"><div id="x26Knob"></div></div>
+  <div id="x26Btns">
+   <button id="x26Loot" type="button">🎒<br>Looten</button>
+   <button id="x26Tag" type="button">◎<br>Markieren</button>
+   <button id="x26Sprint" type="button">💨<br>Sprint</button>
+   <button id="x26Heal" type="button">✚<br>Heilen</button>
+   <button id="x26Extract" type="button">🚁<br>Extraktion</button>
+   <button id="x26Close" type="button">✕<br>Schließen</button>
+  </div>
+ </div>
+</section>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var screen=$("x26Screen"),cv=$("x26Cv"),ctx=cv.getContext("2d");
+var W=1600,H=1100,run=null,raf=0,last=0,fps=0,frames=0,fpsT=0,scale=1,keys={},joy={x:0,y:0,id:null};
+var LOOT=[["Sternenstaub",18,"#8fd3ff"],["Mondkristall",34,"#c4b5fd"],["Kometeneis",26,"#a5f3fc"],["Goldfeder",55,"#f6dd8f"],["Elementkern",80,"#fca5a5"],["Heiltrank",0,"#9be7b0"],["Werkzeug",22,"#d6c7a8"],["Kartenfragment",40,"#fda4af"]];
+var ZONES=[["Ruinenfeld",300,260,240,"#334155"],["Alter Hafen",1250,280,250,"#164e63"],["Wurzelwald",330,820,260,"#14532d"],["Fabrikhof",1240,830,260,"#44403c"],["Marktplatz",800,550,220,"#713f12"]];
+function rnd(a,b){return a+Math.random()*(b-a)}
+function dist(a,b){var dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy)}
+function newRun(){
+ var crates=[],i,z;
+ for(i=0;i<26;i++){z=ZONES[i%ZONES.length];crates.push({x:z[1]+rnd(-z[3]*.7,z[3]*.7),y:z[2]+rnd(-z[3]*.55,z[3]*.55),open:false,loot:LOOT[Math.floor(Math.random()*LOOT.length)],zone:z[0]});}
+ var foes=[];
+ for(i=0;i<7;i++){z=ZONES[i%ZONES.length];foes.push({x:z[1]+rnd(-120,120),y:z[2]+rnd(-90,90),hp:3,tx:z[1],ty:z[2],cool:0,flash:0});}
+ return {t:240,over:false,won:false,px:800,py:980,hp:100,bag:[],value:0,heals:2,sprint:false,
+  crates:crates,foes:foes,ex:{x:rnd(250,1350),y:rnd(160,420)},exOpenAt:195,exHold:0,lootHold:0,lootTarget:null,
+  zoneR:980,zoneCx:800,zoneCy:550,msg:"Looten, dann zur Extraktion!",tagged:0,opened:0};
+}
+function heroName(){try{var s=window.__U26&&window.__U26.getState&&window.__U26.getState();return (s&&s.characterName)||"Du"}catch(e){return "Du"}}
+function msg(m){if(run)run.msg=m;$("x26Msg").textContent=m}
+function open(){screen.classList.add("on");if(!run||run.over)run=newRun();$("x26End").classList.remove("on");resize();msg(heroName()+": Looten, dann zur Extraktion!");last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function close(){screen.classList.remove("on");cancelAnimationFrame(raf)}
+function resize(){var r=$("x26Stage").getBoundingClientRect();var dpr=Math.min(window.devicePixelRatio||1,2)*scale;cv.width=Math.max(320,Math.round(r.width*dpr));cv.height=Math.max(240,Math.round(r.height*dpr))}
+window.addEventListener("resize",function(){if(screen.classList.contains("on"))resize()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)cancelAnimationFrame(raf);else if(screen.classList.contains("on")){last=performance.now();raf=requestAnimationFrame(loop)}});
+function nearestCrate(){var best=null,bd=78;run.crates.forEach(function(c){if(c.open)return;var d=dist({x:run.px,y:run.py},c);if(d<bd){bd=d;best=c}});return best}
+function nearestFoe(){var best=null,bd=300;run.foes.forEach(function(f){if(f.hp<=0)return;var d=dist({x:run.px,y:run.py},f);if(d<bd){bd=d;best=f}});return best}
+function finish(won,why){
+ run.over=true;run.won=won;
+ var coins=won?run.value:Math.floor(run.value/4);
+ if(coins>0&&window.__U26&&window.__U26.addCoins)window.__U26.addCoins(coins,"Extraction");
+ var best=0;try{best=+localStorage.getItem("u26_best")||0;if(won&&run.value>best){best=run.value;localStorage.setItem("u26_best",String(best))}}catch(e){}
+ $("x26EndTitle").textContent=won?"🚁 Extraktion geschafft!":"Run vorbei";
+ $("x26EndTxt").textContent=why+" Beute: "+run.bag.length+" Stück · Wert "+run.value+" · +"+coins+" Coins · Kisten "+run.opened+" · Markiert "+run.tagged+" · Bestwert "+best;
+ $("x26End").classList.add("on");if(navigator.vibrate)navigator.vibrate(won?[60,40,120]:180);
+}
+function step(dt){
+ if(run.over)return;
+ run.t-=dt;if(run.t<=0){finish(false,"Die Zeit ist um.");return}
+ var mx=joy.x,my=joy.y;
+ if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+ var len=Math.sqrt(mx*mx+my*my);if(len>1){mx/=len;my/=len}
+ var heavy=1-Math.min(.35,run.bag.length*.035);
+ var sp=(run.sprint&&len>.1?330:215)*heavy;
+ run.px=Math.max(30,Math.min(W-30,run.px+mx*sp*dt));run.py=Math.max(30,Math.min(H-30,run.py+my*sp*dt));
+ // Zone schrumpft in Phasen
+ var phase=run.t>170?980:run.t>110?680:run.t>55?430:270;
+ run.zoneR+=(phase-run.zoneR)*Math.min(1,dt*.25);
+ var dz=dist({x:run.px,y:run.py},{x:run.zoneCx,y:run.zoneCy});
+ if(dz>run.zoneR){run.hp-=dt*4;msg("⚠ Außerhalb der Zone! Zurück in den Kreis!");if(run.hp<=0){run.hp=0;finish(false,"Die Zone hat dich erwischt.");return}}
+ // Gegner: patrouillieren, verfolgen, Treffer mit Abklingzeit
+ run.foes.forEach(function(f){
+  if(f.hp<=0)return;f.cool-=dt;f.flash-=dt;
+  var d=dist({x:run.px,y:run.py},f),tx,ty,fs;
+  if(d<260){tx=run.px;ty=run.py;fs=105}else{if(dist(f,{x:f.tx,y:f.ty})<24){var z=ZONES[Math.floor(Math.random()*ZONES.length)];f.tx=z[1]+rnd(-140,140);f.ty=z[2]+rnd(-100,100)}tx=f.tx;ty=f.ty;fs=55}
+  var dx=tx-f.x,dy=ty-f.y,l=Math.sqrt(dx*dx+dy*dy)||1;
+  if(d>42||d>=260){f.x+=dx/l*fs*dt;f.y+=dy/l*fs*dt}
+  if(d<52&&f.cool<=0){f.cool=1.4;run.hp-=7;msg("Treffer! ❤ "+Math.ceil(run.hp)+" – Abstand gewinnen oder markieren!");if(navigator.vibrate)navigator.vibrate(50);if(run.hp<=0){run.hp=0;finish(false,"Die Wächter waren schneller.")}}
+ });
+ // Looten halten
+ var c=nearestCrate();
+ if(holding.loot&&c){
+  if(run.lootTarget!==c){run.lootTarget=c;run.lootHold=0}
+  run.lootHold+=dt;$("x26LootWrap").style.display="block";$("x26LootTxt").textContent="Kiste öffnen · "+c.zone;$("x26LootFill").style.width=Math.min(100,run.lootHold/1.1*100)+"%";
+  if(run.lootHold>=1.1){
+   c.open=true;run.opened++;run.lootHold=0;run.lootTarget=null;$("x26LootWrap").style.display="none";
+   if(c.loot[0]==="Heiltrank"){run.heals++;msg("✚ Heiltrank gefunden! ("+run.heals+")")}
+   else if(run.bag.length>=8)msg("🎒 Rucksack voll! Ab zur Extraktion!");
+   else{run.bag.push(c.loot[0]);run.value+=c.loot[1];msg(c.loot[0]+" +"+c.loot[1]+" · Rucksack "+run.bag.length+"/8")}
+   if(navigator.vibrate)navigator.vibrate(35);
+  }
+ }else{run.lootHold=0;run.lootTarget=null;$("x26LootWrap").style.display="none"}
+ // Extraktion halten
+ var exReady=run.t<=run.exOpenAt;
+ if(holding.extract&&exReady&&dist({x:run.px,y:run.py},run.ex)<85){
+  run.exHold+=dt;$("x26LootWrap").style.display="block";$("x26LootTxt").textContent="🚁 Extraktion läuft …";$("x26LootFill").style.width=Math.min(100,run.exHold/5*100)+"%";
+  if(run.exHold>=5)finish(true,"Sicher raus mit der Beute!");
+ }else run.exHold=Math.max(0,run.exHold-dt*2);
+ // HUD
+ $("x26Hp").textContent="❤ "+Math.ceil(run.hp);
+ $("x26Bag").textContent="🎒 "+run.bag.length+"/8 · "+run.value;
+ var mm=Math.floor(run.t/60),ss=Math.floor(run.t%60);$("x26Time").textContent=mm+":"+(ss<10?"0":"")+ss;
+ $("x26Zone").textContent=dz>run.zoneR?"⚠ Zone!":"Zone "+Math.round(run.zoneR);
+ $("x26Loot").disabled=!c;$("x26Heal").disabled=run.heals<=0||run.hp>=100;
+ $("x26Extract").textContent=exReady?"🚁\nExtraktion":"🚁\n"+Math.ceil(run.t-run.exOpenAt)+"s";
+}
+function draw(){
+ var vw=cv.width,vh=cv.height;ctx.fillStyle="#10251c";ctx.fillRect(0,0,vw,vh);
+ var camS=Math.max(vw/760,vh/560),cx=vw/2-run.px*camS,cy=vh/2-run.py*camS;
+ function X(x){return x*camS+cx}function Y(y){return y*camS+cy}
+ ZONES.forEach(function(z){ctx.fillStyle=z[4];ctx.beginPath();ctx.arc(X(z[1]),Y(z[2]),z[3]*camS,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";ctx.font="700 "+Math.max(12,17*camS)+"px system-ui";ctx.textAlign="center";ctx.fillText(z[0],X(z[1]),Y(z[2]-z[3]*.72))});
+ // Zone-Kreis
+ ctx.strokeStyle="#f87171";ctx.lineWidth=4;ctx.beginPath();ctx.arc(X(run.zoneCx),Y(run.zoneCy),run.zoneR*camS,0,7);ctx.stroke();
+ ctx.fillStyle="rgba(248,113,113,.10)";ctx.beginPath();ctx.rect(0,0,vw,vh);ctx.arc(X(run.zoneCx),Y(run.zoneCy),run.zoneR*camS,0,7,true);ctx.fill();
+ // Extraktion
+ var exReady=run.t<=run.exOpenAt;
+ ctx.fillStyle=exReady?"rgba(232,193,90,.30)":"rgba(255,255,255,.12)";ctx.beginPath();ctx.arc(X(run.ex.x),Y(run.ex.y),85*camS,0,7);ctx.fill();
+ ctx.strokeStyle=exReady?"#e8c15a":"#94a3b8";ctx.lineWidth=3;ctx.stroke();
+ ctx.font=Math.max(20,34*camS)+"px system-ui";ctx.textAlign="center";ctx.fillText("🚁",X(run.ex.x),Y(run.ex.y)+10);
+ ctx.fillStyle="#fff";ctx.font="800 "+Math.max(11,15*camS)+"px system-ui";ctx.fillText(exReady?"EXTRAKTION":"Extraktion bald",X(run.ex.x),Y(run.ex.y)-52*camS);
+ // Kisten
+ run.crates.forEach(function(c){if(c.open)return;ctx.fillStyle=c.loot[2];var s=17*camS;ctx.fillRect(X(c.x)-s/2,Y(c.y)-s/2,s,s);ctx.strokeStyle="#0f172a";ctx.strokeRect(X(c.x)-s/2,Y(c.y)-s/2,s,s)});
+ // Gegner
+ run.foes.forEach(function(f){if(f.hp<=0)return;ctx.fillStyle=f.flash>0?"#fff":"#ef4444";ctx.beginPath();ctx.arc(X(f.x),Y(f.y),19*camS,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="800 "+Math.max(10,13*camS)+"px system-ui";ctx.fillText("◆".repeat(f.hp),X(f.x),Y(f.y)-26*camS)});
+ // Spieler (dieselbe Figur)
+ ctx.fillStyle="#e8c15a";ctx.beginPath();ctx.arc(X(run.px),Y(run.py),21*camS,0,7);ctx.fill();
+ ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle="#14213d";ctx.font="900 "+Math.max(12,16*camS)+"px system-ui";ctx.fillText(heroName().slice(0,1),X(run.px),Y(run.py)+6);
+ ctx.fillStyle="#fff";ctx.font="700 "+Math.max(11,14*camS)+"px system-ui";ctx.fillText(heroName(),X(run.px),Y(run.py)-32*camS);
+ // Wegweiser zur Extraktion
+ if(exReady){var dx=run.ex.x-run.px,dy=run.ex.y-run.py,a=Math.atan2(dy,dx),d=Math.round(Math.sqrt(dx*dx+dy*dy));
+  ctx.save();ctx.translate(vw/2,44);ctx.rotate(a);ctx.fillStyle="#e8c15a";ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-9);ctx.lineTo(-10,9);ctx.fill();ctx.restore();
+  ctx.fillStyle="#fff";ctx.font="800 13px system-ui";ctx.fillText("🚁 "+d+" m",vw/2,78)}
+}
+function loop(t){
+ if(!screen.classList.contains("on"))return;
+ var dt=Math.min(.05,(t-last)/1000||.016);last=t;
+ frames++;if(t-fpsT>=500){fps=Math.round(frames*1000/Math.max(1,t-fpsT));frames=0;fpsT=t;$("x26Fps").textContent=fps+" FPS";
+  if(fps>0&&fps<42&&scale>.55){scale=Math.max(.55,scale-.15);resize()}else if(fps>57&&scale<1){scale=Math.min(1,scale+.1);resize()}}
+ step(dt);draw();raf=requestAnimationFrame(loop);
+}
+var holding={loot:false,extract:false};
+function hold(id,key){var b=$(id);["pointerdown"].forEach(function(ev){b.addEventListener(ev,function(e){e.preventDefault();holding[key]=true;b.classList.add("act")})});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,function(){holding[key]=false;b.classList.remove("act")})})}
+hold("x26Loot","loot");hold("x26Extract","extract");
+$("x26Tag").addEventListener("click",function(){if(!run||run.over)return;var f=nearestFoe();if(!f){msg("Kein Wächter in Reichweite.");return}f.hp--;f.flash=.25;run.tagged++;msg(f.hp<=0?"Wächter ausgeschaltet!":"Markiert! Noch "+f.hp);if(navigator.vibrate)navigator.vibrate(30)});
+$("x26Sprint").addEventListener("click",function(){run.sprint=!run.sprint;this.classList.toggle("act",run.sprint);msg(run.sprint?"💨 Sprint an":"Sprint aus")});
+$("x26Heal").addEventListener("click",function(){if(run.heals>0&&run.hp<100){run.heals--;run.hp=Math.min(100,run.hp+45);msg("✚ Geheilt: ❤ "+Math.ceil(run.hp))}});
+$("x26Close").addEventListener("click",close);
+$("x26Again").addEventListener("click",function(){run=newRun();$("x26End").classList.remove("on");msg("Neuer Run: Looten, dann raus!")});
+$("x26Out").addEventListener("click",close);
+// Joystick (dynamisch, große Touch-Fläche)
+var joyEl=$("x26Joy"),knob=$("x26Knob");
+function joyMove(e){var r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ var dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2),l=Math.sqrt(dx*dx+dy*dy);
+ if(l>1){dx/=l;dy/=l}if(l<.14){dx=0;dy=0}
+ joy.x=dx;joy.y=dy;knob.style.transform="translate(calc(-50% + "+(dx*34)+"px),calc(-50% + "+(dy*34)+"px))"}
+joyEl.addEventListener("pointerdown",function(e){joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e)});
+joyEl.addEventListener("pointermove",function(e){if(joy.id===e.pointerId)joyMove(e)});
+["pointerup","pointercancel"].forEach(function(ev){joyEl.addEventListener(ev,function(){joy.id=null;joy.x=0;joy.y=0;knob.style.transform="translate(-50%,-50%)"})});
+window.addEventListener("keydown",function(e){keys[e.key.toLowerCase()]=true;if(e.key==="e"||e.key==="E")holding.loot=true;if(e.key===" ") {e.preventDefault();$("x26Tag").click()}});
+window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;if(e.key==="e"||e.key==="E")holding.loot=false});
+// Einstieg in die HUD-Leiste hängen (neben Stadt/Raumschiff)
+var btn=$("x26Btn"),top=$("topRight");
+if(top&&btn){btn.style.display="";top.insertBefore(btn,$("cityAccessBtn")||null)}
+btn.addEventListener("click",open);
+window.__U26_X={open:open,close:close,newRun:function(){run=newRun();return this.state()},
+ state:function(){return run?{open:screen.classList.contains("on"),t:Math.round(run.t),hp:Math.ceil(run.hp),bag:run.bag.slice(),value:run.value,opened:run.opened,tagged:run.tagged,over:run.over,won:run.won,zoneR:Math.round(run.zoneR),fps:fps,scale:scale,exReady:run.t<=run.exOpenAt}:null},
+ _step:function(dt){if(!run)run=newRun();step(dt||.016);return this.state()},
+ _teleport:function(x,y){run.px=x;run.py=y},_hold:function(k,v){holding[k]=!!v},_run:function(){return run}};
+})();
+</script>
+<!-- /Extraction V26 -->
+
 </body>
 </html>
