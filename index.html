@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V24</title>
+<title>Universal V25</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <style>
 @font-face { font-family: "Philosopher"; src: url("./assets/fonts/philosopher-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -540,7 +540,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V24</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
+ <div id="selHead"><h1>UNIVERSAL V25</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -6910,6 +6910,49 @@ await bootStep(38,'Heidelberg');
  addNode('nahrung',-24,58);addNode('holz',-60,30);addNode('stein',64,-22);
 }
 
+
+/* ---------- V25 Heidelberg gross: Neckar, Alte Bruecke, Viertel, Elementkreis ---------- */
+{
+ const riverY=groundH(0,88)+0.12;
+ const river=addBox(scene,0,riverY,88,190,0.22,17,0x2e7fa8,{shadow:false,e:0.18});river.receiveShadow=true;
+ for(let i=0;i<26;i++)addBox(scene,-88+i*7.2,riverY+0.16,84+(i%4)*2.6,3.8,0.06,0.35,0xbfe9ff,{shadow:false,e:0.5});
+ /* Alte Bruecke mit Boegen und Tor-Tuermen */
+ const by=riverY+1.15;
+ addBox(scene,4,by,88,9,0.7,24,0xcbb59a,{platform:true});
+ for(let i=0;i<5;i++){const az=79+i*4.5;addBox(scene,4,by-0.75,az,8.2,0.9,1.1,0xa8916f,{shadow:false});}
+ for(const sx of[-1,1]){addBox(scene,4+sx*4.1,by+0.75,88,0.45,1.5,24,0xb8a888,{shadow:false});
+  for(let i=0;i<7;i++)lamp(scene,4+sx*4.1,78+i*3.4);}
+ for(const sx of[-1,1]){const tx=4+sx*6.2,tz=77.5,ty=groundH(tx,tz);
+  addCyl(scene,tx,ty+4.4,tz,2.0,2.4,8.8,0xc9a37c,{collide:true});
+  addCone(scene,tx,ty+10.6,tz,2.9,3.8,0x5b3a4a);}
+ groundText(scene,'Alte Brücke',4,by+7.5,88,0.95);
+ addDiscovery('alte_bruecke','Alte Brücke',4,88,15);
+ /* Neue Viertel: Altstadt-Erweiterung, Bergheim, Neuenheim-Ufer */
+ const wc=[0xf3e2c2,0xe8cfae,0xf6ead2,0xdfc4a0,0xdfe9f2,0xf2dfd8],rc=[0x9a4a38,0x7c4a3a,0xa85a40,0x6e4a52,0x475569];
+ const rows=[[-58,34],[-46,42],[-34,34],[52,34],[62,16],[58,-24],[-62,-22],[-56,58],[36,58],[48,52],[-24,104],[-8,106],[18,105],[34,103],[-44,100],[58,98]];
+ rows.forEach(([hx,hz],i)=>{if(LITE&&i%2)return;house(scene,hx,hz,7+(i%4),6.5+(i%3),5+(i%4),wc[i%6],rc[i%5],(i%5-2)*0.06);});
+ groundText(scene,'Neuenheim',8,groundH(8,104)+9,104,0.9);
+ addDiscovery('neuenheim','Neuenheim',8,104,16);
+ addDiscovery('bergheim','Bergheim',56,34,15);
+ /* Schloss-Terrasse + Aussichtspunkt */
+ const tx=-38,tz=-30,ty=groundH(tx,tz);
+ addCyl(scene,tx,ty+0.25,tz,7,7.6,0.5,0xd8c8a8,{seg:24,platform:true});
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;addBox(scene,tx+Math.cos(a)*6.6,ty+1.0,tz+Math.sin(a)*6.6,0.18,1.1,0.18,0x8a6a3d,{shadow:false});}
+ groundText(scene,'Schloss-Terrasse',tx,ty+6.5,tz,0.9);
+ addDiscovery('terrasse','Schloss-Terrasse',tx,tz,13);
+ /* Mayas Elementkreis: vier Saeulen Wasser/Erde/Feuer/Luft */
+ const ex=24,ez=44,ey=groundH(ex,ez);
+ addCyl(scene,ex,ey+0.18,ez,6.4,6.8,0.36,0xe8dcc0,{seg:28,platform:true});
+ [[0x38bdf8,'Wasser'],[0x84cc16,'Erde'],[0xf97316,'Feuer'],[0xe0f2fe,'Luft']].forEach(([col],i)=>{
+  const a=i/4*Math.PI*2+0.78,px=ex+Math.cos(a)*4.8,pz=ez+Math.sin(a)*4.8;
+  addCyl(scene,px,ey+1.7,pz,0.42,0.55,3.4,0xf3e5c8,{collide:true});
+  addSphere(scene,px,ey+3.95,pz,0.62,col,{e:0.95,shadow:false});});
+ addSphere(scene,ex,ey+2.6,ez,0.55,0xf6dd8f,{e:1,shadow:false});
+ groundText(scene,'Elementkreis der Maya',ex,ey+7.2,ez,0.85,'#f6dd8f');
+ addDiscovery('elementkreis','Elementkreis der Maya',ex,ez,13);
+ for(const [px,pz] of [[-52,48],[44,44],[-16,96],[26,96],[64,34],[-68,10]])tree(scene,px,pz,1.1);
+}
+
 await bootStep(47,'Weihnachtsmarkt');
 /* ---------- Weihnachtsmarkt Heidelberg + Geminiden ---------- */
 const ICE_RINK={x:34,z:36,rx:9.5,rz:6.6};
@@ -9056,6 +9099,11 @@ addNpc('doris',IX-17,IZ+9,3.1,{name:'Ärztin Sana',y:0});
 addNpc('robin',IX,IZ-6,0.2,{name:'Koch Ben',y:0});
 addNpc('siva',AX+6,AZ+4,2.6,{name:'Händler Zor',y:0});
 addNpc('christine_fee',24,358,-2.6,{name:'Wächterin Liora'});
+addNpc('simon',4,84,0.2,{name:'Stadtwache Finn'});
+addNpc('doris',-12,102,2.8,{name:'Fischerin Alma'});
+addNpc('robin',26,41,-0.7,{name:'Elementschülerin Nia'});
+addNpc('siva',-36,-27,1.2,{name:'Terrassenwächter Bo'});
+addNpc('christine_fee',54,31,-2.0,{name:'Bäckerin Rosa'});
 addNpc('doris',-232,300,2.8,{name:'Hüterin Sana'});
 addNpc('siva',292,300,3.1,{name:'Schmied Bram'});
 /* Werbetafeln erst nach ihrer Definition bauen (adBoards weiter unten) */
@@ -12470,7 +12518,7 @@ function updateCamera(dt){
 function getState(){
  const m=currentMission();
  return{
-  version:24,comic:COMIC,
+  version:25,comic:COMIC,
   boot:{ready:!!window.__U17_READY,step:window.__U17_BOOT_STEP||'',
    ms:window.__U17_BOOT_T0?Date.now()-window.__U17_BOOT_T0:null,
    npcQueued:figQueue.length},
@@ -14290,7 +14338,7 @@ function recordReel(){
   try{g.drawImage(src,(540-dw)/2,90+(760-dh)/2,dw,dh);}catch(e){}
   g.fillStyle='#2563eb';g.fillRect(0,0,540,90);
   g.fillStyle='#fff';g.font='900 34px system-ui';g.textAlign='center';
-  g.fillText('✦ UNIVERSAL V24',270,56);
+  g.fillText('✦ UNIVERSAL V25',270,56);
   g.fillStyle='rgba(4,5,11,.88)';g.fillRect(0,850,540,110);
   g.fillStyle='#D8C38A';g.font='900 25px system-ui';
   g.fillText('Mit: '+reelStudio.companions.join(' · '),270,896,510);
@@ -14325,7 +14373,7 @@ async function shareReel(){
 
 {const b=$('reelBtn');if(b)b.onclick=()=>openReelStudio();}
 
-window.__U20=window.__U21=window.__U22=window.__U23=window.__U24={version:24,openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
+window.__U20=window.__U21=window.__U22=window.__U23=window.__U24=window.__U25={version:25,openBridgeHQ,closeBridgeHQ,bridgeState,bridgeHQ,openReelStudio,recordReel,stratStartEra,openStrategy,closeStrategy,stratState,openBeatStudio,openAbundStation,planetExtraHtml,WELT_FORMATS,openBoardMenu,boardGo,openBoardPanel,openBoardCrew,boardTrade,boardMission,boardReturn,BOARD_TARGETS,boardState,openWardrobe,equipWardrobe,openCity,city2d,openShipAccess,enterCockpit,closeCockpit,goOnBoard,openOnBoardMenu,toDeck,openDeckConsole,flyPreview,openCrewList,openCrewChat,CREW,PREVIEW_PLANETS,openShipFly,flyV20,dockStation,leaveStation,
  openShipWalk,shipWalkUse,shipWalk,PLANET_PEOPLE,openPreviewPlanet,openPlanetPerson,planetProgress,station:{x:STX,z:STZ},
  getState:()=>({...getState(),station:player.zone==='station',deck:false,onBoard:shipWalk.open,cockpit:{open:cockpit.open,mode:cockpit.mode,dest:cockpit.dest?cockpit.dest.name:null},crewChat:{...crewChat},
   shipWalk:{room:SHIP_WALK_ROOMS[shipWalk.room].id,x:Math.round(shipWalk.x),open:shipWalk.open},board:boardState(),city:{active:S.activeCity,era:S.city.era,eraName:ERAS[S.city.era],buildings:S.city.buildings.length,population:cityPopulation(),happiness:cityHappiness(),ready:S.city.buildings.filter(cityReady).length},cityView:{mode:'2d-isometric',zoom:city2d.view.z,back3d:true},strategy:stratState(),bridge:bridgeState(),cockpitSteer:{...cockpit.steer}})};
@@ -14786,7 +14834,7 @@ document.getElementById("uTestBtn").addEventListener("click",function(){panel.cl
 document.getElementById("uTestClose").addEventListener("click",function(){panel.classList.remove("on");});
 document.getElementById("uTestCopy").addEventListener("click",function(){var text=report(),msg=document.getElementById("uTestMsg");function done(){msg.textContent="Bericht kopiert – einfach hier im Chat einfügen.";}function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){msg.textContent=text;}ta.remove();}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fallback);else fallback();});
-window.__U23_TEST=window.__U24_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
+window.__U23_TEST=window.__U24_TEST=window.__U25_TEST={open:function(){panel.classList.add("on");renderStatus();},report:report,getState:function(){return{version:VERSION,lite:liteOn,fps:fps,fpsAvg:fpsAvg,errors:allErrors(),checked:Object.assign({},checked)};}};
 renderStatus();
 })();
 </script>
