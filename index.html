@@ -788,8 +788,9 @@ body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,
   var b=document.createElement('button');
   b.type='button';b.className='selCard';b.dataset.id=c[0];
   b.setAttribute('aria-label',c[1]+' auswählen');
-  b.innerHTML=(c[5]?'<img src="'+c[5]+'" alt="'+c[1]+'" style="width:104px;height:124px;object-fit:cover;object-position:center top;border-radius:10px;display:block;margin:0 auto 4px;border:2px solid rgba(56,189,248,.65)">':'<canvas width="104" height="124"></canvas>')+'<div class="nm">'+c[1]+
+  b.innerHTML=(c[5]?'':'<canvas width="104" height="124"></canvas>')+'<div class="nm">'+c[1]+
    '</div><div class="rl">'+c[2]+'</div>';
+  if(c[5]){var im=document.createElement('img');im.src=c[5];im.alt=c[1];im.style.cssText='width:104px;height:124px;object-fit:cover;object-position:center top;border-radius:10px;display:block;margin:0 auto 4px;border:2px solid rgba(56,189,248,.65)';b.insertBefore(im,b.firstChild);}
   (function(cv,col){if(!cv)return;var g=cv.getContext('2d');
    g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(52,116,26,6,0,0,7);g.fill();
    g.strokeStyle='#000';g.lineWidth=5;g.lineCap='round';
@@ -9339,8 +9340,11 @@ function buildSelectCards(){
   const b=document.createElement('button');
   b.type='button';b.className='selCard';b.dataset.id=id;
   if(p.portrait){
-   b.innerHTML='<img src="'+p.portrait+'" alt="'+p.name+'" style="width:62px;height:74px;object-fit:cover;object-position:center top;border-radius:10px;display:block;margin:2px auto 4px;border:2px solid #0284c7"><div class="nm">'+p.name+
+   b.innerHTML='<div class="nm">'+p.name+
     '</div><div class="rl">'+p.role.split('·')[0].trim()+'</div>';
+   const im=document.createElement('img');im.src=p.portrait;im.alt=p.name;
+   im.style.cssText='width:62px;height:74px;object-fit:cover;object-position:center top;border-radius:10px;display:block;margin:2px auto 4px;border:2px solid #0284c7';
+   b.insertBefore(im,b.firstChild);
   }else{
    b.innerHTML='<canvas width="104" height="124"></canvas><div class="nm">'+p.name+
     '</div><div class="rl">'+p.role.split('·')[0].trim()+'</div>';
