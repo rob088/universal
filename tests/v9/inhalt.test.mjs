@@ -21,12 +21,12 @@ test('Banner V9, noindex/nofollow und robots bleiben', () => {
 
 test('Service Worker V9: Cache universal-v9-1, löscht nur v6/v7/v8 und alte v9, nie universal-kids-*', () => {
   const sw = lies('sw.js');
-  assert.match(sw, /const CACHE = 'universal-v13-1';/); assert.match(sw, /const PREFIX = 'universal-v13-';/);
+  assert.match(sw, /const CACHE = 'universal-v13-3';/); assert.match(sw, /const PREFIX = 'universal-v13-';/);
   const abgeloest = JSON.parse(sw.match(/const ABGELOEST = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   assert.deepEqual(abgeloest.sort(), ['universal-v6-', 'universal-v7-', 'universal-v8-', 'universal-v9-']);
-  const weg = (k) => (k.startsWith('universal-v13-') && k !== 'universal-v13-1') || abgeloest.some((p) => k.startsWith(p));
-  for (const k of ['universal-v6-3', 'universal-v7-2', 'universal-v8-1', 'universal-v9-1', 'universal-v13-0']) assert.ok(weg(k), k);
-  for (const k of ['universal-v13-1', 'universal-kids-1', 'universal-kids-v2-7', 'universal-kids', 'mymatch-1', 'workbox-precache']) assert.ok(!weg(k), k);
+  const weg = (k) => (k.startsWith('universal-v13-') && k !== 'universal-v13-3') || abgeloest.some((p) => k.startsWith(p));
+  for (const k of ['universal-v6-3', 'universal-v7-2', 'universal-v8-1', 'universal-v9-1', 'universal-v13-0', 'universal-v13-1', 'universal-v13-2']) assert.ok(weg(k), k);
+  for (const k of ['universal-v13-3', 'universal-kids-1', 'universal-kids-v2-7', 'universal-kids', 'mymatch-1', 'workbox-precache']) assert.ok(!weg(k), k);
   assert.ok(!/kids/.test(sw.replace(/\/\/.*$/gm, '')), 'kein Code, der Kids-Caches anfasst');
 });
 

@@ -6,9 +6,10 @@
 //  - index.html, main.js und alles andere: Netz zuerst, Cache als Offline-Reserve
 const PREFIX = 'universal-v13-';
 const ABGELOEST = ['universal-v9-', 'universal-v8-', 'universal-v7-', 'universal-v6-']; // Vorgänger im selben Scope (Universal Kids braucht deshalb ein eigenes Präfix, z. B. universal-kids-)
-const CACHE = 'universal-v13-1';
+const CACHE = 'universal-v13-3';
 const FILES = ['./', './index.html', './main.js', './manifest.webmanifest', './assets/fonts/philosopher-400.woff2', './assets/fonts/philosopher-700.woff2',
-  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './galaxy-mmo-client.js', './mmo-config.js', './mmo-protocol.js'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

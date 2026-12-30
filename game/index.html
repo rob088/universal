@@ -44,6 +44,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #caseResult{font-size:20px;font-weight:900;text-align:center;min-height:34px}
 @media(max-width:640px){header h1{font-size:16px}header .sub{display:none}.hbtn{padding:7px 8px}.pill{padding:5px 7px}#msg{top:66px;font-size:13px}}
 </style>
+<script src="../mmo-config.js"></script>
+<script src="../mmo-protocol.js"></script>
+<script src="../galaxy-mmo-client.js"></script>
 </head>
 <body>
 <div id="wrap">
@@ -88,11 +91,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <section class="panel" id="serverPanel" aria-label="Server">
  <div class="sheet">
   <button class="close" data-close="serverPanel" type="button">✕</button>
-  <h2>Server</h2>
-  <p>Die Lobby ist eine <b>Simulation auf deinem Gerät</b>: Teamkameraden und Gegner werden vom Spiel gesteuert. Echte Online-Server sind als Platzhalter vorgesehen und noch nicht verbunden.</p>
+  <h2>Zusammen spielen</h2>
+  <p>Private Einladungsräume. Ohne <b>MMO_SERVER_URL</b> bleibt Grabenwacht solo. Kein öffentlicher Sprachchat.</p>
   <div id="serverList"></div>
-  <p class="note">Kostenlos spielen. Eigener Server für bis zu 10 Freunde: <b>Platzhalter</b>, später nur nach Freigabe und Klärung – hier wird nichts verkauft.</p>
-  <button class="big" id="ownServerBtn" type="button">Eigenen Server vormerken (Platzhalter)</button>
+  <p class="note" id="coopNote">Allein offline, solange kein Spielserver eingetragen ist.</p>
+  <p><input id="coopName" maxlength="24" placeholder="Name" style="width:100%;min-height:44px;margin:6px 0"></p>
+  <button class="big" id="ownServerBtn" type="button">Raum anlegen</button>
+  <p><input id="coopInvite" maxlength="8" placeholder="Einladungscode" style="width:100%;min-height:44px;margin:6px 0"></p>
+  <button class="big" id="coopJoinBtn" type="button">Raum beitreten</button>
  </div>
 </section>
 
@@ -312,6 +318,13 @@ function draw(){
   ctx.fillStyle='rgba(0,0,0,.55)';rr(u.x-22,u.y-43,44,6,3);ctx.fill();ctx.fillStyle=u.hp>35?'#7fb069':'#d96c4f';rr(u.x-21,u.y-42,42*Math.max(0,u.hp)/100,4,2);ctx.fill();
   if(u.isPlayer){ctx.strokeStyle='#ffe9a8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(u.x,u.y,27,0,6.29);ctx.stroke()}
  }
+ if(window.GalaxyMMO){
+  for(const mate of GalaxyMMO.others()){
+   const mx=mate.x||0,my=mate.z||0;
+   ctx.fillStyle='#fb7185';ctx.beginPath();ctx.arc(mx,my,16,0,6.29);ctx.fill();
+   ctx.fillStyle='#fff';ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText(mate.name||'Mitspieler',mx,my-24);
+  }
+ }
  for(const q of parts){ctx.globalAlpha=Math.max(0,q.life*2);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,4,0,6.29);ctx.fill()}ctx.globalAlpha=1;
 }
 let nextFrame=0;function loop(now){requestAnimationFrame(loop);if(document.hidden||window.__U_PAUSED){last=now;nextFrame=0;return;}if(now+1<nextFrame)return;nextFrame=now>=nextFrame+1000/30?now+1000/30:nextFrame+1000/30;const dt=Math.min(.05,(now-last)/1000||.033);last=now;update(dt);draw()}
@@ -385,7 +398,37 @@ function renderServers(){
  });
 }
 $('serverBtn').onclick=()=>{renderServers();$('serverPanel').classList.add('on')};
-$('ownServerBtn').onclick=()=>showMsg('Freunde-Server vorgemerkt – noch kein echtes Online.');
+function coopReady(){return window.GalaxyMMO&&GalaxyMMO.serverUrl()}
+$('ownServerBtn').onclick=async()=>{
+ if(!coopReady()){showMsg('Kein Spielserver eingetragen · solo offline');return}
+ const name=($('coopName').value||'Gast');
+ await GalaxyMMO.login(name);
+ await GalaxyMMO.createRoom('grabenwacht','graben');
+ showMsg('Raum angelegt · Einladung folgt');
+};
+$('coopJoinBtn').onclick=async()=>{
+ if(!coopReady()){showMsg('Kein Spielserver eingetragen · solo offline');return}
+ const name=($('coopName').value||'Gast');
+ await GalaxyMMO.login(name);
+ await GalaxyMMO.joinRoom($('coopInvite').value,'grabenwacht','graben');
+ showMsg('Trete Raum bei …');
+};
+if(window.GalaxyMMO){
+ GalaxyMMO.bindPosition(()=>{const p=units[0]||{x:0,y:0};return{x:p.x,y:0,z:p.y,h:p.face||0,zone:'graben',world:'graben'}});
+ GalaxyMMO.on('status',s=>{
+  const n=$('coopNote');if(!n)return;
+  n.textContent=GalaxyMMO.state.invite?('Einladung '+GalaxyMMO.state.invite+' · '+s.status):(s.detail||s.status);
+ });
+ GalaxyMMO.on('state',msg=>{
+  if(!msg||msg.game!=='grabenwacht'||!msg.data)return;
+  if(Array.isArray(msg.data.flags))msg.data.flags.forEach((team,i)=>{if(flags[i])flags[i].team=team});
+  if(msg.data.score){score[0]=msg.data.score.blau||score[0];score[1]=msg.data.score.rot||score[1]}
+ });
+ setInterval(()=>{
+  if(!GalaxyMMO.isOnline())return;
+  GalaxyMMO.sendState('grabenwacht',{flags:flags.map(f=>f.team),score:{blau:score[0],rot:score[1]},t:timeLeft});
+ },220);
+}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('on'));
 $('againBtn').onclick=start;
 window.__U_GAME={start,state:()=>({score:[...score],coins:save.coins,skin:save.skin,units:units.length,running,timeLeft,map:save.map,mode:save.mode,maps:MAPS.length,modes:MODES.length,skins:SKINS.length,targetFps:30})};
