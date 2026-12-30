@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Universal V26</title>
+<title>Universal V27</title>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <style>
 @font-face { font-family: "Philosopher"; src: url("./assets/fonts/philosopher-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -148,14 +148,52 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
 #hud.on{display:block}
 #placeBox{position:absolute;top:calc(10px + var(--sat));left:calc(12px + var(--sal));
- padding:8px 14px 7px;border-radius:15px;pointer-events:none}
+ padding:8px 14px 7px;border-radius:15px;pointer-events:none;max-width:min(52vw,240px)}
 #placeName{font-weight:750;font-size:15.5px;letter-spacing:.02em}
 #placeEra{color:var(--muted);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
 #windLine{color:#a8d8f0;font-size:11.5px;display:none;margin-top:1px}
-#minimap{position:absolute;top:calc(76px + var(--sat));left:calc(12px + var(--sal));
- width:74px;height:74px;border-radius:50%;border:1px solid var(--line);
+#minimap{position:absolute;top:calc(124px + var(--sat));left:calc(12px + var(--sal));
+ width:108px;height:108px;border-radius:50%;border:1px solid var(--line);
  background:rgba(13,34,66,.92);border:2.5px solid #0b1e3a;
- pointer-events:auto;cursor:pointer}
+ pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#minimapHint{position:absolute;top:calc(236px + var(--sat));left:calc(12px + var(--sal));
+ width:108px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.08em;
+ color:#ffe9a8;text-shadow:0 1px 4px #000;pointer-events:none}
+#walkMark{position:fixed;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;
+ border:3px solid #ffd94d;box-shadow:0 0 0 2px rgba(16,35,63,.7),0 0 16px rgba(255,217,77,.7);
+ display:none;z-index:9;pointer-events:none}
+#worldMap[hidden]{display:none!important}
+body.mapOpen #uPauseBar,body.mapOpen #uTestBtn{display:none!important}
+#coopBar{position:absolute;top:calc(124px + var(--sat));left:calc(128px + var(--sal));
+ max-width:min(46vw,220px);padding:7px 10px;border-radius:12px;font-size:12px;font-weight:800;
+ pointer-events:auto;display:none}
+#hud.on #coopBar.on{display:block}
+#worldMap{position:fixed;inset:0;z-index:110;display:none;flex-direction:column;
+ background:rgba(8,16,28,.94);color:#fff7e0;padding:calc(10px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal))}
+#worldMap.on{display:flex}
+#worldMapHead{display:flex;align-items:center;gap:8px;flex:none}
+#worldMapHead h2{margin:0;flex:1;font-family:"Philosopher",serif;font-size:22px;color:#ffe9a8}
+#worldMapClose{width:48px;height:48px;border-radius:14px;border:2px solid #c9973f;background:#241a10;color:#ffe9a8;font-size:22px}
+.wmTabs{display:flex;gap:8px;margin:10px 0 8px;flex:none}
+.wmTabs button{flex:1;min-height:48px;border-radius:14px;border:2px solid #8a5a2b;background:#2c2114;color:#ffe9a8;font-weight:800}
+.wmTabs button.on{background:linear-gradient(180deg,#ffe9a8,#e8b64c);color:#2c1e0e;border-color:#3d2c14}
+#worldMapCv{flex:1 1 auto;min-height:220px;width:100%;height:42dvh;border-radius:16px;border:2px solid #c9973f;touch-action:none;background:#0d3358}
+#worldMapInfo{flex:none;margin:8px 0 6px;font-size:14px;font-weight:700;color:#f0d48a;min-height:20px}
+#worldMapActions{display:flex;gap:8px;flex:none}
+#worldMapActions button{flex:1;min-height:50px;border-radius:14px;border:2px solid #3d2c14;background:linear-gradient(180deg,#e8b64c,#b97f2e);color:#2c1e0e;font-weight:900}
+#worldMapActions button.ghost{background:#fffaf0;color:#3d2c14}
+#worldMapTravel{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;flex:none;max-height:22dvh;overflow:auto;touch-action:pan-y}
+#worldMapTravel button{min-height:44px;padding:8px 12px;border-radius:999px;border:2px solid #8a5a2b;background:#241a10;color:#ffe9a8;font-weight:800}
+#worldMapTravel button:disabled{opacity:.45}
+#worldMapParty{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;flex:none}
+#worldMapParty button{min-height:44px;padding:8px 12px;border-radius:999px;border:2px solid #8a5a2b;background:#1a140c;color:#ffe9a8;font-weight:800}
+#planetList{display:none;flex:1;overflow:auto;touch-action:pan-y;gap:10px;flex-direction:column}
+#worldMap.planets #worldMapCv,#worldMap.planets #worldMapActions{display:none}
+#worldMap.planets #planetList{display:flex}
+.planetCard{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border-radius:16px;border:2px solid #8a5a2b;background:#1a140c;color:#fff7e0;text-align:left}
+.planetCard b{display:block;font-size:16px}
+.planetCard small{color:#d8c49a}
+.planetDot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;flex:none}
 #topRight{position:absolute;top:calc(10px + var(--sat));right:calc(12px + var(--sar));
  display:flex;gap:9px;align-items:center;pointer-events:auto}
 #coinsBox{padding:8px 14px;border-radius:999px;font-weight:750;color:var(--gold2);font-size:15px}
@@ -657,7 +695,7 @@ body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,
 
 <!-- Auswahl -->
 <section id="selectScreen">
- <div id="selHead"><h1>UNIVERSAL V26</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
+ <div id="selHead"><h1>UNIVERSAL V27</h1><p>Heidelberg · Athen · Steinzeit · Sterne</p><div id="banner">Prototyp V17</div></div>
  <div id="selStage"><div id="selFallback" aria-hidden="true"><svg viewBox="0 0 200 240" fill="currentColor"><ellipse cx="100" cy="226" rx="72" ry="11" fill="#1d3a66"/><ellipse cx="100" cy="222" rx="72" ry="10" fill="none" stroke="#e8c15a" stroke-width="3"/><circle cx="100" cy="52" r="27" fill="#e9b98d"/><path d="M100 82c-30 0-44 20-47 52l-4 58h26l8-52v82h34v-82l8 52h26l-4-58c-3-32-17-52-47-52z" opacity=".92"/><rect x="150" y="66" width="6" height="132" rx="3" fill="#8a6a3b"/><circle cx="153" cy="58" r="10" fill="#f6dd8f"/></svg></div><div id="selLoading">Spiel lädt …</div><div id="bootTrack"><div id="bootFill"></div></div></div>
  <div id="selInfo">
   <div id="selName"><span id="selDot"></span><span id="selNameText">Magic Eric</span></div>
@@ -831,7 +869,7 @@ body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,
  <div class="introSlide s1 on">
   <div class="introArt"><div class="introSun"></div><div class="introHills"></div></div>
   <div class="introKicker">Willkommen</div>
-  <h2>Universal V17</h2>
+  <h2>Universal V27</h2>
   <p>Heidelberg, Athen, Steinzeit und die Sterne – eine Welt, viele Epochen. Deine Figur bleibt überall dieselbe.</p>
   <div class="introChips"><span>Heidelberg</span><span>Athen</span><span>Steinzeit</span><span>Sterne</span></div><button type="button" class="introAct" data-intro="next">Tippen: Los geht es →</button>
  </div>
@@ -853,8 +891,8 @@ body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,
   <div class="introArt"><div class="introIcon">◎</div></div>
   <div class="introKicker">So spielst du</div>
   <h2>Der goldene Knopf hilft</h2>
-  <p>Links ziehen zum Laufen, rechts wischen für die Kamera. Der goldene Knopf redet und benutzt. Die feine Lichtsäule und der Lichtstrahl unten zeigen immer deine Mission – mit Entfernung in Metern.</p>
-  <div class="introChips"><span>Laufen</span><span>Springen</span><span>Reden</span><span>Karte</span></div>
+  <p>Tippen zum Laufen, halten zum Weiterlaufen. Wischen dreht die Kamera. Der goldene Knopf redet und benutzt. Die Minimap öffnet die Weltkarte mit Wegpunkten und Schnellreise.</p>
+  <div class="introChips"><span>Tippen laufen</span><span>Halten laufen</span><span>Reden</span><span>Karte</span></div>
  </div>
  <div class="introSlide s5">
   <div class="introArt"><div class="introSun"></div><div class="introHills"></div></div>
@@ -893,7 +931,10 @@ body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,
 <div id="hud">
  <div id="placeBox" class="glass"><div id="placeName">Heidelberg</div><div id="placeEra">Moderne</div><div id="heroLevel">Stufe 1 · Abenteurer</div><div id="windLine"></div></div>
  <div id="compassStrip" aria-hidden="true"><div id="compassMarks"></div><div id="compassQuest"></div></div>
- <canvas id="minimap" width="148" height="148" title="Karte öffnen"></canvas>
+ <canvas id="minimap" width="216" height="216" title="Weltkarte öffnen" aria-label="Minimap, tippen öffnet die Weltkarte"></canvas>
+ <div id="minimapHint">Karte</div>
+ <button id="coopBar" class="glass" type="button" aria-label="Zusammen spielen">Allein</button>
+ <div id="walkMark" aria-hidden="true"></div>
  <div id="topRight">
   <div id="coinsBox" class="glass">◉ <span id="coinsVal">0</span></div>
   <button id="cityAccessBtn" class="glass" type="button" aria-label="Stadtbau öffnen" title="Stadtbau · deine Stadt">🏕️</button>
@@ -937,12 +978,36 @@ body.stratOn #toast,body:has(#stratScreen.on) #toast{top:calc(142px + var(--sat,
 </div>
 <div id="stickBase"><div id="stickKnob"></div></div>
 
+<section id="worldMap" aria-label="Weltkarte" hidden>
+ <div id="worldMapHead">
+  <h2>Weltkarte</h2>
+  <button id="worldMapClose" type="button" aria-label="Weltkarte schließen">✕</button>
+ </div>
+ <div class="wmTabs">
+  <button type="button" class="on" data-wm-tab="welt">Welt</button>
+  <button type="button" data-wm-tab="planeten">Planeten</button>
+ </div>
+ <canvas id="worldMapCv" width="720" height="720" aria-label="Weltkarte, tippen zum Reisen"></canvas>
+ <div id="planetList"></div>
+ <div id="worldMapInfo">Tippe einen Ort oder die Karte. Wegpunkt und Schnellreise unten.</div>
+ <div id="worldMapActions">
+  <button type="button" id="wmWalkBtn">Hinlaufen</button>
+  <button type="button" id="wmQuickBtn">Schnellreise</button>
+  <button type="button" class="ghost" id="wmClearBtn">Wegpunkt weg</button>
+ </div>
+ <div id="worldMapParty"></div>
+ <div id="worldMapTravel"></div>
+</section>
+
 <!-- Panel -->
 <div id="sheetWrap"><div id="sheet" role="dialog" aria-modal="true">
  <div id="sheetHead"><div id="sheetTitle">Menü</div><button id="sheetClose" type="button" aria-label="Schließen">✕</button></div>
  <div id="sheetBody"></div>
 </div></div>
 
+<script src="./mmo-config.js"></script>
+<script src="./mmo-protocol.js"></script>
+<script src="./galaxy-mmo-client.js"></script>
 <script type="module">
 let THREE;
 try{THREE=await import('three')}catch(e){
@@ -1069,7 +1134,7 @@ const PROFILES={
   desc:'Alisha — mutige Rapperin mit dunklem Hoodie, türkisen Kopfhörern und Mikrofon. Bringt Rhythmus, Flow und klare Worte auf die Erde.'},
  magic_eric:{name:'Magic Eric',model:'mage',tex:null,color:0x1E1B4B,css:'#4c3fd6',tint:0x6a5fd0,
   role:'Orden der Sieben Zufluchten · Erde Stufe 1',prop:'staff',burst:0xFBBF24,
-  desc:'Ordensmeister mit tiefviolettem Gewand (0x1E1B4B), Stab mit goldener Spitze. Mit Christine Fee ein Paar; er wartet am Marktplatz.'},
+  desc:'Ordenshüter mit tiefviolettem Gewand (0x1E1B4B), Stab mit goldener Spitze. Mit Christine Fee ein Paar; er wartet am Marktplatz.'},
  christine_fee:{name:'Christine Fee',model:'mage',tex:null,color:0x0F766E,css:'#0f766e',tint:0x2fbfae,
   role:'Orden · Erde Stufe 1 · Erics Partnerin',prop:'cape',burst:0x0F766E,
   desc:'Helle Fee in Petrol. Ihr Umhang stellt sich beim Laufen und Springen an.'},
@@ -1078,7 +1143,7 @@ const PROFILES={
   desc:'Waldgrüner Kapuzen-Wanderer. Seine Flügel spreizen sich im Sprung.'},
  doris:{name:'Doris Mayer',model:'rogue',tex:null,color:0x57534E,css:'#8a8378',tint:0xa39a8d,
   role:'Erde + Wasser · Struktur · Timing',prop:'sensor',burst:0xA8A29E,
-  desc:'Steingraue Meisterin der Elemente mit pulsierendem Sensorstab.'},
+  desc:'Steingraue Hüterin von Erde und Wasser mit pulsierendem Sensorstab.'},
  simon:{name:'Simon',model:'rogue',tex:null,color:0x0284C7,css:'#0284c7',tint:0x38b6f0,
   role:'Luft + Feuer · Rhythmus · Projektile',prop:'bow',burst:0x0284C7,
   desc:'Himmelblauer Wasserfreund, meist am Hafen oder an Bord.'},
@@ -1374,7 +1439,7 @@ const QUESTS=[
  {id:'q_stone',title:'Steinbruch-Hilfe',desc:'Sammle 8 Stein an Felsen.',goal:8,reward:50,kind:'stein'},
  {id:'q_food',title:'Erntezeit',desc:'Sammle 8 Nahrung an Feldern und Büschen.',goal:8,reward:45,kind:'nahrung'},
  {id:'q_iron',title:'Eisen suchen',desc:'Sammle 4 Eisen an dunklen Felsen.',goal:4,reward:90,kind:'eisen'},
- {id:'q_combo',title:'Element-Meister',desc:'Zünde 3 Kombos (Steam, Sandstorm oder Aether Surge).',goal:3,reward:90,kind:'combo'},
+ {id:'q_combo',title:'Element-Kombo',desc:'Zünde 3 Kombos (Steam, Sandstorm oder Aether Surge).',goal:3,reward:90,kind:'combo'},
  {id:'q_discover',title:'Entdecker',desc:'Entdecke 6 besondere Orte.',goal:6,reward:90,kind:'discover'},
  {id:'q_trade',title:'Handelsreise',desc:'Kaufe oder verkaufe 3 Waren bei Händlern.',goal:3,reward:60,kind:'trade'},
  {id:'q_sail',title:'Wind und Wellen',desc:'Lege 2-mal in einem Hafen an.',goal:2,reward:70,kind:'sail'},
@@ -6088,7 +6153,8 @@ anims:(
 await bootStep(14,'Welt wird gebaut');
 /* ---------- 3D-Grundlage ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+function maxPixelRatio(){const dpr=window.devicePixelRatio||1;const phone=matchMedia('(pointer:coarse)').matches||innerWidth<760;return Math.min(dpr,phone?1.25:1.5,1.5);}
+renderer.setPixelRatio(maxPixelRatio());
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.14;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -9429,6 +9495,7 @@ const G={
  flight:null,planet:null,alien:null,orbit:null,
  camYaw:Math.PI,camPitch:0.15,camDist:10.8,
  keys:{},stick:{x:0,y:0,active:false,id:null},
+ walkTo:null,mapOpen:false,mapSel:null,mapTab:'welt',
  interactTarget:null,monolith:null,monolithT:0,
  bridgeAnim:null,sheetOpen:false,selectOpen:true,introOpen:false,
  stamina:100,dodgeT:0,dodgeCd:0,dodgeDir:0,sprintT:0
@@ -9490,6 +9557,7 @@ function missionEvent(kind,amount=1,data={}){
   else if(next&&next.id!=='m_free')setTimeout(()=>toast('Neue Mission: '+next.title,4200),900);
  }
  save();guideMission();
+ pushQuestSync();
 }
 function questEvent(kind,amount=1){
  for(const q of QUESTS){
@@ -9500,6 +9568,7 @@ function questEvent(kind,amount=1){
   if(st.count>=q.goal&&!st.claimed)toast('Auftrag erfüllt: '+q.title+' – Belohnung im Menü abholen',4200);
  }
  save();
+ pushQuestSync();
 }
 function completedQuests(){
  return QUESTS.filter(q=>S.quests[q.id]&&S.quests[q.id].claimed).length;
@@ -9522,9 +9591,9 @@ function updateMissionBeam(){
 /* ---------- Tutorial: erst spielen lernen, dann Story ---------- */
 const TUTORIAL_STEPS=[
  {id:'walk',title:'Laufen',text:'Bewege dich ein paar Schritte.',
-  sub:'Handy: links ziehen · Computer: W A S D oder Pfeiltasten'},
+  sub:'Handy: Boden antippen oder halten · Computer: W A S D oder Pfeiltasten'},
  {id:'camera',title:'Kamera drehen',text:'Drehe die Kamera um deine Figur.',
-  sub:'Handy: rechts wischen · Computer: mit gedrückter Maustaste ziehen'},
+  sub:'Handy: wischen · Computer: mit gedrückter Maustaste ziehen'},
  {id:'jump',title:'Springen',text:'Springe einmal.',
   sub:'Handy: Pfeil-Knopf rechts · Computer: Leertaste'},
  {id:'elements',title:'Elemente bändigen',text:'Wirke Wasser, Erde, Feuer und Luft – je einmal.',
@@ -9533,8 +9602,8 @@ const TUTORIAL_STEPS=[
   sub:'Handy: Stern-Knopf rechts · Computer: Taste Q'},
  {id:'interact',title:'Reden & benutzen',text:'Gehe zu einer Person oder einem Ort und benutze den goldenen Knopf.',
   sub:'Magic Eric steht an der goldenen Lichtsäule am Marktplatz. Computer: Taste F'},
- {id:'map',title:'Karte & Wegpunkt',text:'Öffne die Karte und tippe auf ein Ziel.',
-  sub:'Kleine Karte oben links antippen, dann auf die große Karte tippen.'}
+ {id:'map',title:'Karte & Wegpunkt',text:'Öffne die Weltkarte und tippe auf ein Ziel.',
+  sub:'Minimap oben links antippen, dann Ort wählen: Hinlaufen oder Schnellreise.'}
 ];
 let tutWalkDist=0,tutCamStart=null,tutLastPos=null;
 function tutorialState(){
@@ -10470,6 +10539,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function openMenu(){
  const tiles=[
   ['🗺️','Karte','Inseln, Häfen, Wegpunkt','map'],
+  ['🤝','Zusammen','Privater Raum, Einladung, Koop','coop'],
   ['✦','Figuren','Charakter wechseln','chars'],
   ['◎','Mission','Aktuelles Ziel lesen','mission'],
   ['☰','Aufträge',completedQuests()+' abgeschlossen','quests'],
@@ -10757,6 +10827,7 @@ function openCity(sel){
 
 function drawCity2D(cv,now){
  if(!cv||!cv.isConnected)return;
+ if(document.hidden){document.addEventListener('visibilitychange',function resumeCity(){if(!document.hidden){document.removeEventListener('visibilitychange',resumeCity);requestAnimationFrame(ts=>drawCity2D(cv,ts));}});return;}
  if(now&&cv._u30&&now+1<cv._u30){requestAnimationFrame(ts=>drawCity2D(cv,ts));return;}
  if(now)cv._u30=now>=(cv._u30||0)+FRAME_MS?now+FRAME_MS:(cv._u30||now)+FRAME_MS;
  const c=cv.getContext('2d');city2d.t+=0.033;const t=city2d.t,W=960,H=600;
@@ -11153,11 +11224,12 @@ function openSettings(){
   '<div class="toggleRow"><div class="grow"><div class="t">Musik-Lautstärke</div>'+
   '<div class="muted" id="musicVolVal">'+Math.round((S.settings.musicVol==null?0.35:S.settings.musicVol)*100)+' %</div></div>'+
   '<input type="range" id="musicVolRange" min="0" max="100" value="'+Math.round((S.settings.musicVol==null?0.35:S.settings.musicVol)*100)+'" aria-label="Musik-Lautstärke" style="width:130px"></div>'+
-  '<h4>Steuerung</h4><p class="muted">Handy: linker Stick laufen, rechte Bildhälfte wischen = Kamera. '+
+  '<h4>Steuerung</h4><p class="muted">Handy: Boden antippen = hinlaufen, halten = weiterlaufen, wischen = Kamera. '+
+  'Minimap öffnet die Weltkarte mit Wegpunkten, Planeten und Schnellreise. '+
   'Desktop: WASD, Shift rennen, Leertaste springen, Q Fähigkeit, 1–4 Elemente, C Meditation, '+
   'F interagieren, M Karte, T Trimm, Esc schließen.</p>'+
-  '<h4>Leistung</h4><p class="muted">Lite-Modus: Seite mit ?lite=1 öffnen – weniger Effekte, '+
-  'keine Chakra-Ringe, gut für ältere Handys.</p>'+
+  '<h4>Leistung</h4><p class="muted">Handy: Auflösung höchstens 1,5-fach, im Hintergrund pausiert das Bild. '+
+  'Lite-Modus: Seite mit ?lite=1 öffnen – weniger Effekte, gut für ältere Handys.</p>'+
   '<div class="rowItem"><div class="grow"><div class="t">Spielstand zurücksetzen</div>'+
   '<div class="d">Alles von vorn. Vorher Code im Konto kopieren.</div></div>'+
   '<button class="pillBtn" data-act="resetSave">Zurücksetzen</button></div>');
@@ -11251,7 +11323,7 @@ function openRobinDialog(){
   '<p>„Du hast Maya gesehen? Weißes Kleid, blondes Lockenhaar, Licht wie Morgengrauen? '+
   'Ich suche sie durch Steinzeit, Athen und Heidelberg – der Orden schickt mich, aber mein Herz wäre auch allein gegangen.“</p>'+
   '<p>„Sag ihr: Robin kommt. Über das Meer nach Athen zuerst – Christine wartet dort, '+
-  'und Eric vermisst sie mehr, als ein Ordensmeister zugeben darf.“</p>'+
+  'und Eric vermisst sie mehr, als ein Ordenshüter zugeben darf.“</p>'+
   '<p><button class="pillBtn" data-act="close">Ich richte es aus</button></p>');
 }
 /* ---------- Intro-Animation (5 Karten, auto + manuell) ---------- */
@@ -11435,11 +11507,6 @@ function drawMap(cv,mini=false){
   if(!known){
    g.fillStyle='rgba(234,242,255,.92)';g.font='900 '+Math.max(22,W*0.05)+'px system-ui';
    g.textAlign='center';g.fillText('?',x,y+8);
-  }else if(!mini){
-   g.fillStyle='#10233f';g.font='800 '+Math.max(13,W*0.026)+'px system-ui';
-   g.textAlign='center';g.fillText(p.name,x,y+4);
-   g.font='600 '+Math.max(10,W*0.018)+'px system-ui';g.fillStyle='#33506e';
-   g.fillText(p.era,x,y+22);
   }
  }
  /* Neckar */
@@ -11448,7 +11515,7 @@ function drawMap(cv,mini=false){
  const dot=(x,z,color,r=5,label=null)=>{
   g.beginPath();g.arc(tr.x(x),tr.z(z),r,0,Math.PI*2);
   g.fillStyle=color;g.fill();g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke();
-  if(label&&!mini){g.fillStyle='#eaf2ff';g.font='600 12px system-ui';g.textAlign='left';
+  if(label&&!mini&&G.mapSel&&G.mapSel.name===label){g.fillStyle='#eaf2ff';g.font='700 13px system-ui';g.textAlign='left';
    g.fillText(label,tr.x(x)+9,tr.z(z)+4);}
  };
  for(const h of HARBORS)if(placeKnown(h.place))dot(h.x,h.z,'#38bdf8',mini?3.4:5.5,h.name);
@@ -11471,8 +11538,14 @@ function drawMap(cv,mini=false){
  }
  if(S.waypoint&&player.zone==='world'){
   const x=tr.x(S.waypoint.x),y=tr.z(S.waypoint.z);
-  g.strokeStyle='#7dd3fc';g.lineWidth=2;
-  g.beginPath();g.moveTo(x-7,y-7);g.lineTo(x+7,y+7);g.moveTo(x+7,y-7);g.lineTo(x-7,y+7);g.stroke();
+  g.strokeStyle='rgba(125,211,252,.85)';g.lineWidth=mini?1.6:2.4;g.setLineDash(mini?[3,3]:[7,5]);
+  g.beginPath();g.moveTo(tr.x(player.x),tr.z(player.z));g.lineTo(x,y);g.stroke();g.setLineDash([]);
+  g.strokeStyle='#7dd3fc';g.lineWidth=2.4;
+  g.beginPath();g.moveTo(x-8,y-8);g.lineTo(x+8,y+8);g.moveTo(x+8,y-8);g.lineTo(x-8,y+8);g.stroke();
+ }
+ if(!mini&&G.mapSel&&G.mapSel.x!=null){
+  g.beginPath();g.arc(tr.x(G.mapSel.x),tr.z(G.mapSel.z),16,0,Math.PI*2);
+  g.strokeStyle='#ffd94d';g.lineWidth=3;g.stroke();
  }
  if(!mini){g.fillStyle='rgba(8,22,44,.75)';g.beginPath();g.arc(W-44,44,30,0,Math.PI*2);g.fill();
   g.strokeStyle='#8fd3ff';g.lineWidth=2;g.stroke();
@@ -11486,31 +11559,291 @@ function drawMap(cv,mini=false){
   g.beginPath();g.moveTo(0,-9);g.lineTo(6,7);g.lineTo(0,3.4);g.lineTo(-6,7);g.closePath();
   g.fillStyle='#ffffff';g.fill();g.strokeStyle='#10233f';g.lineWidth=1.4;g.stroke();g.restore();
  }
+ const mates=(window.GalaxyMMO&&GalaxyMMO.others)?GalaxyMMO.others():[];
+ for(const mate of mates){
+  if(mate.zone&&mate.zone!=='world'&&player.zone==='world')continue;
+  const mx=tr.x(mate.x||0),my=tr.z(mate.z||0);
+  g.beginPath();g.arc(mx,my,mini?4.2:7,0,Math.PI*2);
+  g.fillStyle='#fb7185';g.fill();g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke();
+  if(!mini){g.fillStyle='#ffe4e6';g.font='700 12px system-ui';g.textAlign='left';
+   g.fillText(mate.name||'Mitspieler',mx+9,my+4);}
+ }
+}
+const MAP_SPOTS={
+ heidelberg:{id:'heidelberg',name:'Heidelberg',x:0,z:18,place:'heidelberg'},
+ athen:{id:'athen',name:'Athen',x:300,z:-2,place:'athen'},
+ steinzeit:{id:'steinzeit',name:'Steinzeit',x:-248,z:-152,place:'steinzeit'},
+ kristall:{id:'kristall',name:'Kristallinsel',x:30,z:404,place:'kristall'},
+ urwald:{id:'urwald',name:'Urwaldinsel',x:-240,z:326,place:'urwald'},
+ schmiede:{id:'schmiede',name:'Schmiedeinsel',x:300,z:326,place:'schmiede'},
+ raumhafen:{id:'raumhafen',name:'Raumhafen',x:44,z:-30,place:'heidelberg'},
+ markt:{id:'markt',name:'Weihnachtsmarkt',x:6,z:6,place:'heidelberg'},
+ kornmarkt:{id:'kornmarkt',name:'Kornmarkt',x:-26,z:36,place:'heidelberg'},
+ eisbahn:{id:'eisbahn',name:'Eisbahn Karlsplatz',x:34,z:36,place:'heidelberg'},
+ access:{id:'access',name:'Access Point',x:64,z:-28,place:'heidelberg'}
+};
+function mapLandmarks(){
+ const list=Object.values(MAP_SPOTS).filter(s=>placeKnown(s.place)||s.place==='heidelberg');
+ for(const h of HARBORS)if(placeKnown(h.place))list.push({id:'hafen-'+h.id,name:h.name,x:h.x,z:h.z,place:h.place});
+ if(placeKnown('athen'))list.push({id:'akropolis',name:'Akropolis',x:322,z:-40,place:'athen'});
+ if(placeKnown('steinzeit'))list.push({id:'refuges',name:'Seven Refuges',x:-268,z:-182,place:'steinzeit'});
+ if(placeKnown('kristall'))list.push({id:'tempel',name:'Kristalltempel',x:30,z:350,place:'kristall'});
+ if(placeKnown('urwald'))list.push({id:'krater',name:'Kratersee',x:-240,z:270,place:'urwald'});
+ if(placeKnown('schmiede'))list.push({id:'reaktor',name:'Energie-Reaktor',x:300,z:270,place:'schmiede'});
+ return list;
+}
+function sizeWorldMapCanvas(){
+ const cv=$('worldMapCv');if(!cv)return;
+ const r=cv.getBoundingClientRect();
+ const dpr=Math.min(1.5,window.devicePixelRatio||1);
+ const w=Math.max(280,Math.round(r.width*dpr)),h=Math.max(220,Math.round(r.height*dpr));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+}
+function refreshWorldMap(){
+ if(!G.mapOpen)return;
+ const planets=G.mapTab==='planeten';
+ $('worldMap').classList.toggle('planets',planets);
+ document.querySelectorAll('[data-wm-tab]').forEach(b=>b.classList.toggle('on',b.dataset.wmTab===G.mapTab));
+ if(planets){
+  const locked=!S.ship.unlocked;
+  $('planetList').innerHTML=PLANETS.map(p=>
+   '<button type="button" class="planetCard" data-planet="'+p.id+'">'+
+   '<span class="planetDot" style="background:'+p.css+'"></span>'+
+   '<span><b>'+p.name+'</b><small>'+(locked?'Wegpunkt: Raumhafen · Raumschiff nötig':'Tippen = Flug zur Umlaufbahn')+'</small></span></button>'
+  ).join('')+
+  '<p class="muted" style="color:#d8c49a;margin:4px 2px">Planeten sind Wegpunkte im All. Ohne Raumschiff führt der Wegpunkt zum Raumhafen.</p>';
+  $('worldMapInfo').textContent=locked?'Raumschiff noch zu · Planeten als Wegpunkt merken.':'Planet antippen zum Fliegen.';
+ }else{
+  sizeWorldMapCanvas();
+  drawMap($('worldMapCv'));
+  const sel=G.mapSel;
+  $('worldMapInfo').textContent=sel
+   ?(sel.name+' · Hinlaufen oder Schnellreise')
+   :(S.waypoint?'Wegpunkt gesetzt · tippe Hinlaufen oder einen Ort':'Ort oder Karte antippen. ? = noch unentdeckt.');
+ }
+ const travel=$('worldMapTravel');
+ travel.innerHTML=['heidelberg','athen','steinzeit','kristall','urwald','schmiede'].map(id=>
+  placeKnown(id)
+   ?'<button type="button" data-quick="'+id+'">'+PLACES[id].name+'</button>'
+   :'<button type="button" disabled>? Unentdeckt</button>'
+ ).join('')+'<button type="button" data-quick="raumhafen">Raumhafen</button>';
+ const party=$('worldMapParty');
+ const mates=(window.GalaxyMMO&&GalaxyMMO.others)?GalaxyMMO.others():[];
+ party.innerHTML=mates.length
+  ?mates.map(p=>'<button type="button" data-mate="'+p.id+'">Zu '+(p.name||'Spieler')+' reisen</button>').join('')
+  :'<span class="muted" style="color:#d8c49a;font-size:13px">Keine Mitspieler im Raum · solo oder Einladung im Menü „Zusammen“.</span>';
 }
 function openMap(){
- openSheet('Karte',
-  '<canvas class="mapCv" id="mapCv" width="680" height="660"></canvas>'+
-  '<p class="muted">Tippen setzt einen Wegpunkt. Goldener Ring = Missionsziel · '+
-  '? = noch unentdeckt – nähere dich dem Ort, dann erscheint er auf der Karte.</p>'+
-  '<div class="chipRow">'+
-  ['heidelberg','athen','steinzeit','kristall','urwald','schmiede'].map(id=>placeKnown(id)
-   ?'<button class="chip" data-act="goto" data-id="'+id+'">'+PLACES[id].name+'</button>'
-   :'<button class="chip" disabled>? Unentdeckt</button>').join('')+
-  '<button class="chip" data-act="clearWaypoint">Wegpunkt löschen</button></div>',
-  body=>{
-   const cv=body.querySelector('#mapCv');drawMap(cv);
-   cv.addEventListener('pointerdown',e=>{
-    const r=cv.getBoundingClientRect();
-    const px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
-    const tr=mapTransform(cv.width,cv.height);
-    setWaypoint(tr.invX(px),tr.invZ(py));
-    drawMap(cv);toast('Wegpunkt gesetzt');
-   });
-  });
+ if(G.sheetOpen)closeSheet();
+ G.mapOpen=true;G.mapTab=G.mapTab||'welt';
+ document.body.classList.add('mapOpen');
+ const el=$('worldMap');el.hidden=false;el.classList.add('on');
+ refreshWorldMap();
+ requestAnimationFrame(()=>refreshWorldMap());
+ tutorialEvent('map');
 }
-function setWaypoint(x,z){
- S.waypoint={x:Math.round(x),z:Math.round(z)};save();tutorialEvent('map');
+function closeMap(){
+ G.mapOpen=false;
+ document.body.classList.remove('mapOpen');
+ const el=$('worldMap');el.classList.remove('on');el.hidden=true;
+}
+function setWaypoint(x,z,name,fromMap=true){
+ S.waypoint={x:Math.round(x),z:Math.round(z),name:name||'Wegpunkt'};save();
+ if(fromMap)tutorialEvent('map');
  return S.waypoint;
+}
+function walkToPoint(x,z,name){
+ if(player.mode!=='walk'){toast('Erst absteigen oder anlegen');return;}
+ if(player.zone!=='world'&&player.zone!=='planet'&&player.zone!=='interior'&&player.zone!=='station'){
+  toast('Hier kannst du nicht hinlaufen');return;
+ }
+ setWaypoint(x,z,name,!!G.mapOpen);
+ G.walkTo={x,z,hold:false,name:name||'Ziel'};
+ toast('Du läufst zu '+(name||'deinem Wegpunkt'),2800);
+}
+function quickTravelTo(sel){
+ if(!sel){toast('Zuerst einen Ort wählen');return;}
+ closeMap();
+ if(sel.planet){
+  if(!S.ship.unlocked){
+   teleportToPlace('raumhafen');
+   setWaypoint(52,-38,sel.name);
+   toast('Raumschiff nötig · Wegpunkt Raumhafen für '+sel.name,4200);
+   return;
+  }
+  startFlight(sel.planet);
+  return;
+ }
+ if(sel.placeId&&MAP_SPOTS[sel.placeId]&&['heidelberg','athen','steinzeit','kristall','urwald','schmiede','raumhafen'].includes(sel.placeId)){
+  teleportToPlace(sel.placeId==='raumhafen'?'raumhafen':sel.placeId);
+  setWaypoint(sel.x,sel.z,sel.name);
+  return;
+ }
+ if(player.zone!=='world'){teleport(sel.x,sel.z,'world');}
+ else teleport(sel.x,sel.z,'world');
+ setWaypoint(sel.x,sel.z,sel.name);
+ toast('Schnellreise: '+(sel.name||'Ziel'),2800);
+}
+function pickMapTarget(px,py,cv){
+ const tr=mapTransform(cv.width,cv.height);
+ let best=null,bestD=28;
+ for(const s of mapLandmarks()){
+  const d=Math.hypot(tr.x(s.x)-px,tr.z(s.z)-py);
+  const reach=Math.max(26,((PLACES[s.place]&&PLACES[s.place].r)||20)*tr.scale*0.35);
+  if(d<Math.max(bestD,reach)&&(!best||d<bestD)){best=s;bestD=d;}
+ }
+ if(best){
+  const region=['heidelberg','athen','steinzeit','kristall','urwald','schmiede'].includes(best.id);
+  return{name:best.name,x:best.x,z:best.z,placeId:region?best.id:(best.place||null),place:best.place};
+ }
+ for(const [id,p] of Object.entries(PLACES)){
+  const d=Math.hypot(tr.x(p.x)-px,tr.z(p.z)-py);
+  if(d<p.r*tr.scale){
+   if(!placeKnown(id))return{unknown:true,name:p.name};
+   return{name:p.name,x:MAP_SPOTS[id].x,z:MAP_SPOTS[id].z,placeId:id,place:id};
+  }
+ }
+ return{name:'Wegpunkt',x:tr.invX(px),z:tr.invZ(py),placeId:null};
+}
+function pushQuestSync(){
+ if(!window.GalaxyMMO||!GalaxyMMO.isOnline())return;
+ GalaxyMMO.sendQuest({missionIdx:S.missionIdx,missionCount:S.missionCount,quests:S.quests});
+}
+function applyRemoteQuest(q){
+ if(!q)return;
+ if((q.missionIdx||0)>S.missionIdx){
+  S.missionIdx=q.missionIdx|0;
+  S.missionCount=q.missionCount||0;
+ }else if((q.missionIdx||0)===S.missionIdx){
+  S.missionCount=Math.max(S.missionCount||0,q.missionCount||0);
+ }
+ if(q.quests&&typeof q.quests==='object'){
+  for(const [id,st] of Object.entries(q.quests)){
+   const cur=S.quests[id]||{count:0,claimed:false};
+   S.quests[id]={count:Math.max(cur.count||0,(st&&st.count)||0),claimed:!!(cur.claimed||(st&&st.claimed)),done:!!cur.done};
+  }
+ }
+ save();updateMissionBeam();
+}
+function travelToMate(id){
+ const p=window.GalaxyMMO&&GalaxyMMO.player(id);
+ if(!p){toast('Spieler gerade nicht sichtbar');return;}
+ closeMap();
+ teleport(p.x,p.z,p.zone||'world');
+ toast('Zu '+(p.name||'Spieler')+' gereist',2800);
+}
+function updateCoopBar(info){
+ const bar=$('coopBar');if(!bar)return;
+ const online=window.GalaxyMMO&&GalaxyMMO.serverUrl();
+ if(!online){bar.textContent='Allein';bar.classList.add('on');return;}
+ const st=(info&&info.status)||(GalaxyMMO.state&&GalaxyMMO.state.status)||'bereit';
+ const inv=GalaxyMMO.state&&GalaxyMMO.state.invite;
+ bar.textContent=inv?('Raum '+inv):st;
+ bar.classList.add('on');
+}
+const coopFigs=new Map();
+function syncCoopFigures(){
+ if(!window.GalaxyMMO||!scene)return;
+ const seen=new Set();
+ for(const mate of GalaxyMMO.others()){
+  seen.add(mate.id);
+  let fig=coopFigs.get(mate.id);
+  if(!fig){
+   fig=new THREE.Group();
+   const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.38,0.9,4,8),new THREE.MeshLambertMaterial({color:0xfb7185}));
+   body.position.y=0.9;fig.add(body);
+   scene.add(fig);coopFigs.set(mate.id,fig);
+  }
+  fig.position.set(mate.x||0,mate.y||0,mate.z||0);
+  fig.rotation.y=mate.h||0;
+  fig.visible=(!mate.zone||mate.zone===player.zone);
+ }
+ for(const [id,fig] of coopFigs){
+  if(!seen.has(id)){scene.remove(fig);coopFigs.delete(id);}
+ }
+}
+function openCoop(){
+ const online=window.GalaxyMMO&&GalaxyMMO.serverUrl();
+ const inv=window.GalaxyMMO&&GalaxyMMO.state.invite;
+ openSheet('Zusammen spielen',
+  '<p>Private Einladungsräume. Kein öffentlicher Sprachchat.</p>'+
+  (online
+   ?('<p class="muted">Server ist eingetragen. Raum anlegen oder Einladung eingeben.</p>'+
+     '<p><label>Name<br><input id="coopName" maxlength="24" value="'+esc((GalaxyMMO.state&&GalaxyMMO.state.name)||'Gast')+'" style="width:100%;min-height:44px"></label></p>'+
+     '<p><button class="pillBtn" data-act="coopCreate">Raum anlegen</button></p>'+
+     '<p><label>Einladung<br><input id="coopInvite" maxlength="8" placeholder="CODE" style="width:100%;min-height:44px"></label></p>'+
+     '<p><button class="pillBtn" data-act="coopJoin">Raum beitreten</button></p>'+
+     (inv?'<p>Aktuelle Einladung: <b>'+esc(inv)+'</b></p>':'')+
+     '<p><button class="pillBtn" data-act="coopLeave">Raum verlassen</button></p>')
+   :'<p class="muted">Kein Spielserver eingetragen (<code>MMO_SERVER_URL</code> ist leer). Du spielst allein und offline. Sobald die Adresse gesetzt ist, erscheinen Mitspieler auf Karte und Minimap.</p>')+
+  '<p><button class="pillBtn" data-act="close">Schließen</button></p>');
+}
+function setupCoop(){
+ if(!window.GalaxyMMO)return;
+ GalaxyMMO.bindPosition(()=>({x:player.x,y:player.y,z:player.z,h:player.heading,zone:player.zone,world:(player.place||'heidelberg')}));
+ GalaxyMMO.on('players',()=>{syncCoopFigures();if(G.mapOpen)refreshWorldMap();});
+ GalaxyMMO.on('quest',applyRemoteQuest);
+ GalaxyMMO.on('status',updateCoopBar);
+ GalaxyMMO.on('state',msg=>{
+  if(msg&&msg.game==='extraktion')toast('Koop-Stand Extraktion aktualisiert',1800);
+  if(msg&&msg.game==='strategie')toast('Koop-Stand Strategie aktualisiert',1800);
+ });
+ if($('coopBar'))$('coopBar').onclick=openCoop;
+ updateCoopBar();
+ setInterval(()=>{
+  if(!GalaxyMMO.isOnline())return;
+  if(window.__U26_X&&window.__U26_X.state){
+   const st=window.__U26_X.state();
+   if(st&&st.open)GalaxyMMO.sendState('extraktion',st);
+  }
+  if(typeof stratOpen!=='undefined'&&stratOpen&&typeof stratState==='function'){
+   GalaxyMMO.sendState('strategie',stratState());
+  }
+ },280);
+}
+function bindWorldMap(){
+ const cv=$('worldMapCv');
+ $('worldMapClose').onclick=closeMap;
+ document.querySelectorAll('[data-wm-tab]').forEach(b=>{
+  b.onclick=()=>{G.mapTab=b.dataset.wmTab;refreshWorldMap();};
+ });
+ cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
+  const hit=pickMapTarget(px,py,cv);
+  if(hit.unknown){toast(hit.name+' ist noch unentdeckt');return;}
+  G.mapSel=hit;setWaypoint(hit.x,hit.z,hit.name);refreshWorldMap();
+ });
+ $('wmWalkBtn').onclick=()=>{
+  const sel=G.mapSel||(S.waypoint?{x:S.waypoint.x,z:S.waypoint.z,name:S.waypoint.name}:null);
+  if(!sel){toast('Zuerst ein Ziel auf der Karte tippen');return;}
+  closeMap();walkToPoint(sel.x,sel.z,sel.name);
+ };
+ $('wmQuickBtn').onclick=()=>quickTravelTo(G.mapSel||(S.waypoint?{x:S.waypoint.x,z:S.waypoint.z,name:S.waypoint.name,placeId:null}:null));
+ $('wmClearBtn').onclick=()=>{S.waypoint=null;G.walkTo=null;G.mapSel=null;save();refreshWorldMap();toast('Wegpunkt gelöscht');};
+ $('worldMapParty').onclick=e=>{
+  const id=e.target&&e.target.dataset&&e.target.dataset.mate;if(!id)return;
+  travelToMate(id);
+ };
+ $('worldMapTravel').onclick=e=>{
+  const id=e.target&&e.target.dataset&&e.target.dataset.quick;if(!id)return;
+  if(id!=='raumhafen'&&!placeKnown(id))return;
+  const spot=id==='raumhafen'?MAP_SPOTS.raumhafen:MAP_SPOTS[id];
+  G.mapSel={name:spot.name,x:spot.x,z:spot.z,placeId:id,place:spot.place};
+  quickTravelTo(G.mapSel);
+ };
+ $('planetList').onclick=e=>{
+  const btn=e.target.closest('[data-planet]');if(!btn)return;
+  const p=PLANETS.find(x=>x.id===btn.dataset.planet);if(!p)return;
+  G.mapSel={name:p.name,x:52,z:-38,planet:p.id,placeId:'raumhafen'};
+  setWaypoint(52,-38,p.name);
+  if(!S.ship.unlocked){
+   toast('Wegpunkt '+p.name+' · zuerst Raumschiff am Raumhafen',4200);
+   refreshWorldMap();return;
+  }
+  closeMap();startFlight(p.id);
+ };
 }
 
 /* ================= V19: Raumschiff-Raeume (2D-Cartoon) =================
@@ -11690,6 +12023,17 @@ $('sheetBody').addEventListener('click',async e=>{
  if(act==='close')closeSheet();
  else if(act==='accessLink'){const l=ACCESS_LINKS[Number(id)];if(l)window.open(l.url,'_blank','noopener');}
  else if(act==='map')openMap();
+ else if(act==='coop')openCoop();
+ else if(act==='coopCreate'){
+  const name=($('coopName')&&$('coopName').value)||'Gast';
+  GalaxyMMO.login(name).then(()=>GalaxyMMO.createRoom('welt',player.place||'heidelberg')).then(()=>toast('Raum wird angelegt …'));
+ }
+ else if(act==='coopJoin'){
+  const name=($('coopName')&&$('coopName').value)||'Gast';
+  const code=($('coopInvite')&&$('coopInvite').value)||'';
+  GalaxyMMO.login(name).then(()=>GalaxyMMO.joinRoom(code,'welt',player.place||'heidelberg')).then(()=>toast('Trete Raum bei …'));
+ }
+ else if(act==='coopLeave'){GalaxyMMO.leaveRoom();toast('Raum verlassen');closeSheet();}
  else if(act==='chars')openChars();
  else if(act==='mission')openMission();
  else if(act==='tutorial')restartTutorial();
@@ -11930,6 +12274,7 @@ $('sheetBody').addEventListener('click',async e=>{
   S.settings[id]=!S.settings[id];save();
   if(id==='music')applyMusicSettings();
   $('minimap').style.display=S.settings.minimap?'block':'none';
+  $('minimapHint').style.display=S.settings.minimap?'block':'none';
   for(const b of adBoards)b.visible=S.settings.ads!==false;
   openSettings();
  }
@@ -11941,7 +12286,7 @@ $('sheetBody').addEventListener('click',async e=>{
   teleport(0,18,'world');updateMissionBeam();updateStatusHud();closeSheet();
   toast('Neuer Spielstand. Willkommen in Heidelberg!');
  }
- else if(act==='ericOrder')openNpcDialog('Magic Eric · Ordensmeister',
+ else if(act==='ericOrder')openNpcDialog('Magic Eric · Ordenshüter',
   '„Der Orden der Sieben Zufluchten trifft sich im Ordenswald bei den Seven Refuges. Christine und ich führen ihn gemeinsam – sie mit der Ätherblüte, ich mit der Arkanen Leitung. Am Schrein wirst du aufgenommen: sieben Ringe, ein Licht.“');
  else if(act==='ericChakra')openNpcDialog('Magic Eric',
   '„Sieben Chakra-Ringe tragen dich. Schreine heben dein Level: Kosten sinken (15 durch Multiplikator), Regeneration und Projektiltempo steigen. Level 7 heißt Sahasrara, Multiplikator mal drei.“');
@@ -11981,15 +12326,16 @@ addEventListener('keydown',e=>{
  G.keys[k]=true;
  if(k===' '){e.preventDefault();tryJump();}
  if(G.selectOpen)return;
- if(k==='escape'){if(G.sheetOpen)closeSheet();else openMenu();}
- if(G.sheetOpen)return;
+ if(k==='escape'){if(G.mapOpen)closeMap();else if(G.sheetOpen)closeSheet();else openMenu();}
+ if(G.sheetOpen||G.mapOpen)return;
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))G.walkTo=null;
  if(k==='q')useAbility();
  if(k==='x')tryDodge();
  if(k==='1')castElement(0);if(k==='2')castElement(1);
  if(k==='3')castElement(2);if(k==='4')castElement(3);
  if(k==='c')toggleMeditate();
  if(k==='f')doInteract();
- if(k==='m')openMap();
+ if(k==='m'){if(G.mapOpen)closeMap();else openMap();}
  if(k==='t'){sailState.trim=sailState.trim>=0.95?0.2:Math.min(1,sailState.trim+0.15);
   toast('Segel-Trimm '+Math.round(sailState.trim*100)+' %');}
 });
@@ -11998,28 +12344,56 @@ addEventListener('wheel',e=>{
  if(G.selectOpen||G.sheetOpen)return;
  G.camDist=clamp(G.camDist+Math.sign(e.deltaY)*1.4,7.5,18);
 },{passive:true});
-/* Touch: linker Stick, rechte Hälfte Kamera */
+/* Touch: tippen = hinlaufen, halten = weiterlaufen, wischen = Kamera */
 const pointers=new Map();
-renderer.domElement.addEventListener('pointerdown',e=>{
- if(G.selectOpen||G.sheetOpen)return;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(e.clientX<innerWidth*0.46&&!G.stick.active){
-  G.stick.active=true;G.stick.id=e.pointerId;G.stick.ox=e.clientX;G.stick.oy=e.clientY;
-  const base=$('stickBase');base.style.display='block';
-  base.style.left=e.clientX+'px';base.style.top=e.clientY+'px';
-  $('stickKnob').style.left='30px';$('stickKnob').style.top='30px';
+const walkPtr={id:null,x:0,y:0,t:0,moved:false,holding:false,cam:false,holdTimer:0};
+const _ray=new THREE.Raycaster();
+const _ndc=new THREE.Vector2();
+const _hit=new THREE.Vector3();
+function screenToGround(cx,cy){
+ _ndc.set((cx/innerWidth)*2-1,-(cy/innerHeight)*2+1);
+ _ray.setFromCamera(_ndc,camera);
+ let y=player.y;
+ for(let i=0;i<5;i++){
+  const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-y);
+  if(!_ray.ray.intersectPlane(plane,_hit))return null;
+  if(player.zone!=='world')break;
+  const ny=groundH(_hit.x,_hit.z);
+  if(Math.abs(ny-y)<0.35)break;
+  y=ny;
  }
+ return{x:_hit.x,z:_hit.z};
+}
+function beginHoldWalk(cx,cy){
+ const g=screenToGround(cx,cy);if(!g)return;
+ walkPtr.holding=true;
+ G.walkTo={x:g.x,z:g.z,hold:true,name:'Ziel'};
+}
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(G.selectOpen||G.sheetOpen||G.mapOpen||window.__U_PAUSED)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(walkPtr.id!=null)return;
+ walkPtr.id=e.pointerId;walkPtr.x=e.clientX;walkPtr.y=e.clientY;walkPtr.t=performance.now();
+ walkPtr.moved=false;walkPtr.holding=false;walkPtr.cam=false;
+ clearTimeout(walkPtr.holdTimer);
+ walkPtr.holdTimer=setTimeout(()=>{
+  if(walkPtr.id===e.pointerId&&!walkPtr.moved&&!walkPtr.cam)beginHoldWalk(walkPtr.x,walkPtr.y);
+ },170);
 });
 addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;
  const prev=pointers.get(e.pointerId);
- if(G.stick.active&&e.pointerId===G.stick.id){
-  let dx=e.clientX-G.stick.ox,dy=e.clientY-G.stick.oy;
-  const len=Math.hypot(dx,dy),max=46;
-  if(len>max){dx*=max/len;dy*=max/len;}
-  G.stick.x=dx/max;G.stick.y=dy/max;
-  $('stickKnob').style.left=(30+dx)+'px';$('stickKnob').style.top=(30+dy)+'px';
- }else if(!G.selectOpen&&!G.sheetOpen){
+ if(walkPtr.id===e.pointerId){
+  const dist=Math.hypot(e.clientX-walkPtr.x,e.clientY-walkPtr.y);
+  if(!walkPtr.holding&&!walkPtr.cam&&dist>14){walkPtr.moved=true;walkPtr.cam=true;clearTimeout(walkPtr.holdTimer);}
+  if(walkPtr.holding){
+   const g=screenToGround(e.clientX,e.clientY);
+   if(g)G.walkTo={x:g.x,z:g.z,hold:true,name:'Ziel'};
+  }else if(walkPtr.cam&&!G.selectOpen&&!G.sheetOpen&&!G.mapOpen){
+   G.camYaw-=(e.clientX-prev.x)*0.0052;
+   G.camPitch=clamp(G.camPitch+(e.clientY-prev.y)*0.004,0.04,0.52);
+  }
+ }else if(!G.selectOpen&&!G.sheetOpen&&!G.mapOpen){
   G.camYaw-=(e.clientX-prev.x)*0.0052;
   G.camPitch=clamp(G.camPitch+(e.clientY-prev.y)*0.004,0.04,0.52);
  }
@@ -12027,9 +12401,15 @@ addEventListener('pointermove',e=>{
 });
 function endPointer(e){
  pointers.delete(e.pointerId);
- if(G.stick.active&&e.pointerId===G.stick.id){
-  G.stick.active=false;G.stick.x=0;G.stick.y=0;
-  $('stickBase').style.display='none';
+ if(walkPtr.id===e.pointerId){
+  clearTimeout(walkPtr.holdTimer);
+  if(walkPtr.holding){
+   G.walkTo=null;
+  }else if(!walkPtr.cam&&!walkPtr.moved&&player.mode==='walk'){
+   const g=screenToGround(e.clientX,e.clientY);
+   if(g)walkToPoint(g.x,g.z,'Ziel');
+  }
+  walkPtr.id=null;walkPtr.holding=false;walkPtr.cam=false;walkPtr.moved=false;
  }
 }
 addEventListener('pointerup',endPointer);
@@ -12136,6 +12516,8 @@ $('menuBtn').onclick=openMenu;
 $('missionBeam').onclick=openMission;
 $('tutorialSkip').onclick=()=>finishTutorial(true);
 $('minimap').onclick=openMap;
+bindWorldMap();
+setupCoop();
 $('abilityBtn').onclick=()=>useAbility();
 $('jumpBtn').onclick=()=>tryJump();
 $('dodgeBtn').onclick=()=>tryDodge();
@@ -12182,11 +12564,14 @@ function inputVector(){
  if(G.keys['s']||G.keys['arrowdown'])y+=1;
  if(G.keys['a']||G.keys['arrowleft'])x-=1;
  if(G.keys['d']||G.keys['arrowright'])x+=1;
- if(G.stick.active){
-  const raw=Math.hypot(G.stick.x,G.stick.y);
-  if(raw>0.1){const m=Math.min(1,(raw-0.1)/0.82);
-   const curve=m*m*(3-2*m); /* sanft anfahren, voll bei Anschlag */
-   x=G.stick.x/raw*curve;y=G.stick.y/raw*curve;}
+ if(G.walkTo&&player.mode==='walk'&&!x&&!y){
+  const dx=G.walkTo.x-player.x,dz=G.walkTo.z-player.z,d=Math.hypot(dx,dz);
+  if(d<1.15){
+   if(!G.walkTo.hold)G.walkTo=null;
+   return{x:0,y:0,mag:0};
+  }
+  const want=Math.atan2(dx,dz),rel=want-G.camYaw;
+  return{x:-Math.sin(rel),y:-Math.cos(rel),mag:1};
  }
  const len=Math.hypot(x,y);
  if(len>1){x/=len;y/=len;}
@@ -12653,6 +13038,16 @@ function updateSystems(dt){
  updateIslands(dt,tNow);
 }
 let hudT=0,savePosT=0;
+function updateWalkMark(){
+ const el=$('walkMark');if(!el)return;
+ if(!G.walkTo||G.mapOpen||G.sheetOpen||G.selectOpen){el.style.display='none';return;}
+ const y=(typeof zoneGroundY==='function'?zoneGroundY(G.walkTo.x,G.walkTo.z):player.y)+0.15;
+ const v=new THREE.Vector3(G.walkTo.x,y,G.walkTo.z);v.project(camera);
+ if(v.z>1){el.style.display='none';return;}
+ el.style.display='block';
+ el.style.left=((v.x*0.5+0.5)*innerWidth)+'px';
+ el.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';
+}
 function updateHud(dt){
  hudT+=dt;tutorialTick();
  G.interactTarget=nearestInteract();
@@ -12671,6 +13066,9 @@ function updateHud(dt){
   hudT=0;
   updateStatusHud();updateAbilityHud();updatePlaceHud();updateMissionBeam();updateCompass();
   if(S.settings.minimap)drawMap($('minimap'),true);
+  updateWalkMark();
+  syncCoopFigures();
+  if(G.mapOpen&&G.mapTab!=='planeten'){sizeWorldMapCanvas();drawMap($('worldMapCv'));}
  }
  savePosT+=dt;
  if(savePosT>4){
@@ -12968,6 +13366,7 @@ function shipWalkUse(){
 }
 function drawShipWalk(cv,now){
  if(!cv||!cv.isConnected){shipWalk.open=false;return;}
+ if(document.hidden){document.addEventListener('visibilitychange',function resumeShip(){if(!document.hidden){document.removeEventListener('visibilitychange',resumeShip);requestAnimationFrame(ts=>drawShipWalk(cv,ts));}});return;}
  if(now&&cv._u30&&now+1<cv._u30){requestAnimationFrame(ts=>drawShipWalk(cv,ts));return;}
  if(now)cv._u30=now>=(cv._u30||0)+FRAME_MS?now+FRAME_MS:(cv._u30||now)+FRAME_MS;
  const g=cv.getContext('2d'),W=cv.width,H=cv.height,t=performance.now()/1000;
@@ -13498,7 +13897,7 @@ function claimPlanetTask(planetId,personId){
 }
 function drawCockpit(){
  const cv=$('cockpitCv');if(!cv||!cockpit.open)return;
- const dpr=Math.min(1.75,window.devicePixelRatio||1);
+ const dpr=Math.min(1.5,window.devicePixelRatio||1);
  const W=cv.clientWidth,H=cv.clientHeight;
  if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
@@ -13985,7 +14384,7 @@ const STRAT_W=18,STRAT_H=12;let stratView={z:1,ox:0,oy:0};
 function stratTileXY(x,y){return{x:640+(x-y)*36,y:56+(x+y)*18};}
 function stratFitScale(w,h){return Math.max(w/1100,h/560)*stratView.z;}
 function drawStrategy(){const cv=$('stratCv');if(!cv)return;
- const pr=Math.min(window.devicePixelRatio||1,1.25);
+ const pr=Math.min(window.devicePixelRatio||1,1.5);
  const cw=Math.max(50,cv.clientWidth),ch=Math.max(50,cv.clientHeight);
  const W=Math.round(cw*pr),H=Math.round(ch*pr);
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
@@ -15325,6 +15724,7 @@ registerInteractions();
 armMusic();
 $('coinsVal').textContent=fmt(S.coins);
 $('minimap').style.display=S.settings.minimap?'block':'none';
+$('minimapHint').style.display=S.settings.minimap?'block':'none';
 updateMissionBeam();updateBufferDots();
 ensureLand();
 /* Spielfigur laedt erst beim Start (Auswahl-Figur hat Vorrang) */
@@ -15334,15 +15734,16 @@ let lastT=performance.now();
 /* 30-FPS-Ziel: Takt deckeln, Aufloesung ans 33-ms-Budget anpassen.
    Gemessen wird die Arbeitszeit je Frame (nicht der rAF-Abstand,
    der durch den Takt ohnehin ~33 ms betraegt). */
-const _prMax=Math.min(devicePixelRatio||1,1.25);
+const _prMax=maxPixelRatio();
 let _pr=_prMax,_ema=16,_prFrames=0,_nextFrame=0,_fpsCount=0,_fpsT=performance.now();
 function _adaptPr(workMs){_ema=_ema*0.92+workMs*0.08;if(++_prFrames<60)return;_prFrames=0;
  if(_ema>30&&_pr>1){_pr=Math.max(1,_pr-0.25);renderer.setPixelRatio(_pr);resize();}
  else if(_ema<18&&_pr<_prMax){_pr=Math.min(_prMax,_pr+0.25);renderer.setPixelRatio(_pr);resize();}
  window.__U_PR=_pr;}
+let _rafMain=0;
 function frame(now){
- requestAnimationFrame(frame);
- if(document.hidden){lastT=now;_nextFrame=0;return;}
+ if(document.hidden){_rafMain=0;lastT=now;_nextFrame=0;return;}
+ _rafMain=requestAnimationFrame(frame);
  if(now+1<_nextFrame)return;
  _nextFrame=now>=_nextFrame+FRAME_MS?now+FRAME_MS:_nextFrame+FRAME_MS;
  const _work0=performance.now();
@@ -15360,7 +15761,7 @@ function frame(now){
   return;
  }
  try{
-  if(!G.sheetOpen&&!G.introOpen){if(dt>1/24){updatePlayer(dt/2);updatePlayer(dt/2);}else updatePlayer(dt);}
+  if(!G.sheetOpen&&!G.introOpen&&!G.mapOpen){if(dt>1/24){updatePlayer(dt/2);updatePlayer(dt/2);}else updatePlayer(dt);}
   updateSystems(dt);
   updateCamera(dt);
   updateHud(dt);
@@ -15374,7 +15775,15 @@ function frame(now){
 }
 window.__U17_READY=true;
 if(window.__U17_PROGRESS)window.__U17_PROGRESS(100,'Bereit');
-requestAnimationFrame(frame);
+_rafMain=requestAnimationFrame(frame);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(_rafMain){cancelAnimationFrame(_rafMain);_rafMain=0;}
+ }else if(!_rafMain){
+  lastT=performance.now();_nextFrame=0;
+  _rafMain=requestAnimationFrame(frame);
+ }
+});
 if(window.__U17_START_QUEUED){window.__U17_START_QUEUED=false;setTimeout(startGame,60);}
 </script>
 
@@ -15518,7 +15927,7 @@ function heroName(){try{var s=window.__U26&&window.__U26.getState&&window.__U26.
 function msg(m){if(run)run.msg=m;$("x26Msg").textContent=m}
 function open(){screen.classList.add("on");if(!run||run.over)run=newRun();$("x26End").classList.remove("on");resize();msg(heroName()+": Looten, dann zur Extraktion!");last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function close(){screen.classList.remove("on");cancelAnimationFrame(raf)}
-function resize(){var r=$("x26Stage").getBoundingClientRect();var dpr=Math.min(window.devicePixelRatio||1,1.75)*scale;cv.width=Math.max(320,Math.round(r.width*dpr));cv.height=Math.max(240,Math.round(r.height*dpr))}
+function resize(){var r=$("x26Stage").getBoundingClientRect();var dpr=Math.min(window.devicePixelRatio||1,1.5)*scale;cv.width=Math.max(320,Math.round(r.width*dpr));cv.height=Math.max(240,Math.round(r.height*dpr))}
 window.addEventListener("resize",function(){if(screen.classList.contains("on"))resize()});
 document.addEventListener("visibilitychange",function(){if(document.hidden)cancelAnimationFrame(raf);else if(screen.classList.contains("on")){last=performance.now();raf=requestAnimationFrame(loop)}});
 function nearestCrate(){var best=null,bd=78;run.crates.forEach(function(c){if(c.open)return;var d=dist({x:run.px,y:run.py},c);if(d<bd){bd=d;best=c}});return best}
@@ -15669,6 +16078,7 @@ window.__U_PAUSED=false;
  function back(){
   if(window.__U_PAUSED){setPause(false);return;}
   var q=function(id){return document.getElementById(id)};
+  if(q('worldMap')&&q('worldMap').classList.contains('on')){if(typeof closeMap==='function')closeMap();return;}
   if(q('sheetWrap')&&q('sheetWrap').classList.contains('on')){if(typeof closeSheet==='function')closeSheet();return;}
   if(q('x26Screen')&&q('x26Screen').classList.contains('on')){q('x26Close')&&q('x26Close').click();return;}
   if(q('stratScreen')&&q('stratScreen').classList.contains('on')){

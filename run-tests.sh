@@ -34,6 +34,7 @@ step "Negativtests (Fixtures)" node tests/negative.test.js
 step "V7-Tests (tests/v7)" node --test tests/v7/regeln.test.mjs tests/v7/dialog.test.mjs tests/v7/inhalt.test.mjs tests/v7/entdecken.test.mjs tests/v7/chat.test.mjs
 step "V8-Tests (tests/v8: Kampf, Aufträge, Paket)" node --test tests/v8/regeln8.test.mjs tests/v8/fortschritt.test.mjs tests/v8/inhalt.test.mjs
 step "V9-Tests (tests/v9: Siedlung, Epochen, große Welt, Vorschau, Paket)" node --test tests/v9/regeln9.test.mjs tests/v9/inhalt.test.mjs
+step "MMO-Protokoll (tests/mmo)" node --test tests/mmo/protocol.test.mjs
 step "Anmeldung und Cloud-Spielstand (tests/v6/login.test.mjs, aus v6)" node tests/v6/login.test.mjs
 echo
 if [ $fail = 0 ]; then echo "ALLE PRÜFUNGEN GRÜN"; else echo "PRÜFUNGEN MIT FEHLERN"; fi
